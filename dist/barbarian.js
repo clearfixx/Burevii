@@ -63,9 +63,9 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     foot.name=side<0?'boot-L':'boot-R'
     legs.push({thigh,shin,foot,side})
   }
-  const axe=group(arms[1].hand), blade=group(axe,0,12,26)
+  const axe=group(arms[1].hand), blade=group(axe,0,13,24)
   blade.name='edge'
-  axe.rotation.z=-.83
+  axe.rotation.z=Math.PI-.83
   mesh(axe,pipe,leather,0,0,8,1.55,44,1.55).rotation.x=Math.PI/2
   mesh(axe,box,steel,0,0,26,5,10,9)
   shape(axe,0,0,26,[[1,3,4,0,steel],[7,2.4,7,-1,steel],[11,1.4,10,-2,0xa4b7bc],[13,.45,10,-2,0xe0ece8]],8)
@@ -107,7 +107,11 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
       arm.rotation.set(.12-side*.5*walk-(right?1.39*armBack+.79*reach-.34*follow:.69*back-.39*strike)-.35*down,
         right?-.16*reach-.2*follow:.06,side*(.22+.44*down)+(right?.54*armBack-.26*reach:-.25*strike))
       elbow.rotation.x=-.51-.15*gait-(right?.48*armBack-.3*reach:.35*back+.25*recoil)
-      hand.rotation.x=.19+(right?.25*armBack+.48*reach+.29*follow:0)
+      hand.rotation.x=.19+(right?.25*armBack+.11*reach+.29*follow:0)
+      if(right){
+        hand.rotation.y=.7*reach
+        axe.rotation.z=Math.PI-.83+.3*reach
+      }
     }
   }}
 }

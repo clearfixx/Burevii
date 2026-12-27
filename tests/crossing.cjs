@@ -55,10 +55,13 @@ function run(search) {
       hero.x=0;hero.y=-610;hero.heading=0
       for(let j=0;j<fps;j++)render(dt)
       const base=point(edge)
+      const poll=()=>edge.parent.localToWorld(new three.Vector3(0,0,26))
+      assert(base.y<poll().y-6,"edge below poll in guard")
       hero.duration=.22;hero.wind=.09;render(dt)
       const wind=point(edge)
       hero.wind=0;hero.swing=.4;render(dt)
       const contact=point(edge)
+      assert(contact.y<poll().y-5&&contact.z>poll().z,"edge leads the downswing")
       assert(Math.abs(contact.x)<4&&contact.z-hero.y/.8>46)
       assert(wind.y>contact.y&&contact.z>base.z)
       hero.swing=0;hero.dead=2.2;render(dt)
