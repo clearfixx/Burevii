@@ -25,7 +25,28 @@ function run(search) {
     location:{search},localStorage:storage,innerWidth:393,innerHeight:852,devicePixelRatio:3,
     requestAnimationFrame:noop,URLSearchParams,console}
   const state=vm.runInNewContext(source+'\nrender3d(.016);save();({hero,mobs,seed,solids,crossing})',env)
+  const initialLocation=[state.hero.x,state.hero.y]
   const land=scene.children.find(o=>o.geometry?.attributes.color)
+  if(state.crossing?.pass){
+    const blocked=vm.runInNewContext('blocked',env)
+    for(let y=-820;y<=-690;y+=2){
+      for(const x of [-38,0,38])assert(!blocked(x,y),'bridge corridor')
+    }
+    for(const x of [-50,50])assert(blocked(x,-755),'open river')
+    assert(!blocked(-233,-990),'arch opening')
+    assert(blocked(-264,-990)&&blocked(-203,-990),'arch supports')
+    for(const [x,y] of [[0,-610],[0,-755],[-131,-855],[83,-852],[-132,-558]])
+      assert(!blocked(x,y),'spawn blocked '+[x,y])
+    const glints=vm.runInNewContext('riverGlints',env)
+    const sample=t=>{
+      const coords=[]
+      glints({save:noop,restore:noop,fill:noop,beginPath:noop,lineTo:noop,
+        moveTo(x,y){coords.push([x,y])}},t)
+      assert(coords.length>0&&coords.every(([x,y])=>Math.abs(x)>49&&Math.abs(y+755)<34))
+      return coords
+    }
+    assert.notDeepEqual(sample(0),sample(1))
+  }
   if(state.crossing?.articulated){
     const edge=scene.getObjectByName('edge')
     const boots=['boot-L','boot-R'].map(name=>scene.getObjectByName(name))
@@ -70,7 +91,7 @@ function run(search) {
       assert(point(edge).distanceTo(base)<.05)
     }
   }
-  return {reads,writes,location:[state.hero.x,state.hero.y],seed:state.seed,
+  return {reads,writes,location:initialLocation,seed:state.seed,
     layout:JSON.stringify([state.mobs,state.solids]),triangles:land.geometry.attributes.position.count/3,
     planes:scene.children.filter(o=>o.material?.map?.isCanvasTexture).length}
 }
@@ -111,3 +132,10 @@ assert.equal(forest.reads+forest.writes,0)
 assert.equal(forest.planes,1)
 assert(forest.triangles<warrior.triangles)
 console.log('Woodland static geometry',forest.triangles+2)
+
+const pass=run('?art=pass&view=hut')
+assert.deepEqual(pass.location,[-132,-558])
+assert.equal(pass.seed,forest.seed)
+assert.equal(pass.planes,1)
+assert.equal(pass.reads+pass.writes,0)
+console.log('Pass static geometry',pass.triangles+2)

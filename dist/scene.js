@@ -122,10 +122,12 @@ mesh(hut,pipe,snow,0,92,0,6,107,6).rotation.x=Math.PI/2
 mesh(hut,box,iron,0,20,44,25,44,4)
 mesh(hut,box,0x695765,-26,76,-19,18,60,18)
 if(crossing){
+ if(!crossing.pass){
  const house=hut.clone()
  house.position.set(crossing.hut[0],4,crossing.hut[1]/.8)
  house.rotation.y=-.15
  land.add(house)
+ }
  const [x,y]=crossing.fire
  for(let i=0;i<12;i++)gem(land,iron,x+21*Math.sin(i*.524),5,y/.8+21*Math.cos(i*.524),6,5,6)
  for(let i of [-1,1])mesh(land,pipe,wood,x,7,y/.8,4,43,4).rotation.set(1.57,0,i*.65)
@@ -135,6 +137,8 @@ let lake=group(land,226,5,-625)
 for(let i=0;i<3;i++)mesh(lake,pipe,[0x6d99b8,0x78c8d9,0x9de0e8][i],0,i,0,151-i*15,2,184-i*16)
 for(let i=0;i<36;i++){let r=R()*112;mesh(lake,box,0xd6fbfc,r*Math.sin(i),8,r*Math.cos(i),R()*37+9,1,2).rotation.y=i*.7}
 for(let i=0;i<18;i++)gem(lake,snow,146*Math.sin(i),6,176*Math.cos(i),14,8,16)
+if(crossing?.pass)buildPass(land,group,mesh,gem,box,pipe)
+else {
 // Stream and bridge
 for(let i=-9;i<=9;i++){
  let x=i*46
@@ -153,6 +157,7 @@ for(let i=0;i<12;i++){
  let height=1+i%5
  for(let j=0;j<height;j++)mesh(land,box,j%2?0x52627b:0x71869a,x,j*16+10,z,33,15,33).rotation.y=i*.52
  mesh(land,box,snow,x,height*16+4,z,36,5,36).rotation.y=i*.52
+}
 }
 for(let b of boxes){
  let chest=group(land,b.x,5,b.y/.8)
@@ -208,15 +213,17 @@ for(let side of [-1,1]){
 // Batch the unmoving scenery into a single geometry.
 land.updateMatrixWorld(true)
 const waterFaces=new Set()
+const bakeOrder=crossing?.pass&&!renderer.info?new Map():null
 let xyz=[],rgb=[],v=new T.Vector3()
 land.traverse(o=>{if(!o.isMesh)return;let g=o.geometry,att=g.attributes.position
-for(let i=0;i<(g.index?.count||att.count);i++){v.fromBufferAttribute(att,g.index?g.index.getX(i):i).applyMatrix4(o.matrixWorld);if(crossing&&o.userData.stream&&i%3===0)waterFaces.add(xyz.length/3);xyz.push(v.x,v.y,v.z);let k=o.material.color;rgb.push(k.r,k.g,k.b)}})
+for(let i=0;i<(g.index?.count||att.count);i++){v.fromBufferAttribute(att,g.index?g.index.getX(i):i).applyMatrix4(o.matrixWorld);if(bakeOrder&&o.userData.bakeOrder&&i%3===0)bakeOrder.set(xyz.length/3,o.userData.bakeOrder);if(crossing&&o.userData.stream&&i%3===0)waterFaces.add(xyz.length/3);xyz.push(v.x,v.y,v.z);let k=o.material.color;rgb.push(k.r,k.g,k.b)}})
 if(crossing?.forest)appendWoodland(T,xyz,rgb)
 let geo=new T.BufferGeometry()
 geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3));geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.computeVertexNormals()
 scene.remove(land)
 const terrainMesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,flatShading:true}))
 scene.add(terrainMesh)
+if(bakeOrder)terrainMesh.userData.bakeOrder=bakeOrder
 if(crossing)terrainMesh.userData.waterFaces=waterFaces
 if(surface){
  const {canvas,left,top,width,height}=surface
@@ -495,7 +502,7 @@ if(crossing){
 }
 col.multiplyScalar(light);col.r+=warmth*.54;col.g+=warmth*.15;col.b*=1-.46*warmth
 let color=col.getStyle()
-tris.push([obj.userData.waterFaces?.has(i)?-7000:Math.max(Math.abs(a.x),Math.abs(b.x),Math.abs(f.x))>1000?-9000:Math.max(a.x,b.x,f.x)-Math.min(a.x,b.x,f.x)>400?-8000:.8*(a.y+b.y+f.y)+.6*(a.z+b.z+f.z),color,a.x,a.z*.8-a.y*.6,b.x,b.z*.8-b.y*.6,f.x,f.z*.8-f.y*.6])
+tris.push([obj.userData.waterFaces?.has(i)?-7000:Math.max(Math.abs(a.x),Math.abs(b.x),Math.abs(f.x))>1000?-9000:Math.max(a.x,b.x,f.x)-Math.min(a.x,b.x,f.x)>400?-8000:(obj.userData.bakeOrder?.get(i)||0)+.8*(a.y+b.y+f.y)+.6*(a.z+b.z+f.z),color,a.x,a.z*.8-a.y*.6,b.x,b.z*.8-b.y*.6,f.x,f.z*.8-f.y*.6])
 }})
 ctx.save();ctx.translate(dx,dy);ctx.lineWidth=.55;if(crossing?.articulated)ctx.lineJoin="round"
 // The software renderer bakes the painted plane between the foundation and props.
