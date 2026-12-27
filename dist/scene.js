@@ -24,6 +24,7 @@ if(Math.abs(x)>400||z< -1540||z>555){
 let r=22+R()*45,y=R()*26
 gem(land,0x536980,x,-11,z,r,y+17,r);gem(land,snow,x,y*.65,z,r,13,r)
 if(R()<.49){
+if(crossing?.forest&&z< -475){R();continue}
 let t=group(land,x,y,z);t.scale.setScalar(.55+R()*.88)
 mesh(t,pipe,0x463332,0,29,0,6,60,6)
 for(let j=0;j<3;j++){let w=41-8*j
@@ -46,7 +47,7 @@ for(let i=0;i<780;i++){
 }
 for(let i=0;i<305;i++){let x=(R()<.5?-1:1)*(108+R()*275),z=R()*1900-1460
 if(x>70&&Math.abs(z+625)<190||Math.abs(x)<200&&z> -75)continue;
-if(crossing&&Math.abs(z+944)<44){R();R();R();continue}
+if(crossing&&(Math.abs(z+944)<44||crossing.forest&&inStudy(z))){R();R();R();continue}
 gem(land,0x587589,x,2,z,5,4,5);for(let j=-1;j<2;j++)mesh(land,tip,0x8c6948,x+j*3,6,z,2,8+R()*16,2).rotation.z=-j*.38}
 for(let side of [-1,1]){
 let x=side*108;gem(land,iron,x,8,-426,23,20,25)
@@ -168,6 +169,7 @@ mesh(forge,box,iron,0,16,0,13,10,12)
 // Wind-shaped spruce stands, split branches and snow shelves.
 for(let [x,z] of [[-218,80],[222,87],[-241,173],[251,216],[-245,310],[230,342],[-181,-176],[167,-151],[-335,-525],[65,-683],[-318,-842],[222,-1120],[-95,-1390]]){
  for(let a=0;a<3;a++){
+ if(crossing?.forest&&inStudy(z)){for(let sample=0;sample<25;sample++)R();continue}
  let t=group(land,x+Math.sign(x)*a*34,1,z+Math.sin(a*7)*55)
  t.scale.setScalar(.63+R()*.46)
  mesh(t,pipe,0x47382f,0,50,0,5,100,5)
@@ -186,6 +188,7 @@ for(let i=0;i<110;i++){
  let x=(i%2?1:-1)*(305+R()*90),z=R()*1840-1440
  if(z< -425&&z> -760&&x>0)continue
  let r=5+R()*20
+ if(crossing?.forest&&inStudy(z))continue
  gem(land,day?winter.rock:0x4c6679,x,1,z,r,r*.78,r*.86)
  gem(land,snow,x-2,r*.54,z,r*.86,r*.43,r*.76)
 }
@@ -208,6 +211,7 @@ const waterFaces=new Set()
 let xyz=[],rgb=[],v=new T.Vector3()
 land.traverse(o=>{if(!o.isMesh)return;let g=o.geometry,att=g.attributes.position
 for(let i=0;i<(g.index?.count||att.count);i++){v.fromBufferAttribute(att,g.index?g.index.getX(i):i).applyMatrix4(o.matrixWorld);if(crossing&&o.userData.stream&&i%3===0)waterFaces.add(xyz.length/3);xyz.push(v.x,v.y,v.z);let k=o.material.color;rgb.push(k.r,k.g,k.b)}})
+if(crossing?.forest)appendWoodland(T,xyz,rgb)
 let geo=new T.BufferGeometry()
 geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3));geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.computeVertexNormals()
 scene.remove(land)

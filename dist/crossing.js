@@ -2,10 +2,10 @@
 const crossing = (() => {
   const query = new URLSearchParams(globalThis.location?.search || '')
   const mode = query.get('art')
-  if (!['day', 'base', 'hero'].includes(mode)) return null
-  const views = {bank:[0,-610], bridge:[0,-755], ruins:[-131,-855]}
+  if (!['day', 'base', 'hero', 'forest'].includes(mode)) return null
+  const views = {bank:[0,-610], bridge:[0,-755], ruins:[-131,-855],grove:[83,-852]}
   const view = Object.hasOwn(views,query.get('view')) ? query.get('view') : 'bank'
-  return {zoom:query.get('zoom')==='2'?2:1,day:mode!=='base', articulated:mode==='hero', mode, view, start:views[view], fire:[-65,-590],
+  return {zoom:query.get('zoom')==='2'?2:1,day:mode!=='base', forest:mode==='forest', articulated:mode==='hero'||mode==='forest', mode, view, start:views[view], fire:[-65,-590],
     hut:[-139,-650], paused:true, backend:'2D'}
 })()
 
@@ -20,6 +20,7 @@ function prepareCrossing() {
   cx=hero.x=start[0]; cam=hero.y=start[1]
   hero.spawn=0
   solids.push([...hut,62],[...fire,24])
+  if(crossing.forest)solids.push(...woodlandSolids())
   mobs.filter(m=>m.pack).forEach((m,i)=>{
     m.x=[94,162,-62][i]; m.y=[-656,-602,-509][i]
   })
@@ -30,7 +31,7 @@ function crossingMenu() {
   const bar=document.createElement('nav')
   bar.setAttribute('aria-label','Переправа · тест без збереження')
   bar.style.cssText='position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(97%,440px);text-align:center;background:#12222bf5;padding:7px 3px;border-radius:10px;font:12px system-ui'
-  bar.innerHTML='<div>Переправа · '+(mode==='hero'?'Варвар':day?'День':'База')+' · '+backend+' · без збереження</div>'
+  bar.innerHTML='<div>Переправа · '+(mode==='forest'?'Ліс':mode==='hero'?'Варвар':day?'День':'База')+' · '+backend+' · без збереження</div>'
   function link(name,url,current=false){
     const a=document.createElement('a')
     a.href=url+(url.startsWith("?")&&crossing.zoom===2?"&zoom=2":"");a.textContent=name
@@ -38,10 +39,11 @@ function crossingMenu() {
     if(current)a.setAttribute('aria-current','page')
     bar.append(a)
   }
-  for(const [id,name] of [['bank','Берег'],['bridge','Міст'],['ruins','Руїни']])
+  for(const [id,name] of [['bank','Берег'],['bridge','Міст'],['ruins','Руїни'],['grove','Гай']])
     link(name,'?art='+mode+'&view='+id,view===id)
-  if(mode!=='hero')link(day?'Сніг до':'Сніг після','?art='+(day?'base':'day')+'&view='+view)
-  if(day)link(mode==='hero'?'Старий герой':'Варвар','?art='+(mode==='hero'?'day':'hero')+'&view='+view)
+  if(!crossing.articulated)link(day?'Сніг до':'Сніг після','?art='+(day?'base':'day')+'&view='+view)
+  if(day&&!crossing.forest)link(mode==='hero'?'Старий герой':'Варвар','?art='+(mode==='hero'?'day':'hero')+'&view='+view)
+  if(crossing.articulated)link(crossing.forest?'Ліс до':'Ліс після','?art='+(crossing.forest?'hero':'forest')+'&view='+view)
   const zoom=document.createElement('button')
   zoom.style.cssText='padding:5px 6px;font-size:12px'
   zoom.setAttribute('aria-label','Змінити масштаб')
@@ -62,6 +64,9 @@ function crossingMenu() {
   link('Вийти',location.pathname)
   document.querySelector('footer').style.display='none'
   document.body.append(bar)
+  const fitHint=()=>{document.getElementById('hint').style.bottom=(innerHeight-bar.getBoundingClientRect().top+5)+'px'}
+  fitHint()
+  window.addEventListener('resize',fitHint)
 }
 
 // World-space brushwork. One bake for both renderers, independent of R().
@@ -115,5 +120,11 @@ function paintCrossing(){
   path(0,-836,-180,-914,-12,29);path(-125,-608,18,-579,0,27)
   for(const y of [-709,-801])for(let i=0;i<48;i++)wash(left+i*19,y,43,18,winter.shade,.32)
   wash(...crossing.fire,58,44,'#ffc883',.82)
+  if(crossing.forest){
+    for(const [x,y,h] of woodlandStands){
+      wash(x+23,y+8,h*.86,h*.32,winter.shade,.56,-.08)
+      for(let i=0;i<16;i++)stroke(x+rand()*h*.6,y+rand()*19,rand()*h*.39,4,winter.shade,.14)
+    }
+  }
   return {canvas,left,top,width,height}
 }
