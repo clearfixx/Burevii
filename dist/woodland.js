@@ -1,0 +1,101 @@
+const woodlandStands=[[-258,-650,148],[-318,-834,159],[163,-859,174],
+    [118,-357,112],[-105,-1030,125],[285,-965,118],[-248,-450,127],[241,-1107,150],[-252,-1120,165]]
+const woodlandRocks=[[-132,-798,32],[116,-706,22],[-121,-523,27],
+    [185,-1022,47],[-285,-556,43],[-302,-967,32],[270,-831,39]]
+function standTrees(x,y,h){
+  const side=x<0?-1:1
+  return [[x,y,h],[x+side*39,y-23,h*.73],[x+side*64,y+14,h*.84],[x-side*24,y+19,h*.48]]
+}
+function woodlandSolids(){
+  const obstacles=woodlandRocks.map(([x,y,r])=>[x,y,r*.83+9])
+  for(const stand of woodlandStands)
+    for(const [x,y] of standTrees(...stand))obstacles.push([x,y,15])
+  return obstacles
+}
+// ART-03A/B. Append coloured faces directly to the existing static batch.
+// Coordinates of the stands use the same 2D units as movement and the map.
+function appendWoodland(T,xyz,rgb){
+  let seed=45819
+  const rand=()=> (seed=seed*16807%2147483647)/2147483647
+  const paints=new Map()
+  function face(a,b,c,ink){
+    if(!paints.has(ink))paints.set(ink,new T.Color(ink))
+    const {r,g,b:blue}=paints.get(ink)
+    xyz.push(...a,...b,...c)
+    for(let i=0;i<3;i++)rgb.push(r,g,blue)
+  }
+  const greens=[0x214348,0x254e50,0x335856,0x305055]
+  const ice=[0xc0d7df,0xdce8ea,0xcadfe5,0xb5cad9]
+  function spruce(x,y,h){
+    const z=y/.8, lean=(rand()-.63)*.14, width=.22+.1*rand()
+    const levels=5+Math.floor(rand()*3), twist=rand()*6
+    const point=(a,d,v)=>[x+h*(lean*v+Math.sin(a)*d),h*v,z+h*Math.cos(a)*d]
+    for(let j=0;j<6;j++){
+      const a=j*Math.PI/3,b=a+Math.PI/3
+      face(point(a,.034,0),point(b,.034,0),point(a,0,.88),0x543b32)
+    }
+    for(let i=0;i<levels;i++){
+      const t=i/levels, height=.2+t*.79, span=width*(1-.79*t)
+      const count=9-i%3
+      for(let j=0;j<count;j++){
+        const a=twist+j*2*Math.PI/count+i*2.41, arc=Math.PI/count
+        const r=span*(.77+.35*rand()), drop=.03+.07*rand()
+        const ink=greens[(j+i)%4]
+        const high=point(a,0,Math.min(1.03,height+.22))
+        const left=point(a-arc*1.4,r*.55,height+.026)
+        const right=point(a+arc*1.4,r*.55,height+.026)
+        const tip=point(a,r,height-drop)
+        const under=point(a,r*.36,height-.058)
+        face(left,tip,high,ink);face(tip,right,high,ink)
+        face(under,tip,left,0x1c373d);face(under,right,tip,0x203d40)
+        // Wind scours the exposed tips, leaving broken shelves on the lee side.
+        const cover=.78-.17*Math.sin(a)+.13*rand()
+        if(rand()>.23+cover)continue
+        const cap=point(a,r*cover,height+.028-drop*cover)
+        const start=point(a-arc*1.36,r*.52,height+.074)
+        const end=point(a+arc*1.26,r*.49,height+.067)
+        const ridge=point(a,r*.1,Math.min(1.04,height+.215))
+        face(start,cap,ridge,ice[(j+i)%4]);face(cap,end,ridge,ice[(j+i+1)%4])
+        const lip=point(a,r*cover,height-.006-drop*cover)
+        face(start,lip,cap,0x8da8bd);face(cap,lip,end,0x96b3c5)
+      }
+    }
+  }
+  function outcrop(x,y,size){
+    const z=y/.8, angle=rand()*6, height=.48+rand()*.57
+    const base=[],rim=[],cap=[]
+    const top=[x-size*.14,size*(height+.13),z]
+    for(let j=0;j<8;j++){
+      const a=angle+j*Math.PI/4,r=size*(.82+rand()*.3)
+      const dx=r*Math.sin(a),dz=.76*r*Math.cos(a)
+      const v=size*(height-.17*rand()-.16*Math.sin(a))
+      base.push([x+dx,-2,z+dz])
+      rim.push([x+dx*.76-size*.12,v,z+dz*.72])
+      cap.push([x+dx*.72-size*.14,v+size*.11,z+dz*.72])
+    }
+    for(let j=0;j<8;j++){
+      const k=(j+1)%8
+      face(base[j],base[k],rim[j],0x48566b)
+      face(rim[j],base[k],rim[k],j%2?0x637384:0x526274)
+      face(rim[j],rim[k],cap[j],0x91a8bc)
+      face(cap[j],rim[k],cap[k],0xa9becc)
+      face(cap[j],cap[k],top,ice[j%4])
+    }
+  }
+  for(const [x,y,h] of woodlandStands){
+    const side=x<0?-1:1
+    for(const tree of standTrees(x,y,h))spruce(...tree)
+    outcrop(x-side*23,y+31,19)
+    outcrop(x-side*43,y+32,10)
+  }
+  // Sparse windbreak along the inaccessible rim.
+  for(let i=0;i<17;i++)spruce(-390+48*i+rand()*21,-1220-rand()*59,110+rand()*65)
+  for(const sign of [-1,1])for(let i=0;i<12;i++)
+    spruce(sign*(402+rand()*28),-1190+i*62,104+rand()*58)
+  for(const [x,y,r] of woodlandRocks){
+    outcrop(x,y,r)
+    outcrop(x+r*.93,y+5,r*.53)
+    outcrop(x-r*.81,y+9,r*.41)
+    outcrop(x+r*.53,y+14,r*.28)
+  }
+}
