@@ -1,0 +1,430 @@
+function createScene(){
+const T=THREE,renderer=document.createElement('canvas').getContext('webgl2')?new T.WebGLRenderer({canvas:$('scene'),antialias:true}):software(T),scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,3000)
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))
+scene.background=new T.Color(0x7faabf)
+scene.add(new T.HemisphereLight(0xe1f0ff,0x6785ae,1.49))
+let sun=new T.DirectionalLight(0xffe1b0,2.25)
+sun.position.set(-360,620,270);scene.add(sun)
+const stone=new T.DodecahedronGeometry(1),box=new T.BoxGeometry(1,1,1),tip=new T.ConeGeometry(1,1,7),pipe=new T.CylinderGeometry(1,1,1,8),mat=new Map()
+function group(p,x=0,y=0,z=0){let g=new T.Group();p.add(g);g.position.set(x,y,z);return g}
+function mesh(p,shape,color,x,y,z,w,h,d){if(!mat.has(color))mat.set(color,new T.MeshStandardMaterial({color,flatShading:true}));let o=new T.Mesh(shape,mat.get(color));p.add(o);o.position.set(x,y,z);o.scale.set(w,h,d);return o}
+function gem(p,k,...v){return mesh(p,stone,k,...v)}
+const snow=0xe2f3fa,iron=0x233149,ice=0x57e8fc,gold=0xffb439,red=0xbf3b22
+let land=group(scene)
+mesh(land,box,0x689db2,0,-28,0,4000,10,4000)
+mesh(land,box,0xb4d1e3,0,-12,-510,870,24,2130)
+for(let i=0;i<1470;i++){
+let x=R()*1030-515,z=R()*2350-1685
+if(x>68&&Math.abs(z+625)<190&&x<381)continue
+if(Math.abs(x)>400||z< -1540||z>555){
+let r=22+R()*45,y=R()*26
+gem(land,0x536980,x,-11,z,r,y+17,r);gem(land,snow,x,y*.65,z,r,13,r)
+if(R()<.49){
+let t=group(land,x,y,z);t.scale.setScalar(.55+R()*.88)
+mesh(t,pipe,0x463332,0,29,0,6,60,6)
+for(let j=0;j<3;j++){let w=41-8*j
+mesh(t,tip,0x154553,0,52+j*29,0,w,72,w)
+mesh(t,tip,0xcce8f5,0,61+j*29,0,w*.94,70,w*.94)}
+}}
+else gem(land,R()<.5?0xc6dfec:0xd4eaf4,x,-3,z,16+R()*39,4+R()*2,14+R()*22)
+}
+for(let i=0;i<780;i++){
+ let z=R()*1880-1450,x=46*Math.sin(z/69)+R()*45-22
+ if(Math.abs(z+944)<55)continue
+ gem(land,i%3?0xa6becb:0xb3c9d4,x,1.8,z,10+R()*17,1.45,15+R()*8)
+ if(i%4===0)gem(land,0x778e9c,x+(i%8?28:-28),3,z,2+R()*4,2,3)
+}
+for(let i=0;i<305;i++){let x=(R()<.5?-1:1)*(108+R()*275),z=R()*1900-1460
+if(x>70&&Math.abs(z+625)<190||Math.abs(x)<200&&z> -75)continue;gem(land,0x587589,x,2,z,5,4,5);for(let j=-1;j<2;j++)mesh(land,tip,0x8c6948,x+j*3,6,z,2,8+R()*16,2).rotation.z=-j*.38}
+for(let side of [-1,1]){
+let x=side*108;gem(land,iron,x,8,-426,23,20,25)
+mesh(land,pipe,0x503325,x,51,-426,3,102,3)
+mesh(land,box,red,x-side*15,81,-426,30,36,2)
+mesh(land,box,gold,x-side*15,83,-424,10,10,2).rotation.z=.785}
+const wood=0x663827,oak=0xb46b3e
+function crate(p,x,y,z){
+ mesh(p,box,oak,x,y,z,21,20,21)
+ for(let i of [-1,1])mesh(p,box,wood,x+8*i,y,z,3,22,23)
+ mesh(p,box,wood,x,y,z+11,25,3,2).rotation.z=.72
+}
+for(let [x,y,angle] of tents){
+ let tent=group(land,x,3,y/.8);tent.rotation.y=angle
+ for(let i of [-1,1]){
+ mesh(tent,box,y>200?0x226269:x>0?0xa33827:0xce7130,i*22,30,0,5,79,75).rotation.z=i*.63
+ for(let z of [-37,37])mesh(tent,box,wood,i*22,30,z,4,84,5).rotation.z=i*.63
+ mesh(tent,box,0xf5c480,i*22,33,25,5,81,4).rotation.z=i*.63
+ }
+ mesh(tent,pipe,wood,0,62,0,3,91,3).rotation.x=1.57
+ mesh(tent,tip,0x402c32,0,30,0,39,63,34)
+ mesh(tent,box,snow,0,64,-7,11,4,62)
+ crate(tent,50,10,18)
+}
+let cart=group(land,137,5,241/.8);cart.rotation.y=-.36
+mesh(cart,box,wood,0,17,0,88,7,45)
+for(let i of [-1,1]){
+ for(let j=0;j<3;j++)mesh(cart,box,j%2?wood:oak,0,23+j*7,i*22,86,6,4)
+ mesh(cart,box,wood,i*43,30,0,4,23,46)
+ mesh(cart,box,wood,-68,12,i*15,55,4,5)
+ for(let side of [-1,1]){
+ let wheel=group(cart,i*28,15,side*26)
+ let hoop=new T.Mesh(new T.TorusGeometry(15,3,5,12),mat.get(iron));wheel.add(hoop)
+ for(let k=0;k<4;k++)mesh(wheel,box,oak,0,0,0,29,2,2).rotation.z=k*.785
+ mesh(wheel,pipe,iron,0,0,0,5,10,5).rotation.x=1.57
+ }}
+crate(cart,-23,34,0);crate(cart,7,35,4);gem(cart,0xe8bf82,24,37,-8,14,18,14)
+for(let i=0;i<14;i++)gem(land,iron,25*Math.sin(i*.45),6,198+25*Math.cos(i*.45),7,6,7)
+for(let side of [-1,1]){
+ mesh(land,pipe,wood,side*38,9,198,6,56,6).rotation.x=1.57
+ for(let j=0;j<7;j++)mesh(land,pipe,wood,side*(61+j*19),12,-35,5,25+j%3*6,5)
+ mesh(land,box,oak,side*118,16,-35,130,5,4)
+ mesh(land,pipe,wood,side*58,32,-37,3,64,3)
+ mesh(land,box,gold,side*58,64,-37,10,14,10)
+ mesh(land,tip,iron,side*58,76,-37,10,10,10)
+}
+for(let p of people){
+ let n=group(land,p.x,4,p.y/.8),left=p.x<0;n.rotation.y=left?.84:-.84
+ for(let i of [-1,1]){mesh(n,box,iron,i*6,9,0,9,18,11);gem(n,wood,i*12,24,1,5,12,6)}
+ mesh(n,pipe,p.role==='smith'?0x3a4758:p.role==='shop'?0x774887:left?0x22635e:0x83322a,0,23,0,12,23,11)
+ mesh(n,pipe,wood,0,19,0,13,4,12);mesh(n,pipe,gold,0,34,0,12,5,12)
+ gem(n,left?0x843427:iron,0,44,0,12,13,12);gem(n,0xdf9a70,0,43,6,9,9,8)
+ for(let i of [-1,1])gem(n,iron,i*4,45,13,1.4,1.6,1)
+ if(left||p.role==="shop")mesh(n,tip,0x225657,0,55,-1,14,15,14)
+ else{gem(n,wood,0,38,10,9,8,6);mesh(n,pipe,wood,16,32,4,2,64,2);mesh(n,tip,snow,16,70,4,6,16,6)}
+}
+// Broken roof, log walls and boarded windows
+let hut=group(land,-257,4,-400)
+for(let j=0;j<7;j++){
+ mesh(hut,box,j%2?wood:oak,0,j*8,0,110,8,85)
+}
+for(let side of [-1,1]){
+ mesh(hut,box,iron,side*35,30,44,21,22,4)
+ mesh(hut,box,oak,side*35,31,47,30,5,3).rotation.z=.4
+ const slope=group(hut,side*32,68,0)
+ slope.rotation.z=-side*.55
+ mesh(slope,box,wood,0,0,0,77,7,106)
+ mesh(slope,box,snow,0,6,0,76,5,105)
+ for(let z of [-51,51])mesh(slope,box,oak,0,-4,z,79,9,6)
+}
+mesh(hut,pipe,snow,0,92,0,6,107,6).rotation.x=Math.PI/2
+mesh(hut,box,iron,0,20,44,25,44,4)
+mesh(hut,box,0x695765,-26,76,-19,18,60,18)
+// Ice with fractured highlights
+let lake=group(land,226,5,-625)
+for(let i=0;i<3;i++)mesh(lake,pipe,[0x6d99b8,0x78c8d9,0x9de0e8][i],0,i,0,151-i*15,2,184-i*16)
+for(let i=0;i<36;i++){let r=R()*112;mesh(lake,box,0xd6fbfc,r*Math.sin(i),8,r*Math.cos(i),R()*37+9,1,2).rotation.y=i*.7}
+for(let i=0;i<18;i++)gem(lake,snow,146*Math.sin(i),6,176*Math.cos(i),14,8,16)
+// Stream and bridge
+for(let i=-9;i<=9;i++){
+ let x=i*46
+ mesh(land,box,0x3f87a2,x,3,-944,47,5,86)
+ for(let side of [-1,1])if(Math.abs(i)>1)gem(land,snow,x,5,-944+side*46,28,9,12)
+}
+for(let i=-6;i<=6;i++)mesh(land,box,i%2?wood:oak,0,7,-944+i*10,95,5,9)
+for(let side of [-1,1]){
+ for(let j=-2;j<=2;j++)mesh(land,pipe,wood,46*side,19,-944+j*30,4,37,4)
+ mesh(land,box,oak,46*side,35,-944,6,6,130)
+}
+// Watchtower ruins
+for(let i=0;i<12;i++){
+ let x=-222+107*Math.sin(i*.52),z=-1170+109*Math.cos(i*.52)
+ if(i===0||i===3||i===7)continue
+ let height=1+i%5
+ for(let j=0;j<height;j++)mesh(land,box,j%2?0x52627b:0x71869a,x,j*16+10,z,33,15,33).rotation.y=i*.52
+ mesh(land,box,snow,x,height*16+4,z,36,5,36).rotation.y=i*.52
+}
+for(let b of boxes){
+ let chest=group(land,b.x,5,b.y/.8)
+ mesh(chest,box,b.id?wood:0x214862,0,10,0,38,20,25)
+ mesh(chest,box,oak,0,21,0,40,5,26)
+ for(let i of [-1,1])mesh(chest,box,gold,i*13,12,0,4,25,27)
+ mesh(chest,box,gold,0,16,14,8,9,4)
+}
+let forge=group(land,-57,5,305)
+mesh(forge,box,wood,0,10,0,23,18,22)
+mesh(forge,box,iron,0,22,0,37,9,18)
+mesh(forge,box,iron,0,16,0,13,10,12)
+
+// Wind-shaped spruce stands, split branches and snow shelves.
+for(let [x,z] of [[-218,80],[222,87],[-241,173],[251,216],[-245,310],[230,342],[-181,-176],[167,-151],[-335,-525],[65,-683],[-318,-842],[222,-1120],[-95,-1390]]){
+ for(let a=0;a<3;a++){
+ let t=group(land,x+Math.sign(x)*a*34,1,z+Math.sin(a*7)*55)
+ t.scale.setScalar(.63+R()*.46)
+ mesh(t,pipe,0x47382f,0,50,0,5,100,5)
+ for(let j=0;j<4;j++){
+ let r=37-j*7
+ mesh(t,tip,0x153e40,0,49+j*23,0,r,62,r)
+ for(let k=0;k<6;k++){
+ let limb=group(t,0,35+j*23,0);limb.rotation.y=k*1.047+j*.64
+ let length=r*(.76+.3*R())
+ mesh(limb,tip,j%2?0x204c4b:0x33625f,0,0,length*.55,r*.37,length*1.15,r*.32).rotation.x=2.11
+ gem(limb,0xe1f2fd,0,6,length*.51,r*.34,5,length*.6).rotation.x=.47
+ }}
+ mesh(t,tip,snow,0,132,0,14,42,14)
+ }}
+for(let i=0;i<110;i++){
+ let x=(i%2?1:-1)*(305+R()*90),z=R()*1840-1440
+ if(z< -425&&z> -760&&x>0)continue
+ let r=5+R()*20
+ gem(land,0x4c6679,x,1,z,r,r*.78,r*.86)
+ gem(land,snow,x-2,r*.54,z,r*.86,r*.43,r*.76)
+}
+for(let side of [-1,1]){
+ for(let i=0;i<5;i++){
+ let x=side*(68+18*i)
+ mesh(land,box,snow,x,22,-35,16,4,9)
+ }
+ for(let z of [34,300]){
+ let x=side*172
+ mesh(land,pipe,wood,x,41,z,2,82,2)
+ mesh(land,box,red,x-side*14,64,z,29,32,2)
+ mesh(land,box,0xfdd583,x-side*14,65,z+2,11,11,3).rotation.z=.785
+ }
+}
+
+// Batch the unmoving scenery into a single geometry.
+land.updateMatrixWorld(true)
+let xyz=[],rgb=[],v=new T.Vector3()
+land.traverse(o=>{if(!o.isMesh)return;let g=o.geometry,att=g.attributes.position
+for(let i=0;i<(g.index?.count||att.count);i++){v.fromBufferAttribute(att,g.index?g.index.getX(i):i).applyMatrix4(o.matrixWorld);xyz.push(v.x,v.y,v.z);let k=o.material.color;rgb.push(k.r,k.g,k.b)}})
+let geo=new T.BufferGeometry()
+geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3));geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.computeVertexNormals()
+scene.remove(land)
+const terrainMesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,flatShading:true}))
+scene.add(terrainMesh)
+if(renderer.shadowMap){
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
+ renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true
+ sun.position.set(-700,970,170);sun.target.position.set(0,0,-500);scene.add(sun.target)
+ Object.assign(sun.shadow.camera,{left:-1220,right:1220,top:1280,bottom:-1280,near:1,far:3200})
+ sun.shadow.camera.updateProjectionMatrix();sun.shadow.mapSize.set(2048,2048)
+ sun.shadow.normalBias=1.4;sun.shadow.bias=-.00025;sun.castShadow=true
+ terrainMesh.castShadow=terrainMesh.receiveShadow=true
+}
+land=null;xyz=rgb=null
+let fire=new T.PointLight(0xff7619,9500,165);fire.position.set(0,28,198);scene.add(fire)
+let flames=Array.from({length:6},(_,i)=>mesh(scene,tip,i%2?gold:0xff5522,0+10*Math.sin(i),14,198+9*Math.cos(i),7,30,8))
+function model(u){
+let blade
+let h=u===hero,b=u.i,w=!h&&!b,root=group(scene),body=group(root),legs=[],arms=[]
+let shadow=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x143355,transparent:true,opacity:.29,depthWrite:false}));scene.add(shadow);shadow.rotation.x=-Math.PI/2
+let coat=h?0x1a5667:b?0x40567c:0x70413b
+if(u.kind==='spirit'){
+ for(let i=0;i<6;i++)mesh(body,tip,ice,14*Math.sin(i),19,13*Math.cos(i),7,30,7).rotation.x=Math.PI
+ gem(body,0x36619a,0,36,0,18,21,18)
+ for(let i of [-1,1])gem(body,ice,6*i,37,16,4,3,3)
+ mesh(body,tip,snow,0,57,0,9,26,9)
+}else if(u.kind==='knight'){
+ gem(body,iron,0,32,0,23,27,18);gem(body,0x79899c,0,56,0,17,17,16)
+ mesh(body,box,red,0,57,15,22,4,3)
+ for(let i of [-1,1]){
+ let l=group(body,10*i,15,0);legs.push(l);mesh(l,box,wood,0,-7,0,12,16,13)
+ let a=group(body,i*21,42,0);arms.push(a);gem(a,0x607187,0,-9,0,10,18,11)
+ if(i>0)mesh(a,box,snow,0,-19,17,6,6,50)
+ else mesh(a,pipe,red,0,-13,11,17,6,17).rotation.x=1.57}
+}else if(w){
+if(u.kind==='boar'){gem(body,wood,0,26,0,21,19,28);for(let i of [-1,1])mesh(body,tip,snow,12*i,30,31,5,23,5).rotation.z=-i*.35}
+
+gem(body,coat,0,21,0,14,14,24);gem(body,u.leader?0xc8dbeb:0x9d5034,0,26,13,16,17,15)
+gem(body,0x59323a,0,26,25,10,9,11);gem(body,iron,0,29,34,6,5,5)
+for(let i of [-1,1]){mesh(body,tip,iron,i*10,42,16,6,17,6);gem(body,gold,i*8,32,25,3,2,2);mesh(body,tip,snow,i*6,20,31,2,10,2).rotation.x=3.14
+for(let z of [-12,12]){let l=group(body,i*8,15,z);legs.push(l);mesh(l,box,iron,0,-6,0,7,15,8)}}
+mesh(body,tip,coat,0,24,-24,6,27,6).rotation.x=-1.2
+}else if(h){
+ const skin=0xd68b60,hair=0x582e25,hide=0x643825
+ gem(body,skin,0,33,0,17,17,12)
+ mesh(body,pipe,hide,0,21,0,16,7,13)
+ mesh(body,box,gold,0,21,13,8,6,3)
+ for(let i of [-1,1]){
+  gem(body,skin,i*9,39,6,12,10,10)
+  gem(body,skin,i*9,39,-6,11,10,9)
+  let l=group(body,8*i,18,0);legs.push(l)
+  gem(l,iron,0,-4,0,9,11,9);mesh(l,pipe,hide,0,-12,1,8,11,9)
+  gem(l,hide,0,-14,5,9,6,10)
+  let a=group(body,21*i,41,0);arms.push(a)
+  gem(a,skin,0,0,0,11,10,11)
+  gem(a,skin,2*i,-9,2,9,11,9)
+  mesh(a,pipe,hide,2*i,-15,5,8,9,8).rotation.x=-.45
+  mesh(a,pipe,gold,2*i,-17,6,8.3,2,8.3).rotation.x=-.45
+  gem(a,skin,2*i,-20,9,7,7,7)
+  mesh(body,box,iron,5*i,56,13,6,2,3).rotation.z=i*.17
+ }
+ gem(body,skin,0,54,3,12,13,12)
+ gem(body,hair,0,60,-2,13,10,13)
+ gem(body,hair,0,62,-12,7,7,8)
+ gem(body,hair,0,48,12,10,10,6)
+ mesh(body,pipe,red,0,59,1,13,3,13)
+ let axe=group(arms[1],2,-20,9)
+ axe.rotation.z=-.95
+ blade=group(axe,0,15,24)
+ mesh(axe,pipe,hide,0,0,9,2.6,49,2.6).rotation.x=1.57
+ mesh(axe,box,iron,0,0,27,8,21,10)
+ mesh(axe,box,0xabc3cc,0,10,25,6,11,19).rotation.x=-.2
+ mesh(axe,box,snow,0,16,24,3,3,21).rotation.x=-.2
+}else{
+gem(body,coat,0,30,0,19,19,14)
+mesh(body,pipe,0x5a3528,0,21,0,16,6,13);mesh(body,box,gold,0,21,13,8,6,3)
+for(let i of [-1,1]){
+let l=group(body,8*i,17,0);legs.push(l);mesh(l,box,iron,0,-7,0,11,16,12);mesh(l,box,0x462f29,0,-13,3,12,8,17)
+let a=group(body,18*i,40,0);arms.push(a);gem(a,b?0x537b98:iron,0,-10,3,8,14,9);gem(a,b?0x334962:0x573628,0,-19,6,8,8,8);gem(a,b?0x799ac2:0x527189,0,0,0,12,10,12)
+if(b)mesh(a,tip,ice,i*5,10,0,6,28,6).rotation.z=-i*.45
+}
+gem(body,iron,0,53,0,15,16,14);gem(body,0x111f32,0,52,9,12,10,8)
+mesh(body,box,ice,0,54,17,13,3,2)
+for(let i=-2;i<=2;i++)mesh(body,tip,ice,i*6,64,-2,5,22+Math.abs(i)*5,5).rotation.z=-i*.27
+}
+// Articulated slot attachments
+let kit=[]
+if(h){
+ const place=(slot,o)=>{kit.push([slot,o]);return o}
+ place(0,mesh(arms[1],box,snow,10,-14,34,7,8,16)).rotation.x=-.2
+ place(0,mesh(arms[1],pipe,gold,2,-20,26,5,8,5)).rotation.x=1.57
+}
+
+// Rotate the chest around the belt while the feet keep their stance.
+let chest,turn=0,phase=0,gait=0,lastX=u.x,lastY=u.y
+if(h){
+ chest=group(body,0,21,0)
+ for(const part of [...body.children]){
+  if(part===chest||legs.includes(part)||part.position.y<=21)continue
+  chest.add(part);part.position.y-=21
+ }
+}
+let forward=1,lateral=0
+function pose(dt){
+ const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)}
+ const dx=u.x-lastX,dz=(u.y-lastY)/.8,travel=D(dx,dz)
+ if(travel>.001&&travel<30){
+  const blend=gait<.05?1:1-Math.exp(-22*dt)
+  forward+=((dx*Math.sin(turn)+dz*Math.cos(turn))/travel-forward)*blend
+  lateral+=((dx*Math.cos(turn)-dz*Math.sin(turn))/travel-lateral)*blend
+ }
+ lastX=u.x;lastY=u.y
+ const age=u.dead?3-u.dead:0,down=ease((age-.14)/.53)
+  shadow.position.x-=Math.sin(turn)*down*27
+ shadow.position.z-=Math.cos(turn)*down*27
+ shadow.rotation.z=-turn
+ shadow.scale.y+=down*19
+ const rise=ease((u.spawn||0)/.8)
+ const crouch=ease(age/.21)*(1-down)+rise
+ const stride=travel<30&&!u.dead?travel:0
+ phase+=stride*.096
+ gait+=(Math.min(1,stride/Math.max(.001,dt*98))-gait)*(1-Math.exp(-dt*17))
+ const cycle=Math.sin(phase)*gait,walk=cycle*forward,lift=-Math.cos(phase)*gait
+ const breath=Math.sin(time*2.65)
+ const wind=u.wind&&!u.dead?1-u.wind/u.duration:0
+ // Hips lead the axe. Both arrive at contact when wind reaches 1.
+ const load=ease(wind/.56),cut=ease((wind-.56)/.44)
+ const armCut=ease((wind-.67)/.33)
+ const elapsed=.4-(u.swing||0)
+ const recovery=u.swing&&!u.dead?1-ease((elapsed-.065)/.335):0
+ const strike=cut+recovery*(1-load),back=load-cut
+ const follow=Math.sin(Math.PI*clamp(elapsed/.22,0,1))*recovery
+ const armBack=load-armCut,reach=armCut+recovery*(1-load)
+ const bob=2.1*lift*lift-.65*gait
+ const shift=2.2*lift+2*back-2.4*strike
+ const recoil=Math.sin(Math.PI*ease((u.flash||0)/.15))
+ const dip=7*crouch+3*back+3.6*strike+1.5*follow
+ body.position.set(shift,bob-dip+12*down, -10*down)
+ body.rotation.x=-1.57*down+.09*Math.sin(Math.PI*ease((age-.67)/.19))
+ chest.position.set(0,21+.55*breath,7*strike+2*follow-3*back-3*recoil)
+ chest.rotation.set(.11*gait+.28*crouch-.18*back+.26*strike+.09*follow-.23*recoil+.018*breath,
+  -.16*walk+.68*back-.39*strike-.32*follow,.045*walk-.11*back+.13*recoil)
+ legs.forEach((leg,i)=>{
+  let side=i?1:-1
+  leg.position.y=18+Math.max(0,side*lift)*3.3+dip*.82-bob
+  leg.position.x=side*8-shift
+  leg.rotation.x=side*walk*.61-.54*crouch+side*.19*strike-.13*down
+  leg.rotation.z=-side*cycle*lateral*.39+side*(.07+.22*crouch+.16*down)
+ })
+ arms[1].rotation.set(-.22+.37*walk-1.55*armBack-.31*reach+.35*follow-.48*down,
+  -.14*armBack-.12*reach-.16*follow,.12+.57*armBack-.15*reach-.24*follow+.55*down)
+ arms[0].rotation.set(-.28-.45*walk-.68*back+.34*strike-.38*recoil-.44*down,
+  .08,-.15-.36*strike-.64*down)
+}
+return dt=>{
+for(let [j,o] of kit){let item=s.eq[j];o.visible=!!item
+ if(item&&o.userData.q!==item.q){
+ let tint=[0x939da4,0x438776,0x4d8bc2,0x9866b3,0x709b56,0xe5a44c][item.q]
+ if(!mat.has(tint))mat.set(tint,new T.MeshStandardMaterial({color:tint,flatShading:true,metalness:.31,roughness:.48}))
+ o.material=mat.get(tint);o.userData.q=item.q}}
+let fall=u.dead?clamp(((u.delay||3)-u.dead)*1.55,0,1):0
+if(h)fall=u.dead?clamp((1.55-u.dead)/.52,0,1):0
+root.visible=shadow.visible=fall<1;if(!root.visible)return
+let scale=(b?1.48:u.leader?1.42:1)*(1-fall**4)*(1-(u.spawn||0)*.6)
+root.scale.setScalar(scale);shadow.scale.set(24*scale,19*scale,1)
+let target=h?mobs.find(m=>!m.dead&&D(m.x-u.x,m.y-u.y)<75):hero
+let theta=u.pack&&u.walk?u.heading:target&&D(target.x-u.x,target.y-u.y)<90?Math.atan2(target.x-u.x,(target.y-u.y)/.8):u.heading||0
+if(!u.dead)turn+=Math.atan2(Math.sin(theta-turn),Math.cos(theta-turn))*Math.min(1,dt*15)
+let prep=u.wind?1-u.wind/u.duration:0,slash=(u.swing||0)/.4,step=!h&&u.walk&&!fall?u.pack?Math.sin(u.stride||0)*u.gait:Math.sin(phase+=dt*15):0
+// Reach contact at the damage tick, then settle back into guard.
+const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)}
+const cut=smooth((prep-.65)/.35)
+prep=smooth(prep/.65)-cut
+slash=(cut+(slash?1-smooth((1-slash-.09)/.91):0))*(1-fall)
+const flinch=Math.sin(Math.PI*smooth((u.flash||0)/.15))*(u.heavyHit?1.5:1)
+let push=slash*13-prep*7-flinch*(b?3:6)
+root.position.set(u.x,3,u.y/.8);shadow.position.set(u.x,3.3,u.y/.8);root.rotation.y=turn
+if(h){
+ if(u.spawn>.74)gait=0
+ pose(dt)
+ // Project the cutting edge using the orthographic camera's 3:4 tilt.
+ const trail=u.trail??=[]
+ while(trail.length&&time-trail[0].t>.09)trail.shift()
+ if(u.dead||u.spawn)trail.length=0
+ else if((u.wind&&u.wind/u.duration<.45)||u.swing>.32){
+  const p=blade.getWorldPosition(new T.Vector3())
+  trail.push({x:p.x,y:.8*p.z-.6*p.y,t:time})
+ }
+ return
+}
+body.position.set(0,12*fall+Math.abs(step)*3+Math.sin(time*3)*(u.kind==="spirit"?5:.85),push)
+body.rotation.set(fall*1.58-.16*flinch+slash*.3-prep*.23,(u.pack?.14:1)*(prep*.86-slash*.83),.14*flinch)
+legs.forEach((l,i)=>l.rotation.x=(legs.length===4?(i===0||i===3?1:-1):i%2?1:-1)*step*.62)
+arms.forEach((a,i)=>{a.rotation.x=(i?1:-1)*step*.46-(i||b?prep*2+slash*1.22:.3);a.rotation.z=i?prep*.81:-.2})
+}}
+let actors=[hero,...mobs].map(model),oldW,oldH
+return dt=>{
+if(oldW!==W||oldH!==H){oldW=W;oldH=H;renderer.setSize(W,H,false)
+Object.assign(camera,{left:-W/2/Z,right:W/2/Z,top:H*.53/Z,bottom:-H*.47/Z});camera.updateProjectionMatrix()}
+camera.position.set(cx,800,cam/.8+600);camera.lookAt(cx,0,cam/.8)
+fire.intensity=10800+1300*Math.sin(time*9)+600*Math.sin(time*22);actors.forEach(f=>f(dt));flames.forEach((o,i)=>o.scale.y=27+Math.sin(time*11+i)*11)
+renderer.render(scene,camera)
+}}
+function software(T){
+let el=$('scene'),g=el.getContext('2d'),map=document.createElement('canvas'),d=1
+map.width=2100;map.height=3600
+function paint(ctx,obj,dx,dy){
+let tris=[],sun=new T.Vector3(-.36,.72,.59),normal=new T.Vector3(),edge=new T.Vector3(),col=new T.Color()
+obj.traverseVisible(o=>{
+if(!o.isMesh||!o.scale.x)return
+let geo=o.geometry,p=geo.attributes.position,k=geo.attributes.color,idx=geo.index
+let a=new T.Vector3(),b=new T.Vector3(),f=new T.Vector3()
+function vertex(v,i){return v.fromBufferAttribute(p,idx?idx.getX(i):i).applyMatrix4(o.matrixWorld)}
+for(let i=0;i<(idx?.count||p.count);i+=3){
+vertex(a,i);vertex(b,i+1);vertex(f,i+2)
+normal.subVectors(b,a).cross(edge.subVectors(f,a)).normalize()
+if(normal.y*.8+normal.z*.6<=0)continue
+if(k)col.fromBufferAttribute(k,i);else col.copy(o.material.color)
+let light=.43+.72*Math.max(0,normal.dot(sun))
+let warmth=Math.max(0,1-Math.hypot(a.x,a.y-22,a.z-198)/118)
+col.multiplyScalar(light);col.r+=warmth*.54;col.g+=warmth*.15;col.b*=1-.46*warmth
+let color=col.getStyle()
+tris.push([Math.max(Math.abs(a.x),Math.abs(b.x),Math.abs(f.x))>1000?-9000:Math.max(a.x,b.x,f.x)-Math.min(a.x,b.x,f.x)>400?-8000:.8*(a.y+b.y+f.y)+.6*(a.z+b.z+f.z),color,a.x,a.z*.8-a.y*.6,b.x,b.z*.8-b.y*.6,f.x,f.z*.8-f.y*.6])
+}})
+ctx.save();ctx.translate(dx,dy);ctx.lineWidth=.55
+for(let [,color,...pts] of tris.sort((a,b)=>a[0]-b[0])){ctx.fillStyle=ctx.strokeStyle=color;ctx.beginPath();for(let i=0;i<6;i+=2)ctx.lineTo(pts[i],pts[i+1]);ctx.closePath();ctx.fill();ctx.stroke()}ctx.restore()
+}
+let ready=false
+return {setPixelRatio(v){d=v},setSize(w,h){el.width=w*d;el.height=h*d;g.setTransform(d,0,0,d,0,0)},render(scene){
+scene.updateMatrixWorld(true);let staticMesh=scene.children.find(o=>o.geometry?.attributes.color)
+if(!ready){let m=map.getContext('2d');m.scale(1.5,1.5);paint(m,staticMesh,700,1620)
+for(let [x,y,r] of [...solids,...people.map(p=>[p.x,p.y,13])]){
+ m.fillStyle='#2437552e';m.beginPath();m.ellipse(700+x+r*.61,1620+y-r*.24,r*1.18,r*.55,-.35,0,7);m.fill()
+}
+ready=true}
+g.fillStyle='#739bb0';g.fillRect(0,0,W,H);g.save();g.translate(W/2,H*.53);g.scale(Z,Z);g.translate(-cx,-cam);g.drawImage(map,-700,-1620,1400,2400)
+staticMesh.visible=false
+for(let o of scene.children)if(o.isMesh&&o.material.transparent){o.visible=false;g.fillStyle='#26384c48';g.beginPath();g.ellipse(o.position.x,o.position.z*.8,o.scale.x,o.scale.y*.8,0,0,7);g.fill()}
+paint(g,scene,0,0);staticMesh.visible=true;g.restore()
+}}
+}

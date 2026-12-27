@@ -1,0 +1,59 @@
+const places=[['Табір Вільних',0,158],['Стежка',-57,-82],['Хата',-257,-320],['Улоговина',-105,-550],['Озеро Тиша',223,-500],['Міст',0,-755],['Руїни',-215,-945],['Брама',55,-1050]]
+let terrainCache
+function atlas(canvas,full=false,bake=false){
+ const g=canvas.getContext('2d'),w=canvas.width,h=canvas.height,z=full?.59:.4
+ const X=x=>w/2+(x-(full||bake?0:hero.x))*z,Y=y=>h/2+(y-(full||bake?-408:hero.y))*z
+ function oval(x,y,a,b,color){g.beginPath();g.ellipse(X(x),Y(y),a,b,0,0,7);g.fillStyle=color;g.fill()}
+ function dot(x,y,r,col){oval(x,y,r+2,r+2,'#102933');oval(x,y,r,r,col)}
+ function path(points,col,t){g.strokeStyle=col;g.lineWidth=t;g.beginPath();for(let [x,y] of points)g.lineTo(X(x),Y(y));g.stroke()}
+ if(!full&&!bake){
+  if(!terrainCache){
+   terrainCache=document.createElement('canvas')
+   terrainCache.width=544;terrainCache.height=880
+   atlas(terrainCache,false,true)
+  }
+  g.drawImage(terrainCache,X(0)-272,Y(-408)-440)
+ }else{
+ g.fillStyle='#163342';g.fillRect(0,0,w,h)
+ g.fillStyle='#547576';g.fillRect(X(-354),Y(-1180),708*z,1545*z)
+ for(let i=0;i<370;i++){let x=330*Math.sin(i*13.12),y=-1150+(i*157)%1490;oval(x,y,z*18,z*11,i%2?'#57797b':'#507073')}
+ for(let i=0;i<140;i++){
+ let x=(i%2?1:-1)*(295+44*Math.sin(i*47)),y=-1150+i*10.7
+ g.fillStyle=i%3?'#284c50':'#3b6161';g.beginPath();g.moveTo(X(x),Y(y)-9);g.lineTo(X(x)-6,Y(y)+5);g.lineTo(X(x)+6,Y(y)+5);g.fill()
+ }
+ path([[-354,-755],[354,-755]],'#204c65',70*z)
+ oval(226,-500,143*z,145*z,'#30819b');oval(226,-500,119*z,122*z,'#63a5b3')
+ path([[0,250],[0,0],[-57,-82],[23,-247],[-43,-480],[29,-650],[0,-750],[0,-865],[55,-1050]],'#ddc396',5)
+ path([[-257,-320],[23,-247]],'#bea985',3);path([[-215,-945],[0,-865]],'#bea985',3)
+ path([[0,-796],[0,-714]],'#ac7451',46*z)
+ for(let [x,y] of tents){g.fillStyle='#deb785';g.fillRect(X(x)-5,Y(y)-4,10,8)}
+ for(let [name,x,y] of places){
+ dot(x,y,full?8:5,'#ffcc76')
+ if(full){g.font='bold 24px system-ui';g.textAlign=x>180?'right':x< -180?'left':'center';g.strokeStyle='#163342';g.lineWidth=6;g.strokeText(name,X(x),Y(y)-17);g.fillStyle='#fff8de';g.fillText(name,X(x),Y(y)-17)}
+ }
+ for(let p of people)dot(p.x,p.y,4,'#8df2b5')
+ if(bake)return
+ }
+ for(let u of mobs)if(!u.dead)dot(u.x,u.y,u.leader||u.i?8:5,'#ff775f')
+ for(let b of boxes)if(!b.id||s.found.includes(b.id))dot(b.x,b.y,4,'#e3c297')
+ let p=goal;while(p?.next)p=p.next
+ if(p)dot(p.x,p.y,9,'#fff')
+ dot(hero.x,hero.y,10,'#40e8ff');oval(hero.x,hero.y,4,4,'white')
+ if(!full){g.fillStyle='#fff';g.textAlign='center';g.font='bold 21px system-ui';g.fillText('Пн',w/2,27)}
+}
+function showMap(){
+ if(modal||hero.dead)return
+ openPanel('Крижаний перевал','<canvas id="atlas" width="490" height="980" style="margin:auto;width:min(100%,31dvh);height:auto;cursor:crosshair"></canvas><p style="text-align:center"><span style="color:#40e8ff">● Герой</span>　<span style="color:#ff775f">● Ворог</span>　<span style="color:#8df2b5">● Мешканець</span></p><small>Торкнись карти, щоб вирушити туди. Схованки '+s.found.length+'/3</small>')
+ let el=$('atlas');atlas(el,true)
+ el.onclick=e=>{let b=el.getBoundingClientRect(),x=clamp(((e.clientX-b.left)/b.width-.5)*490/.59,-354,354),y=clamp(((e.clientY-b.top)/b.height-.5)*980/.59-408,-1180,365);hide();walkTo({x,y})}
+}
+let prints=[],lastPrint=null,foot=1
+function tracks(){
+ if(hero.walk&&!hero.dead&&(!lastPrint||D(hero.x-lastPrint.x,hero.y-lastPrint.y)>14)){
+  foot*=-1;lastPrint={x:hero.x,y:hero.y,t:time,dir:hero.heading||0,foot};prints.push(lastPrint)
+ }
+ prints=prints.filter(p=>p.t>time-6)
+ for(let p of prints){
+  c.save();c.translate(p.x,p.y);c.rotate(-p.dir);c.globalAlpha=.35*(1-(time-p.t)/6);oval(6*p.foot,0,3,5,'#466780');c.restore()
+ }
+}
