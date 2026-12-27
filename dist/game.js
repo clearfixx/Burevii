@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id),cv=$('world'),c=cv.getContext('2d'),D=Math.hypot,rand=Math.random,clamp=(n,a,b)=>Math.max(a,Math.min(n,b))
 let W,H,Z,cam=80,cx=0,time=0,last=0,modal=false,goal=null,joy=null,keys={},fx=[],msg='',until=0
-function resize(){W=innerWidth;H=innerHeight;Z=Math.min(W/414,H/735,1.65);let d=Math.min(devicePixelRatio,2);cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0)}
+function resize(){W=innerWidth;H=innerHeight;Z=Math.min(W/414,H/735,1.65)*(crossing?.zoom||1);let d=Math.min(devicePixelRatio,2);cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0)}
 onresize=resize;resize()
 const slots=['Зброя','Броня','Щит','Взуття','Аксесуар','Шолом'],attr=['Міць','Статура','Вправність','Пильність','Стійкість','Воля'],desc=['+3 шкоди, +1 пробиття','+14 здоров’я, +0,3 відновлення/с','+5% темпу атак, +2 швидкості','+3% шансу криту, +4% сили криту','+2 броні, +1% блоку','+1% викрадення життя, +0,8 відновлення/с']
 let s={a:[0,0,0,0,0,0],eq:Array(6).fill(null),bag:[],lv:1,xp:0,points:0,gold:0,k:0,deaths:0,boss:0}

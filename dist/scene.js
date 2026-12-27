@@ -249,7 +249,8 @@ if(crossing){
  }
 }
 function model(u){
-let blade
+let blade,rig
+const kit=[]
 let h=u===hero,b=u.i,w=!h&&!b,root=group(scene),body=group(root),legs=[],arms=[]
 let shadow=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x143355,transparent:true,opacity:.29,depthWrite:false}));scene.add(shadow);shadow.rotation.x=-Math.PI/2
 let coat=h?0x1a5667:b?0x40567c:0x70413b
@@ -274,6 +275,9 @@ gem(body,0x59323a,0,26,25,10,9,11);gem(body,iron,0,29,34,6,5,5)
 for(let i of [-1,1]){mesh(body,tip,iron,i*10,42,16,6,17,6);gem(body,gold,i*8,32,25,3,2,2);mesh(body,tip,snow,i*6,20,31,2,10,2).rotation.x=3.14
 for(let z of [-12,12]){let l=group(body,i*8,15,z);legs.push(l);mesh(l,box,iron,0,-6,0,7,15,8)}}
 mesh(body,tip,coat,0,24,-24,6,27,6).rotation.x=-1.2
+}else if(h&&crossing?.articulated){
+ rig=makeBarbarian(T,body,group,mesh,box,pipe,kit)
+ blade=rig.blade
 }else if(h){
  const skin=0xd68b60,hair=0x582e25,hide=0x643825
  gem(body,skin,0,33,0,17,17,12)
@@ -318,8 +322,7 @@ mesh(body,box,ice,0,54,17,13,3,2)
 for(let i=-2;i<=2;i++)mesh(body,tip,ice,i*6,64,-2,5,22+Math.abs(i)*5,5).rotation.z=-i*.27
 }
 // Articulated slot attachments
-let kit=[]
-if(h){
+if(h&&!rig){
  const place=(slot,o)=>{kit.push([slot,o]);return o}
  place(0,mesh(arms[1],box,snow,10,-14,34,7,8,16)).rotation.x=-.2
  place(0,mesh(arms[1],pipe,gold,2,-20,26,5,8,5)).rotation.x=1.57
@@ -327,7 +330,8 @@ if(h){
 
 // Rotate the chest around the belt while the feet keep their stance.
 let chest,turn=0,phase=0,gait=0,lastX=u.x,lastY=u.y
-if(h){
+if(rig)chest=rig.chest
+else if(h){
  chest=group(body,0,21,0)
  for(const part of [...body.children]){
   if(part===chest||legs.includes(part)||part.position.y<=21)continue
@@ -352,7 +356,7 @@ function pose(dt){
  const rise=ease((u.spawn||0)/.8)
  const crouch=ease(age/.21)*(1-down)+rise
  const stride=travel<30&&!u.dead?travel:0
- phase+=stride*.096
+ phase=(phase+stride*(rig?Math.PI/22:.096))%(2*Math.PI)
  gait+=(Math.min(1,stride/Math.max(.001,dt*98))-gait)*(1-Math.exp(-dt*17))
  const cycle=Math.sin(phase)*gait,walk=cycle*forward,lift=-Math.cos(phase)*gait
  const breath=Math.sin(time*2.65)
@@ -374,6 +378,11 @@ function pose(dt){
  chest.position.set(0,21+.55*breath,7*strike+2*follow-3*back-3*recoil)
  chest.rotation.set(.11*gait+.28*crouch-.18*back+.26*strike+.09*follow-.23*recoil+.018*breath,
   -.16*walk+.68*back-.39*strike-.32*follow,.045*walk-.11*back+.13*recoil)
+ if(rig){
+  rig.pose({phase,gait,forward,lateral,walk,shift,dip,down,breath,back,strike,follow,
+   armBack,reach,crouch,recoil})
+  return
+ }
  legs.forEach((leg,i)=>{
   let side=i?1:-1
   leg.position.y=18+Math.max(0,side*lift)*3.3+dip*.82-bob
@@ -410,6 +419,12 @@ const flinch=Math.sin(Math.PI*smooth((u.flash||0)/.15))*(u.heavyHit?1.5:1)
 let push=slash*13-prep*7-flinch*(b?3:6)
 root.position.set(u.x,3,u.y/.8);shadow.position.set(u.x,3.3,u.y/.8);root.rotation.y=turn
 if(h){
+ if(rig){
+  const deck=smooth((61-Math.abs(u.y+755))/14)*smooth((59-Math.abs(u.x))/14)
+  root.position.y=.55+9*deck
+  shadow.position.y=root.position.y+.12
+  shadow.scale.set(19*scale,14*scale,1)
+ }
  if(u.spawn>.74)gait=0
  pose(dt)
  // Project the cutting edge using the orthographic camera's 3:4 tilt.
@@ -422,14 +437,29 @@ if(h){
  }
  return
 }
+if(crossing?.articulated&&legs.length===4){
+ // Diagonal pairs share a stance. Boars lower the snout before impact.
+ const boar=u.kind==='boar'
+ const stride=u.stride||0, weight=u.walk&&!fall?u.gait||0:0
+ const spring=Math.cos(stride)**2*weight
+ body.position.set(0,12*fall+1.4*spring,boar?push*.66:push)
+ body.rotation.set(fall*1.58-.12*flinch+(boar?.22*prep:.22*slash-.18*prep),
+  .11*(prep-slash)+.035*step,.1*flinch+.035*step)
+ legs.forEach((leg,i)=>{
+  const sign=i===0||i===3?1:-1
+  leg.rotation.x=sign*step*.56
+  leg.position.y=15-1.4*spring+Math.max(0,-sign*Math.cos(stride))*weight*4-13*(1-Math.cos(leg.rotation.x))
+ })
+ return
+}
 body.position.set(0,12*fall+Math.abs(step)*3+Math.sin(time*3)*(u.kind==="spirit"?5:.85),push)
 body.rotation.set(fall*1.58-.16*flinch+slash*.3-prep*.23,(u.pack?.14:1)*(prep*.86-slash*.83),.14*flinch)
 legs.forEach((l,i)=>l.rotation.x=(legs.length===4?(i===0||i===3?1:-1):i%2?1:-1)*step*.62)
 arms.forEach((a,i)=>{a.rotation.x=(i?1:-1)*step*.46-(i||b?prep*2+slash*1.22:.3);a.rotation.z=i?prep*.81:-.2})
 }}
-let actors=[hero,...mobs].map(model),oldW,oldH
+let actors=[hero,...mobs].map(model),oldW,oldH,oldZ
 return dt=>{
-if(oldW!==W||oldH!==H){oldW=W;oldH=H;renderer.setSize(W,H,false)
+if(oldW!==W||oldH!==H||oldZ!==Z){oldW=W;oldH=H;oldZ=Z;renderer.setSize(W,H,false)
 Object.assign(camera,{left:-W/2/Z,right:W/2/Z,top:H*.53/Z,bottom:-H*.47/Z});camera.updateProjectionMatrix()}
 camera.position.set(cx,800,cam/.8+600);camera.lookAt(cx,0,cam/.8)
 fire.intensity=10800+1300*Math.sin(time*9)+600*Math.sin(time*22);actors.forEach(f=>f(dt));flames.forEach((o,i)=>o.scale.y=27+Math.sin(time*11+i)*11)
@@ -449,7 +479,7 @@ for(let i=0;i<(idx?.count||p.count);i+=3){
 vertex(a,i);vertex(b,i+1);vertex(f,i+2)
 normal.subVectors(b,a).cross(edge.subVectors(f,a)).normalize()
 if(normal.y*.8+normal.z*.6<=0)continue
-if(k)col.fromBufferAttribute(k,i);else col.copy(o.material.color)
+if(k)col.fromBufferAttribute(k,idx?idx.getX(i):i);else col.copy(o.material.color)
 let light=.43+.72*Math.max(0,normal.dot(sun))
 let warmth=Math.max(0,1-Math.hypot(a.x,a.y-22,a.z-198)/118)
 if(crossing){
@@ -463,7 +493,7 @@ col.multiplyScalar(light);col.r+=warmth*.54;col.g+=warmth*.15;col.b*=1-.46*warmt
 let color=col.getStyle()
 tris.push([obj.userData.waterFaces?.has(i)?-7000:Math.max(Math.abs(a.x),Math.abs(b.x),Math.abs(f.x))>1000?-9000:Math.max(a.x,b.x,f.x)-Math.min(a.x,b.x,f.x)>400?-8000:.8*(a.y+b.y+f.y)+.6*(a.z+b.z+f.z),color,a.x,a.z*.8-a.y*.6,b.x,b.z*.8-b.y*.6,f.x,f.z*.8-f.y*.6])
 }})
-ctx.save();ctx.translate(dx,dy);ctx.lineWidth=.55
+ctx.save();ctx.translate(dx,dy);ctx.lineWidth=.55;if(crossing?.articulated)ctx.lineJoin="round"
 // The software renderer bakes the painted plane between the foundation and props.
 let ground=obj.userData.ground
 for(let [depth,color,...pts] of tris.sort((a,b)=>a[0]-b[0])){

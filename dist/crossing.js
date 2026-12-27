@@ -2,10 +2,10 @@
 const crossing = (() => {
   const query = new URLSearchParams(globalThis.location?.search || '')
   const mode = query.get('art')
-  if (!['day', 'base'].includes(mode)) return null
+  if (!['day', 'base', 'hero'].includes(mode)) return null
   const views = {bank:[0,-610], bridge:[0,-755], ruins:[-131,-855]}
   const view = Object.hasOwn(views,query.get('view')) ? query.get('view') : 'bank'
-  return {day:mode==='day', mode, view, start:views[view], fire:[-65,-590],
+  return {zoom:query.get('zoom')==='2'?2:1,day:mode!=='base', articulated:mode==='hero', mode, view, start:views[view], fire:[-65,-590],
     hut:[-139,-650], paused:true, backend:'2D'}
 })()
 
@@ -30,17 +30,35 @@ function crossingMenu() {
   const bar=document.createElement('nav')
   bar.setAttribute('aria-label','Переправа · тест без збереження')
   bar.style.cssText='position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(97%,440px);text-align:center;background:#12222bf5;padding:7px 3px;border-radius:10px;font:12px system-ui'
-  bar.innerHTML='<div>Переправа · '+(day?'День':'База')+' · '+backend+' · без збереження</div>'
+  bar.innerHTML='<div>Переправа · '+(mode==='hero'?'Варвар':day?'День':'База')+' · '+backend+' · без збереження</div>'
   function link(name,url,current=false){
     const a=document.createElement('a')
-    a.href=url;a.textContent=name
-    a.style.cssText='display:inline-block;padding:10px 6px 6px;color:'+(current?'#ffca77':'#edf4fa')
+    a.href=url+(url.startsWith("?")&&crossing.zoom===2?"&zoom=2":"");a.textContent=name
+    a.style.cssText='display:inline-block;padding:10px 4px 6px;color:'+(current?'#ffca77':'#edf4fa')
     if(current)a.setAttribute('aria-current','page')
     bar.append(a)
   }
   for(const [id,name] of [['bank','Берег'],['bridge','Міст'],['ruins','Руїни']])
     link(name,'?art='+mode+'&view='+id,view===id)
-  link(day?'До':'Після','?art='+(day?'base':'day')+'&view='+view)
+  if(mode!=='hero')link(day?'Сніг до':'Сніг після','?art='+(day?'base':'day')+'&view='+view)
+  if(day)link(mode==='hero'?'Старий герой':'Варвар','?art='+(mode==='hero'?'day':'hero')+'&view='+view)
+  const zoom=document.createElement('button')
+  zoom.style.cssText='padding:5px 6px;font-size:12px'
+  zoom.setAttribute('aria-label','Змінити масштаб')
+  zoom.textContent=crossing.zoom+'×'
+  zoom.onclick=()=>{
+    crossing.zoom=3-crossing.zoom
+    zoom.textContent=crossing.zoom+'×'
+    for(const link of bar.querySelectorAll('a')){
+      const url=new URL(link.href)
+      if(!url.searchParams.has('art'))continue
+      url.searchParams.set('zoom',crossing.zoom)
+      link.href=url.href
+    }
+    resize()
+    zoom.blur()
+  }
+  bar.append(zoom)
   link('Вийти',location.pathname)
   document.querySelector('footer').style.display='none'
   document.body.append(bar)
