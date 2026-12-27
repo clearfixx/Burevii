@@ -4,12 +4,13 @@ function resize(){W=innerWidth;H=innerHeight;Z=Math.min(W/414,H/735,1.65);let d=
 onresize=resize;resize()
 const slots=['Зброя','Броня','Щит','Взуття','Аксесуар','Шолом'],attr=['Міць','Статура','Вправність','Пильність','Стійкість','Воля'],desc=['+3 шкоди, +1 пробиття','+14 здоров’я, +0,3 відновлення/с','+5% темпу атак, +2 швидкості','+3% шансу криту, +4% сили криту','+2 броні, +1% блоку','+1% викрадення життя, +0,8 відновлення/с']
 let s={a:[0,0,0,0,0,0],eq:Array(6).fill(null),bag:[],lv:1,xp:0,points:0,gold:0,k:0,deaths:0,boss:0}
-try{s=JSON.parse(localStorage.bur1)||s}catch{}
-function save(){try{localStorage.bur1=JSON.stringify(s)}catch{}}
+if(!crossing)try{s=JSON.parse(localStorage.bur1)||s}catch{}
+function save(){if(crossing)return;try{localStorage.bur1=JSON.stringify(s)}catch{}}
 function calc(eq=s.eq,a=s.a){let [m,v,d,p,r,w]=a;let n=eq.map(o=>o?.n||0);return boost({hp:110+14*v+n[1]*4,atk:17+m*3+n[0],pierce:m,armor:r*2+n[5],rate:1.15+d*.05,speed:140+d*2+n[3]*3,crit:Math.min(80,6+p*3+n[4]),power:155+p*4,block:Math.min(60,r+n[2]),regen:3+.3*v+.8*w,leech:Math.min(40,w)},eq)}
 let hero={x:0,y:80,hp:calc().hp,cd:0,spawn:1,dir:1},mobs=[['Іклан',-57,-82,61,9,2,7],['Вартовий криги',55,-1050,950,68,19,15]].map(([name,x,y,max,atk,armor,delay],i)=>({name,x,y,max,hp:max,atk,armor,delay,i,cd:0,dir:-1}))
 for(let i=0;i<3;i++){let max=i?44:145;mobs.push({name:i?'Вовк':'Сивогрив',x:-90+[0,-52,52][i],y:-565,max,hp:max,atk:i?7:15,armor:i?1:5,delay:i?24:36,i:0,leader:!i,pack:true,cd:0,dir:1})}
 expand()
+if(crossing)prepareCrossing()
 function say(t){msg=t;until=time+3}
 function stop(){goal=joy=null;keys={};vx=vy=0}
 function go(i){if(hero.dead||modal)return;goal=mobs[i];joy=null}
@@ -36,7 +37,7 @@ if(!b.hp){b.wind=0;b.dead=b===hero?3:b.delay;stop();if(b===hero){s.deaths++;a.hp
 function tick(dt){time+=dt;let a=calc();fx=fx.filter(f=>(f.t-=dt)>0)
 for(let u of [hero,...mobs]){for(let k of ['cd','flash','swing','spawn'])u[k]=Math.max(0,(u[k]||0)-dt)
 if(u.reward>0&&(u.reward-=dt)<=0){drop(u.leader?1:u.i);return}
-if(u.dead&&(u.dead-=dt)<=0){u.dead=0;u.spawn=.8;u.hp=u.max||a.hp;if(u.pack){let i=mobs.filter(m=>m.pack).indexOf(u);u.x=-95+[0,-52,52][i];u.y=-565+(i?47:0);u.walk=false;u.wind=u.swing=0}if(u===hero){cam=80;cx=0;vx=vy=0;hero.x=0;hero.y=80;stop();say('Ти повернувся до вогню')}}}
+if(u.dead&&(u.dead-=dt)<=0){u.dead=0;u.spawn=.8;u.hp=u.max||a.hp;if(u.pack){let i=mobs.filter(m=>m.pack).indexOf(u);u.x=-95+[0,-52,52][i];u.y=-565+(i?47:0);u.walk=false;u.wind=u.swing=0}if(u===hero){vx=vy=0;cx=hero.x=0;cam=hero.y=crossing?-610:80;stop();say('Ти повернувся до вогню')}}}
 if(hero.dead || mobs.some(o=>o.reward>0))return
 patrol(dt)
 if(goal?.line&&D(goal.x-hero.x,goal.y-hero.y)<57){interact(goal);return}
@@ -67,10 +68,10 @@ if(!m.dead)for(let foe of nearby)if(strike(foe,foe.i?.65:.34,foe.i?1.25:1.05)){h
 else for(let o of mobs)if(!o.dead)o.hp=Math.min(o.max,o.hp+dt*o.max*.08)
 cam+=(hero.y-cam)*Math.min(1,dt*6);cx+=(hero.x*.94-cx)*Math.min(1,dt*6)}
 function pos(e){return [(e.clientX-W/2)/Z+cx,(e.clientY-H*.53)/Z+cam]}
-cv.onpointerdown=e=>{if(modal||hero.dead)return;cv.setPointerCapture(e.pointerId);let [x,y]=pos(e);joy={x:e.clientX,y:e.clientY,dx:0,dy:0,target:findTarget(x,y)};goal=null}
+cv.onpointerdown=e=>{if(modal||hero.dead)return;if(crossing)crossing.paused=false;cv.setPointerCapture(e.pointerId);let [x,y]=pos(e);joy={x:e.clientX,y:e.clientY,dx:0,dy:0,target:findTarget(x,y)};goal=null}
 cv.onpointermove=e=>{if(joy){let x=e.clientX-joy.x,y=e.clientY-joy.y;if(D(x,y)>6||joy.drag)Object.assign(joy,{dx:x,dy:y,drag:true})}}
 cv.onpointerup=()=>{if(joy&&!joy.drag)walkTo(joy.target);joy=null};cv.onpointercancel=stop;onblur=stop
-onkeydown=e=>{if(modal){if(e.code==='Escape'&&!loot)hide();return}if(e.code==='KeyM')showMap();else if(e.code==='KeyI')bag();else if(e.code==='KeyC')stats();else{keys[e.code]=1;goal=null}}
+onkeydown=e=>{if(modal){if(e.code==='Escape'&&!loot)hide();return}if(e.code==='KeyM')showMap();else if(e.code==='KeyI')bag();else if(e.code==='KeyC')stats();else{if(crossing)crossing.paused=false;keys[e.code]=1;goal=null}}
 onkeyup=e=>delete keys[e.code]
 function poly(col,...p){c.fillStyle=col;c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fill()}
 function oval(x,y,w,h,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fill()}
@@ -147,16 +148,17 @@ tracks();if(goal){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.ellipse(goa
 for(let u of [...mobs,hero].sort((a,b)=>a.y-b.y))actor(u)
 }landmarks();drawCamp();for(let f of fx)label(f.txt,f.x,f.y-64*(.8-f.t),17,f.col)
 c.restore()
-for(let i=0;i<90;i++)oval((i*137+time*14)%W,(i*79+time*(18+i%16))%H,1+i%2,.95,'#ffffffaa')
+if(!crossing)for(let i=0;i<90;i++)oval((i*137+time*14)%W,(i*79+time*(18+i%16))%H,1+i%2,.95,'#ffffffaa')
 if(joy?.drag){let l=D(joy.dx,joy.dy),r=Math.min(42/l,1);oval(joy.x,joy.y,49,49,'#10233355');oval(joy.x+joy.dx*r,joy.y+joy.dy*r,22,22,'#fff9')}
 let a=calc(),h=$('hud'),v=`<div class="row"><b>Буревій · ${s.lv}</b><small>КРИЖАНИЙ ПЕРЕВАЛ · ${render3d?"3D":"2D"}</small></div><i><em style="width:${hero.hp/a.hp}%"></em></i><div class="row"><small>♥ ${Math.ceil(hero.hp)} / ${a.hp}</small><small>${s.xp} / ${need()} XP</small><small>◈ ${s.gold}</small></div>`
 if(h.lastHUD!==v){h.innerHTML=v;h.lastHUD=v}
-let hint=hero.dead?'Ви загинули · повернення за '+Math.ceil(hero.dead)+' с':until>time?msg:mobs.some(m=>!m.dead&&D(hero.x-m.x,hero.y-m.y)<70)?'Автобій · відійди, щоб відступити':locationHint()?locationHint():hero.y>0?'Табір Вільних · торкнись мешканця чи скрині':hero.y< -875?'Крижана брама · небезпека':alertPack?'Зграя переслідує тебе':hero.y< -280?'Вовча улоговина':'Північна стежка · Іклан'
+let hint=crossing?.paused?'Торкнись землі або рушай клавішами':hero.dead?'Ви загинули · повернення за '+Math.ceil(hero.dead)+' с':until>time?msg:mobs.some(m=>!m.dead&&D(hero.x-m.x,hero.y-m.y)<70)?'Автобій · відійди, щоб відступити':locationHint()?locationHint():hero.y>0?'Табір Вільних · торкнись мешканця чи скрині':hero.y< -875?'Крижана брама · небезпека':alertPack?'Зграя переслідує тебе':hero.y< -280?'Вовча улоговина':'Північна стежка · Іклан'
 if($('hint').textContent!==hint)$('hint').innerHTML='<span>'+hint+'</span>'
 if(hero.dead&&hero.dead<2.5){c.save();c.globalAlpha*=clamp((2.5-hero.dead)/.38,0,1);c.fillStyle='#30172775';c.fillRect(0,0,W,H);label('ВИ ЗАГИНУЛИ',W/2,H*.4,26,'#ffac94');c.restore()}
 function caption(id,str){let el=$(id);if(el.textContent!==str)el.textContent=str}
 caption('statBtn','Герой'+(s.points?' +'+s.points:''))
 caption('bagBtn','Рюкзак '+s.bag.length+'/12')
 caption('hunt','◇ Маршрут')}
-function loop(t){let dt=Math.min(.05,(t-last)/1000);last=t;if(!modal){if(impact>0){impact-=dt;dt*=.31}tick(dt);draw(dt)}requestAnimationFrame(loop)}
+if(crossing&&document.querySelector)crossingMenu()
+function loop(t){let dt=Math.min(.05,(t-last)/1000);last=t;if(!modal){if(impact>0){impact-=dt;dt*=.31}if(!crossing?.paused)tick(dt);draw(dt)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop)

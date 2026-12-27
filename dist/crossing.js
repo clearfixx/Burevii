@@ -1,0 +1,101 @@
+// ART-01. Only explicit comparison URLs enter the disposable test world.
+const crossing = (() => {
+  const query = new URLSearchParams(globalThis.location?.search || '')
+  const mode = query.get('art')
+  if (!['day', 'base'].includes(mode)) return null
+  const views = {bank:[0,-610], bridge:[0,-755], ruins:[-131,-855]}
+  const view = Object.hasOwn(views,query.get('view')) ? query.get('view') : 'bank'
+  return {day:mode==='day', mode, view, start:views[view], fire:[-65,-590],
+    hut:[-139,-650], paused:true, backend:'2D'}
+})()
+
+const winter = Object.freeze({
+  snow:'#e4e9e5', mid:'#b9cdd9', shade:'#7985a2', pine:0x24454a,
+  rock:0x596577, wood:0x76503f, ember:0xeba35d,
+  sky:0xe2eaff, bounce:0x897fa5, sun:0xffdfae
+})
+
+function prepareCrossing() {
+  const {start, hut, fire} = crossing
+  cx=hero.x=start[0]; cam=hero.y=start[1]
+  hero.spawn=0
+  solids.push([...hut,62],[...fire,24])
+  mobs.filter(m=>m.pack).forEach((m,i)=>{
+    m.x=[94,162,-62][i]; m.y=[-656,-602,-509][i]
+  })
+}
+
+function crossingMenu() {
+  const {mode,day,view,backend}=crossing
+  const bar=document.createElement('nav')
+  bar.setAttribute('aria-label','Переправа · тест без збереження')
+  bar.style.cssText='position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(97%,440px);text-align:center;background:#12222bf5;padding:7px 3px;border-radius:10px;font:12px system-ui'
+  bar.innerHTML='<div>Переправа · '+(day?'День':'База')+' · '+backend+' · без збереження</div>'
+  function link(name,url,current=false){
+    const a=document.createElement('a')
+    a.href=url;a.textContent=name
+    a.style.cssText='display:inline-block;padding:10px 6px 6px;color:'+(current?'#ffca77':'#edf4fa')
+    if(current)a.setAttribute('aria-current','page')
+    bar.append(a)
+  }
+  for(const [id,name] of [['bank','Берег'],['bridge','Міст'],['ruins','Руїни']])
+    link(name,'?art='+mode+'&view='+id,view===id)
+  link(day?'До':'Після','?art='+(day?'base':'day')+'&view='+view)
+  link('Вийти',location.pathname)
+  document.querySelector('footer').style.display='none'
+  document.body.append(bar)
+}
+
+// World-space brushwork. One bake for both renderers, independent of R().
+function paintCrossing(){
+  const canvas=document.createElement('canvas')
+  canvas.width=1024;canvas.height=1024
+  const ctx=canvas.getContext('2d')
+  const left=-435,top=-1160,width=870,height=800
+  ctx.scale(1024/width,1024/height);ctx.translate(-left,-top)
+  let seed=9137
+  const rand=()=> (seed=seed*16807%2147483647)/2147483647
+  function wash(x,y,rx,ry,ink,alpha,angle=-.24){
+    ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(rx,ry)
+    const g=ctx.createRadialGradient(0,0,0,0,0,1)
+    g.addColorStop(0,ink);g.addColorStop(1,ink+'00')
+    ctx.fillStyle=g;ctx.globalAlpha=alpha;ctx.fillRect(-1,-1,2,2);ctx.restore()
+  }
+  function stroke(x,y,w,h,ink,a){
+    ctx.save();ctx.translate(x,y);ctx.rotate(-.22+rand()*.12)
+    ctx.fillStyle=ink;ctx.globalAlpha=a;ctx.beginPath()
+    ctx.moveTo(-w,0);ctx.lineTo(-w*.23,-h*.7);ctx.lineTo(w,-h*rand())
+    ctx.lineTo(.46*w,.25*h);ctx.lineTo(-.12*w,.43*h);ctx.fill();ctx.restore()
+  }
+  ctx.fillStyle='#ccdeea';ctx.fillRect(left,top,width,height)
+  for(let i=0;i<72;i++)
+    wash(rand()*width+left,top+rand()*height,80+rand()*150,30+rand()*90,
+      [winter.snow,winter.mid,'#fff4de',winter.shade][i%4],i%4===3?.26:.67)
+  for(let i=0;i<180;i++){
+    const x=left+rand()*width,y=top+rand()*height
+    for(let j=0;j<6;j++)stroke(x+rand()*46,y+rand()*26,10+rand()*50,2+rand()*12,
+      i%3?'#fffef0':'#859bb8',.05+rand()*.12)
+  }
+  for(const [x,y,r] of [[-139,-650,85],[60,-550,48],[-215,-940,123],[213,-898,82],[-300,-670,77]]){
+    wash(x+28,y+12,r*1.5,r*.68,winter.shade,.7)
+    for(let i=0;i<26;i++)stroke(x+rand()*r,y+(rand()-.5)*r,r*rand(),10,winter.shade,.12)
+  }
+  // Paths meet the existing bridge at its actual collision corridor.
+  function path(x0,y0,x1,y1,bend,r){
+    const n=Math.ceil(Math.hypot(x1-x0,y1-y0)/3)
+    for(let i=0;i<=n;i++){
+      const t=i/n,x=x0+(x1-x0)*t+bend*Math.sin(t*Math.PI),y=y0+(y1-y0)*t
+      const w=r*(.91+.14*Math.sin(t*11)+rand()*.16)
+      wash(x,y,w,w*.68,'#879aaa',.19)
+      wash(x+5,y,w*.56,w*.51,'#b3aaa1',.16)
+      if(i%4===0)stroke(x+(rand()-.5)*w,y,19+rand()*26,5+rand()*6,winter.snow,.37)
+      for(let j=0;j<3;j++)stroke(x+(rand()-.5)*w*1.6,y,2+rand()*9,1+rand()*4,
+        j?'#e8ede9':'#706865',.12+rand()*.22)
+    }
+  }
+  path(0,-390,0,-709,34,39);path(0,-802,10,-1140,-31,38)
+  path(0,-836,-180,-914,-12,29);path(-125,-608,18,-579,0,27)
+  for(const y of [-709,-801])for(let i=0;i<48;i++)wash(left+i*19,y,43,18,winter.shade,.32)
+  wash(...crossing.fire,58,44,'#ffc883',.82)
+  return {canvas,left,top,width,height}
+}

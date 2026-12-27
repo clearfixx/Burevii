@@ -1,9 +1,13 @@
 function createScene(){
 const T=THREE,renderer=document.createElement('canvas').getContext('webgl2')?new T.WebGLRenderer({canvas:$('scene'),antialias:true}):software(T),scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,3000)
+const day=crossing?.day
+if(crossing)crossing.backend=renderer.info?'WebGL':'Canvas'
+const surface=day?paintCrossing():null
+const inStudy=z=>day&&z*.8> -1140&&z*.8< -380
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))
 scene.background=new T.Color(0x7faabf)
-scene.add(new T.HemisphereLight(0xe1f0ff,0x6785ae,1.49))
-let sun=new T.DirectionalLight(0xffe1b0,2.25)
+scene.add(new T.HemisphereLight(day?winter.sky:0xe1f0ff,day?winter.bounce:0x6785ae,day?1.26:1.49))
+let sun=new T.DirectionalLight(day?winter.sun:0xffe1b0,day?2.06:2.25)
 sun.position.set(-360,620,270);scene.add(sun)
 const stone=new T.DodecahedronGeometry(1),box=new T.BoxGeometry(1,1,1),tip=new T.ConeGeometry(1,1,7),pipe=new T.CylinderGeometry(1,1,1,8),mat=new Map()
 function group(p,x=0,y=0,z=0){let g=new T.Group();p.add(g);g.position.set(x,y,z);return g}
@@ -26,22 +30,30 @@ for(let j=0;j<3;j++){let w=41-8*j
 mesh(t,tip,0x154553,0,52+j*29,0,w,72,w)
 mesh(t,tip,0xcce8f5,0,61+j*29,0,w*.94,70,w*.94)}
 }}
-else gem(land,R()<.5?0xc6dfec:0xd4eaf4,x,-3,z,16+R()*39,4+R()*2,14+R()*22)
+else {
+ // Consume the original samples even where the baked surface replaces them.
+ const tint=R()<.5?0xc6dfec:0xd4eaf4,w=16+R()*39,h=4+R()*2,d=14+R()*22
+ if(!inStudy(z))gem(land,tint,x,-3,z,w,h,d)
+}
 }
 for(let i=0;i<780;i++){
  let z=R()*1880-1450,x=46*Math.sin(z/69)+R()*45-22
  if(Math.abs(z+944)<55)continue
- gem(land,i%3?0xa6becb:0xb3c9d4,x,1.8,z,10+R()*17,1.45,15+R()*8)
+ const w=10+R()*17,d=15+R()*8
+ if(inStudy(z)){if(i%4===0)R();continue}
+ gem(land,i%3?0xa6becb:0xb3c9d4,x,1.8,z,w,1.45,d)
  if(i%4===0)gem(land,0x778e9c,x+(i%8?28:-28),3,z,2+R()*4,2,3)
 }
 for(let i=0;i<305;i++){let x=(R()<.5?-1:1)*(108+R()*275),z=R()*1900-1460
-if(x>70&&Math.abs(z+625)<190||Math.abs(x)<200&&z> -75)continue;gem(land,0x587589,x,2,z,5,4,5);for(let j=-1;j<2;j++)mesh(land,tip,0x8c6948,x+j*3,6,z,2,8+R()*16,2).rotation.z=-j*.38}
+if(x>70&&Math.abs(z+625)<190||Math.abs(x)<200&&z> -75)continue;
+if(crossing&&Math.abs(z+944)<44){R();R();R();continue}
+gem(land,0x587589,x,2,z,5,4,5);for(let j=-1;j<2;j++)mesh(land,tip,0x8c6948,x+j*3,6,z,2,8+R()*16,2).rotation.z=-j*.38}
 for(let side of [-1,1]){
 let x=side*108;gem(land,iron,x,8,-426,23,20,25)
 mesh(land,pipe,0x503325,x,51,-426,3,102,3)
 mesh(land,box,red,x-side*15,81,-426,30,36,2)
 mesh(land,box,gold,x-side*15,83,-424,10,10,2).rotation.z=.785}
-const wood=0x663827,oak=0xb46b3e
+const wood=day?winter.wood:0x663827,oak=0xb46b3e
 function crate(p,x,y,z){
  mesh(p,box,oak,x,y,z,21,20,21)
  for(let i of [-1,1])mesh(p,box,wood,x+8*i,y,z,3,22,23)
@@ -108,6 +120,15 @@ for(let side of [-1,1]){
 mesh(hut,pipe,snow,0,92,0,6,107,6).rotation.x=Math.PI/2
 mesh(hut,box,iron,0,20,44,25,44,4)
 mesh(hut,box,0x695765,-26,76,-19,18,60,18)
+if(crossing){
+ const house=hut.clone()
+ house.position.set(crossing.hut[0],4,crossing.hut[1]/.8)
+ house.rotation.y=-.15
+ land.add(house)
+ const [x,y]=crossing.fire
+ for(let i=0;i<12;i++)gem(land,iron,x+21*Math.sin(i*.524),5,y/.8+21*Math.cos(i*.524),6,5,6)
+ for(let i of [-1,1])mesh(land,pipe,wood,x,7,y/.8,4,43,4).rotation.set(1.57,0,i*.65)
+}
 // Ice with fractured highlights
 let lake=group(land,226,5,-625)
 for(let i=0;i<3;i++)mesh(lake,pipe,[0x6d99b8,0x78c8d9,0x9de0e8][i],0,i,0,151-i*15,2,184-i*16)
@@ -116,7 +137,7 @@ for(let i=0;i<18;i++)gem(lake,snow,146*Math.sin(i),6,176*Math.cos(i),14,8,16)
 // Stream and bridge
 for(let i=-9;i<=9;i++){
  let x=i*46
- mesh(land,box,0x3f87a2,x,3,-944,47,5,86)
+ mesh(land,box,0x3f87a2,x,3,-944,47,5,86).userData.stream=true
  for(let side of [-1,1])if(Math.abs(i)>1)gem(land,snow,x,5,-944+side*46,28,9,12)
 }
 for(let i=-6;i<=6;i++)mesh(land,box,i%2?wood:oak,0,7,-944+i*10,95,5,9)
@@ -152,7 +173,7 @@ for(let [x,z] of [[-218,80],[222,87],[-241,173],[251,216],[-245,310],[230,342],[
  mesh(t,pipe,0x47382f,0,50,0,5,100,5)
  for(let j=0;j<4;j++){
  let r=37-j*7
- mesh(t,tip,0x153e40,0,49+j*23,0,r,62,r)
+ mesh(t,tip,day?winter.pine:0x153e40,0,49+j*23,0,r,62,r)
  for(let k=0;k<6;k++){
  let limb=group(t,0,35+j*23,0);limb.rotation.y=k*1.047+j*.64
  let length=r*(.76+.3*R())
@@ -165,7 +186,7 @@ for(let i=0;i<110;i++){
  let x=(i%2?1:-1)*(305+R()*90),z=R()*1840-1440
  if(z< -425&&z> -760&&x>0)continue
  let r=5+R()*20
- gem(land,0x4c6679,x,1,z,r,r*.78,r*.86)
+ gem(land,day?winter.rock:0x4c6679,x,1,z,r,r*.78,r*.86)
  gem(land,snow,x-2,r*.54,z,r*.86,r*.43,r*.76)
 }
 for(let side of [-1,1]){
@@ -183,14 +204,29 @@ for(let side of [-1,1]){
 
 // Batch the unmoving scenery into a single geometry.
 land.updateMatrixWorld(true)
+const waterFaces=new Set()
 let xyz=[],rgb=[],v=new T.Vector3()
 land.traverse(o=>{if(!o.isMesh)return;let g=o.geometry,att=g.attributes.position
-for(let i=0;i<(g.index?.count||att.count);i++){v.fromBufferAttribute(att,g.index?g.index.getX(i):i).applyMatrix4(o.matrixWorld);xyz.push(v.x,v.y,v.z);let k=o.material.color;rgb.push(k.r,k.g,k.b)}})
+for(let i=0;i<(g.index?.count||att.count);i++){v.fromBufferAttribute(att,g.index?g.index.getX(i):i).applyMatrix4(o.matrixWorld);if(crossing&&o.userData.stream&&i%3===0)waterFaces.add(xyz.length/3);xyz.push(v.x,v.y,v.z);let k=o.material.color;rgb.push(k.r,k.g,k.b)}})
 let geo=new T.BufferGeometry()
 geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3));geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.computeVertexNormals()
 scene.remove(land)
 const terrainMesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,flatShading:true}))
 scene.add(terrainMesh)
+if(crossing)terrainMesh.userData.waterFaces=waterFaces
+if(surface){
+ const {canvas,left,top,width,height}=surface
+ if(renderer.info){
+  const map=new T.CanvasTexture(canvas)
+  map.colorSpace=T.SRGBColorSpace
+  const floor=new T.Mesh(new T.PlaneGeometry(width,height/.8),
+   new T.MeshStandardMaterial({map,roughness:1,metalness:0}))
+  floor.rotation.x=-Math.PI/2
+  floor.position.set(left+width/2,.35,(top+height/2)/.8)
+  floor.receiveShadow=true
+  scene.add(floor)
+ }else terrainMesh.userData.ground=surface
+}
 if(renderer.shadowMap){
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true
@@ -203,6 +239,15 @@ if(renderer.shadowMap){
 land=null;xyz=rgb=null
 let fire=new T.PointLight(0xff7619,9500,165);fire.position.set(0,28,198);scene.add(fire)
 let flames=Array.from({length:6},(_,i)=>mesh(scene,tip,i%2?gold:0xff5522,0+10*Math.sin(i),14,198+9*Math.cos(i),7,30,8))
+if(crossing){
+ const [x,y]=crossing.fire
+ fire.position.set(x,28,y/.8)
+ if(day)fire.color.setHex(winter.ember)
+ for(const f of [...flames]){
+  const copy=f.clone();copy.position.x+=x;copy.position.z+=y/.8-198
+  scene.add(copy);flames.push(copy)
+ }
+}
 function model(u){
 let blade
 let h=u===hero,b=u.i,w=!h&&!b,root=group(scene),body=group(root),legs=[],arms=[]
@@ -407,12 +452,26 @@ if(normal.y*.8+normal.z*.6<=0)continue
 if(k)col.fromBufferAttribute(k,i);else col.copy(o.material.color)
 let light=.43+.72*Math.max(0,normal.dot(sun))
 let warmth=Math.max(0,1-Math.hypot(a.x,a.y-22,a.z-198)/118)
+if(crossing){
+ const [x,y]=crossing.fire
+ warmth=Math.max(warmth,1-Math.hypot(a.x-x,a.y-22,a.z-y/.8)/110)
+ if(crossing.day){
+  col.r*=.83+light*.22;col.g*=.91+light*.08;col.b*=1.16-light*.22
+ }
+}
 col.multiplyScalar(light);col.r+=warmth*.54;col.g+=warmth*.15;col.b*=1-.46*warmth
 let color=col.getStyle()
-tris.push([Math.max(Math.abs(a.x),Math.abs(b.x),Math.abs(f.x))>1000?-9000:Math.max(a.x,b.x,f.x)-Math.min(a.x,b.x,f.x)>400?-8000:.8*(a.y+b.y+f.y)+.6*(a.z+b.z+f.z),color,a.x,a.z*.8-a.y*.6,b.x,b.z*.8-b.y*.6,f.x,f.z*.8-f.y*.6])
+tris.push([obj.userData.waterFaces?.has(i)?-7000:Math.max(Math.abs(a.x),Math.abs(b.x),Math.abs(f.x))>1000?-9000:Math.max(a.x,b.x,f.x)-Math.min(a.x,b.x,f.x)>400?-8000:.8*(a.y+b.y+f.y)+.6*(a.z+b.z+f.z),color,a.x,a.z*.8-a.y*.6,b.x,b.z*.8-b.y*.6,f.x,f.z*.8-f.y*.6])
 }})
 ctx.save();ctx.translate(dx,dy);ctx.lineWidth=.55
-for(let [,color,...pts] of tris.sort((a,b)=>a[0]-b[0])){ctx.fillStyle=ctx.strokeStyle=color;ctx.beginPath();for(let i=0;i<6;i+=2)ctx.lineTo(pts[i],pts[i+1]);ctx.closePath();ctx.fill();ctx.stroke()}ctx.restore()
+// The software renderer bakes the painted plane between the foundation and props.
+let ground=obj.userData.ground
+for(let [depth,color,...pts] of tris.sort((a,b)=>a[0]-b[0])){
+ if(ground&&depth> -8000){
+  ctx.drawImage(ground.canvas,ground.left,ground.top,ground.width,ground.height)
+  ground=null
+ }
+ ctx.fillStyle=ctx.strokeStyle=color;ctx.beginPath();for(let i=0;i<6;i+=2)ctx.lineTo(pts[i],pts[i+1]);ctx.closePath();ctx.fill();ctx.stroke()}ctx.restore()
 }
 let ready=false
 return {setPixelRatio(v){d=v},setSize(w,h){el.width=w*d;el.height=h*d;g.setTransform(d,0,0,d,0,0)},render(scene){
