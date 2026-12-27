@@ -26,6 +26,11 @@ function run(search) {
     requestAnimationFrame:noop,URLSearchParams,console}
   const state=vm.runInNewContext(source+'\nrender3d(.016);save();({hero,mobs,seed,solids,crossing})',env)
   const initialLocation=[state.hero.x,state.hero.y]
+  if(state.crossing?.light){
+    assert.ok(scene.fog.near>1055 && scene.fog.far>scene.fog.near)
+    assert.equal(scene.children.filter(o=>o.isLight).length,3)
+    assert.equal(scene.children.find(o=>o.isPointLight).color.getHex(),0xff943d)
+  }else assert.equal(scene.fog,null)
   const land=scene.children.find(o=>o.geometry?.attributes.color)
   if(state.crossing?.pass){
     const blocked=vm.runInNewContext('blocked',env)
@@ -139,3 +144,5 @@ assert.equal(pass.seed,forest.seed)
 assert.equal(pass.planes,1)
 assert.equal(pass.reads+pass.writes,0)
 console.log('Pass static geometry',pass.triangles+2)
+const light=run('?art=light&view=hut')
+assert.deepEqual(light,pass,'Daylight must preserve layout, spawn, storage and geometry counts')
