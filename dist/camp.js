@@ -1,6 +1,6 @@
 const people=[
  {name:'Рута',role:'heal',x:-82,y:126,line:'Здоров був, мандрівнику! Сідай до вогню, поки не змерз.'},
- {name:'Остап',x:86,y:140,line:'Вітаю на перевалі, друже. Біля нашого вогню завжди є місце для своїх.'}
+ {name:'Остап',role:'guide',x:86,y:140,line:'Вітаю на перевалі, друже. Біля нашого вогню завжди є місце для своїх.'}
 ]
 people.push({name:'Данило',role:'smith',x:-79,y:237,line:true},{name:'Лада',role:'shop',x:79,y:237,line:true})
 const tents=[[-138,40,.54], [138,40,-.55],[-139,244,1.99]]
@@ -46,6 +46,27 @@ function drawCamp(){
  if(!render3d){for(let [x,y] of tents){poly('#984c31',x-43,y,x,y-67,x+43,y);poly('#392630',x-14,y,x,y-38,x+14,y)}
  oval(0,158,24,12,'#cd742c');poly('#ffb633',-13,158,3,119,15,158);c.fillStyle='#805432';c.fillRect(98,211,79,40);for(let x of [110,159])oval(x,249,12,12,'#34271e')}
  for(let p of people){if(!render3d){oval(p.x,p.y-20,16,23,'#254158');oval(p.x,p.y-42,12,12,'#c68861')}
- label('◇ '+p.name,p.x,p.y-55,13,'#ffe198')}
+ label((west&&p.role==='guide'&&!hunt.paid?(hunt.won?'◆ ':'? '):'◇ ')+p.name,p.x,p.y-55,13,'#ffe198')}
  for(let i=0;i<12;i++)oval(Math.sin(i*17+time)*12,151-(time*31+i*13)%51,1.6,2,'#ffb332')
+}
+
+// WORLD-01G. Proof is the victory, independent of where the charm is stored.
+const hunt={won:false,paid:false}
+function lakeRumor(){
+ if(hunt.paid)return openPanel('Остап','<p>Тепер і я маю що розказати біля вогню. А ти бережи себе на льоду.</p>')
+ if(hunt.won)return openPanel('Остап · Корона на льоду',
+   '<p>То був ти! Ми аж тут чули, як тріснула крига. Забирай винагороду, а «Око завірюхи» лиши собі.</p><button onclick="claimHunt()">Отримати 60 золотих</button>')
+ const line=crossing.tempest?
+   'Чуєш, як вітер гуде в соснах? Сьогодні він може вийти на лід. Якщо побачиш звичайного духа, перевір озеро знову після його відродження.':
+   'Удень я бачив там лише крижаного духа. А якось увечері, коли завірюха замела наші сліди, над льодом спалахнула золота корона.'
+ openPanel('Остап · Корона на льоду','<p>'+line+'</p>'+
+   '<p>Шукай Вінець Бурі на <b>озері Тиша</b> під час вечірньої завірюхи. Кажуть, він носить оберіг «Око завірюхи».</p>'+
+   '<p>Здолай його й повернися до мене за 60 золотими.</p><button onclick="travel(5)">До озера Тиша</button>')
+}
+function claimHunt(){
+ if(!west||!hunt.won||hunt.paid)return
+ hunt.paid=true
+ s.gold+=60
+ hide()
+ say('Корона на льоду · +60 золотих')
 }
