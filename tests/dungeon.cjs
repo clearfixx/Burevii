@@ -24,7 +24,7 @@ const calm=game=>game('for(const m of mobs)m.dead=1e6')
 {
   const game=load(WEST+'&lv=9');calm(game)
   assert.equal(game('bookEntry()'),null);assert.equal(game('fieldEntries().length'),2)
-  assert.ok(reach(game,"people.find(p=>p.role==='smith')"));assert.match(game.panel(),/Підсилю споряджену/)
+  assert.ok(reach(game,"people.find(p=>p.role==='smith')"));assert.match(game.panel(),/Обери споряджену/)
   game('hide();hunterTalk()');assert.match(game.panel(),/пастки/);assert.equal(game('bookStage()'),0)
   game('hide();diggerTalk()');assert.match(game.panel(),/Приходь пізніше/)
   assert.equal(game('gates().length'),0);assert.ok(game('blocked(sealedGate[0],sealedGate[1]+30)'))
@@ -57,7 +57,7 @@ const calm=game=>game('for(const m of mobs)m.dead=1e6')
   assert.ok(game('mobs[0].dead')<20&&game('!blocked(hero.x,hero.y)'),'time went on outside')
   assert.ok(reach(game,smith));game('s.xp=0;returnBook();returnBook()')
   assert.equal(game('bookStage()'),4);assert.equal(game('s.gold'),gold+200);assert.equal(game('s.xp'),game('Math.round(need()*.1)'))
-  assert.ok(reach(game,smith));assert.match(game.panel(),/Підсилю споряджену/);assert.equal(game('bookEntry()[4]'),null)
+  assert.ok(reach(game,smith));assert.match(game.panel(),/Обери споряджену/);assert.equal(game('bookEntry()[4]'),null)
   game('hide()');assert.ok(reach(game,door),'the caves stay open')
 }
 // 3. Reaching level 10 calls the hero; the page load of a finished quest keeps the way open.
