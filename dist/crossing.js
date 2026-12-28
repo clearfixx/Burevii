@@ -2,11 +2,11 @@
 const crossing = (() => {
   const query = new URLSearchParams(globalThis.location?.search || '')
   const mode = query.get('art')
-  if (!['day', 'base', 'hero', 'forest', 'pass'].includes(mode)) return null
+  if (!['day', 'base', 'hero', 'forest', 'pass', 'light'].includes(mode)) return null
   const views = {bank:[0,-610], bridge:[0,-755], ruins:[-131,-855],grove:[83,-852],hut:[-132,-558]}
   const view = Object.hasOwn(views,query.get('view')) ? query.get('view') : 'bank'
-  const pass=mode==='pass',forest=pass||mode==='forest'
-  return {zoom:query.get('zoom')==='2'?2:1,day:mode!=='base', pass, forest, articulated:mode==='hero'||forest, mode, view, start:views[view], fire:[-65,-590],
+  const light=mode==='light',pass=light||mode==='pass',forest=pass||mode==='forest'
+  return {zoom:query.get('zoom')==='2'?2:1,light, day:mode!=='base', pass, forest, articulated:mode==='hero'||forest, mode, view, start:views[view], fire:[-65,-590],
     hut:[-139,-650], paused:true, backend:'2D'}
 })()
 
@@ -33,7 +33,7 @@ function crossingMenu() {
   const bar=document.createElement('nav')
   bar.setAttribute('aria-label','Переправа · тест без збереження')
   bar.style.cssText='position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(97%,440px);text-align:center;background:#12222bf5;padding:7px 3px;border-radius:10px;font:12px system-ui'
-  bar.innerHTML='<div>Переправа · '+(crossing.pass?'Застава':mode==='forest'?'Ліс':mode==='hero'?'Варвар':day?'День':'База')+' · '+backend+' · без збереження</div>'
+  bar.innerHTML='<div>Переправа · '+(crossing.light?'Денне світло':crossing.pass?'Застава':mode==='forest'?'Ліс':mode==='hero'?'Варвар':day?'День':'База')+' · '+backend+' · без збереження</div>'
   function link(name,url,current=false){
     const a=document.createElement('a')
     a.href=url+(url.startsWith("?")&&crossing.zoom===2?"&zoom=2":"");a.textContent=name
@@ -47,7 +47,8 @@ function crossingMenu() {
   if(!crossing.articulated)link(day?'Сніг до':'Сніг після','?art='+(day?'base':'day')+'&view='+view)
   if(day&&!crossing.forest)link(mode==='hero'?'Старий герой':'Варвар','?art='+(mode==='hero'?'day':'hero')+'&view='+view)
   if(crossing.articulated&&!crossing.pass)link(crossing.forest?'Ліс до':'Ліс після','?art='+(crossing.forest?'hero':'forest')+'&view='+view)
-  if(crossing.forest)link(crossing.pass?'До':'Застава','?art='+(crossing.pass?'forest':'pass')+'&view='+view)
+  if(crossing.pass)link(crossing.light?'До':'Світло','?art='+(crossing.light?'pass':'light')+'&view='+view)
+  if(crossing.forest&&!crossing.light)link(crossing.pass?'До':'Застава','?art='+(crossing.pass?'forest':'pass')+'&view='+view)
   const zoom=document.createElement('button')
   zoom.style.cssText='padding:5px 6px;font-size:12px'
   zoom.setAttribute('aria-label','Змінити масштаб')
@@ -130,6 +131,7 @@ function paintCrossing(){
       for(let i=0;i<16;i++)stroke(x+rand()*h*.6,y+rand()*19,rand()*h*.39,4,winter.shade,.14)
     }
   }
+  if(crossing.light)daylightGround(wash,crossing.fire)
   if(crossing.pass)paintRiver(ctx,wash)
   return {canvas,left,top,width,height}
 }

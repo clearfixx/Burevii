@@ -1,13 +1,14 @@
 function createScene(){
 const T=THREE,renderer=document.createElement('canvas').getContext('webgl2')?new T.WebGLRenderer({canvas:$('scene'),antialias:true}):software(T),scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,3000)
-const day=crossing?.day
+const day=crossing?.day,lit=crossing?.light
 if(crossing)crossing.backend=renderer.info?'WebGL':'Canvas'
 const surface=day?paintCrossing():null
 const inStudy=z=>day&&z*.8> -1140&&z*.8< -380
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))
-scene.background=new T.Color(0x7faabf)
-scene.add(new T.HemisphereLight(day?winter.sky:0xe1f0ff,day?winter.bounce:0x6785ae,day?1.26:1.49))
-let sun=new T.DirectionalLight(day?winter.sun:0xffe1b0,day?2.06:2.25)
+scene.background=new T.Color(lit?noon.air:0x7faabf)
+if(lit)scene.fog=new T.Fog(noon.air,noon.near,noon.far)
+scene.add(new T.HemisphereLight(lit?noon.sky:day?winter.sky:0xe1f0ff,lit?noon.bounce:day?winter.bounce:0x6785ae,lit?1.48:day?1.26:1.49))
+let sun=new T.DirectionalLight(lit?noon.sun:day?winter.sun:0xffe1b0,lit?2.18:day?2.06:2.25)
 sun.position.set(-360,620,270);scene.add(sun)
 const stone=new T.DodecahedronGeometry(1),box=new T.BoxGeometry(1,1,1),tip=new T.ConeGeometry(1,1,7),pipe=new T.CylinderGeometry(1,1,1,8),mat=new Map()
 function group(p,x=0,y=0,z=0){let g=new T.Group();p.add(g);g.position.set(x,y,z);return g}
@@ -236,12 +237,19 @@ if(surface){
   floor.position.set(left+width/2,.35,(top+height/2)/.8)
   floor.receiveShadow=true
   scene.add(floor)
- }else terrainMesh.userData.ground=surface
+ }else {
+  if(lit)bakeDayShadows(surface,geo.attributes.position.array)
+  terrainMesh.userData.ground=surface
+ }
 }
 if(renderer.shadowMap){
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true
  sun.position.set(-700,970,170);sun.target.position.set(0,0,-500);scene.add(sun.target)
+ if(lit){
+  sun.target.position.set(0,0,-840)
+  sun.position.copy(sun.target.position).add(new T.Vector3(...noon.towardSun))
+ }
  Object.assign(sun.shadow.camera,{left:-1220,right:1220,top:1280,bottom:-1280,near:1,far:3200})
  sun.shadow.camera.updateProjectionMatrix();sun.shadow.mapSize.set(2048,2048)
  sun.shadow.normalBias=1.4;sun.shadow.bias=-.00025;sun.castShadow=true
@@ -253,7 +261,7 @@ let flames=Array.from({length:6},(_,i)=>mesh(scene,tip,i%2?gold:0xff5522,0+10*Ma
 if(crossing){
  const [x,y]=crossing.fire
  fire.position.set(x,28,y/.8)
- if(day)fire.color.setHex(winter.ember)
+ if(day)fire.color.setHex(lit?0xff943d:winter.ember)
  for(const f of [...flames]){
   const copy=f.clone();copy.position.x+=x;copy.position.z+=y/.8-198
   scene.add(copy);flames.push(copy)
@@ -469,6 +477,11 @@ legs.forEach((l,i)=>l.rotation.x=(legs.length===4?(i===0||i===3?1:-1):i%2?1:-1)*
 arms.forEach((a,i)=>{a.rotation.x=(i?1:-1)*step*.46-(i||b?prep*2+slash*1.22:.3);a.rotation.z=i?prep*.81:-.2})
 }}
 let actors=[hero,...mobs].map(model),oldW,oldH,oldZ
+if(lit&&renderer.info){
+ for(const obj of scene.children)if(obj.isGroup)obj.traverse(part=>{
+  if(part.isMesh)part.receiveShadow=true
+ })
+}
 return dt=>{
 if(oldW!==W||oldH!==H||oldZ!==Z){oldW=W;oldH=H;oldZ=Z;renderer.setSize(W,H,false)
 Object.assign(camera,{left:-W/2/Z,right:W/2/Z,top:H*.53/Z,bottom:-H*.47/Z});camera.updateProjectionMatrix()}
@@ -481,6 +494,7 @@ let el=$('scene'),g=el.getContext('2d'),map=document.createElement('canvas'),d=1
 map.width=2100;map.height=3600
 function paint(ctx,obj,dx,dy){
 let tris=[],sun=new T.Vector3(-.36,.72,.59),normal=new T.Vector3(),edge=new T.Vector3(),col=new T.Color()
+if(crossing?.light)sun.set(...noon.towardSun).normalize()
 obj.traverseVisible(o=>{
 if(!o.isMesh||!o.scale.x)return
 let geo=o.geometry,p=geo.attributes.position,k=geo.attributes.color,idx=geo.index
@@ -496,7 +510,14 @@ let warmth=Math.max(0,1-Math.hypot(a.x,a.y-22,a.z-198)/118)
 if(crossing){
  const [x,y]=crossing.fire
  warmth=Math.max(warmth,1-Math.hypot(a.x-x,a.y-22,a.z-y/.8)/110)
- if(crossing.day){
+ if(crossing.light){
+  const direct=Math.max(0,normal.dot(sun))
+  col.r*=.34+direct*.92
+  col.g*=.42+direct*.72
+  col.b*=.58+direct*.39
+  light=1
+  warmth*=.78
+ }else if(crossing.day){
   col.r*=.83+light*.22;col.g*=.91+light*.08;col.b*=1.16-light*.22
  }
 }
@@ -519,10 +540,11 @@ return {setPixelRatio(v){d=v},setSize(w,h){el.width=w*d;el.height=h*d;g.setTrans
 scene.updateMatrixWorld(true);let staticMesh=scene.children.find(o=>o.geometry?.attributes.color)
 if(!ready){let m=map.getContext('2d');m.scale(1.5,1.5);paint(m,staticMesh,700,1620)
 for(let [x,y,r] of [...solids,...people.map(p=>[p.x,p.y,13])]){
- m.fillStyle='#2437552e';m.beginPath();m.ellipse(700+x+r*.61,1620+y-r*.24,r*1.18,r*.55,-.35,0,7);m.fill()
+ m.fillStyle=crossing?.light?'#27396315':'#2437552e';m.beginPath();m.ellipse(700+x+r*.61,1620+y-r*.24,r*1.18,r*.55,-.35,0,7);m.fill()
 }
 ready=true}
 g.fillStyle='#739bb0';g.fillRect(0,0,W,H);g.save();g.translate(W/2,H*.53);g.scale(Z,Z);g.translate(-cx,-cam);g.drawImage(map,-700,-1620,1400,2400)
+if(crossing?.light)canvasAir(g,cx,cam,W/Z,H/Z)
 staticMesh.visible=false
 for(let o of scene.children)if(o.isMesh&&o.material.transparent){o.visible=false;g.fillStyle='#26384c48';g.beginPath();g.ellipse(o.position.x,o.position.z*.8,o.scale.x,o.scale.y*.8,0,0,7);g.fill()}
 paint(g,scene,0,0);staticMesh.visible=true;g.restore()
