@@ -6,9 +6,11 @@ const crossing = (() => {
   const views = {bank:[0,-610], bridge:[0,-755], ruins:[-131,-855],grove:[83,-852],hut:[-132,-558]}
   const west=query.get('world')==='west'&&['light','evening','snow'].includes(mode)
   if(west)Object.assign(views,{west:[-740,-622],ashes:[-737,-926],camp:[-747,-446],free:[0,218],gate:[230,-172]})
+  const tempest=west&&mode==='snow'&&query.get('dusk')==='1'
+  if(tempest)views.watch=[259,-400]
   const view = Object.hasOwn(views,query.get('view')) ? query.get('view') : 'bank'
   const light=['light','evening','snow'].includes(mode),pass=light||mode==='pass',forest=pass||mode==='forest'
-  return {west,sectors:query.get('sectors')!=='0',queue:query.get('ux')==='hud',compact:query.get('ux')==='hud',combat:['combat','hud'].includes(query.get('ux')),perf:query.get('perf')==='1',zoom:query.get('zoom')==='2'?2:1,light, day:mode!=='base', pass, forest, articulated:mode==='hero'||forest, mode, view, start:views[view], fire:[-65,-590],
+  return {west,tempest,sectors:query.get('sectors')!=='0',queue:query.get('ux')==='hud',compact:query.get('ux')==='hud',combat:['combat','hud'].includes(query.get('ux')),perf:query.get('perf')==='1',zoom:query.get('zoom')==='2'?2:1,light, day:mode!=='base', pass, forest, articulated:mode==='hero'||forest, mode, view, start:views[view], fire:[-65,-590],
     hut:[-139,-650], paused:true, backend:'2D'}
 })()
 
@@ -35,7 +37,7 @@ function crossingMenu() {
   const bar=document.createElement('nav')
   bar.setAttribute('aria-label','Переправа · тест без збереження')
   bar.style.cssText='position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(97%,440px);text-align:center;background:#12222bf5;padding:7px 3px;border-radius:10px;font:12px system-ui'
-  bar.innerHTML='<div>Переправа · '+(mode==='evening'?'Вечір':mode==='snow'?'Снігопад':crossing.light?'Денне світло':crossing.pass?'Застава':mode==='forest'?'Ліс':mode==='hero'?'Варвар':day?'День':'База')+' · '+backend+' · без збереження</div>'
+  bar.innerHTML='<div>Переправа · '+(crossing.tempest?'Вечірня завірюха':mode==='evening'?'Вечір':mode==='snow'?'Снігопад':crossing.light?'Денне світло':crossing.pass?'Застава':mode==='forest'?'Ліс':mode==='hero'?'Варвар':day?'День':'База')+' · '+backend+' · без збереження</div>'
   if(crossing.perf){
     const meter=document.createElement('div')
     meter.style.color='#ffca77'
@@ -52,6 +54,7 @@ function crossingMenu() {
   }
   function link(name,url,current=false){
     const a=document.createElement('a')
+    if(crossing.tempest&&url.startsWith('?art=snow&')&&!url.includes('dusk='))url+='&dusk=1'
     if(crossing.combat&&url.startsWith('?')&&!url.includes('ux='))url+='&ux=combat'
     if(crossing.perf&&url.startsWith('?'))url+='&perf=1'
     if(crossing.west&&url.startsWith('?'))url+='&world=west'+(crossing.sectors?'':'&sectors=0')
@@ -72,7 +75,8 @@ function crossingMenu() {
   if(crossing.light){
     bar.append(document.createElement('br'))
     for(const [id,name] of [['light','День'],['evening','Вечір'],['snow','Снігопад']])
-      link(name,'?art='+id+'&view='+view,mode===id)
+      link(name,'?art='+id+'&view='+view+(id==='snow'?'&dusk=0':''),mode===id&&!crossing.tempest)
+    if(crossing.west)link('Вечірня завірюха','?art=snow&dusk=1&view='+view,crossing.tempest)
   }
   if(crossing.pass)link(crossing.light?'До':'Світло','?art='+(crossing.light?'pass':'light')+'&view='+view)
   if(crossing.forest&&!crossing.light)link(crossing.pass?'До':'Застава','?art='+(crossing.pass?'forest':'pass')+'&view='+view)

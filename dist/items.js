@@ -11,7 +11,12 @@ function roll(boss,random=rand){
  if(q>=2&&q!==5)o.post=Math.floor(random()*4)
  return o
 }
+function enemyReward(enemy){
+ if(enemy.crowned)return {j:4,n:6,q:5,storm:true,level:1}
+ return roll(enemy.leader?1:enemy.i)
+}
 function title(o){
+ if(o.storm)return 'Око завірюхи'
  if(o.q===5)return relics[o.j]
  let base=names[o.j]
  if(o.pre!=null)base=prefix[o.pre][0]+['ий','а','ий','і','е','ий'][o.j]+' '+base.toLowerCase()
@@ -20,6 +25,7 @@ function title(o){
 }
 function allows(o){return o&&s.lv>=(o.level||1)&&(!o.min||s.a[o.stat]>=o.min)}
 function mods(o){
+ if(o.storm)return [['Подих зими','regen',2],['Попутний вітер','speed',14]]
  let list=[]
  if(o.pre!=null)list.push(prefix[o.pre])
  if(o.post!=null)list.push(suffix[o.post])

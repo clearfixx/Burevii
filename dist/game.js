@@ -28,7 +28,7 @@ function refreshDrops(){
   $('dropCount').textContent='Здобич · '+pendingDrops.length
 }
 function collectDrop(enemy){
-  const reward=roll(enemy.leader?1:enemy.i)
+  const reward=enemyReward(enemy)
   if(!reward)return
   pendingDrops.push(reward)
   refreshDrops()
@@ -77,7 +77,7 @@ function packDrops(){
   pendingDrops.length?reviewDrops():hide()
 }
 
-function drop(i){loot=roll(i);item(-1)}
+function drop(enemy){loot=enemyReward(enemy);item(-1)}
 const colors=['#d2e2e4','#75e6b0','#80c6ff','#ce9fff','#91eb67','#ffc165'],names=['Сокира ловця','Куртка слідопита','Круглий щит','Чоботи гончака','Око бурі','Шолом варти'],labels=['Здоров’я','Шкода','Пробиття','Броня','Атак/с','Швидкість','Крит %','Сила криту %','Блок %','Відновлення/с','Вампіризм %']
 function compare(a,b,all=false){return Object.keys(a).map((k,i)=>!all&&a[k]===b[k]?'':'<div class="row"><small>'+labels[i]+'</small><span>'+Number(a[k].toFixed(2))+(a[k]===b[k]?'':' → <b style="color:'+ (b[k]>a[k]?colors[1]:'#ffa591')+'">'+Number(b[k].toFixed(2))+'</b>')+'</span></div>').join('')}
 function item(idx,worn=false){if(crossing?.queue)return showItemCard(idx,worn);let o=worn?s.eq[idx]:idx<0?loot:s.bag[idx],j=o.j,e=s.eq.slice();e[j]=worn?null:o
@@ -102,8 +102,8 @@ fx.push({x:b.x+rand()*24-12,y:b.y-60,t:.8,txt:n?(crit?'✦ ':'')+'−'+n:'Бло
 if(!b.hp){b.wind=0;b.dead=b===hero?3:b.delay;if(!crossing?.queue||b===hero)stop();else if(goal===b)goal=null;if(b===hero){s.deaths++;a.hp=a.max;alertPack=false;save()}else{s.k++;s.boss+=b.leader?1:b.i;s.xp+=b.leader?85:b.i?120:b.pack?20:40;while(s.xp>=need()){s.xp-=need();s.lv++;s.points+=3}save();if(crossing?.queue)collectDrop(b);else b.reward=.85}}}
 function tick(dt){time+=dt;if(crossing?.queue)advanceDrops();let a=calc();fx=fx.filter(f=>(f.t-=dt)>0)
 for(let u of [hero,...mobs]){for(let k of ['cd','flash','swing','spawn'])u[k]=Math.max(0,(u[k]||0)-dt)
-if(u.reward>0&&(u.reward-=dt)<=0){drop(u.leader?1:u.i);return}
-if(u.dead&&(u.dead-=dt)<=0){u.dead=0;u.spawn=.8;u.hp=u.max||a.hp;if(u.western)[u.x,u.y]=u.home;if(u.pack){let i=mobs.filter(m=>m.pack).indexOf(u);u.x=-95+[0,-52,52][i];u.y=-565+(i?47:0);u.walk=false;u.wind=u.swing=0}if(u===hero){vx=vy=0;cx=hero.x=0;cam=hero.y=crossing?-610:80;stop();say('Ти повернувся до вогню')}}}
+if(u.reward>0&&(u.reward-=dt)<=0){drop(u);return}
+if(u.dead&&(u.dead-=dt)<=0){u.dead=0;if(u.lake)lakeSpawn(u);u.spawn=.8;u.hp=u.max||a.hp;if(u.western)[u.x,u.y]=u.home;if(u.pack){let i=mobs.filter(m=>m.pack).indexOf(u);u.x=-95+[0,-52,52][i];u.y=-565+(i?47:0);u.walk=false;u.wind=u.swing=0}if(u===hero){vx=vy=0;cx=hero.x=0;cam=hero.y=crossing?-610:80;stop();say('Ти повернувся до вогню')}}}
 if(hero.dead || mobs.some(o=>o.reward>0))return
 patrol(dt)
 if(west)westernPatrol(dt)
@@ -180,6 +180,11 @@ for(let side of [-1,1]){let x=side*19;line('#233448',10,x,-34,x+side*(3+swing*6)
 if(b){for(let i=-2;i<=2;i++){let x=i*9;poly('#68cbd6',x-7,-40,x*1.5,-67+Math.abs(i)*5,x+8,-43);poly('#d1ffff',x,-42,x*1.5,-67+Math.abs(i)*5,x+8,-43)}rock(0,-38,14);line('#8ffeff',4,-7,-42,7,-42)}
 else{poly('#e68b33',-15,-40,-10,-56,2,-61,13,-53,15,-37,1,-32);poly('#ffca69',-15,-40,-10,-56,2,-61,0,-47);poly('#202e37',-8,-43,2,-51,10,-43,6,-36,-6,-36);line('#9de8ef',2,-4,-43,6,-43);poly('#f7ae3f',-13,-38,14,-36,0,-30,-23,-31,-35,-25+step,-28,-36)
 c.save();c.translate(u.dir*20,-20);c.rotate(u.swing?u.angle+1.7-3.4*u.swing/.4:u.dir>0?-.9:4);line('#372e2b',5,-6,0,26+swing*12,0);c.translate(26+swing*12,0);poly('#233448',-5,4,-9,-13,10,-15,5,6);line('#e8fcff',3,-9,-13,10,-15);c.restore()}}
+else if(u.crowned){
+ poly('#433965',-19,-28,0,-48,19,-28,11,-6,0,-15,-12,-4)
+ poly('#ffd076',-18,-50,-8,-41,0,-54,8,-41,18,-50,12,-35,-12,-35)
+ line('#86edff',4,-7,-29,7,-29)
+}
 else{c.scale(u.dir,1);for(let i of [-14,11])line('#323542',6,i,-14,i+3,0);poly('#4a4152',-36,-30,-19,-22,7,-30,23,-14,12,-6,-17,-7);poly('#956451',-20,-22,5,-32,21,-13,-6,-17);poly('#443846',2,-27,4,-44,16,-33,27,-41,29,-21,20,-11);poly('#eee0cb',6,-26,21,-20,32,-23,22,-12);line('#ff623e',3,13,-27,19,-26)}
 if(u.flash)oval(0,-25,19,19,'#fff9');c.restore()
 if(u.swing){c.strokeStyle=b?'#ff785a':'#fff3af';c.lineWidth=4;c.beginPath();c.arc(0,-21,44*sz,u.angle-1.2,u.angle+1.2);c.stroke()}

@@ -281,12 +281,20 @@ if(crossing){
  }
 }
 function model(u){
-let blade,rig
+let blade,rig,crown
 const kit=[]
 let h=u===hero,b=u.i,w=!h&&!b,root=group(scene),body=group(root),legs=[],arms=[]
 let shadow=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x143355,transparent:true,opacity:.29,depthWrite:false}));scene.add(shadow);shadow.rotation.x=-Math.PI/2
 let coat=h?0x1a5667:b?0x40567c:0x70413b
 if(u.kind==='spirit'){
+ if(u.lake){
+   crown=group(body)
+   for(let i=-2;i<=2;i++){
+     const a=i*.66
+     mesh(crown,tip,0xffbf56,20*Math.sin(a),57,20*Math.cos(a),5,24-4*Math.abs(i),5).rotation.z=-a*.36
+     gem(crown,0x634781,22*Math.sin(a),46,22*Math.cos(a),7,6,7)
+   }
+ }
  for(let i=0;i<6;i++)mesh(body,tip,ice,14*Math.sin(i),19,13*Math.cos(i),7,30,7).rotation.x=Math.PI
  gem(body,0x36619a,0,36,0,18,21,18)
  for(let i of [-1,1])gem(body,ice,6*i,37,16,4,3,3)
@@ -434,6 +442,7 @@ for(let [j,o] of kit){let item=s.eq[j];o.visible=!!item
  let tint=[0x939da4,0x438776,0x4d8bc2,0x9866b3,0x709b56,0xe5a44c][item.q]
  if(!mat.has(tint))mat.set(tint,new T.MeshStandardMaterial({color:tint,flatShading:true,metalness:.31,roughness:.48}))
  o.material=mat.get(tint);o.userData.q=item.q}}
+if(crown)crown.visible=u.crowned
 let fall=u.dead?clamp(((u.delay||3)-u.dead)*1.55,0,1):0
 if(h)fall=u.dead?clamp((1.55-u.dead)/.52,0,1):0
 root.visible=shadow.visible=fall<1;if(!root.visible)return
