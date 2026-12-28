@@ -5,7 +5,7 @@ const techniques={
  whirl:{cost:45,factor:1.45}
 }
 function chooseStrike(id){
- if(!crossing?.queue||modal||hero.dead||crossing.paused)return
+ if(!crossing?.queue||crossing.menuOpen||modal||hero.dead||crossing.paused)return
  if(!techniques[id]||fury.value<techniques[id].cost)return
  if(!mobs.some(o=>!o.dead&&D(o.x-hero.x,o.y-hero.y)<70))return
  fury.queued=fury.queued===id?null:id
@@ -44,11 +44,20 @@ function showTechniques(){
  const visible=!crossing.paused&&!hero.dead&&mobs.some(o=>!o.dead&&D(o.x-hero.x,o.y-hero.y)<70)
  $('techniques').hidden=!visible
  if(visible){
-   $('rageCount').textContent='Лють '+fury.value
+   const meter=$('rageCount')
+   if(meter.lastValue!==fury.value){
+     meter.lastValue=fury.value
+     meter.textContent='Лють '+fury.value
+     meter.style.setProperty('--fill',fury.value+'%')
+   }
    for(const id of ['cleave','whirl']){
      const button=$(id)
-     button.disabled=fury.value<techniques[id].cost
-     button.setAttribute?.('aria-pressed',String(fury.queued===id))
+     const ready=fury.value>=techniques[id].cost,selected=fury.queued===id
+     if(button.disabled!==!ready)button.disabled=!ready
+     if(button.selectedMove!==selected){
+       button.selectedMove=selected
+       button.setAttribute?.('aria-pressed',String(selected))
+     }
    }
  }
  return visible

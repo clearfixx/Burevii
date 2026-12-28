@@ -734,6 +734,7 @@ loopEnv.modal=false
 loopEnv.tick=()=>{}
 for(let i=0;i<=120;i++)runFrame(18000+i*20)
 assert.equal(reports.at(-1).fps,50)
+let pausedTicks=0;loopEnv.tick=()=>pausedTicks++;loopEnv.crossing.menuOpen=true;runFrame(20100);assert.equal(pausedTicks,0);loopEnv.crossing.menuOpen=false;runFrame(20120);assert.equal(pausedTicks,1)
 const slot=vm.runInNewContext(read('combat-ui.js')+'\ncombatSlot')
 for(const width of [320,393,1366]){
   const boxes=[]
@@ -764,7 +765,7 @@ const hudEnv={
 const ui=vm.runInNewContext(read('combat-ui.js')+'\n;({installCompactHud,compactVitals})',hudEnv)
 ui.installCompactHud(menu)
 assert.equal(compact,true)
-assert.equal(hudEnv.crossing.reserved.length,5)
+assert.equal(hudEnv.crossing.reserved.length,8)
 toggle.onclick()
 assert.equal(compact,false)
 toggle.onclick()
