@@ -125,7 +125,8 @@ if(crossing?.light)drawAir(c,performance.now()/1000)
 if(crossing?.pass&&Math.abs(cam-riverY)<H/Z*.55+35)riverGlints(c,performance.now()/1000)
 tracks();if(goal){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.ellipse(goal.x,goal.y,16,12,0,0,7);c.stroke()}
 for(let u of [hero,...mobs]){
-let h=u===hero,y=u.y-(h?68:u.i?94:53);if(h&&mobs.some(m=>!m.dead&&D(m.x-u.x,m.y-u.y)<88))y=u.y+32
+let h=u===hero,y=u.y-(h?68:u.i?94:53);if(!h&&crossing?.mode==="snow"&&!u.wind&&u!==goal&&D(u.x-hero.x,u.y-hero.y)>165)continue
+if(h&&mobs.some(m=>!m.dead&&D(m.x-u.x,m.y-u.y)<88))y=u.y+32
 if(u.dead){if(!h)label('↻ '+Math.ceil(u.dead)+' с',u.x,u.y);continue}
 if(u.wind&&!h){c.beginPath();c.ellipse(u.x,u.y,70,70,0,0,Math.PI*2);c.fillStyle='#b233192c';c.fill();c.strokeStyle='#da432a';c.lineWidth=3;c.beginPath();c.arc(u.x,u.y,70,-1.57,6.283*(1-u.wind/u.duration)-1.57);c.stroke()}
 if(h&&u.trail?.length>1){

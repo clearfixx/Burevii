@@ -156,10 +156,12 @@ function flakes(reduced){
   const draw=vm.runInNewContext(read('daylight.js')+'\ndrawAir',env)
   const noop=()=>{}
   const ctx={save:noop,restore:noop,beginPath:noop,fill:noop,moveTo:noop,
-    arc(x,y){assert.ok(Number.isFinite(x+y));points.push([x,y])}}
+    stroke:noop,fillRect:noop,createRadialGradient:()=>({addColorStop:noop}),
+    createLinearGradient:()=>({addColorStop:noop}),
+    lineTo(x,y){assert.ok(Number.isFinite(x+y));points.push([x,y])}}
   draw(ctx,0)
   const first=points.splice(0)
-  assert.ok(first.length>0 && first.length<230)
+  assert.ok(first.length>850 && first.length<950)
   draw(ctx,1)
   if(reduced)assert.deepEqual(points,first)
   else assert.notDeepEqual(points,first)

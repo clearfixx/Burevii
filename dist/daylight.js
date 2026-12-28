@@ -12,7 +12,7 @@ const atmosphere = Object.freeze(crossing?.mode==='evening' ? {
   fill:1.04, direct:1.36, shadows:.44, fire:1.8
 } : crossing?.mode==='snow' ? {
   sun:0xe0edff, sky:0xd1deef, bounce:0x9cabc2, air:0xc9d8e6,
-  near:1070, far:1410, towardSun:[-720,1040,460],
+  near:1060, far:1260, towardSun:[-720,1040,460],
   fill:1.84, direct:.77, shadows:.15, fire:1.15
 } : daylight)
 
@@ -112,24 +112,44 @@ function drawAir(ctx,seconds){
     }
   }else{
     const t=stillAir?0:seconds
-    const width=W+24,height=H+24
-    const count=Math.min(98,Math.ceil(W*H/6400))
-    ctx.fillStyle='#fff'
+    const gust=.5+.32*Math.sin(1.7*t)+.18*Math.sin(3.1*t)
+    const wind=156*t-50*Math.cos(1.7*t)-16*Math.cos(3.1*t)
+    const w=W/Z,h=H/Z,left=cx-w/2,top=cam-h*.53
+    // Keep melee range open even when the camera is zoomed in.
+    const fog=ctx.createRadialGradient(cx,cam-16,44,cx,cam-16,265)
+    for(const [at,alpha] of [[0,.04],[.22,.16],[.6,.49],[1,.83]])
+      fog.addColorStop(at,'rgba(200,218,231,'+alpha+')')
+    ctx.fillStyle=fog
+    ctx.fillRect(left,top,w,h)
+    // Windblown sheets cut diagonally across the field.
+    const offset=90*Math.sin(.93*t)+52*Math.cos(1.6*t)
+    const bands=ctx.createLinearGradient(cx,cam+(offset-300)/Z,cx-160/Z,cam+(offset+300)/Z)
+    for(const [at,a] of [[0,0],[.19,.29],[.34,0],[.57,.05],[.76,.34],[1,0]])
+      bands.addColorStop(at,'rgba(237,248,255,'+a+')')
+    ctx.globalAlpha=.5+.5*gust
+    ctx.fillStyle=bands
+    ctx.fillRect(left,top,w,h)
+    const width=W+40,height=H+40
+    const count=Math.min(720,Math.ceil(W*H/800))
+    ctx.strokeStyle='#fff'
+    ctx.lineCap='round'
     for(let layer=0;layer<3;layer++){
-      const speed=24+layer*23, radius=(.78+layer*.52)/Z
-      ctx.globalAlpha=.49+layer*.16
+      const scale=.65+layer*.57
+      const length=(1.6+layer*1.7)*(1+gust)/Z
+      ctx.lineWidth=(1.25+layer*.75)/Z
+      ctx.globalAlpha=.59+layer*.14
       ctx.beginPath()
-      for(let i=0;i<count-layer*count*.23;i++){
+      for(let i=0;i<Math.ceil(count*(1-layer*.28));i++){
         const phase=i*7.137+layer*43
-        const drift=t*speed*.42+11*Math.sin(t*1.3+phase)
-        const dx=width*Math.sin(phase*43.8)*531+drift-cx*Z
-        const dy=height*Math.cos(phase*17.1)*323+t*speed-cam*Z
-        const x=cx+(((dx%width)+width)%width-width/2)/Z
-        const y=cam+(((dy%height)+height)%height-12-H*.53)/Z
-        ctx.moveTo(x+radius,y)
-        ctx.arc(x,y,radius,0,Math.PI*2)
+        const wave=Math.sin(phase+t*2.4)
+        const dx=width*Math.sin(phase*43.8)*531+wind*scale+17*wave-cx*Z
+        const dy=height*Math.cos(phase*17.1)*323+t*(51+layer*32)+9*Math.cos(phase+t*3)-cam*Z
+        const x=left+(((dx%width)+width)%width-20)/Z
+        const y=top+(((dy%height)+height)%height-20)/Z
+        ctx.moveTo(x,y)
+        ctx.lineTo(x+length,y+length*(.73-.45*gust+.19*wave))
       }
-      ctx.fill()
+      ctx.stroke()
     }
   }
   ctx.restore()
