@@ -12,35 +12,6 @@ function routes(){
 }
 function travel(i){hide();{walkTo([{x:0,y:80},mobs[0],mobs[2],mobs[1],{x:-177,y:-250},{x:195,y:-478},{x:0,y:-755},{x:-153,y:-901}][i])}}
 let alertPack=false
-function patrol(dt){
- let pack=mobs.filter(o=>o.pack),near=pack.some(o=>!o.dead&&D(hero.x-o.x,hero.y-o.y)<155)
- if(hero.y> -285||hero.y< -865)alertPack=false
- else if(near)alertPack=true
- else if(!pack.some(o=>!o.dead&&D(hero.x-o.x,hero.y-o.y)<260))alertPack=false
- for(let [i,u] of pack.entries()){
- if(u.dead)continue
- let t=time*.49
- let dx=-95+120*Math.sin(t)+[0,-52,52][i]-u.x,dy=-565+60*Math.cos(t)+[0,47,47][i]-u.y
- if(alertPack){
-  dx=hero.x-u.x;dy=hero.y-u.y
-  let dist=D(dx,dy),k=Math.max(0,dist-51)/(dist||1)
-  dx*=k;dy*=k
-  for(let other of pack)if(other!==u&&!other.dead){
-   let x=u.x-other.x,y=u.y-other.y,d=D(x,y)
-   if(d<45){dx+=x*(45-d)/(d||1);dy+=y*(45-d)/(d||1)}
-  }
- }
- let len=D(dx,dy),speed=alertPack?89:65
- let step=Math.min(len,dt*speed)
- u.walk=len>.15
- if(u.walk){
-  u.x+=dx*step/len;u.y+=dy*step/len;u.heading=Math.atan2(dx,dy/.8)
-  u.stride=(u.stride||i*2)+D(dx,dy/.8)*step/len*(u.leader?.09:.125)
-  u.gait=Math.min(1,step/(dt*46||1))
- }
- if(!alertPack)u.hp=Math.min(u.max,u.hp+dt*5)
- }
-}
 function drawCamp(){
  if(hero.y< -345)return
  if(!render3d){for(let [x,y] of tents){poly('#984c31',x-43,y,x,y-67,x+43,y);poly('#392630',x-14,y,x,y-38,x+14,y)}
