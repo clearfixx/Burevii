@@ -6,7 +6,7 @@ const crossing = (() => {
   const views = {bank:[0,-610], bridge:[0,-755], ruins:[-131,-855],grove:[83,-852],hut:[-132,-558]}
   const view = Object.hasOwn(views,query.get('view')) ? query.get('view') : 'bank'
   const light=['light','evening','snow'].includes(mode),pass=light||mode==='pass',forest=pass||mode==='forest'
-  return {perf:query.get('perf')==='1',zoom:query.get('zoom')==='2'?2:1,light, day:mode!=='base', pass, forest, articulated:mode==='hero'||forest, mode, view, start:views[view], fire:[-65,-590],
+  return {combat:query.get('ux')==='combat',perf:query.get('perf')==='1',zoom:query.get('zoom')==='2'?2:1,light, day:mode!=='base', pass, forest, articulated:mode==='hero'||forest, mode, view, start:views[view], fire:[-65,-590],
     hut:[-139,-650], paused:true, backend:'2D'}
 })()
 
@@ -50,6 +50,7 @@ function crossingMenu() {
   }
   function link(name,url,current=false){
     const a=document.createElement('a')
+    if(crossing.combat&&url.startsWith('?')&&!url.includes('ux='))url+='&ux=combat'
     if(crossing.perf&&url.startsWith('?'))url+='&perf=1'
     a.href=url+(url.startsWith("?")&&crossing.zoom===2?"&zoom=2":"");a.textContent=name
     a.style.cssText='display:inline-block;padding:10px 4px 6px;color:'+(current?'#ffca77':'#edf4fa')
@@ -59,6 +60,7 @@ function crossingMenu() {
   for(const [id,name] of [['bank','Берег'],['bridge','Міст'],['ruins','Руїни'],['grove','Гай']])
     link(name,'?art='+mode+'&view='+id,view===id)
   if(crossing.forest)link('Хата','?art='+mode+'&view=hut',view==='hut')
+  if(crossing.light)link(crossing.combat?'До UX':'Бій UX','?art='+mode+'&view='+view+'&ux='+(crossing.combat?'old':'combat'))
   if(!crossing.articulated)link(day?'Сніг до':'Сніг після','?art='+(day?'base':'day')+'&view='+view)
   if(day&&!crossing.forest)link(mode==='hero'?'Старий герой':'Варвар','?art='+(mode==='hero'?'day':'hero')+'&view='+view)
   if(crossing.articulated&&!crossing.pass)link(crossing.forest?'Ліс до':'Ліс після','?art='+(crossing.forest?'hero':'forest')+'&view='+view)

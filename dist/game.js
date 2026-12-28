@@ -127,7 +127,7 @@ tracks();if(goal){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.ellipse(goa
 for(let u of [hero,...mobs]){
 let h=u===hero,y=u.y-(h?68:u.i?94:53);if(!h&&crossing?.mode==="snow"&&!u.wind&&u!==goal&&D(u.x-hero.x,u.y-hero.y)>165)continue
 if(h&&mobs.some(m=>!m.dead&&D(m.x-u.x,m.y-u.y)<88))y=u.y+32
-if(u.dead){if(!h)label('↻ '+Math.ceil(u.dead)+' с',u.x,u.y);continue}
+if(u.dead){if(!h&&!crossing?.combat)label('↻ '+Math.ceil(u.dead)+' с',u.x,u.y);continue}
 if(u.wind&&!h){c.beginPath();c.ellipse(u.x,u.y,70,70,0,0,Math.PI*2);c.fillStyle='#b233192c';c.fill();c.strokeStyle='#da432a';c.lineWidth=3;c.beginPath();c.arc(u.x,u.y,70,-1.57,6.283*(1-u.wind/u.duration)-1.57);c.stroke()}
 if(h&&u.trail?.length>1){
  c.save();c.lineCap='round'
@@ -140,6 +140,7 @@ if(h&&u.trail?.length>1){
 }
 if(!h&&u.swing>.14){let f=(.4-u.swing)/.26;c.beginPath();c.arc(u.x,u.y-19,48,u.angle-1.6+f*2,u.angle+.1+f*2);c.lineWidth=4;c.strokeStyle=h?'#fff4b6':'#ff542a';c.stroke()}
 if(u.flash){for(let i=0;i<9;i++){let r=10+(.15-u.flash)*160;line('#fff7bf',3,u.x+r*Math.cos(i*7),u.y-20+r*Math.sin(i*7),u.x+1.38*r*Math.cos(i*7),u.y-20+1.38*r*Math.sin(i*7))}}
+if(crossing?.combat)continue
 c.fillStyle='#142735';c.fillRect(u.x-31,y,62,7);c.fillStyle=h?'#4edda2':'#ff614c';c.fillRect(u.x-29,y+2,58*u.hp/(u.max||calc().hp),3)
 label(h?Math.ceil(u.hp):u.name+' · '+Math.ceil(u.hp),u.x,y-5,12)
 }
@@ -149,8 +150,9 @@ for(let [x,y,f,r] of trees)if(Math.abs(y-cam)<H/Z*.7+150)f(x,y,f===pine?.6+r*.66
 for(let x of [-110,110]){rock(x,-345,25);line('#473638',5,x,-345,x,-417);poly('#a54336',x,-415,x+28,-408,x+20,-397,x+26,-389,x,-392)}
 tracks();if(goal){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.ellipse(goal.x,goal.y,19,9,0,0,7);c.stroke()}
 for(let u of [...mobs,hero].sort((a,b)=>a.y-b.y))actor(u)
-}landmarks();drawCamp();for(let f of fx)label(f.txt,f.x,f.y-64*(.8-f.t),17,f.col)
+}landmarks();drawCamp();if(!crossing?.combat||!render3d)for(let f of fx)label(f.txt,f.x,f.y-64*(.8-f.t),17,f.col)
 c.restore()
+if(render3d&&crossing?.combat)combatOverlay()
 if(!crossing)for(let i=0;i<90;i++)oval((i*137+time*14)%W,(i*79+time*(18+i%16))%H,1+i%2,.95,'#ffffffaa')
 if(joy?.drag){let l=D(joy.dx,joy.dy),r=Math.min(42/l,1);oval(joy.x,joy.y,49,49,'#10233355');oval(joy.x+joy.dx*r,joy.y+joy.dy*r,22,22,'#fff9')}
 let a=calc(),h=$('hud'),v=`<div class="row"><b>Буревій · ${s.lv}</b><small>КРИЖАНИЙ ПЕРЕВАЛ · ${render3d?"3D":"2D"}</small></div><i><em style="width:${hero.hp/a.hp}%"></em></i><div class="row"><small>♥ ${Math.ceil(hero.hp)} / ${a.hp}</small><small>${s.xp} / ${need()} XP</small><small>◈ ${s.gold}</small></div>`

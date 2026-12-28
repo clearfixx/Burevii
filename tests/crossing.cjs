@@ -192,3 +192,17 @@ loopEnv.modal=false
 loopEnv.tick=()=>{}
 for(let i=0;i<=120;i++)runFrame(18000+i*20)
 assert.equal(reports.at(-1).fps,50)
+const slot=vm.runInNewContext(read('combat-ui.js')+'\ncombatSlot')
+for(const width of [320,393,1366]){
+  const boxes=[]
+  for(const [dx,w,h] of [[0,110,24],[-28,36,6],[28,36,6],[0,40,19],[3,40,19],[-3,40,19]]){
+    const box=slot(boxes,width/2+dx,360,w,h,width,768)
+    assert.ok(box)
+    for(const prev of boxes.slice(0,-1))
+      assert.ok(box.x+w<=prev.x||box.x>=prev.x+prev.w||box.y+h<=prev.y||box.y>=prev.y+prev.h)
+  }
+  assert.equal(slot([],1,240,110,24,width,768).x,4)
+  assert.equal(slot([],width-1,240,110,24,width,768).x,width-114)
+  assert.equal(slot([],150,10,110,24,width,768),undefined)
+}
+assert.deepEqual(run('?art=light&view=hut&ux=combat'),pass)
