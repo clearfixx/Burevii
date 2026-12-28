@@ -344,7 +344,7 @@ if(u.kind==='spirit'){
    }
  }
  bearPose=(fall,prep,slash,flinch)=>{
-   const walk=u.walk&&!fall?1:0,phase=u.stride||0
+   const walk=u.walk&&!fall?u.gait:0,phase=u.stride||0
    const lift=prep*10,rock=Math.sin(phase)*walk
    body.rotation.set(0,.12*prep-.2*slash,fall*1.48+rock*.035)
    body.position.set(0,fall*22+rock*rock,slash*5-flinch*2)
@@ -500,9 +500,9 @@ root.visible=shadow.visible=fall<1;if(!root.visible)return
 let scale=(b?1.48:u.leader?1.42:1)*(1-fall**4)*(1-(u.spawn||0)*.6)
 root.scale.setScalar(scale);shadow.scale.set(24*scale,19*scale,1)
 let target=h?mobs.find(m=>!m.dead&&D(m.x-u.x,m.y-u.y)<75):hero
-let theta=u.pack&&u.walk?u.heading:target&&D(target.x-u.x,target.y-u.y)<90?Math.atan2(target.x-u.x,(target.y-u.y)/.8):u.heading||0
+let theta=(u.pack||u.western)&&u.walk?u.heading:target&&D(target.x-u.x,target.y-u.y)<90?Math.atan2(target.x-u.x,(target.y-u.y)/.8):u.heading||0
 if(!u.dead)turn+=Math.atan2(Math.sin(theta-turn),Math.cos(theta-turn))*Math.min(1,dt*15)
-let prep=u.wind?1-u.wind/u.duration:0,slash=(u.swing||0)/.4,step=!h&&u.walk&&!fall?u.pack?Math.sin(u.stride||0)*u.gait:Math.sin(phase+=dt*15):0
+let prep=u.wind?1-u.wind/u.duration:0,slash=(u.swing||0)/.4,step=!h&&u.walk&&!fall?(u.pack||u.western)?Math.sin(u.stride||0)*u.gait:Math.sin(phase+=dt*15):0
 // Reach contact at the damage tick, then settle back into guard.
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)}
 const cut=smooth((prep-.65)/.35)

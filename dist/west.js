@@ -48,29 +48,83 @@ function westernPass(){
    lakeSpawn(lake,Math.random,crossing.view==='watch')
  }
 }
-// Sleep distant patrols. Death and respawn are handled by the shared clock.
+// Short excursions alternate with a return to the same territorial anchor.
+const patrolStyle={
+ boar:{radius:45,speed:27,pause:1.6},
+ knight:{radius:54,speed:22,pause:2.4},
+ spirit:{radius:42,speed:19,pause:.65},
+ bear:{radius:32,speed:15,pause:3.1}
+}
+function resetPatrol(u){
+ u.intent='rest'
+ u.wait=.4+Math.abs(u.home[0]%23)*.1
+ u.routeIndex=0
+ u.waypoint=null
+ u.walk=false
+ u.gait=0
+}
+function excursion(u,style){
+ const [x,y]=u.home
+ for(let i=0;i<8;i++){
+   const angle=x*.37+y*.19+u.routeIndex++*(u.kind==='knight'?Math.PI:2.4)+i*.61
+   const dx=Math.cos(angle)*style.radius,dy=Math.sin(angle)*style.radius*.8
+   let clear=true
+   for(let n=1;n<=12;n++){
+     const px=x+dx*n/12,py=y+dy*n/12
+     if(blocked(px,py)||Math.abs(py+755)<42){clear=false;break}
+   }
+   if(clear)return [x+dx,y+dy]
+ }
+ return null
+}
 function westernPatrol(dt){
  for(const u of mobs){
    if(!u.western||u.dead)continue
    const [x,y]=u.home
    const distance=D(hero.x-u.x,hero.y-u.y)
-   if(distance>380&&!u.walk)continue
-   const bear=u.kind==='bear'
-   if(bear&&(u.wind||u.swing>0)){u.walk=false;continue}
-   const chase=distance<(bear?128:157)&&D(hero.x-x,hero.y-y)<(bear?155:194)&&
+   if(!u.intent)resetPatrol(u)
+   if(distance>380&&u.intent==='rest'&&!u.waypoint)continue
+   const bear=u.kind==='bear',style=patrolStyle[u.kind]
+   if(u.wind||u.swing>0){u.walk=false;continue}
+   const chase=!hero.dead&&distance<(bear?128:157)&&D(hero.x-x,hero.y-y)<(bear?155:194)&&
      (hero.y+755)*(y+755)>0&&Math.abs(hero.y+755)>35
-   const dx=(chase?hero.x:x)-u.x,dy=(chase?hero.y:y)-u.y
-   const length=D(dx,dy),step=Math.min(Math.max(0,length-(chase?(bear?62:50):0)),dt*(bear?54:76))
-   u.walk=step>.01
-   if(!u.walk)continue
+   if(chase){
+     u.intent='chase'
+     u.waypoint=null
+   }else if(u.intent==='chase'||distance>380){
+     u.intent='retreat'
+     u.waypoint=null
+   }else if(u.intent==='rest'){
+     if((u.wait-=dt)>0)continue
+     if(u.waypoint){
+       u.waypoint=null
+       u.intent='return'
+     }else{
+       u.waypoint=excursion(u,style)
+       if(!u.waypoint){u.wait=style.pause;continue}
+       u.intent='patrol'
+     }
+   }
+   const dest=u.waypoint||u.home
+   const dx=(chase?hero.x:dest[0])-u.x,dy=(chase?hero.y:dest[1])-u.y
+   const speed=chase||u.intent==='retreat'?(bear?54:76):style.speed
+   const length=D(dx,dy),step=Math.min(Math.max(0,length-(chase?(bear?62:50):0)),dt*speed)
    const ox=u.x,oy=u.y
-   const nx=u.x+dx*step/length,ny=u.y+dy*step/length
-   if(!blocked(nx,u.y))u.x=nx
-   if(!blocked(u.x,ny))u.y=ny
-   u.heading=Math.atan2(dx,dy/.8)
+   if(step>.001){
+     const nx=u.x+dx*step/length,ny=u.y+dy*step/length
+     if(!blocked(nx,ny)){u.x=nx;u.y=ny}
+     else if(!blocked(nx,u.y))u.x=nx
+     else if(!blocked(u.x,ny))u.y=ny
+   }
    const moved=D(u.x-ox,(u.y-oy)/.8)
-   u.walk=moved>.01
-   u.stride=(u.stride||0)+(bear?moved*Math.PI/22:step*.1)
-   u.gait=1
+   u.walk=moved>.001
+   if(u.walk){
+     u.heading=Math.atan2(u.x-ox,(u.y-oy)/.8)
+     u.stride=(u.stride||0)+moved*(bear?Math.PI/22:.1)
+   }else if(!chase){
+     u.intent='rest'
+     u.wait=style.pause
+   }
+   u.gait=Math.min(1,moved/(dt*44||1))
  }
 }

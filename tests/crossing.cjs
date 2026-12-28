@@ -27,6 +27,32 @@ function run(search) {
     requestAnimationFrame:noop,URLSearchParams,console}
   const state=vm.runInNewContext(source+'\nrender3d(.016);save();({hero,mobs,seed,solids,crossing})',env)
   const initialLocation=[state.hero.x,state.hero.y]
+  if(search.includes('patrolTest')){
+    env.verify=assert
+    vm.runInNewContext(`
+      const locals=mobs.filter(m=>m.western)
+      for(const u of locals){
+        const [x,y]=u.home
+        for(const other of locals)other.dead=other===u?0:999
+        hero.x=x+235;hero.y=y
+        let moved=false,paused=false,returned=false
+        for(let frame=0;frame<360;frame++){
+          westernPatrol(1/30)
+          verify(!blocked(u.x,u.y),u.name+' hit obstacle')
+          verify(u.intent!=='chase')
+          const d=D(u.x-x,u.y-y)
+          if(d>12)moved=true
+          if(d>12&&!u.walk)paused=true
+          if(paused&&d<1)returned=true
+        }
+        verify(moved&&paused&&returned,u.kind+' '+x+' patrol failed')
+        hero.x=0;hero.y=220
+        for(let frame=0;frame<90;frame++)westernPatrol(1/30)
+        verify(!u.walk&&D(u.x-x,u.y-y)<1)
+      }
+    `,env)
+    return
+  }
   if(state.crossing?.view==='bear'){
     env.verify=assert
     assert(scene.getObjectByName('ridge-bear'))
@@ -569,3 +595,4 @@ console.log('West',run('?art=light&world=west&view=west&ux=hud').triangles)
 assert(run('?art=light&world=west&view=west&sectors=0').triangles>212855)
 run('?art=snow&world=west&dusk=1&view=watch&ux=hud')
 run('?art=light&world=west&view=bear&ux=hud&zoom=2')
+run('?art=light&world=west&view=ridge&ux=hud&patrolTest')
