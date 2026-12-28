@@ -27,6 +27,49 @@ function run(search) {
     requestAnimationFrame:noop,URLSearchParams,console}
   const state=vm.runInNewContext(source+'\nrender3d(.016);save();({hero,mobs,seed,solids,crossing})',env)
   const initialLocation=[state.hero.x,state.hero.y]
+  if(search.includes('furyTest')){
+    env.verify=assert
+    vm.runInNewContext(`
+      crossing.paused=false
+      hero.x=0;hero.y=80
+      const [one,two,far]=mobs
+      for(const u of mobs)u.dead=999
+      for(const [u,x] of [[one,50],[two,-50],[far,105]]){
+        Object.assign(u,{dead:0,x,y:80,pack:false,armor:0,max:500,hp:500,cd:10})
+      }
+      chooseStrike('cleave')
+      verify.equal(fury.queued,null)
+      const statsForHit={...calc(),crit:0}
+      barbarianStrike(one,statsForHit);barbarianStrike(one,statsForHit)
+      verify.equal(fury.value,30)
+      onkeydown({code:'KeyQ'})
+      verify.equal(fury.queued,'cleave')
+      chooseStrike('cleave')
+      verify.equal(fury.queued,null)
+      chooseStrike('cleave')
+      const before=one.hp
+      barbarianStrike(one,statsForHit)
+      verify.equal(before-one.hp,Math.round(2.3*statsForHit.atk))
+      verify.equal(two.hp,500);verify.equal(fury.value,0)
+      hit(one,hero,3);verify.equal(fury.value,5)
+      fury.value=99;barbarianStrike(one,statsForHit)
+      verify.equal(fury.value,100)
+      chooseStrike('whirl')
+      one.x=160;two.x=-160;tick(1/60)
+      verify.equal(fury.queued,null);verify.equal(fury.value,100)
+      one.x=50;two.x=-50;one.hp=two.hp=1
+      onkeydown({code:'KeyR'})
+      verify.equal(fury.queued,'whirl')
+      for(let i=0;i<22;i++)tick(1/60)
+      verify(one.dead&&two.dead)
+      verify.equal(pendingDrops.length,2)
+      verify.equal(fury.value,55)
+      verify.equal(far.hp,500)
+      hit(far,hero,900)
+      verify.equal(fury.value,0)
+    `,env)
+    return
+  }
   if(search.includes('patrolTest')){
     // Inspect rendered joints, not only the state flags, while coming to rest.
     for(const kind of ['bear','knight']){
@@ -621,3 +664,4 @@ assert(run('?art=light&world=west&view=west&sectors=0').triangles>212855)
 run('?art=snow&world=west&dusk=1&view=watch&ux=hud')
 run('?art=light&world=west&view=bear&ux=hud&zoom=2')
 run('?art=light&world=west&view=ridge&ux=hud&patrolTest')
+run('?art=light&world=west&view=free&ux=hud&furyTest')
