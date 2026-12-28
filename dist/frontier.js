@@ -71,12 +71,13 @@ const merchantGroups=['Усе','Зброя','Захист','Аксесуари']
 function merchantGroup(o){return o.j===0?1:o.j===4?3:2}
 function browseService(mode,notice='',scroll=0,group=0){
  offer=null
- const forge=mode==='forge',vaultMode=mode==='store'||mode==='takeOut'
- const tabs=vaultMode?['store','takeOut']:['buy','sell']
+ if(mode==='store'||mode==='takeOut')return showVault(vaultPage,notice)
+ const forge=mode==='forge'
+ const tabs=['buy','sell']
  const nav=forge?'<p class="forgeLine">Обери споряджену річ. Кожну можна підсилити тричі.</p>':
   '<div class="gearTabs">'+tabs.map(key=>'<button aria-pressed="'+(mode===key)+'" onclick="browseService(\''+key+'\')">'+services[key][2]+'</button>').join('')+'</div>'
  const source=serviceSource(mode)
- const filters=forge||vaultMode||!source.length?'':'<div class="tradeFilters">'+merchantGroups.map((label,k)=>
+ const filters=forge||!source.length?'':'<div class="tradeFilters">'+merchantGroups.map((label,k)=>
    `<button class="sub" aria-pressed="${group===k}" onclick="browseService('${mode}','',0,${k})">${label}</button>`).join('')+'</div>'
  const rows=source.map((o,i)=>{
    if(!o||group&&merchantGroup(o)!==group)return ''
@@ -86,14 +87,48 @@ function browseService(mode,notice='',scroll=0,group=0){
    return `<button class="stockRow sub" onclick="viewOffer('${mode}',${i},${group})">${merchandise(o,info)}
      <span>${forge&&o.plus>=3?'Межа':action}<small>${reason||(forge?'На ковадло':'Перегляд ›')}</small></span></button>`
  }).join('')
- const empty=forge?'Спочатку споряди річ із рюкзака.':mode==='takeOut'?'У скрині поки немає речей.':source.length?'У цій категорії немає речей.':'Рюкзак порожній.'
+ const empty=forge?'Спочатку споряди річ із рюкзака.':source.length?'У цій категорії немає речей.':'Рюкзак порожній.'
  const feedback=notice?'<div class="receipt" role="status">'+notice+'</div>':''
  servicePanel(mode,nav+filters+feedback+(rows||'<p>'+empty+'</p>'))
  $('panel').scrollTop=scroll
 }
 function shop(){browseService('buy')}
 function smith(){browseService('forge')}
-function vault(){browseService(s.storage.length?'takeOut':'store')}
+// Sorted views retain source indices for the shared offer confirmation.
+let vaultPage=0
+function vaultRows(source){
+ return source.map((o,i)=>({o,i})).sort((a,b)=>b.o.q-a.o.q||b.o.n-a.o.n)
+}
+function vaultGrid(mode,rows,moved){
+ const action=services[mode][2]
+ const cells=rows.map(({o,i})=>{
+   const label=action+' · '+tiers[o.q]+' · '+title(o)+' +'+o.n
+   return `<button class="sub${o===moved?' arrived':''}" aria-label="${label}" title="${label}"
+    style="--quality:${colors[o.q]}" onclick="viewOffer('${mode}',${i})">
+    ${gearArt(o,38)}<small>+${o.n}</small></button>`
+ })
+ return '<div class="satchel vaultGrid">'+cells.join('')+'<div aria-hidden="true"></div>'.repeat(12-cells.length)+'</div>'
+}
+function showVault(page=0,notice='',moved=null){
+ offer=null
+ const stored=vaultRows(s.storage)
+ const index=moved?stored.findIndex(row=>row.o===moved):-1
+ vaultPage=Math.min(Math.max(0,index<0?page:Math.floor(index/12)),Math.max(0,Math.ceil(stored.length/12)-1))
+ const tabs=[0,1,2].map(n=>`<button class="sub" aria-label="Сторінка ${n+1}" aria-pressed="${n===vaultPage}"
+   ${n&&stored.length<=n*12?'disabled':''} onclick="showVault(${n})">${['I','II','III'][n]}</button>`).join('')
+ const heading=(name,count,total)=>`<header><strong>${name}</strong><span>${count} / ${total}</span></header>`
+ const hint=notice||(!s.bag.length&&!stored.length?'Тут можна зберігати знайдені речі.':'Обери річ, щоб переглянути й перемістити її.')
+ openPanel('Особиста скриня',`<section class="vaultBoard">
+   <div role="status">${hint}</div>
+   ${heading('Рюкзак',s.bag.length,12)}
+   ${vaultGrid('store',vaultRows(s.bag),moved)}
+   ${heading('Сховище',stored.length,36)}
+   <nav aria-label="Сторінки сховища">${tabs}</nav>
+   ${vaultGrid('takeOut',stored.slice(vaultPage*12,vaultPage*12+12),moved)}
+   <small>За якістю, потім за силою предмета</small></section>`)
+}
+function vault(){showVault()}
+
 function viewOffer(mode,i,group=0){
  const o=serviceSource(mode)[i]
  if(!o)return
@@ -125,7 +160,9 @@ function acceptOffer(){
  else (mode==='store'?s.storage:s.bag).push(source.splice(i,1)[0])
  save()
  const done={buy:'Куплено',sell:'Продано',forge:'Підсилено',store:'У скрині',takeOut:'У рюкзаку'}
- browseService(mode,done[mode]+' · '+title(o)+' +'+o.n,scroll,group)
+ const notice=done[mode]+' · '+title(o)+' +'+o.n
+ if(mode==='store'||mode==='takeOut')return showVault(vaultPage,notice,o)
+ browseService(mode,notice,scroll,group)
 }
 function landmarks(){
  if(west&&D(hero.x-digger.x,hero.y-digger.y)<140)label('◇ '+digger.name,digger.x,digger.y-54,11,'#ffdf9f')

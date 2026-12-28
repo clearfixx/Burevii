@@ -295,6 +295,10 @@ if(crossing?.queue&&crossing.view==='free'){
  if(sheet==='smith')smith()
  if(sheet==='shop'&&new URLSearchParams(location.search).get('demo')==='trade')s.gold=80
  if(sheet==='shop')shop()
+ if(sheet==='vault'&&new URLSearchParams(location.search).get('demo')==='vault'){
+   s.bag=[{j:0,q:4,n:9},{j:2,q:2,n:7},{j:3,q:1,n:6}]
+   s.storage=Array.from({length:15},(_,i)=>({...stock[i%stock.length],q:i%4,n:4+i%6}))
+ }
  if(sheet==='vault')vault()
  if(sheet==='hero')openCharacter()
  if(sheet==='gear')openInventory(true)
