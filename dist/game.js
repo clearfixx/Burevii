@@ -291,7 +291,9 @@ if(crossing?.queue&&crossing.view==='free'){
  const sheet=new URLSearchParams(location.search).get('sheet')
  if(['hero','gear','smith','shop','vault','compare'].includes(sheet))draw(.016)
  if(sheet==='compare')compareExample()
+ if(sheet==='smith'&&new URLSearchParams(location.search).get('demo')==='forge'){s.gold=80;s.eq[0]={j:0,q:2,n:6,plus:1};s.eq[1]={j:1,q:1,n:5}}
  if(sheet==='smith')smith()
+ if(sheet==='shop'&&new URLSearchParams(location.search).get('demo')==='trade')s.gold=80
  if(sheet==='shop')shop()
  if(sheet==='vault')vault()
  if(sheet==='hero')openCharacter()

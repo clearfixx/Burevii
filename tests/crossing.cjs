@@ -45,6 +45,20 @@ function run(search) {
     `,env)
     return
   }
+  if(search.includes('demo=forge')||search.includes('demo=trade')){
+    env.verify=assert
+    vm.runInNewContext(`
+      verify.equal(s.gold,80)
+      const demoForge=location.search.includes('demo=forge')
+      viewOffer(demoForge?'forge':'buy',0)
+      verify($('panel').innerHTML.includes('Залишиться'))
+      acceptOffer()
+      verify.equal(s.gold,demoForge?68:60)
+      if(demoForge)verify.equal(s.eq[0].plus,2)
+      else verify.equal(s.bag.length,1)
+    `,env)
+    return
+  }
   if(search.includes('servicesTest')){
     env.verify=assert
     vm.runInNewContext(`
@@ -52,7 +66,11 @@ function run(search) {
       viewOffer('buy',0);acceptOffer()
       verify.equal(s.bag.length,0)
       s.gold=100
-      viewOffer('buy',6)
+      browseService('buy','',0,1)
+      verify.equal(($('panel').innerHTML.match(/stockRow/g)||[]).length,2)
+      viewOffer('buy',6,1)
+      verify($('panel').innerHTML.includes('Залишиться'))
+      verify.equal(s.gold,100)
       verify($('panel').innerHTML.includes('Якщо спорядити'))
       acceptOffer();acceptOffer()
       verify.equal(s.gold,80)
@@ -74,6 +92,7 @@ function run(search) {
       for(let n=0;n<4;n++){viewOffer('forge',0);acceptOffer()}
       verify.equal(blade.n,8);verify.equal(blade.plus,3)
       verify.equal(s.gold,44)
+      verify($('panel').innerHTML.includes('3/3'))
       s.bag.push(blade);s.eq[0]=null
       viewOffer('sell',0);acceptOffer();acceptOffer()
       verify.equal(s.gold,68)
@@ -791,4 +810,6 @@ run('?art=light&world=west&view=free&ux=hud&furyTest')
 run('?art=light&world=west&view=free&ux=hud&skillTest')
 for(const sheet of ['hero','gear'])run('?world=west&art=light&view=free&ux=hud&sheet='+sheet)
 run('?world=west&art=light&view=free&ux=hud&sheet=shop&servicesTest')
+run('?world=west&art=light&view=free&ux=hud&sheet=shop&demo=trade')
+run('?world=west&art=light&view=free&ux=hud&sheet=smith&demo=forge')
 run('?world=west&art=light&view=free&ux=hud&sheet=compare')
