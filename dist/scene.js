@@ -214,6 +214,7 @@ for(let side of [-1,1]){
  }
 }
 
+if(west)buildRemains(T,land,group,mesh,gem,box,pipe)
 // Batch the unmoving scenery into a single geometry.
 land.updateMatrixWorld(true)
 const waterFaces=new Set()

@@ -1,5 +1,5 @@
 const places=[['Табір Вільних',0,158],['Стежка',-57,-82],['Хата',-257,-320],['Улоговина',-105,-550],['Озеро Тиша',223,-500],['Міст',0,-755],['Руїни',-215,-945],['Брама',55,-1050]]
-if(west)places.push(['Яр',-600,-560],['Переправа',-740,-755],['Тиха варта',-825,-951])
+if(west)places.push(['Намети',...bivouac],['Переправа',-740,-755],['Згарище',...ashes])
 let terrainCache
 function atlas(canvas,full=false,bake=false){
  const g=canvas.getContext('2d'),w=canvas.width,h=canvas.height,z=full?.59:.4
