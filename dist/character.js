@@ -15,6 +15,7 @@ function adjustPoint(i,delta){
  allocation[i]+=delta
  renderCharacter($('panel').scrollTop)
 }
+function addTen(i){for(let n=0;n<10;n++)adjustPoint(i,1)}
 function applyPoints(){
  if(!allocation||hero.dead)return
  const left=remainingPoints()
@@ -30,9 +31,9 @@ function crest(i){
 function renderCharacter(scroll){
  const left=remainingPoints(),changed=left!==s.points
  const current=calc(),preview=calc(s.eq,allocation)
- const metrics=['Здоров’я','Шкода','Пробиття','Броня','Атак/с','Швидкість','Крит','Сила криту','Блок','Відновлення/с','Вампіризм']
+ const metrics=['Здоров’я','Шкода','Пробиття','Захист','Атак/с','Швидкість','Крит','Сила криту','Блок','Відновлення/с','Вампіризм','Ухилення']
  function format(key,n){
-   return String(Number(n.toFixed(2))).replace('.',',')+(['crit','power','block','leech'].includes(key)?'%':'')
+   return String(Number(n.toFixed(2))).replace('.',',')+(['pierce','armor','crit','power','block','leech','dodge'].includes(key)?'%':'')
  }
  function attribute(value,i){
    const next=allocation.slice()
@@ -40,14 +41,15 @@ function renderCharacter(scroll){
    const projected=calc(s.eq,next)
    const gains=Object.keys(preview).map((key,k)=>{
      const delta=projected[key]-preview[key]
-     return delta>0?metrics[k]+' +'+format(key,delta):''
+     return delta>.004?metrics[k]+' +'+format(key,delta):''
    }).filter(Boolean).join(' · ')
-   const added=value-s.a[i]
+   const added=value-s.a[i],goal=rules.mastery.find(t=>t>value)
    return `<div class="attribute">
      <div>${crest(i)}<strong>${attr[i]}</strong> <b>${value}</b>${added?' <span>+'+added+'</span>':''}
-     <small>${gains||'Досягнуто межі'}</small></div>
+     <small>${gains||'Досягнуто межі'}${goal?' · майстерність з '+goal:''}</small></div>
      <button class="sub" aria-label="Повернути очко — ${attr[i]}" onclick="adjustPoint(${i},-1)" ${added?'':'disabled'}>−</button>
      <button aria-label="Додати очко — ${attr[i]}" onclick="adjustPoint(${i},1)" ${left?'':'disabled'}>+</button>
+     ${left>=10?`<button class="sub" style="font-size:14px;padding:0" aria-label="Додати 10 очок — ${attr[i]}" onclick="addTen(${i})">+10</button>`:''}
    </div>`
  }
  function metric(key,i){
@@ -65,7 +67,7 @@ function renderCharacter(scroll){
     </div>
    </div>
    <div class="pointHeader"><b>Вільні очки · ${left}</b><button class="sub" onclick="openCharacter()" ${changed?'':'disabled'}>Скинути зміни</button></div>
-   <small>Під кожною характеристикою — ефект наступного очка.</small>
+   <small>Під кожною характеристикою — ефект наступного очка. Темп атак, швидкість і вампіризм дають лише речі.</small>
    ${allocation.map(attribute).join('')}
    <h3>Бойові показники</h3><small>Перемог ${s.k} · Загибелей ${s.deaths}</small>
    ${keys.map(metric).join('')}
@@ -81,25 +83,28 @@ function renderCharacter(scroll){
 // The level grants choices separately from training points.
 const choiceLevels=[1,3,6]
 const training={
- axe:['Сокири','+3 до шкоди сокирою'],
- sword:['Мечі','+2 до шкоди мечем і +0,04 атаки/с'],
- parry:['Парирування','+2% до блоку (межа 60%)'],
- stamina:['Витривалість','+16 до максимального здоров’я'],
- recovery:['Відновлення','+0,4 здоров’я за секунду']
+ axe:['Сокири','Більше шкоди сокирою, до +40%'],
+ sword:['Мечі','Більше шкоди мечем, до +30%, і шанс криту, до +12%'],
+ parry:['Парирування','Частіше блокуєш, до +16%'],
+ stamina:['Витривалість','Більше здоров’я, до +35%'],
+ recovery:['Відновлення','Швидше відновлюєш здоров’я, до +1,5% за секунду']
 }
 function choices(){return choiceLevels.filter(level=>s.lv>=level).length-Object.keys(s.skills).length}
 function practice(){return s.lv-1-Object.values(s.skills).reduce((n,rank)=>n+rank-1,0)}
 function weaponType(eq){
  return eq[0]?(eq[0].weapon||'axe'):(s.starter||'axe')
 }
+// Skills multiply what attributes and gear already give, so a rank keeps its worth from level 1 to 60.
 function trained(v,eq){
  if(!s.skills)return v
- const k=s.skills,rank=k[weaponType(eq)]||0
- if(weaponType(eq)==='sword'){v.atk+=rank*2;v.rate+=rank*.04}
- else v.atk+=rank*3
- v.block=Math.min(60,v.block+2*(k.parry||0))
- v.hp+=16*(k.stamina||0)
- v.regen+=.4*(k.recovery||0)
+ const K=rules.skill,part=id=>share(s.skills[id]||0,K.half),blade=weaponType(eq)
+ v.atk*=1+(blade==='sword'?K.sword:K.axe)*part(blade)/100
+ if(blade==='sword')v.crit+=K.swordCrit*part('sword')
+ v.block=Math.min(rules.block[0],v.block+K.parry*part('parry'))
+ const grown=1+K.stamina*part('stamina')/100
+ v.regen=v.regen*grown+v.hp*grown*K.recovery*part('recovery')/100
+ v.raw.leechCap*=grown
+ v.hp=Math.round(v.hp*grown)
  return v
 }
 function sheetTabs(active){
@@ -135,7 +140,7 @@ function skillSheet(catalog=false){
  openPanel('Герой','<section class="heroSheet skills">'+sheetTabs(1)+
  '<h3>'+(catalog?'Обери навичку':'Мої навички')+'</h3><p>Вибір · '+choices()+'　Розвиток · '+practice()+'</p>'+
  '<small>У руках — '+(active==='axe'?'сокира':'меч')+'. Бонус зброї діє лише для її типу.</small>'+rows+
- (catalog?'<button class="sub" onclick="skillSheet()">Назад</button>':'<small>Кожен новий рівень дає 1 очко розвитку. Бонуси вказані за один ранг.</small>')+'</section>')
+ (catalog?'<button class="sub" onclick="skillSheet()">Назад</button>':'<small>Кожен новий рівень дає 1 очко розвитку. Половину межі дає 40-й ранг, перші ранги найвагоміші.</small>')+'</section>')
 }
 function askTraining(id){
  if(!allocation||!modal||!Object.hasOwn(training,id))return
