@@ -28,6 +28,26 @@ function run(search) {
   const state=vm.runInNewContext(source+'\nrender3d(.016);save();({hero,mobs,seed,solids,crossing})',env)
   const initialLocation=[state.hero.x,state.hero.y]
   if(search.includes('patrolTest')){
+    // Inspect rendered joints, not only the state flags, while coming to rest.
+    for(const kind of ['bear','knight']){
+      const u=state.mobs.find(o=>o.western&&o.kind===kind)
+      const original={...u}
+      env.subject=u
+      const frame=vm.runInNewContext('cx=subject.x;cam=subject.y;()=>render3d(1/60)',env)
+      Object.assign(u,{walk:true,gait:1,stride:1.3})
+      frame()
+      const root=scene.children.find(o=>o.isGroup&&o.position.x===u.x&&o.position.z===u.y/.8)
+      const limb=root.children[0].children.find(o=>o.isGroup&&o.position.y>15-1&&o.position.x!==0)
+      for(let i=0;i<20;i++)frame()
+      const moving=Math.abs(limb.rotation.x)
+      assert(moving>.1)
+      u.walk=false
+      frame()
+      assert(Math.abs(limb.rotation.x)>0&&Math.abs(limb.rotation.x)<moving)
+      for(let i=0;i<30;i++)frame()
+      assert.equal(Math.abs(limb.rotation.x),0)
+      Object.assign(u,original)
+    }
     env.verify=assert
     vm.runInNewContext(`
       const locals=mobs.filter(m=>m.western)
@@ -36,8 +56,13 @@ function run(search) {
         for(const other of locals)other.dead=other===u?0:999
         hero.x=x+235;hero.y=y
         let moved=false,paused=false,returned=false
+        let pivoted=false
         for(let frame=0;frame<360;frame++){
+          const ox=u.x,oy=u.y,phase=u.stride||0
           westernPatrol(1/30)
+          if(u.pivot>0){pivoted=true;verify(!u.walk&&u.x===ox&&u.y===oy)}
+          if(!u.walk)verify.equal(u.stride||0,phase)
+          else verify.equal(u.gait,1)
           verify(!blocked(u.x,u.y),u.name+' hit obstacle')
           verify(u.intent!=='chase')
           const d=D(u.x-x,u.y-y)
@@ -45,7 +70,7 @@ function run(search) {
           if(d>12&&!u.walk)paused=true
           if(paused&&d<1)returned=true
         }
-        verify(moved&&paused&&returned,u.kind+' '+x+' patrol failed')
+        verify(pivoted&&moved&&paused&&returned,u.kind+' '+x+' patrol failed')
         hero.x=0;hero.y=220
         for(let frame=0;frame<90;frame++)westernPatrol(1/30)
         verify(!u.walk&&D(u.x-x,u.y-y)<1)
