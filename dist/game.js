@@ -6,20 +6,23 @@ const slots=['Зброя','Броня','Щит','Взуття','Аксесуар
 let s={a:[0,0,0,0,0,0],eq:Array(6).fill(null),bag:[],lv:1,xp:0,points:0,gold:0,k:0,deaths:0,boss:0,v:2}
 let refunded=0
 if(!crossing)try{
- const raw=localStorage.bur1,old=JSON.parse(raw)
+ const raw=localStorage[saveKey],kept=JSON.parse(raw||'null'),old=preview&&!kept?.arrival?previewHero():kept
  if(old){
   // Untouched copy of the save before the new rules; no room for it must not cost the hero.
-  if((old.v||1)<2)try{localStorage.bur1_v1=raw}catch{}
+  if(!preview&&(old.v||1)<2)try{localStorage.bur1_v1=raw}catch{}
   refunded=migrate(old);s=old
  }
 }catch{}
-function save(){if(crossing)return;try{localStorage.bur1=JSON.stringify(s)}catch{}}
+function save(){if(crossing)return;try{localStorage[saveKey]=JSON.stringify(s)}catch{}}
 function calc(eq=s.eq,a=s.a){return heroStats(s.lv,a,eq)}
+enterWorld()
 let hero={x:0,y:80,hp:calc().hp,cd:0,spawn:1,dir:1},mobs=[['Іклан',-57,-82,61,9,2,7],['Вартовий криги',55,-1050,950,68,19,15]].map(([name,x,y,max,atk,armor,delay],i)=>({name,x,y,max,hp:max,atk,armor,delay,i,cd:0,dir:-1}))
 for(let i=0;i<3;i++){let max=i?44:145;mobs.push({name:i?'Вовк':'Сивогрив',x:-90+[0,-52,52][i],y:-565,max,hp:max,atk:i?7:15,armor:i?1:5,delay:i?24:36,i:0,leader:!i,pack:true,cd:0,dir:1})}
 expand()
+if(world.id)settle()
 for(let u of mobs)fitFoe(u,true)
 if(crossing)prepareCrossing()
+else{placeHero();restoreDown()}
 function say(t){msg=t;until=time+3}
 function stop(){goal=joy=null;keys={};vx=vy=0}
 function go(i){if(hero.dead||modal)return;goal=mobs[i];joy=null}
@@ -117,11 +120,11 @@ function miss(a,b){a.swing=.4;a.dir=b.x<a.x?-1:1;a.angle=Math.atan2(b.y-a.y,b.x-
 fx.push({x:b.x+rand()*24-12,y:b.y-60,t:.8,txt:'Ухилення',col:'#c9e6ff'})}
 function hit(a,b,n,crit=false,blocked=false){a.swing=.4;a.dir=b.x<a.x?-1:1;a.angle=Math.atan2(b.y-a.y,b.x-a.x);b.heavyHit=crit;b.flash=.15;impact=.075;b.hp=Math.max(0,b.hp-n)
 fx.push({x:b.x+rand()*24-12,y:b.y-60,t:.8,txt:(crit?'✦ ':blocked?'Блок ':'')+'−'+n,col:b===hero?'#ff9683':'#ffe397'})
-if(!b.hp){b.wind=0;b.dead=b===hero?3:b.delay;if(!crossing?.queue||b===hero)stop();else if(goal===b)goal=null;if(b===hero){s.deaths++;a.hp=a.max;for(let o of mobs)o.wind=0;alertPack=false;save()}else{s.k++;s.boss+=b.leader?1:b.i;gain(foeReward(foeKeys[b.name],s.lv));save();if(crossing?.queue)collectDrop(b);else b.reward=.85}}}
+if(!b.hp){b.wind=0;b.dead=b===hero?3:b.delay;if(!crossing?.queue||b===hero)stop();else if(goal===b)goal=null;if(b===hero){s.deaths++;a.hp=a.max;for(let o of mobs)o.wind=0;alertPack=false;save()}else{s.k++;s.boss+=b.leader?1:b.i;gain(foeReward(foeKeys[b.name],s.lv));markDown(b);save();if(crossing?.queue)collectDrop(b);else b.reward=.85}}}
 function tick(dt){time+=dt;if(crossing?.queue)advanceDrops();let a=calc();fx=fx.filter(f=>(f.t-=dt)>0)
 for(let u of [hero,...mobs]){for(let k of ['flash','swing','spawn'])u[k]=Math.max(0,(u[k]||0)-dt*(k==='swing'&&u.pace||1))
 if(u.reward>0&&(u.reward-=dt)<=0){drop(u.leader?2:u.i);return}
-if(u.dead&&(u.dead-=dt)<=0){u.dead=0;u.spawn=.8;u.fury=0;if(u===hero)u.hp=a.hp;else fitFoe(u,true);if(u.pack){let i=mobs.filter(m=>m.pack).indexOf(u);u.x=-95+[0,-52,52][i];u.y=-565+(i?47:0);u.walk=false;u.wind=u.swing=0}else if(u.home)[u.x,u.y]=u.home;if(u===hero){vx=vy=0;cx=hero.x=0;cam=hero.y=crossing?-610:80;stop();say('Ти повернувся до вогню')}}}
+if(u.dead&&(u.dead-=dt)<=0){u.dead=0;u.spawn=.8;u.fury=0;if(u===hero)u.hp=a.hp;else fitFoe(u,true);if(u.pack){let i=mobs.filter(m=>m.pack).indexOf(u);u.x=world.pack.x+[0,-52,52][i];u.y=world.pack.y+(i?47:0);u.walk=false;u.wind=u.swing=0}else if(u.home)[u.x,u.y]=u.home;if(u===hero){vx=vy=0;hero.x=crossing?0:world.home[0];cx=hero.x*.94;cam=hero.y=crossing?-610:world.home[1];stop();say('Ти повернувся до вогню')}}}
 if(hero.dead || mobs.some(o=>o.reward>0)){for(let u of [hero,...mobs])cooldown(u,dt);return}
 pursue(dt)
 if(goal?.line&&D(goal.x-hero.x,goal.y-hero.y)<57){interact(goal);return}
@@ -131,7 +134,7 @@ if(len){hero.heading=Math.atan2(x,y/.8);hero.dir=Math.sign(x)||hero.dir}
 let ease=1-Math.exp(-dt*(len?19:35))
 vx+=((len?x/len*speed:0)-vx)*ease;vy+=((len?y/len*speed:0)-vy)*ease
 hero.walk=D(vx,vy)>5
-let oldY=hero.y;hero.x=clamp(hero.x+vx*dt,-354,354);hero.y=clamp(hero.y+vy*dt,-1180,365);if(Math.abs(hero.y+755)<35&&Math.abs(hero.x)>40){if(Math.abs(oldY+755)<35)hero.x=clamp(hero.x,-40,40);else hero.y=oldY}
+let oldY=hero.y;hero.x=clamp(hero.x+vx*dt,-354,354);hero.y=clamp(hero.y+vy*dt,-1180,365);stayDry(oldY)
 for(let [px,py,r] of [...solids,...mobs.filter(o=>!o.dead).map(o=>[o.x,o.y,o.i?43:32])]){
 let dx=hero.x-px,dy=hero.y-py,l=D(dx,dy)
 if(l<r){hero.x=px+dx*r/(l||1);hero.y=py+dy*r/(l||1);if(goal&&!goal.max&&!goal.line)goal=goal.next||null}}
@@ -206,7 +209,7 @@ if(u.swing){c.strokeStyle=b?'#ff785a':'#fff3af';c.lineWidth=4;c.beginPath();c.ar
 if(!u.dead){let y=b?-111:h?-75:-60;oval(0,y,0,0,'white');c.fillStyle='#1d2d39';c.fillRect(-31,y,62,7);c.fillStyle=h?'#52deb6':'#ed6551';c.fillRect(-29,y+2,58*u.hp/(u.max||calc().hp),3);label(h?Math.ceil(u.hp):u.name+' · '+Math.ceil(u.hp),0,y-5,12,b?'#ffb593':'white')}
 c.restore()}
 let render3d,impact=0,vx=0,vy=0
-try{render3d=createScene()}catch(e){console.warn(e);$('scene').hidden=true}
+try{if(world.plan)throw 'Location '+(world.id+1)+' has no scene yet';render3d=createScene()}catch(e){console.warn(e);$('scene').hidden=true}
 function draw(dt){atlas($("radar"))
 if(render3d){
 render3d(dt);c.clearRect(0,0,W,H);c.save();c.translate(W/2,H*.53);c.scale(Z,Z);c.translate(-cx,-cam)
@@ -234,9 +237,10 @@ c.fillStyle='#142735';c.fillRect(u.x-31,y,62,7);c.fillStyle=h?'#4edda2':'#ff614c
 label(h?Math.ceil(u.hp):u.name+' · '+Math.ceil(u.hp),u.x,y-5,12)
 }
 }else{
-c.fillStyle='#6493a4';c.fillRect(0,0,W,H);c.save();c.translate(W/2,H*.53);c.scale(Z,Z);c.translate(-cx,-cam);c.drawImage(bg,-600,-960,1200,1500)
+c.fillStyle='#6493a4';c.fillRect(0,0,W,H);c.save();c.translate(W/2,H*.53);c.scale(Z,Z);c.translate(-cx,-cam);if(world.plan)drawPlan();else{c.drawImage(bg,-600,-960,1200,1500)
 for(let [x,y,f,r] of trees)if(Math.abs(y-cam)<H/Z*.7+150)f(x,y,f===pine?.6+r*.66:12+r*24)
 for(let x of [-110,110]){rock(x,-345,25);line('#473638',5,x,-345,x,-417);poly('#a54336',x,-415,x+28,-408,x+20,-397,x+26,-389,x,-392)}
+}
 tracks();if(goal){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.ellipse(goal.x,goal.y,19,9,0,0,7);c.stroke()}
 for(let u of [...mobs,hero].sort((a,b)=>a.y-b.y))actor(u)
 }landmarks();drawCamp();if(!crossing?.combat||!render3d)for(let f of fx)label(f.txt,f.x,f.y-64*(.8-f.t),17,f.col)
@@ -244,7 +248,7 @@ c.restore()
 if(render3d&&crossing?.combat)combatOverlay()
 if(!crossing)for(let i=0;i<90;i++)oval((i*137+time*14)%W,(i*79+time*(18+i%16))%H,1+i%2,.95,'#ffffffaa')
 if(joy?.drag){let l=D(joy.dx,joy.dy),r=Math.min(42/l,1);oval(joy.x,joy.y,49,49,'#10233355');oval(joy.x+joy.dx*r,joy.y+joy.dy*r,22,22,'#fff9')}
-let a=calc(),h=$('hud'),v=crossing?.compact?compactVitals(s,hero.hp,a.hp,need()):`<div class="row"><b>Буревій · ${s.lv}</b><small>КРИЖАНИЙ ПЕРЕВАЛ · ${render3d?"3D":"2D"}</small></div><i><em style="width:${hero.hp/a.hp}%"></em></i><div class="row"><small>♥ ${Math.ceil(hero.hp)} / ${a.hp}</small><small>${s.xp} / ${need()} XP</small><small>◈ ${s.gold}</small></div>`
+let a=calc(),h=$('hud'),v=crossing?.compact?compactVitals(s,hero.hp,a.hp,need()):`<div class="row"><b>Буревій · ${s.lv}</b><small>${world.name.toUpperCase()} · ${preview?"ТЕСТ":render3d?"3D":"2D"}</small></div><i><em style="width:${hero.hp/a.hp}%"></em></i><div class="row"><small>♥ ${Math.ceil(hero.hp)} / ${a.hp}</small><small>${s.xp} / ${need()} XP</small><small>◈ ${s.gold}</small></div>`
 if(crossing?.queue)caption('bagCount',s.bag.length+'/12')
 if(h.lastHUD!==v){h.innerHTML=v;h.lastHUD=v}
 let hint=crossing?.paused?'Торкнись землі або рушай клавішами':hero.dead?'Ви загинули · повернення за '+Math.ceil(hero.dead)+' с':until>time?msg:mobs.some(m=>!m.dead&&D(hero.x-m.x,hero.y-m.y)<70)?'Автобій · відійди, щоб відступити':locationHint()?locationHint():hero.y>0?'Табір Вільних · торкнись мешканця чи скрині':hero.y< -875?'Крижана брама · небезпека':alertPack?'Зграя переслідує тебе':hero.y< -280?'Вовча улоговина':'Північна стежка · Іклан'

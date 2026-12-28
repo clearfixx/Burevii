@@ -70,9 +70,9 @@ const strikeDamage=(a,foe,crit)=>Math.max(1,Math.round(a.atk*(crit?a.power/100:1
 const takenDamage=(a,foe,blocked)=>Math.max(1,Math.round(foe.atk*(1-absorbed(a.raw.armor,foe.lv))*(blocked?1-rules.blockCut:1)))
 const fury=t=>1+rules.fury.rate*Math.max(0,t-rules.fury.after)
 
-const foeKeys={'Іклан':'fang','Вовк':'wolf','Сивогрив':'leader','Вепр':'boar','Крижаний дух':'spirit','Вартовий руїн':'knight','Вартовий криги':'guardian'}
-const zone=0 // the only location so far
-function foeStats(key,lv,z=zone){
+const foeKeys={'Іклан':'fang','Вовк':'wolf','Сивогрив':'leader','Вепр':'boar','Крижаний дух':'spirit','Вартовий руїн':'knight','Вартовий криги':'guardian',
+ 'Рись':'fang','Вовкулака':'wolf','Сіроманець':'leader','Ведмідь':'boar','Мара':'spirit','Кам’яний сторож':'knight','Полісун':'guardian'}
+function foeStats(key,lv,z=world.id){
  const Z=rules.zones[z],[ttk,loss,dr,delay]=rules.foes[key],level=Math.max(Z.min,lv)
  // The enemy has the hero's level but grows slower than the hero, so progress is felt.
  const lead=c=>Z.entry*(curve(c,level)/curve(c,Z.min))**(1-rules.pace)
@@ -82,7 +82,7 @@ function foeStats(key,lv,z=zone){
   atk:curve(rules.defence,level)*(loss/ttk+rules.regen[0]*.25/100)*(key==='guardian'?1.25:1.05)/lead(rules.defence)*gap,
   armor:mitigation(level)*dr/(1-dr)}
 }
-function foeReward(key,lv,z=zone){
+function foeReward(key,lv,z=world.id){
  const Z=rules.zones[z],fade=Math.max(rules.floor,Math.exp(-rules.decay*Math.max(0,lv-Z.end)))
  return Math.max(1,Math.round((rules.xp.base+Math.max(Z.min,lv))*rules.foes[key][4]*fade))
 }

@@ -8,15 +8,17 @@ const boxes=[{name:'Моя скриня',x:0,y:258,line:true,id:0},{x:-330,y:-29
 boxes.forEach((b,i)=>Object.assign(b,{id:i,line:true}))
 solids.push([-257,-320,58],...boxes.map(b=>[b.x,b.y,20]))
 function findTarget(x,y){
- return boxes.find(b=>D(x-b.x,y-b.y+12)<31)||people.find(p=>D(x-p.x,y-p.y+29)<38)||mobs.find(o=>!o.dead&&D(x-o.x,y-o.y+24)<47)||{x,y}
+ return gates().find(g=>D(x-g.x,y-g.y+12)<36)||boxes.find(b=>D(x-b.x,y-b.y+12)<31)||people.find(p=>D(x-p.x,y-p.y+29)<38)||mobs.find(o=>!o.dead&&D(x-o.x,y-o.y+24)<47)||{x,y}
 }
+const foundHere=()=>boxes.filter(b=>b.id&&s.found.includes(b.id)).length
 function interact(u){
+ if(u.to!==undefined){stop();return gatePanel(u)}
  if(u.id===0)return vault()
  if(u.id){
  stop()
  if(s.found.includes(u.id))return say('Тут уже порожньо')
  s.found.push(u.id);s.gold+=25*u.id;save()
- return openPanel('Схованка · '+s.found.length+'/3','<p>Знайдено <b>'+25*u.id+' ◈</b>. Тепер у тебе '+s.gold+' ◈.</p><button onclick="hide()">Забрати й закрити</button>',false)
+ return openPanel('Схованка · '+foundHere()+'/3','<p>Знайдено <b>'+25*u.id+' ◈</b>. Тепер у тебе '+s.gold+' ◈.</p><button onclick="hide()">Забрати й закрити</button>',false)
  }
  if(u.role==='smith')return smith()
  if(u.role==='shop')return shop()
@@ -44,12 +46,14 @@ function shop(){
 function buy(i){if(s.gold>=20&&s.bag.length<12){s.gold-=20;s.bag.push({...stock[i]});save()}shop()}
 function sell(i){if(s.bag[i]){s.gold+=s.bag.splice(i,1)[0].n*3;save()}shop()}
 function landmarks(){
+ drawGates()
  for(let b of boxes){
  if(b.id&&D(hero.x-b.x,hero.y-b.y)>115)continue
  label(b.id?s.found.includes(b.id)?'Відкрито':'◇ Схованка':b.name,b.x,b.y-30,12,'#ffe098')
  }
 }
 function locationHint(){
+ if(world.id)return worldHint()
  if(hero.x< -125&&Math.abs(hero.y+290)<140)return 'Покинута хата'
  if(hero.x>85&&Math.abs(hero.y+505)<165)return 'Озеро Тиша'
  if(hero.x< -125&&Math.abs(hero.y+940)<160)return 'Руїни дозорної вежі'
@@ -58,7 +62,7 @@ function locationHint(){
 }
 // Walk around camp props and use the bridge when crossing the stream.
 function blocked(x,y){
- return Math.abs(x)>354||y< -1180||y>365||(Math.abs(y+755)<35&&Math.abs(x)>40)||solids.some(([a,b,r])=>D(x-a,y-b)<r+3)
+ return Math.abs(x)>354||y< -1180||y>365||wet(x,y)||solids.some(([a,b,r])=>D(x-a,y-b)<r+3)
 }
 function walkTo(dest){
  if(!dest)return

@@ -31,7 +31,8 @@ function resumeWindups(){
 }
 function packSpot(i){
  const t=time*.49
- return [-95+120*Math.sin(t)+[0,-52,52][i],-565+60*Math.cos(t)+[0,47,47][i]]
+ const p=world.pack
+ return [p.x+p.rx*Math.sin(t)+[0,-52,52][i],p.y+p.ry*Math.cos(t)+[0,47,47][i]]
 }
 function goHome(u){if(u.state!=='home'){u.state='home';u.homeTime=0}}
 function pursue(dt){
@@ -79,9 +80,9 @@ function move(u,spot,dt){
   u.x+=dx*step/len;u.y+=dy*step/len
   if(u.state!=='idle')keepOut(u,dx,dy,step)
   // The river and the camp hold everyone on their own side.
-  const north=spot[1]<-755
+  const water=world.river.y,north=spot[1]<water
   u.x=clamp(u.x,-354,354)
-  u.y=north?clamp(u.y,-1180,-792):clamp(u.y,-718,pursuit.camp)
+  u.y=north?clamp(u.y,-1180,water-river.bank):clamp(u.y,water+river.bank,pursuit.camp)
   const travel=D(u.x-x0,(u.y-y0)/.8)
   u.heading=Math.atan2(dx,dy/.8);u.dir=Math.sign(dx)||u.dir
   u.stride=(u.stride||mobs.indexOf(u)*2)+travel*(u.leader||u.i?.09:.125)

@@ -15,6 +15,8 @@ function atlas(canvas,full=false,bake=false){
   g.drawImage(terrainCache,X(0)-272,Y(-408)-440)
  }else{
  g.fillStyle='#163342';g.fillRect(0,0,w,h)
+ if(world.plan)planMap(g,X,Y,z)
+ else{
  g.fillStyle='#547576';g.fillRect(X(-354),Y(-1180),708*z,1545*z)
  for(let i=0;i<370;i++){let x=330*Math.sin(i*13.12),y=-1150+(i*157)%1490;oval(x,y,z*18,z*11,i%2?'#57797b':'#507073')}
  for(let i=0;i<140;i++){
@@ -26,12 +28,14 @@ function atlas(canvas,full=false,bake=false){
  path([[0,250],[0,0],[-57,-82],[23,-247],[-43,-480],[29,-650],[0,-750],[0,-865],[55,-1050]],'#ddc396',5)
  path([[-257,-320],[23,-247]],'#bea985',3);path([[-215,-945],[0,-865]],'#bea985',3)
  path([[0,-796],[0,-714]],'#ac7451',46*z)
+ }
  for(let [x,y] of tents){g.fillStyle='#deb785';g.fillRect(X(x)-5,Y(y)-4,10,8)}
- for(let [name,x,y] of places){
+ for(let [name,x,y] of world.spots||places){
  dot(x,y,full?8:5,'#ffcc76')
  if(full){g.font='bold 24px system-ui';g.textAlign=x>180?'right':x< -180?'left':'center';g.strokeStyle='#163342';g.lineWidth=6;g.strokeText(name,X(x),Y(y)-17);g.fillStyle='#fff8de';g.fillText(name,X(x),Y(y)-17)}
  }
  for(let p of people)dot(p.x,p.y,4,'#8df2b5')
+ for(let p of gates())dot(p.x,p.y,6,'#d9c48c')
  if(bake)return
  }
  for(let u of mobs)if(!u.dead)dot(u.x,u.y,u.leader||u.i?8:5,'#ff775f')
@@ -43,7 +47,7 @@ function atlas(canvas,full=false,bake=false){
 }
 function showMap(){
  if(modal||hero.dead)return
- openPanel('Крижаний перевал','<canvas id="atlas" width="490" height="980" style="margin:auto;width:min(100%,31dvh);height:auto;cursor:crosshair"></canvas><p style="text-align:center"><span style="color:#40e8ff">● Герой</span>　<span style="color:#ff775f">● Ворог</span>　<span style="color:#8df2b5">● Мешканець</span></p><small>Торкнись карти, щоб вирушити туди. Схованки '+s.found.length+'/3</small>')
+ openPanel(world.name,'<canvas id="atlas" width="490" height="980" style="margin:auto;width:min(100%,31dvh);height:auto;cursor:crosshair"></canvas><p style="text-align:center"><span style="color:#40e8ff">● Герой</span>　<span style="color:#ff775f">● Ворог</span>　<span style="color:#8df2b5">● Мешканець</span></p><small>Торкнись карти, щоб вирушити туди. Схованки '+foundHere()+'/3</small>')
  let el=$('atlas');atlas(el,true)
  el.onclick=e=>{let b=el.getBoundingClientRect(),x=clamp(((e.clientX-b.left)/b.width-.5)*490/.59,-354,354),y=clamp(((e.clientY-b.top)/b.height-.5)*980/.59-408,-1180,365);hide();walkTo({x,y})}
 }
