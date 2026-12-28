@@ -86,11 +86,10 @@ function viewOffer(mode,i){
  offer={mode,i,o,price,scroll:$('panel').scrollTop}
  const after=s.eq.slice(),forge=mode==='forge'
  after[o.j]=forge?{...o,n:o.n+1}:o
- const comparison=forge||mode==='buy'?
-  '<h3>'+(forge?'Після підсилення':'Якщо спорядити')+'</h3>'+gearChanges(calc(),calc(after)):''
+ const comparison=forge&&o.plus>=3?'':compareGear(o,s.eq,after,forge?'Після підсилення':'Якщо спорядити',!forge)
  const warning=mode==='sell'?'<p>Після продажу повернути річ не можна.</p>':''
  const label=services[mode][2]+(price?' за '+price+' ◈':'')
- servicePanel(mode,'<div class="offer">'+merchandise(o,tiers[o.q]+' · '+slots[o.j])+
+ servicePanel(mode,'<div class="offer">'+itemIdentity(o)+
   (forge?'<p>Підсилення '+(o.plus||0)+'/3'+(o.plus>=3?'':' · +'+o.n+' → +'+(o.n+1))+'</p>':'')+
   comparison+warning+(reason?'<p class="loss">'+reason+'</p>':'')+
   '<div class="row"><button class="sub" onclick="cancelOffer()">Назад</button><button onclick="acceptOffer()" '+(reason?'disabled':'')+'>'+label+'</button></div></div>')

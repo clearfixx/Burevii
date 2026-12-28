@@ -89,3 +89,23 @@
 .offer .row{margin-top:10px;flex-wrap:wrap}
 .offer button{flex:auto}
 .receipt{color:#aadbbe;background:#192c2b;padding:9px;margin:5px 0;font-size:14px}
+#panel .relic{background:#0f1720a6;box-shadow:inset 3px 0 var(--tone);padding:0 10px 9px 13px}
+#panel .relic .itemLead{padding:11px 0;background:radial-gradient(ellipse at left,color-mix(in srgb,var(--tone) 15%,transparent),transparent 80%);border:0}
+#panel .relic .itemLead strong{display:block;font:700 20px/1.16 Georgia,serif;color:var(--tone);margin:4px 0}
+#panel .relic .itemLead small{color:var(--tone);letter-spacing:.035em}
+.relic .itemLead small:first-child:before{content:'◆ ';font-size:11px}
+.tier4 .itemLead small:first-child:before{content:'❖ '}
+.tier5 .itemLead small:first-child:before{content:'✦ '}
+.property,.wornNow,.difference{display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.35}
+.property{padding:4px 0;justify-content:space-between}
+.property+.property{border-top:1px solid #ffffff13}
+.wornNow{margin-top:12px;padding:8px;background:#10161e66}
+.difference{display:grid;grid-template-columns:1fr auto auto;padding:7px 0;border-bottom:1px solid #ffffff12;font-variant-numeric:tabular-nums}
+.difference b{text-align:right;min-width:53px}
+#panel .gain{color:#99e3be}
+#panel .loss{color:#ffa594}
+#panel .itemCard h3,#panel .offer h3{font:700 17px Georgia;color:var(--vellum);border-color:var(--rule);margin:12px 0 5px}
+#panel .setEffect .row{font-size:13px;margin:0;padding-block:4px}
+#panel .requirements span{padding:4px 7px;background:#0f161e8f}
+#panel .itemActions{position:sticky;bottom:-16px;padding:9px 0;background:var(--ink);border-top:1px solid var(--rule)}
+@media(max-width:360px){.difference{font-size:12px;gap:4px}.relic .gearArt{max-width:54px;max-height:54px}}
