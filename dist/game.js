@@ -98,6 +98,10 @@ function stats(a=s.a.slice()){if(crossing?.queue)return openCharacter();if(hero.
 function commit(n){s.points=n;s.a=draft;hide()}
 function need(){return 40+(s.lv-1)*15}
 function hit(a,b,n,crit=false){a.swing=.4;a.dir=b.x<a.x?-1:1;a.angle=Math.atan2(b.y-a.y,b.x-a.x);b.heavyHit=crit;b.flash=.15;impact=.075;b.hp=Math.max(0,b.hp-n)
+if(crossing?.queue&&b===hero){
+ if(!b.hp){fury.value=0;fury.queued=null}
+ else if(n>0)fury.value=Math.min(100,fury.value+5)
+}
 fx.push({x:b.x+rand()*24-12,y:b.y-60,t:.8,txt:n?(crit?'✦ ':'')+'−'+n:'Блок',col:b===hero?'#ff9683':'#ffe397'})
 if(!b.hp){b.wind=0;b.dead=b===hero?3:b.delay;if(!crossing?.queue||b===hero)stop();else if(goal===b)goal=null;if(b===hero){s.deaths++;a.hp=a.max;alertPack=false;save()}else{if(b.crowned)hunt.won=true;s.k++;s.boss+=b.leader?1:b.i;s.xp+=b.leader?85:b.i?120:b.pack?20:40;while(s.xp>=need()){s.xp-=need();s.lv++;s.points+=3}save();if(crossing?.queue)collectDrop(b);else b.reward=.85}}}
 function tick(dt){time+=dt;if(crossing?.queue)advanceDrops();let a=calc();fx=fx.filter(f=>(f.t-=dt)>0)
@@ -123,6 +127,7 @@ if(l<r){hero.x=px+dx*r/(l||1);hero.y=py+dy*r/(l||1);if(goal&&!goal.max&&!goal.li
 
 let nearby=mobs.filter(o=>!o.dead&&D(o.x-hero.x,o.y-hero.y)<70)
 let m=nearby[0]
+if(!m)fury.queued=null
 hero.hp=Math.min(a.hp,hero.hp+dt*a.regen*(m?.25:1))
 for(let u of [hero,...mobs])if(!m||u!==hero&&!nearby.includes(u))u.wind=0
 if(m){
@@ -132,7 +137,7 @@ if(!u.wind){u.duration=d;u.wind=d;return false}
 u.wind=Math.max(0,u.wind-dt)
 if(u.wind)return false
 u.cd=Math.max(.04,interval-d);return true}
-if(strike(hero,Math.min(.22,.35/a.rate),1/a.rate)){let cr=rand()*100<a.crit,n=Math.max(2,Math.round((a.atk-Math.max(0,m.armor-a.pierce))*(cr?a.power/100:1)));hit(hero,m,n,cr);hero.hp=Math.min(a.hp,hero.hp+n*a.leech/100)}
+if(strike(hero,Math.min(.22,.35/a.rate),1/a.rate))barbarianStrike(m,a)
 if(!m.dead)for(let foe of nearby)if(strike(foe,foe.kind==='bear'?.95:foe.i?.65:.34,foe.kind==='bear'?2.15:foe.i?1.25:1.05)){hit(foe,hero,rand()*100<a.block?0:Math.max(1,foe.atk-a.armor));if(hero.dead)break}}
 else for(let o of mobs)if(!o.dead)o.hp=Math.min(o.max,o.hp+dt*o.max*.08)
 cam+=(hero.y-cam)*Math.min(1,dt*6);cx+=(hero.x*(west?1:.94)-cx)*Math.min(1,dt*6)}
@@ -140,7 +145,11 @@ function pos(e){return [(e.clientX-W/2)/Z+cx,(e.clientY-H*.53)/Z+cam]}
 cv.onpointerdown=e=>{if(modal||hero.dead)return;if(crossing)crossing.paused=false;cv.setPointerCapture(e.pointerId);let [x,y]=pos(e);joy={x:e.clientX,y:e.clientY,dx:0,dy:0,target:findTarget(x,y)};goal=null}
 cv.onpointermove=e=>{if(joy){let x=e.clientX-joy.x,y=e.clientY-joy.y;if(D(x,y)>6||joy.drag)Object.assign(joy,{dx:x,dy:y,drag:true})}}
 cv.onpointerup=()=>{if(joy&&!joy.drag)walkTo(joy.target);joy=null};cv.onpointercancel=stop;onblur=stop
-onkeydown=e=>{if(modal){if(e.code==='Escape'&&(!loot||crossing?.queue))hide();return}if(e.code==='KeyE'&&west&&storyHint())followStory();else if(e.code==='KeyL'&&crossing?.queue)reviewDrops();else if(e.code==='KeyM')showMap();else if(e.code==='KeyI')bag();else if(e.code==='KeyC')stats();else{if(crossing)crossing.paused=false;keys[e.code]=1;goal=null}}
+onkeydown=e=>{if(modal){if(e.code==='Escape'&&(!loot||crossing?.queue))hide();return}if(crossing?.queue&&(e.code==='KeyQ'||e.code==='KeyR')){
+ if(!e.repeat)chooseStrike(e.code==='KeyQ'?'cleave':'whirl')
+ return
+}
+if(e.code==='KeyE'&&west&&storyHint())followStory();else if(e.code==='KeyL'&&crossing?.queue)reviewDrops();else if(e.code==='KeyM')showMap();else if(e.code==='KeyI')bag();else if(e.code==='KeyC')stats();else{if(crossing)crossing.paused=false;keys[e.code]=1;goal=null}}
 onkeyup=e=>delete keys[e.code]
 function poly(col,...p){c.fillStyle=col;c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fill()}
 function oval(x,y,w,h,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fill()}
@@ -233,17 +242,18 @@ for(let [x,y,f,r] of trees)if(Math.abs(y-cam)<H/Z*.7+150)f(x,y,f===pine?.6+r*.66
 for(let x of [-110,110]){rock(x,-345,25);line('#473638',5,x,-345,x,-417);poly('#a54336',x,-415,x+28,-408,x+20,-397,x+26,-389,x,-392)}
 tracks();if(goal){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.ellipse(goal.x,goal.y,19,9,0,0,7);c.stroke()}
 for(let u of [...mobs,hero].sort((a,b)=>a.y-b.y))actor(u)
-}landmarks();drawCamp();if(west)storyMarker(c);if(!crossing?.combat||!render3d)for(let f of fx)label(f.txt,f.x,f.y-64*(.8-f.t),17,f.col)
+}drawStrike();landmarks();drawCamp();if(west)storyMarker(c);if(!crossing?.combat||!render3d)for(let f of fx)label(f.txt,f.x,f.y-64*(.8-f.t),17,f.col)
 c.restore()
 if(render3d&&crossing?.combat)combatOverlay()
 if(!crossing)for(let i=0;i<90;i++)oval((i*137+time*14)%W,(i*79+time*(18+i%16))%H,1+i%2,.95,'#ffffffaa')
 if(joy?.drag){let l=D(joy.dx,joy.dy),r=Math.min(42/l,1);oval(joy.x,joy.y,49,49,'#10233355');oval(joy.x+joy.dx*r,joy.y+joy.dy*r,22,22,'#fff9')}
-let a=calc(),h=$('hud'),v=crossing?.compact?compactVitals(s,hero.hp,a.hp,need()):`<div class="row"><b>Буревій · ${s.lv}</b><small>КРИЖАНИЙ ПЕРЕВАЛ · ${render3d?"3D":"2D"}</small></div><i><em style="width:${hero.hp/a.hp}%"></em></i><div class="row"><small>♥ ${Math.ceil(hero.hp)} / ${a.hp}</small><small>${s.xp} / ${need()} XP</small><small>◈ ${s.gold}</small></div>`
+let a=calc(),h=$('hud'),v=crossing?.compact?compactVitals(s,hero.hp,a.hp,need(),crossing.queue?fury.value:0):`<div class="row"><b>Буревій · ${s.lv}</b><small>КРИЖАНИЙ ПЕРЕВАЛ · ${render3d?"3D":"2D"}</small></div><i><em style="width:${hero.hp/a.hp}%"></em></i><div class="row"><small>♥ ${Math.ceil(hero.hp)} / ${a.hp}</small><small>${s.xp} / ${need()} XP</small><small>◈ ${s.gold}</small></div>`
 if(crossing?.queue)caption('bagCount',s.bag.length+'/12')
 if(h.lastHUD!==v){h.innerHTML=v;h.lastHUD=v}
 let hint=crossing?.paused?'Торкнись землі або рушай клавішами':hero.dead?'Ви загинули · повернення за '+Math.ceil(hero.dead)+' с':until>time?msg:mobs.some(m=>!m.dead&&D(hero.x-m.x,hero.y-m.y)<70)?'Автобій · відійди, щоб відступити':locationHint()?locationHint():hero.y>0?'Табір Вільних · торкнись мешканця чи скрині':hero.y< -875?'Крижана брама · небезпека':alertPack?'Зграя переслідує тебе':hero.y< -280?'Вовча улоговина':'Північна стежка · Іклан'
 const prompt=west&&!mobs.some(u=>!u.dead&&D(u.x-hero.x,u.y-hero.y)<70)?storyHint():''
 const hintNode=$('hint'),nextHint=prompt?'quest:'+prompt:hint
+if(crossing?.queue)hintNode.hidden=showTechniques()
 if(hintNode.lastHint!==nextHint){
  hintNode.lastHint=nextHint
  hintNode.innerHTML=prompt?'<button onclick="followStory()">◆ '+prompt+'</button>':'<span>'+hint+'</span>'

@@ -102,7 +102,7 @@ function crossingMenu() {
   link('Вийти',location.pathname)
   document.querySelector('footer').style.display='none'
   document.body.append(bar)
-  const fitHint=()=>{document.getElementById('hint').style.bottom=(innerHeight-bar.getBoundingClientRect().top+5)+'px'}
+  const fitHint=()=>{$('techniques').style.bottom=document.getElementById('hint').style.bottom=(innerHeight-bar.getBoundingClientRect().top+5)+'px'}
   fitHint()
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(fitHint).observe(bar)
   window.addEventListener('resize',fitHint)

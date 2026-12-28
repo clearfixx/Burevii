@@ -68,10 +68,10 @@ function combatOverlay(){
 }
 
 // UX-00B. Keep the bars in CSS pixels at either camera zoom.
-function compactVitals(state,hp,max,xpGoal){
+function compactVitals(state,hp,max,xpGoal,rage=0){
   const percent=(n,total)=>Math.max(0,Math.min(100,100*n/total))
   const life=percent(hp,max)
-  return `<div class="portrait" style="--life:${life}%;--tone:${life<=25?'#ff6653':'#da413c'}">
+  return `<div class="portrait" style="--life:${life}%;--rage:${rage}%;--tone:${life<=25?'#ff6653':'#da413c'}">
     ${state.points?'<span class="pointBadge">+'+state.points+'</span>':''}
     <div class="face" role="img" aria-label="Варвар"></div>
     <div class="level" aria-label="Рівень ${state.lv}">${state.lv}</div>
