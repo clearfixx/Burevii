@@ -79,4 +79,7 @@
 | `explore.cjs` | Пошук по простору розподілів |
 | `calibrate.cjs` | Виведення коефіцієнтів |
 | `builds.cjs`, `rng.cjs`, `stats.cjs` | Білди, генератор sfc32, статистика |
-| `simulate.cjs` | Повний звіт |
+| `simulate.cjs` | Повний звіт CORE-00 |
+| `attack-timer.cjs`, `timing-lab.cjs` | CORE-01A: прототип таймерів і порівняння з `tick()` |
+| `combat-lab.cjs`, `leader-loot.cjs` | CORE-01A: бій із рухом, таблиці Сивогрива |
+| `lab.cjs` | Повний звіт [CORE-01A](CORE_01A_COMBAT_LAB.md) |
