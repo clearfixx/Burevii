@@ -43,7 +43,7 @@ const plain=o=>JSON.parse(JSON.stringify(o))
   const old={a:[20,9,8,7,6,7],eq:[item,null,null,null,null,gear],bag:[{j:2,n:9,q:2,level:7,pre:3,post:1}],lv:21,xp:310,points:3,gold:1234,k:412,deaths:5,boss:9,storage:[{j:1,n:5,q:0}],found:[1]}
   const raw=JSON.stringify(old),game=load({save:raw}),now=JSON.parse(game.store.bur1)
   assert.equal(game.store.bur1_v1,raw)
-  assert.deepEqual(now,{...old,a:[0,0,0,0,0,0],points:60,v:2})
+  assert.deepEqual(now,{...old,a:[0,0,0,0,0,0],points:60,v:2,place:0})
   assert.equal(game('refunded'),57);assert.equal(game('modal'),true)
   game('hide();s.a[0]=5;s.points=55;save()')
   const again=load({save:game.store.bur1}),kept=JSON.parse(again.store.bur1)
