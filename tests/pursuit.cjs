@@ -28,11 +28,11 @@ const SOLO=['Іклан','Вепр','Крижаний дух','Вартовий 
   const frames={30:()=>1/30,60:()=>1/60,90:()=>1/90,120:()=>1/120}
   let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647
   frames.uneven=()=>{const x=rnd();return x<.85?1/60:x<.98?.025+rnd()*.02:.1+rnd()*.15}
-  for(const dex of [0,8,24]){
-    const rate=1.15+dex*.05,wind=Math.min(.22,.35/rate),ideal=Math.floor((60-wind)*rate+1e-6)+1
+  for(const haste of [0,110,1000]){
+    const rate=.8+1.7*haste/(haste+110),wind=.35/rate,ideal=Math.floor((60-wind)*rate+1e-6)+1
     for(const [name,next] of Object.entries(frames)){
       const game=load()
-      game(`s.a=[0,0,${dex},0,0,0];s.k=5;var m=only('Іклан');m.hp=m.max=1e9;m.atk=0;hero.x=m.x+46;hero.y=m.y
+      game(`calc0=calc;heroStats0=heroStats;s.k=5;prefix[4][2]=${haste}*itemPower(30)/itemPower(1);s.eq[0]={j:0,n:1,q:1,pre:4,level:1};var m=only('Іклан');m.hp=m.max=1e9;m.atk=0;hero.x=m.x+46;hero.y=m.y
         var own=0,foe=0,real=hit;hit=(a,b,n,c)=>{a===hero?own++:foe++;real(a,b,n,c);hero.hp=calc().hp}`)
       const step=game('frame');let t=0;while(t<60)t+=step(next())
       assert.ok(Math.abs(game('own')-ideal)<=1,`hero ${rate}/s ${name}: ${game('own')} / ${ideal}`)
@@ -55,7 +55,7 @@ const SOLO=['Іклан','Вепр','Крижаний дух','Вартовий 
 // 3. The enemy follows a fleeing hero about 140 units and lets go; heals only afterwards.
 for(const name of SOLO){
   const game=load()
-  game(`s.k=5;var m=only('${name}');hero.x=m.x+(m.x>0?-60:60);hero.y=m.y+(m.y<-900?0:0);hero.hp=1e6;calc0=calc;calc=(...a)=>({...calc0(...a),hp:1e6})
+  game(`s.k=5;var m=only('${name}');hero.x=m.x+(m.x>0?-60:60);hero.y=m.y+(m.y<-900?0:0);hero.hp=1e6;calc0=calc;calc=(...a)=>Object.assign(calc0(...a),{hp:1e6})
     for(let i=0;i<30;i++)tick(1/60);m.hp=m.max*.5
     var start=[m.x,m.y],healed=false,let_go=null,far=0,hp0=m.hp,dirx=m.x>0?-1:1
     for(let i=0;i<60*8&&let_go===null;i++){keys={};keys[dirx>0?'KeyD':'KeyA']=1;hero.hp=1e6
@@ -69,7 +69,7 @@ for(const name of SOLO){
 // 4. Coming back restarts the leash, so only the tether stops a long drag across the map.
 {
   const game=load()
-  game(`s.k=5;var m=only('Вартовий руїн');m.hp=m.max=1e9;hero.x=m.x+60;hero.y=m.y;calc0=calc;calc=(...a)=>({...calc0(...a),hp:1e6})
+  game(`s.k=5;var m=only('Вартовий руїн');m.hp=m.max=1e9;hero.x=m.x+60;hero.y=m.y;calc0=calc;calc=(...a)=>Object.assign(calc0(...a),{hp:1e6})
     var restarts=0,far=0,prev='',out=true
     for(let i=0;i<60*60;i++){hero.hp=1e6
       const d=D(hero.x-m.x,hero.y-m.y),run=m.state==='chase'?D(m.x-m.anchor[0],m.y-m.anchor[1]):0
@@ -96,7 +96,7 @@ for(const [name,a,n] of [['Вартовий руїн',[0,0,0,0,0,0],5],['Вар�
 let worst=0
 for(const search of ['','?art=pass&view=bank'])for(const name of [...SOLO,'Сивогрив'])for(let k=0;k<8;k++){
   const game=load(search)
-  game(`s.k=5;var m=only('${name}');m.hp=m.max=1e9;calc0=calc;calc=(...a)=>({...calc0(...a),hp:1e6});tick(1/60)
+  game(`s.k=5;var m=only('${name}');m.hp=m.max=1e9;calc0=calc;calc=(...a)=>Object.assign(calc0(...a),{hp:1e6});tick(1/60)
     const a=${k}*Math.PI/4;hero.x=m.x+60*Math.cos(a);hero.y=Math.min(-30,m.y+60*Math.sin(a));hero.hp=1e6
     var jump=0,bad='',home=null,t=0,snapped=false
     for(let i=0;i<60*45&&home===null;i++){
@@ -128,19 +128,19 @@ console.log('slowest way home',worst.toFixed(1),'s')
   assert.equal(game("hero.y>0&&m.state!=='fight'&&m.state!=='chase'"),true)
   game(`keys={};hero.x=m.x+46;hero.y=m.y;vx=vy=0;hero.hp=1;m.cd=0;for(let i=0;i<120&&!hero.dead;i++){hero.hp=Math.min(hero.hp,1);tick(1/60)}`)
   assert.ok(game('hero.dead>0'));assert.equal(game('m.wind'),0)
-  game(`var h=m.home.slice();hero.dead=0;hero.hp=1e6;m.x+=70;m.hp=1;hero.x=m.x+46;hero.y=m.y;hit(hero,m,5);m.reward=0;hero.y=200;for(let i=0;i<60*9;i++)tick(1/60)`)
+  game(`var h=m.home.slice();hero.dead=0;hero.hp=1e6;m.x+=70;m.hp=1;hero.x=m.x+46;hero.y=m.y;hit(hero,m,5);m.reward=0;hero.y=200;for(let i=0;i<60*21;i++)tick(1/60)`)
   assert.deepEqual([...game('[m.dead,m.x,m.y]')],[0,...game('h')])
 }
 // 8. Pack: notices, chases, lets go, returns to its patrol. Save format is unchanged.
 {
   const game=load()
-  game(`s.k=5;mobs=mobs.filter(o=>o.pack);for(const m of mobs)m.hp=m.max=1e9;hero.x=0;hero.y=-440;hero.hp=1e6;calc0=calc;calc=(...a)=>({...calc0(...a),hp:1e6})
+  game(`s.k=5;mobs=mobs.filter(o=>o.pack);for(const m of mobs)m.hp=m.max=1e9;hero.x=0;hero.y=-440;hero.hp=1e6;calc0=calc;calc=(...a)=>Object.assign(calc0(...a),{hp:1e6})
     var seen=false;for(let i=0;i<300&&!mobs.every(m=>m.state==='fight');i++){hero.hp=1e6;tick(1/60);seen||=alertPack}
     var fought=mobs.filter(m=>m.state==='fight').length
     for(let i=0;i<60*8;i++){hero.hp=1e6;toward(0,-60);tick(1/60)}
     for(let i=0;i<60*12;i++)tick(1/60);save()`)
   assert.ok(game('seen'));assert.ok(game('fought')>=2,'fought '+game('fought'))
   assert.equal(game('alertPack'),false);assert.ok(game("mobs.every(m=>m.state==='idle')"))
-  assert.deepEqual(Object.keys(JSON.parse(game.saved.at(-1))).sort(),['a','bag','boss','deaths','eq','found','gold','k','lv','points','storage','xp'])
+  assert.deepEqual(Object.keys(JSON.parse(game.saved.at(-1))).sort(),['a','bag','boss','deaths','eq','found','gold','k','lv','points','storage','v','xp'])
 }
 console.log('pursuit checks passed')
