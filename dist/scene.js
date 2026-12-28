@@ -344,7 +344,7 @@ if(u.kind==='spirit'){
    }
  }
  bearPose=(fall,prep,slash,flinch)=>{
-   const walk=u.walk&&!fall?u.gait:0,phase=u.stride||0
+   const walk=patrolWeight,phase=u.stride||0
    const lift=prep*10,rock=Math.sin(phase)*walk
    body.rotation.set(0,.12*prep-.2*slash,fall*1.48+rock*.035)
    body.position.set(0,fall*22+rock*rock,slash*5-flinch*2)
@@ -420,7 +420,7 @@ if(h&&!rig){
 }
 
 // Rotate the chest around the belt while the feet keep their stance.
-let chest,turn=0,phase=0,gait=0,lastX=u.x,lastY=u.y
+let chest,turn=0,phase=0,patrolWeight=0,gait=0,lastX=u.x,lastY=u.y
 if(rig)chest=rig.chest
 else if(h){
  chest=group(body,0,21,0)
@@ -501,8 +501,17 @@ let scale=(b?1.48:u.leader?1.42:1)*(1-fall**4)*(1-(u.spawn||0)*.6)
 root.scale.setScalar(scale);shadow.scale.set(24*scale,19*scale,1)
 let target=h?mobs.find(m=>!m.dead&&D(m.x-u.x,m.y-u.y)<75):hero
 let theta=(u.pack||u.western)&&u.walk?u.heading:target&&D(target.x-u.x,target.y-u.y)<90?Math.atan2(target.x-u.x,(target.y-u.y)/.8):u.heading||0
-if(!u.dead)turn+=Math.atan2(Math.sin(theta-turn),Math.cos(theta-turn))*Math.min(1,dt*15)
-let prep=u.wind?1-u.wind/u.duration:0,slash=(u.swing||0)/.4,step=!h&&u.walk&&!fall?(u.pack||u.western)?Math.sin(u.stride||0)*u.gait:Math.sin(phase+=dt*15):0
+if(!u.dead){
+ const delta=Math.atan2(Math.sin(theta-turn),Math.cos(theta-turn))
+ const limit=dt*(bearPose?5:7)
+ turn+=u.pivot>0?clamp(delta,-limit,limit):delta*Math.min(1,dt*15)
+}
+if(u.western){
+ const targetWeight=u.walk&&!u.dead?1:0
+ patrolWeight+=(targetWeight-patrolWeight)*(1-Math.exp(-dt*18))
+ if(u.dead||u.spawn>.74||patrolWeight<.001)patrolWeight=0
+}
+let prep=u.wind?1-u.wind/u.duration:0,slash=(u.swing||0)/.4,step=u.western?Math.sin(u.stride||0)*patrolWeight:!h&&u.walk&&!fall?u.pack?Math.sin(u.stride||0)*u.gait:Math.sin(phase+=dt*15):0
 // Reach contact at the damage tick, then settle back into guard.
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)}
 const cut=smooth((prep-.65)/.35)
@@ -538,7 +547,7 @@ if(bearPose){
 if(crossing?.articulated&&legs.length===4){
  // Diagonal pairs share a stance. Boars lower the snout before impact.
  const boar=u.kind==='boar'
- const stride=u.stride||0, weight=u.walk&&!fall?u.gait||0:0
+ const stride=u.stride||0, weight=u.western?patrolWeight:u.walk&&!fall?u.gait||0:0
  const spring=Math.cos(stride)**2*weight
  body.position.set(0,12*fall+1.4*spring,boar?push*.66:push)
  body.rotation.set(fall*1.58-.12*flinch+(boar?.22*prep:.22*slash-.18*prep),

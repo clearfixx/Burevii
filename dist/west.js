@@ -62,6 +62,8 @@ function resetPatrol(u){
  u.waypoint=null
  u.walk=false
  u.gait=0
+ u.pivot=0
+ u.heading=0
 }
 function excursion(u,style){
  const [x,y]=u.home
@@ -85,9 +87,10 @@ function westernPatrol(dt){
    if(!u.intent)resetPatrol(u)
    if(distance>380&&u.intent==='rest'&&!u.waypoint)continue
    const bear=u.kind==='bear',style=patrolStyle[u.kind]
-   if(u.wind||u.swing>0){u.walk=false;continue}
+   if(u.wind||u.swing>0){u.walk=false;u.pivot=0;continue}
    const chase=!hero.dead&&distance<(bear?128:157)&&D(hero.x-x,hero.y-y)<(bear?155:194)&&
      (hero.y+755)*(y+755)>0&&Math.abs(hero.y+755)>35
+   const departing=u.intent==='rest'
    if(chase){
      u.intent='chase'
      u.waypoint=null
@@ -107,6 +110,19 @@ function westernPatrol(dt){
    }
    const dest=u.waypoint||u.home
    const dx=(chase?hero.x:dest[0])-u.x,dy=(chase?hero.y:dest[1])-u.y
+   // Turn on the spot before leaving a rest stop. A chase interrupts this immediately.
+   const cruising=u.intent==='patrol'||u.intent==='return'
+   if(!cruising)u.pivot=0
+   if(cruising&&departing){
+     const heading=Math.atan2(dx,dy/.8),delta=heading-u.heading
+     u.pivot=Math.abs(Math.atan2(Math.sin(delta),Math.cos(delta)))/(bear?5:7)
+     u.heading=heading
+   }
+   if(u.pivot>0){
+     u.pivot=Math.max(0,u.pivot-dt)
+     u.walk=false
+     continue
+   }
    const speed=chase||u.intent==='retreat'?(bear?54:76):style.speed
    const length=D(dx,dy),step=Math.min(Math.max(0,length-(chase?(bear?62:50):0)),dt*speed)
    const ox=u.x,oy=u.y
@@ -125,6 +141,7 @@ function westernPatrol(dt){
      u.intent='rest'
      u.wait=style.pause
    }
-   u.gait=Math.min(1,moved/(dt*44||1))
+   // Distance already controls cadence. Do not shorten the step again at low speed.
+   u.gait=u.walk?1:0
  }
 }
