@@ -72,6 +72,7 @@ function compactVitals(state,hp,max,xpGoal){
   const percent=(n,total)=>Math.max(0,Math.min(100,100*n/total))
   const life=percent(hp,max)
   return `<div class="portrait" style="--life:${life}%;--tone:${life<=25?'#ff6653':'#da413c'}">
+    ${state.points?'<span class="pointBadge">+'+state.points+'</span>':''}
     <div class="face" role="img" aria-label="Варвар"></div>
     <div class="level" aria-label="Рівень ${state.lv}">${state.lv}</div>
     </div>
@@ -94,6 +95,7 @@ function installCompactHud(bar){
   toggle.style.cssText='padding:5px 6px;font-size:12px'
   function apply(){
     root.classList.toggle('compact',crossing.compact)
+    if(crossing.queue)$('heroButton').hidden=!crossing.compact
     toggle.textContent=crossing.compact?'HUD до':'HUD після'
     toggle.setAttribute('aria-pressed',String(crossing.compact))
     for(const a of bar.querySelectorAll('a')){

@@ -37,11 +37,25 @@ html:not(.compact) #gearButton{top:calc(116px + env(safe-area-inset-top) + clamp
 .gearFilters button[aria-pressed=true]{color:#ffda93;border-bottom:2px solid}
 .gear .gearRow{display:grid;grid-template-columns:32px 1fr auto;align-items:center;text-align:left;width:100%;gap:10px;padding:9px 12px;margin-bottom:5px;color:var(--quality);border-left:3px solid var(--quality);border-radius:5px}
 .gearRow small{font-weight:400}
+#heroButton{position:absolute;top:var(--edge);left:var(--west);margin:0;width:70px;height:78px;padding:0;border:0;background:transparent;border-radius:50%}
+.pointBadge{position:absolute;right:-5px;top:-3px;z-index:1;background:#ffce7e;color:#14232e;border:2px solid #10222b;border-radius:12px;padding:3px 5px;font-size:12px}
+.heroSheet{font-variant-numeric:tabular-nums}
+.heroSheet .attribute,.pointHeader{display:flex;align-items:center;gap:5px;justify-content:space-between;padding:6px 0;border-bottom:1px solid #304853}
+.attribute>div{flex:1}
+.attribute small{display:block;line-height:1.3}
+.attribute span,.pointActions b{color:#85e7be}
+.heroSheet button{margin:0;min-height:42px;padding:7px 9px;font-size:13px}
+.attribute button{width:42px;font-size:20px}
+.heroSheet h3{margin:14px 0 6px;color:#ffda9e}
+.pointActions{position:sticky;bottom:-16px;background:#10232e;margin:10px -16px -16px;padding:8px 16px 12px}
+.pointActions>div:first-child{max-height:12dvh;overflow:auto}
+.pointActions>.row{margin-top:5px}
+@media(max-height:540px){.pointActions{position:static}}
 </style>
-<canvas id="scene" style="position:fixed;inset:0"></canvas><canvas style="position:relative" id="world"></canvas><header id="hud"></header><button hidden id="drops" onclick="reviewDrops()"><svg id="pouch" width="26" height="28" viewBox="0 0 32 34" aria-hidden="true">
+<canvas id="scene" style="position:fixed;inset:0"></canvas><canvas style="position:relative" id="world"></canvas><header id="hud"></header><button hidden id="heroButton" onclick="stats()" aria-label="Відкрити характеристики Варвара"></button><button hidden id="drops" onclick="reviewDrops()"><svg id="pouch" width="26" height="28" viewBox="0 0 32 34" aria-hidden="true">
 <path fill="#ae6237" stroke="#ffcf84" stroke-width="1.5" d="M12 10 8 3l6 1 4-2 6 1-4 7c3 4 10 8 9 15-1 5-7 6-13 6S4 30 3 25c-1-7 6-11 9-15Z"/>
 <path fill="#e49c52" d="M13 12Q1 24 9 27q6 3 14-1-6-3-5-14Z"/>
 <path d="M10 9q6 2 12 0m-1 1 5 5m-6-4 1 6" fill="none" stroke="#ffe0a2" stroke-linecap="round" stroke-width="2"/>
 <path fill="#69381f" d="m16 16 4 5-4 5-4-5Z"/></svg><span id="dropCount"></span></button>
 <div id="dropNotice" role="status" aria-live="polite" aria-atomic="true" hidden>Отримано <b id="dropTier"></b> <span id="dropName"></span></div><div id="hint"></div><footer><button id="hunt" onclick="routes()">◇ Полювання</button><button id="bagBtn" onclick="bag()">Рюкзак</button><button id="statBtn" onclick="stats()">Герой</button></footer><button id="mini" aria-label="Відкрити карту" onclick="showMap()"><canvas id="radar" width="220" height="220"></canvas></button><button hidden id="gearButton" aria-label="Відкрити рюкзак" onclick="openInventory()"><svg width="25" height="25" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10 6V3h8v3M5 11Q5 6 10 6h8q5 0 5 5v13H5zM5 12l9 3 9-3M14 13v5M9 24v-5h10v5M5 15H2v7h3m18 0h3v-7h-3"/></svg><span id="bagCount"></span></button><aside hidden id="veil"><article id="panel"></article></aside>
-<script src="three.min.js"></script><script src="crossing.js"></script><script src="barbarian.js"></script><script src="woodland.js"></script><script src="pass.js"></script><script src="daylight.js"></script><script src="scene.js"></script><script src="camp.js"></script><script src="frontier.js"></script><script src="items.js"></script><script src="atlas.js"></script><script src="combat-ui.js"></script><script src="game.js"></script></html>
+<script src="three.min.js"></script><script src="crossing.js"></script><script src="barbarian.js"></script><script src="woodland.js"></script><script src="pass.js"></script><script src="daylight.js"></script><script src="scene.js"></script><script src="camp.js"></script><script src="frontier.js"></script><script src="items.js"></script><script src="atlas.js"></script><script src="combat-ui.js"></script><script src="character.js"></script><script src="game.js"></script></html>
