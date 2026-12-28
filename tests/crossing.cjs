@@ -131,6 +131,28 @@ function run(search) {
       const price=loot.n*3, beforeGold=s.gold
       act(-1,2);act(-1,2)
       check.equal(s.gold,beforeGold+price)
+      const oldWeapon={j:0,q:0,n:4},upgrade={j:0,q:3,n:19}
+      s.eq[0]=oldWeapon
+      s.bag[9]=upgrade
+      openInventory(false,2)
+      check.equal(inventoryRows(2)[0].i,9)
+      $('panel').scrollTop=90
+      inspectGear(9)
+      check($('panel').innerHTML.includes('→'))
+      act(9,0)
+      check.equal(s.eq[0],upgrade)
+      check(s.bag.includes(oldWeapon))
+      check.equal(inventoryView.filter,2)
+      check.equal($('panel').scrollTop,90)
+      openInventory(true)
+      take(0)
+      check.equal(s.eq[0],upgrade)
+      s.bag.pop()
+      take(0)
+      check.equal(s.eq[0],null)
+      check.equal(inventoryView.worn,true)
+      check(s.bag.includes(upgrade))
+      hide()
       check.equal(pendingDrops.length,1)
       check.equal(s.bag.length,12)
       check.equal(modal,false)
@@ -261,7 +283,7 @@ const hudEnv={
 const ui=vm.runInNewContext(read('combat-ui.js')+'\n;({installCompactHud,compactVitals})',hudEnv)
 ui.installCompactHud(menu)
 assert.equal(compact,true)
-assert.equal(hudEnv.crossing.reserved.length,3)
+assert.equal(hudEnv.crossing.reserved.length,4)
 toggle.onclick()
 assert.equal(compact,false)
 toggle.onclick()
