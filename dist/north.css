@@ -109,3 +109,44 @@
 #panel .requirements span{padding:4px 7px;background:#0f161e8f}
 #panel .itemActions{position:sticky;bottom:-16px;padding:9px 0;background:var(--ink);border-top:1px solid var(--rule)}
 @media(max-width:360px){.difference{font-size:12px;gap:4px}.relic .gearArt{max-width:54px;max-height:54px}}
+
+/* Camp counters */
+.service>header,.service .purse,.tradeFilters,.service .gearTabs{display:flex;align-items:center;gap:8px}
+.service>header{justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--rule);margin-bottom:9px}
+.service>header strong{font:bold 19px Georgia,serif;color:var(--brass)}
+.service .purse{border:0;margin-left:auto;gap:12px}
+.coinSum,.temper{display:inline-flex;align-items:center;white-space:nowrap;gap:5px;font-variant-numeric:tabular-nums}
+.coinSum i{font:15px/17px Georgia;text-align:center;color:#745022;width:17px;background:#e1b359;border-radius:50%;box-shadow:inset 0 0 0 2px #ae7839,0 0 0 1px #674421}
+.coinUnit{position:absolute;clip-path:inset(100%);width:1px;overflow:hidden}
+#panel .service .gearTabs button{flex:1;font:700 17px Georgia,serif}
+.tradeFilters{gap:1px;flex-wrap:wrap}
+#panel .tradeFilters button{background:none;border:0;flex:auto;margin:0;padding:4px;font-size:13px;color:#cabfae;width:auto}
+#panel .tradeFilters [aria-pressed=true]{color:#ffda90;box-shadow:inset 0 -2px #b28c55}
+#panel .service .stockRow{background:var(--grain),linear-gradient(105deg,#303940,#111922);border:0;border-bottom:1px solid var(--rule);font:600 16px Georgia,serif}
+#panel .service.forge .stockRow{background:var(--grain),linear-gradient(105deg,#492e25,#1b1e25 85%)}
+.service .stockRow:active{filter:brightness(1.25)}
+.service .wares small,.stockRow>span small{font:12px/1.4 system-ui;color:#d1c7b7;margin-top:3px}
+.temper{gap:6px;color:#f6d1a2}
+.temper i{width:10px;height:10px;transform:rotate(45deg);border:1px solid #bd9366;background:#181b20}
+.temper .hot{background:#f1a34f;border-color:#ffdc93}
+.forgeLine{font:16px/1.4 Georgia,serif;color:#e2c8a9}
+.tradeActions{position:sticky;bottom:0;background:var(--grain),#161e26;padding:8px 0;border-top:1px solid var(--rule)}
+.tradeActions .settle{text-align:right;color:var(--brass)}
+#panel .tradeActions .row{display:flex;gap:6px}
+#panel .tradeActions button{width:auto;margin:0}
+#panel .tradeActions button:disabled{opacity:.55}
+@media(max-width:365px){.service .wares{gap:5px;font-size:14px}.service .stockRow>span{flex-basis:70px}.service .wares .gearArt{max-width:38px;max-height:38px}}
+
+/* Personal chest */
+.vaultBoard header,.vaultBoard nav{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.vaultBoard header{background:var(--grain),linear-gradient(105deg,#603437,#282430 80%);padding:6px 10px;color:var(--vellum);font:17px Georgia,serif;border-bottom:1px solid var(--rule)}
+.vaultBoard header:nth-of-type(2){background:var(--grain),linear-gradient(105deg,#604730,#252633 80%)}
+.vaultBoard [role=status]{font:15px/1.35 Georgia,serif;color:var(--brass);margin:9px 0}
+#panel .vaultBoard nav button{min-height:44px;flex:1;margin:4px 0 0;font:bold 16px Georgia,serif}
+#panel .vaultBoard nav [aria-pressed=true]{background:var(--grain),#cfb384;color:#231f19}
+#panel .vaultBoard nav button:disabled{opacity:.42}
+#panel .vaultGrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#panel .vaultGrid>*{margin:0;width:100%;aspect-ratio:1;min-height:44px;background:var(--grain),#101822}
+#panel .vaultGrid button{background:radial-gradient(ellipse at bottom,#394552,#101720);border-color:var(--quality)}
+#panel .vaultGrid .arrived{outline:2px solid #ffdc88;outline-offset:1px}
+@media(max-width:365px){#panel .vaultGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
