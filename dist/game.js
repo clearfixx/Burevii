@@ -15,7 +15,7 @@ function say(t){msg=t;until=time+3}
 function stop(){goal=joy=null;keys={};vx=vy=0}
 function go(i){if(hero.dead||modal)return;goal=mobs[i];joy=null}
 function openPanel(title,html,close=true){crossing?.sample?.(null);stop();modal=true;$('veil').hidden=false;$('panel').innerHTML='<div class="row"><h2>'+title+'</h2>'+(close?'<button class="sub" onclick="hide()">✕</button>':'')+'</div>'+html;$('panel').scrollTop=0}
-function hide(){allocation=null;if(crossing?.queue)loot=null;modal=false;$('veil').hidden=true;save()}
+function hide(){resumeWindups();allocation=null;if(crossing?.queue)loot=null;modal=false;$('veil').hidden=true;save()}
 const icons=['M6 26L23 3L28 2L27 8L8 27M4 17L16 27','M3 8L11 3Q16 12 21 3L29 8L25 14L23 12V28H9V12L7 14Z','M4 6L16 2L28 6V17L16 30L4 17Z M16 3V28','M6 4H18V17L27 22V27H6Z','M16 3L27 14L16 29L5 14Z M5 14H27','M4 25V14Q16 -6 28 14V25L20 28V19H24V15H8V19H12V28Z']
 function icon(i,z=24){return '<svg width="'+z+'" height="'+z+'" viewBox="0 0 32 32"><path d="'+icons[i]+'" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>'}
 let loot=null
@@ -98,13 +98,13 @@ function commit(n){s.points=n;s.a=draft;hide()}
 function need(){return 40+(s.lv-1)*15}
 function hit(a,b,n,crit=false){a.swing=.4;a.dir=b.x<a.x?-1:1;a.angle=Math.atan2(b.y-a.y,b.x-a.x);b.heavyHit=crit;b.flash=.15;impact=.075;b.hp=Math.max(0,b.hp-n)
 fx.push({x:b.x+rand()*24-12,y:b.y-60,t:.8,txt:n?(crit?'✦ ':'')+'−'+n:'Блок',col:b===hero?'#ff9683':'#ffe397'})
-if(!b.hp){b.wind=0;b.dead=b===hero?3:b.delay;if(!crossing?.queue||b===hero)stop();else if(goal===b)goal=null;if(b===hero){s.deaths++;a.hp=a.max;alertPack=false;save()}else{s.k++;s.boss+=b.leader?1:b.i;s.xp+=b.leader?85:b.i?120:b.pack?20:40;while(s.xp>=need()){s.xp-=need();s.lv++;s.points+=3}save();if(crossing?.queue)collectDrop(b);else b.reward=.85}}}
+if(!b.hp){b.wind=0;b.dead=b===hero?3:b.delay;if(!crossing?.queue||b===hero)stop();else if(goal===b)goal=null;if(b===hero){s.deaths++;a.hp=a.max;for(let o of mobs)o.wind=0;alertPack=false;save()}else{s.k++;s.boss+=b.leader?1:b.i;s.xp+=b.leader?85:b.i?120:b.pack?20:40;while(s.xp>=need()){s.xp-=need();s.lv++;s.points+=3}save();if(crossing?.queue)collectDrop(b);else b.reward=.85}}}
 function tick(dt){time+=dt;if(crossing?.queue)advanceDrops();let a=calc();fx=fx.filter(f=>(f.t-=dt)>0)
-for(let u of [hero,...mobs]){for(let k of ['cd','flash','swing','spawn'])u[k]=Math.max(0,(u[k]||0)-dt)
+for(let u of [hero,...mobs]){for(let k of ['flash','swing','spawn'])u[k]=Math.max(0,(u[k]||0)-dt)
 if(u.reward>0&&(u.reward-=dt)<=0){drop(u.leader?1:u.i);return}
-if(u.dead&&(u.dead-=dt)<=0){u.dead=0;u.spawn=.8;u.hp=u.max||a.hp;if(u.pack){let i=mobs.filter(m=>m.pack).indexOf(u);u.x=-95+[0,-52,52][i];u.y=-565+(i?47:0);u.walk=false;u.wind=u.swing=0}if(u===hero){vx=vy=0;cx=hero.x=0;cam=hero.y=crossing?-610:80;stop();say('Ти повернувся до вогню')}}}
-if(hero.dead || mobs.some(o=>o.reward>0))return
-patrol(dt)
+if(u.dead&&(u.dead-=dt)<=0){u.dead=0;u.spawn=.8;u.hp=u.max||a.hp;if(u.pack){let i=mobs.filter(m=>m.pack).indexOf(u);u.x=-95+[0,-52,52][i];u.y=-565+(i?47:0);u.walk=false;u.wind=u.swing=0}else if(u.home)[u.x,u.y]=u.home;if(u===hero){vx=vy=0;cx=hero.x=0;cam=hero.y=crossing?-610:80;stop();say('Ти повернувся до вогню')}}}
+if(hero.dead || mobs.some(o=>o.reward>0)){for(let u of [hero,...mobs])cooldown(u,dt);return}
+pursue(dt)
 if(goal?.line&&D(goal.x-hero.x,goal.y-hero.y)<57){interact(goal);return}
 let x=0,y=0;if(joy){x=joy.dx;y=joy.dy}else if(goal){x=goal.x-hero.x;y=goal.y-hero.y;if(D(x,y)<(goal.max?49:goal.next?10:5)){goal=goal.next||null;x=y=0}}else{x=+(keys.KeyD||keys.ArrowRight||0)-(keys.KeyA||keys.ArrowLeft||0);y=+(keys.KeyS||keys.ArrowDown||0)-(keys.KeyW||keys.ArrowUp||0)}
 let len=D(x,y),speed=a.speed*(joy?Math.min(1,len/37):1)
@@ -120,17 +120,10 @@ if(l<r){hero.x=px+dx*r/(l||1);hero.y=py+dy*r/(l||1);if(goal&&!goal.max&&!goal.li
 let nearby=mobs.filter(o=>!o.dead&&D(o.x-hero.x,o.y-hero.y)<70)
 let m=nearby[0]
 hero.hp=Math.min(a.hp,hero.hp+dt*a.regen*(m?.25:1))
-for(let u of [hero,...mobs])if(!m||u!==hero&&!nearby.includes(u))u.wind=0
+for(let u of [hero,...mobs])if(!m||u!==hero&&!nearby.includes(u))disengage(u,dt)
 if(m){
-function strike(u,d,interval){
-if(u.cd)return false
-if(!u.wind){u.duration=d;u.wind=d;return false}
-u.wind=Math.max(0,u.wind-dt)
-if(u.wind)return false
-u.cd=Math.max(.04,interval-d);return true}
-if(strike(hero,Math.min(.22,.35/a.rate),1/a.rate)){let cr=rand()*100<a.crit,n=Math.max(2,Math.round((a.atk-Math.max(0,m.armor-a.pierce))*(cr?a.power/100:1)));hit(hero,m,n,cr);hero.hp=Math.min(a.hp,hero.hp+n*a.leech/100)}
-if(!m.dead)for(let foe of nearby)if(strike(foe,foe.i?.65:.34,foe.i?1.25:1.05)){hit(foe,hero,rand()*100<a.block?0:Math.max(1,foe.atk-a.armor));if(hero.dead)break}}
-else for(let o of mobs)if(!o.dead)o.hp=Math.min(o.max,o.hp+dt*o.max*.08)
+if(strike(hero,Math.min(.22,.35/a.rate),1/a.rate,dt)){let cr=rand()*100<a.crit,n=Math.max(2,Math.round((a.atk-Math.max(0,m.armor-a.pierce))*(cr?a.power/100:1)));hit(hero,m,n,cr);hero.hp=Math.min(a.hp,hero.hp+n*a.leech/100)}
+if(!m.dead)for(let foe of nearby)if(strike(foe,foe.i?.65:.34,foe.i?1.25:1.05,dt)){hit(foe,hero,rand()*100<a.block?0:Math.max(1,foe.atk-a.armor));if(hero.dead)break}}
 cam+=(hero.y-cam)*Math.min(1,dt*6);cx+=(hero.x*.94-cx)*Math.min(1,dt*6)}
 function pos(e){return [(e.clientX-W/2)/Z+cx,(e.clientY-H*.53)/Z+cam]}
 cv.onpointerdown=e=>{if(modal||hero.dead)return;if(crossing)crossing.paused=false;cv.setPointerCapture(e.pointerId);let [x,y]=pos(e);joy={x:e.clientX,y:e.clientY,dx:0,dy:0,target:findTarget(x,y)};goal=null}
@@ -232,5 +225,5 @@ caption('bagBtn','Рюкзак '+s.bag.length+'/12')
 caption('hunt','◇ Маршрут')}
 if(crossing?.queue)$('gearButton').hidden=false
 if(crossing&&document.querySelector)crossingMenu()
-function loop(t){let dt=Math.min(.05,(t-last)/1000);last=t;if(!modal){if(impact>0){impact-=dt;dt*=.31}if(!crossing?.paused)tick(dt);draw(dt);if(!modal)crossing?.sample?.(t)}requestAnimationFrame(loop)}
+function loop(t){let dt=Math.min(.05,(t-last)/1000);last=t;if(!modal){if(impact>0){let slow=Math.min(dt,impact);impact-=slow;dt-=slow*.69}if(!crossing?.paused)tick(dt);draw(dt);if(!modal)crossing?.sample?.(t)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop)
