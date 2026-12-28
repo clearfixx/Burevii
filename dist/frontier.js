@@ -27,27 +27,91 @@ function interact(u){
  if(u.role==='heal')return openPanel('Рута · цілителька','<p>'+u.line+'</p><p>Здоров’я '+Math.ceil(hero.hp)+' / '+calc().hp+'</p><button onclick="hero.hp=calc().hp;hide();say(\'Здоров’я відновлено\')">Зцілитися безкоштовно</button>',true,'ruta')
  greet(u)
 }
-function row(o,text,fn,disabled=false){
- return '<div class="row stat"><span style="color:'+colors[o.q]+'">'+icon(o.weapon==='sword'?6:o.j,19)+' '+title(o)+' +'+o.n+'</span><button '+(disabled?'disabled':'')+' onclick="'+fn+'">'+text+'</button></div>'
-}
-function vault(){
- openPanel('Особиста скриня','<p><b>Сховище · '+s.storage.length+'/36</b></p>'+s.storage.map((o,i)=>row(o,'Забрати','moveItem('+i+',true)',s.bag.length>=12)).join('')+'<p><b>Рюкзак · '+s.bag.length+'/12</b></p>'+s.bag.map((o,i)=>row(o,'Покласти','moveItem('+i+',false)',s.storage.length>=36)).join('')+(!s.storage.length&&!s.bag.length?'<small>Обидва відділення порожні. Сюди можна покласти речі з рюкзака.</small>':''))
-}
-function moveItem(i,out){
- let a=out?s.storage:s.bag,b=out?s.bag:s.storage
- if(a[i]&&b.length<(out?12:36)){b.push(a.splice(i,1)[0]);save()}vault()
-}
-function smith(){
- openPanel('Данило · коваль','<p>Підсилю споряджену річ на одиницю. До трьох разів на кожну.</p><b>'+s.gold+' ◈</b>'+s.eq.map((o,i)=>o?row(o,(o.plus||0)>=3?'Межа':'+1 за '+(o.n*2)+' ◈','forge('+i+')',s.gold<o.n*2||o.plus>=3):'').join('')+(s.eq.some(Boolean)?'':'<p>Спочатку споряди річ з рюкзака.</p>'))
-}
-function forge(i){let o=s.eq[i];if(o&&s.gold>=o.n*2&&!(o.plus>=3)){s.gold-=o.n*2;o.plus=(o.plus||0)+1;o.n++;save()}smith()}
+// Camp services share the original slot indices and currencies.
 const stock=Array.from({length:6},(_,j)=>({j,n:5,q:0}))
 if(crossing?.queue)stock.push({j:0,n:5,q:0,weapon:'sword'})
-function shop(){
- openPanel('Лада · торговиця','<p>Монети <b>'+s.gold+' ◈</b> · Рюкзак '+s.bag.length+'/12</p><b>Купити</b>'+stock.map((o,i)=>row(o,'20 ◈','buy('+i+')',s.gold<20||s.bag.length>=12)).join('')+'<p><b>Продати з рюкзака</b></p>'+s.bag.map((o,i)=>row(o,'+'+3*o.n+' ◈','sell('+i+')')).join(''))
+const services={
+ buy:['Лада','lada','Купити'],sell:['Лада','lada','Продати'],
+ forge:['Данило','danylo','Підсилити'],
+ store:['Особиста скриня','','Покласти'],takeOut:['Особиста скриня','','Забрати']
 }
-function buy(i){if(s.gold>=20&&s.bag.length<12){s.gold-=20;s.bag.push({...stock[i]});save()}shop()}
-function sell(i){if(s.bag[i]){s.gold+=s.bag.splice(i,1)[0].n*3;save()}shop()}
+let offer=null
+function serviceSource(mode){
+ return mode==='buy'?stock:mode==='forge'?s.eq:mode==='takeOut'?s.storage:s.bag
+}
+function quote(mode,o){
+ const price=mode==='forge'?2*o.n:mode==='buy'?20:mode==='sell'?3*o.n:0
+ let reason=''
+ if(mode==='forge'&&o.plus>=3)reason='Досягнуто межі'
+ else if((mode==='buy'||mode==='takeOut')&&s.bag.length>=12)reason='Рюкзак повний'
+ else if(mode==='store'&&s.storage.length>=36)reason='Сховище повне'
+ else if(mode!=='sell'&&s.gold<price)reason='Бракує '+(price-s.gold)+' зол.'
+ return {price,reason}
+}
+function servicePanel(mode,content){
+ const [name,portrait]=services[mode]
+ const status='<div class="row purse"><b>◈ '+s.gold+'</b><small>Рюкзак '+s.bag.length+'/12</small><small>Скриня '+s.storage.length+'/36</small></div>'
+ openPanel(name,'<section class="service">'+status+content+'</section>',true,portrait)
+}
+function merchandise(o,detail){
+ return '<div class="wares" style="--tier:'+colors[o.q]+'">'+icon(o.weapon==='sword'?6:o.j,29)+
+  '<div>'+title(o)+' +'+o.n+'<small>'+detail+'</small></div></div>'
+}
+function browseService(mode,notice='',scroll=0){
+ offer=null
+ const forge=mode==='forge',vaultMode=mode==='store'||mode==='takeOut'
+ const tabs=vaultMode?['store','takeOut']:['buy','sell']
+ const nav=forge?'<p>Підсилю споряджену річ до трьох разів. Обери, що покладемо на ковадло.</p>':
+  '<div class="gearTabs">'+tabs.map(key=>'<button aria-pressed="'+(mode===key)+'" onclick="browseService(\''+key+'\')">'+services[key][2]+'</button>').join('')+'</div>'
+ const rows=serviceSource(mode).map((o,i)=>{
+   if(!o)return ''
+   const {price,reason}=quote(mode,o)
+   const info=forge?'Підсилення '+(o.plus||0)+'/3':tiers[o.q]+' · '+slots[o.j]
+   const action=price?(mode==='sell'?'+':'')+price+' ◈':services[mode][2]
+   return '<button class="stockRow" onclick="viewOffer(\''+mode+'\','+i+')">'+merchandise(o,info)+
+     '<span>'+(forge&&o.plus>=3?'Межа':action)+'<small>'+(reason||'Перегляд ›')+'</small></span></button>'
+ }).join('')
+ const empty=forge?'Спочатку споряди річ із рюкзака.':mode==='takeOut'?'У скрині поки немає речей.':'Рюкзак порожній.'
+ const feedback=notice?'<div class="receipt" role="status">'+notice+'</div>':''
+ servicePanel(mode,nav+feedback+(rows||'<p>'+empty+'</p>'))
+ $('panel').scrollTop=scroll
+}
+function shop(){browseService('buy')}
+function smith(){browseService('forge')}
+function vault(){browseService(s.storage.length?'takeOut':'store')}
+function viewOffer(mode,i){
+ const o=serviceSource(mode)[i]
+ if(!o)return
+ const {price,reason}=quote(mode,o)
+ offer={mode,i,o,price,scroll:$('panel').scrollTop}
+ const after=s.eq.slice(),forge=mode==='forge'
+ after[o.j]=forge?{...o,n:o.n+1}:o
+ const comparison=forge||mode==='buy'?
+  '<h3>'+(forge?'Після підсилення':'Якщо спорядити')+'</h3>'+gearChanges(calc(),calc(after)):''
+ const warning=mode==='sell'?'<p>Після продажу повернути річ не можна.</p>':''
+ const label=services[mode][2]+(price?' за '+price+' ◈':'')
+ servicePanel(mode,'<div class="offer">'+merchandise(o,tiers[o.q]+' · '+slots[o.j])+
+  (forge?'<p>Підсилення '+(o.plus||0)+'/3'+(o.plus>=3?'':' · +'+o.n+' → +'+(o.n+1))+'</p>':'')+
+  comparison+warning+(reason?'<p class="loss">'+reason+'</p>':'')+
+  '<div class="row"><button class="sub" onclick="cancelOffer()">Назад</button><button onclick="acceptOffer()" '+(reason?'disabled':'')+'>'+label+'</button></div></div>')
+}
+function cancelOffer(){
+ if(offer)browseService(offer.mode,'',offer.scroll)
+}
+function acceptOffer(){
+ if(!offer||!modal||hero.dead)return
+ const {mode,i,o,price,scroll}=offer,source=serviceSource(mode)
+ const current=quote(mode,o)
+ if(source[i]!==o||current.price!==price||current.reason)return cancelOffer()
+ offer=null
+ if(mode==='buy'){s.gold-=price;s.bag.push({...o})}
+ else if(mode==='sell'){s.gold+=price;s.bag.splice(i,1)}
+ else if(mode==='forge'){s.gold-=price;o.plus=(o.plus||0)+1;o.n++}
+ else (mode==='store'?s.storage:s.bag).push(source.splice(i,1)[0])
+ save()
+ const done={buy:'Куплено',sell:'Продано',forge:'Підсилено',store:'У скрині',takeOut:'У рюкзаку'}
+ browseService(mode,done[mode]+' · '+title(o)+' +'+o.n,scroll)
+}
 function landmarks(){
  if(west&&D(hero.x-digger.x,hero.y-digger.y)<140)label('◇ '+digger.name,digger.x,digger.y-54,11,'#ffdf9f')
  for(let b of boxes){
