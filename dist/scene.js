@@ -214,6 +214,7 @@ for(let side of [-1,1]){
  }
 }
 
+if(west)buildGate(land,group,mesh,gem,box)
 if(west)buildRemains(T,land,group,mesh,gem,box,pipe)
 // Batch the unmoving scenery into a single geometry.
 land.updateMatrixWorld(true)
@@ -489,6 +490,7 @@ body.rotation.set(fall*1.58-.16*flinch+slash*.3-prep*.23,(u.pack?.14:1)*(prep*.8
 legs.forEach((l,i)=>l.rotation.x=(legs.length===4?(i===0||i===3?1:-1):i%2?1:-1)*step*.62)
 arms.forEach((a,i)=>{a.rotation.x=(i?1:-1)*step*.46-(i||b?prep*2+slash*1.22:.3);a.rotation.z=i?prep*.81:-.2})
 }}
+const dig=west?makeDigger(T,scene,group,mesh,gem,box,pipe):null
 let actors=[hero,...mobs].map(model),oldW,oldH,oldZ
 if(lit&&renderer.info){
  for(const obj of scene.children)if(obj.isGroup)obj.traverse(part=>{
@@ -500,6 +502,7 @@ if(oldW!==W||oldH!==H||oldZ!==Z){oldW=W;oldH=H;oldZ=Z;renderer.setSize(W,H,false
 Object.assign(camera,{left:-W/2/Z,right:W/2/Z,top:H*.53/Z,bottom:-H*.47/Z});camera.updateProjectionMatrix()}
 camera.position.set(cx,800,cam/.8+600);camera.lookAt(cx,0,cam/.8)
 fire.intensity=(lit?atmosphere.fire:1)*(10800+1300*Math.sin(time*9)+600*Math.sin(time*22));actors.forEach(f=>f(dt));flames.forEach((o,i)=>o.scale.y=27+Math.sin(time*11+i)*11)
+dig?.(dt)
 stream?.update(cx,cam,W/Z,H/Z)
 renderer.render(scene,camera)
 if(crossing?.perf)crossing.calls=renderer.info?.render?.calls
