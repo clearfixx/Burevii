@@ -11,6 +11,7 @@ function bridgeAt(x){
  return west&&x<west.bridge/2?west.bridge:0
 }
 function westernPass(){
+ registerRemains()
  woodlandStands.push([-441,-636,134],[-610,-455,153],[-858,-519,143],[-960,-677,156],
    [-462,-1035,162],[-547,-835,117],[-827,-1058,142],[-959,-836,126])
  woodlandRocks.push([-517,-487,32],[-675,-676,23],[-866,-616,32],[-648,-1034,36],[-833,-871,26])

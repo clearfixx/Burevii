@@ -5,7 +5,7 @@ const crossing = (() => {
   if (!['day', 'base', 'hero', 'forest', 'pass', 'light', 'evening', 'snow'].includes(mode)) return null
   const views = {bank:[0,-610], bridge:[0,-755], ruins:[-131,-855],grove:[83,-852],hut:[-132,-558]}
   const west=query.get('world')==='west'&&['light','evening','snow'].includes(mode)
-  if(west)views.west=[-740,-622]
+  if(west)Object.assign(views,{west:[-740,-622],ashes:[-737,-926],camp:[-747,-446],free:[0,218]})
   const view = Object.hasOwn(views,query.get('view')) ? query.get('view') : 'bank'
   const light=['light','evening','snow'].includes(mode),pass=light||mode==='pass',forest=pass||mode==='forest'
   return {west,sectors:query.get('sectors')!=='0',queue:query.get('ux')==='hud',compact:query.get('ux')==='hud',combat:['combat','hud'].includes(query.get('ux')),perf:query.get('perf')==='1',zoom:query.get('zoom')==='2'?2:1,light, day:mode!=='base', pass, forest, articulated:mode==='hero'||forest, mode, view, start:views[view], fire:[-65,-590],
@@ -62,6 +62,7 @@ function crossingMenu() {
   }
   for(const [id,name] of [['bank','Берег'],['bridge','Міст'],['ruins','Руїни'],['grove','Гай']])
     link(name,'?art='+mode+'&view='+id,view===id)
+  if(crossing.west)for(const [id,title] of [['ashes','Згарище'],['camp','Намети'],['free','Табір']])link(title,'?art='+mode+'&view='+id,view===id)
   if(crossing.west)link('Захід','?art='+mode+'&view=west',view==='west')
   if(crossing.forest)link('Хата','?art='+mode+'&view=hut',view==='hut')
   if(crossing.light)link(crossing.combat?'До UX':'Бій UX','?art='+mode+'&view='+view+'&ux='+(crossing.combat?'old':'combat'))
@@ -164,6 +165,11 @@ function paintCrossing(){
       wash(x+23,y+8,h*.86,h*.32,winter.shade,.56,-.08)
       for(let i=0;i<16;i++)stroke(x+rand()*h*.6,y+rand()*19,rand()*h*.39,4,winter.shade,.14)
     }
+  }
+  if(west){
+    wash(...ashes,111,83,'#42363a',.94)
+    wash(...bivouac,97,67,'#78624a',.51)
+    wash(...bivouac,38,32,'#211f25',.96)
   }
   if(crossing.light)daylightGround(wash,crossing.fire)
   if(crossing.pass)paintRiver(ctx,wash)

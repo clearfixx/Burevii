@@ -50,6 +50,8 @@ function landmarks(){
  }
 }
 function locationHint(){
+ if(west&&D(hero.x-ashes[0],hero.y-ashes[1])<108)return 'Згарище · Незгасла пам’ять'
+ if(west&&D(hero.x-bivouac[0],hero.y-bivouac[1])<100)return 'Покинутий табір'
  if(west&&hero.x< -354)return Math.abs(hero.y+755)<48?'Західна переправа':hero.y< -755?'Тиха варта':'Смерековий яр'
  if(hero.x< -125&&Math.abs(hero.y+290)<140)return 'Покинута хата'
  if(hero.x>85&&Math.abs(hero.y+505)<165)return 'Озеро Тиша'

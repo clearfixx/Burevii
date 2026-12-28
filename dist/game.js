@@ -190,6 +190,7 @@ try{render3d=createScene()}catch(e){console.warn(e);$('scene').hidden=true}
 function draw(dt){atlas($("radar"))
 if(render3d){
 render3d(dt);c.clearRect(0,0,W,H);c.save();c.translate(W/2,H*.53);c.scale(Z,Z);c.translate(-cx,-cam)
+if(west)haunting(c,performance.now()/1000)
 if(crossing?.light)drawAir(c,performance.now()/1000)
 if(crossing?.pass&&Math.abs(cam-riverY)<H/Z*.55+35)riverGlints(c,performance.now()/1000)
 tracks();if(goal){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.ellipse(goal.x,goal.y,16,12,0,0,7);c.stroke()}
