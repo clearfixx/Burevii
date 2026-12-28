@@ -103,7 +103,7 @@ if(!b.hp){b.wind=0;b.dead=b===hero?3:b.delay;if(!crossing?.queue||b===hero)stop(
 function tick(dt){time+=dt;if(crossing?.queue)advanceDrops();let a=calc();fx=fx.filter(f=>(f.t-=dt)>0)
 for(let u of [hero,...mobs]){for(let k of ['cd','flash','swing','spawn'])u[k]=Math.max(0,(u[k]||0)-dt)
 if(u.reward>0&&(u.reward-=dt)<=0){drop(u);return}
-if(u.dead&&(u.dead-=dt)<=0){u.dead=0;if(u.lake)lakeSpawn(u);u.spawn=.8;u.hp=u.max||a.hp;if(u.western){[u.x,u.y]=u.home;u.walk=false;u.wind=u.swing=u.cd=0;u.stride=0}if(u.pack){let i=mobs.filter(m=>m.pack).indexOf(u);u.x=-95+[0,-52,52][i];u.y=-565+(i?47:0);u.walk=false;u.wind=u.swing=0}if(u===hero){vx=vy=0;cx=hero.x=0;cam=hero.y=crossing?-610:80;stop();say('Ти повернувся до вогню')}}}
+if(u.dead&&(u.dead-=dt)<=0){u.dead=0;if(u.lake)lakeSpawn(u);u.spawn=.8;u.hp=u.max||a.hp;if(u.western){[u.x,u.y]=u.home;resetPatrol(u);u.wind=u.swing=u.cd=0;u.stride=0}if(u.pack){let i=mobs.filter(m=>m.pack).indexOf(u);u.x=-95+[0,-52,52][i];u.y=-565+(i?47:0);u.walk=false;u.wind=u.swing=0}if(u===hero){vx=vy=0;cx=hero.x=0;cam=hero.y=crossing?-610:80;stop();say('Ти повернувся до вогню')}}}
 if(hero.dead || mobs.some(o=>o.reward>0))return
 patrol(dt)
 if(west)westernPatrol(dt)
