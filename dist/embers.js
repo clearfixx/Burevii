@@ -27,7 +27,11 @@ function storyMarker(g){
  const y=target.y-(target===hearth?85:16)
  label(embers==='return'?'◆':'!',target.x,y,16,'#ffdc81')
 }
+function returningToGuide(){
+ return west&&hunt.won&&!hunt.paid&&!hero.dead&&!modal&&embers!=='search'&&embers!=='return'
+}
 function storyHint(){
+ if(returningToGuide())return 'До Остапа · Табір Вільних'
  const u=storyTarget()
  if(!u||hero.dead||modal)return ''
  const near=D(u.x-hero.x,u.y-hero.y)<125
@@ -36,6 +40,7 @@ function storyHint(){
    (u===letter?'До наметів ↓':'До згарища ↑')
 }
 function followStory(){
+ if(returningToGuide()){stop();walkTo(people.find(p=>p.role==='guide'));return}
  const u=storyTarget()
  if(!u||modal||hero.dead)return
  crossing.paused=false

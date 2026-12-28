@@ -12,6 +12,7 @@ function findTarget(x,y){
  return storyHit(x,y)||boxes.find(b=>D(x-b.x,y-b.y+12)<31)||people.find(p=>D(x-p.x,y-p.y+29)<38)||mobs.find(o=>!o.dead&&D(x-o.x,y-o.y+24)<47)||{x,y}
 }
 function interact(u){
+ if(west&&u.role==='guide')return lakeRumor()
  if(west&&u===digger)return openPanel(digger.name,'<p>Ох, герою, важка це робота… Та комусь же треба її робити. Вхід у підземелля завалено. Приходь пізніше.</p>')
  if(u.story)return storyInteract(u)
  if(u.id===0)return vault()
