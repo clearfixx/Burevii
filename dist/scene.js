@@ -3,7 +3,7 @@ const T=THREE,renderer=document.createElement('canvas').getContext('webgl2')?new
 const day=crossing?.day,lit=crossing?.light
 if(crossing)crossing.backend=renderer.info?'WebGL':'Canvas'
 const surface=day?paintCrossing():null
-const inStudy=z=>day&&z*.8> -1140&&z*.8< -380
+const inStudy=z=>day&&z*.8>(west?-1500:-1140)&&z*.8< -380
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))
 scene.background=new T.Color(lit?atmosphere.air:0x7faabf)
 if(lit)scene.fog=new T.Fog(atmosphere.air,atmosphere.near,atmosphere.far)
@@ -162,6 +162,19 @@ for(let i=0;i<12;i++){
  for(let j=0;j<height;j++)mesh(land,box,j%2?0x52627b:0x71869a,x,j*16+10,z,33,15,33).rotation.y=i*.52
  mesh(land,box,snow,x,height*16+4,z,36,5,36).rotation.y=i*.52
 }
+}
+if(west){
+ const cairn=group(land,-682,0,-1255/.8)
+ for(let i=0;i<5;i++){
+   let r=28-i*4
+   gem(cairn,i%2?0x515971:0x696878,Math.sin(i)*3,6+i*11,0,r,9,r*.84)
+   gem(cairn,snow,Math.sin(i)*3,12+i*11,-2,r*.88,4,r*.74)
+ }
+ mesh(cairn,pipe,wood,0,74,0,2,67,2)
+ for(let i=0;i<3;i++){
+   mesh(cairn,box,0xa63827,14,100-i*9,0,30,6,2).rotation.z=-.13
+   mesh(cairn,box,0xce593b,37-i*3,96-i*10,2,20-i*5,5,2).rotation.y=-.22
+ }
 }
 for(let b of boxes){
  let chest=group(land,b.x,5,b.y/.8)

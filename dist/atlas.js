@@ -1,9 +1,10 @@
 const places=[['Табір Вільних',0,158],['Стежка',-57,-82],['Хата',-257,-320],['Улоговина',-105,-550],['Озеро Тиша',223,-500],['Міст',0,-755],['Руїни',-215,-945],['Брама',55,-1050]]
-if(west)places.push(['Завал',...sealedGate],['Намети',...bivouac],['Переправа',-740,-755],['Згарище',...ashes])
+const atlasY=west?-512:-408,atlasScale=west?.51:.59
+if(west)places.push(['Хребет Вітрів',-760,-1290],['Завал',...sealedGate],['Намети',...bivouac],['Переправа',-740,-755],['Згарище',...ashes])
 let terrainCache
 function atlas(canvas,full=false,bake=false){
- const g=canvas.getContext('2d'),w=canvas.width,h=canvas.height,z=full?.59:.4
- const X=x=>w/2+(x-(full||bake?(west?west.center:0):hero.x))*z,Y=y=>h/2+(y-(full||bake?-408:hero.y))*z
+ const g=canvas.getContext('2d'),w=canvas.width,h=canvas.height,z=full?atlasScale:.4
+ const X=x=>w/2+(x-(full||bake?(west?west.center:0):hero.x))*z,Y=y=>h/2+(y-(full||bake?atlasY:hero.y))*z
  function oval(x,y,a,b,color){g.beginPath();g.ellipse(X(x),Y(y),a,b,0,0,7);g.fillStyle=color;g.fill()}
  function dot(x,y,r,col){oval(x,y,r+2,r+2,'#102933');oval(x,y,r,r,col)}
  function path(points,col,t){g.strokeStyle=col;g.lineWidth=t;g.beginPath();for(let [x,y] of points)g.lineTo(X(x),Y(y));g.stroke()}
@@ -13,13 +14,14 @@ function atlas(canvas,full=false,bake=false){
    terrainCache.width=west?816:544;terrainCache.height=880
    atlas(terrainCache,false,true)
   }
-  g.drawImage(terrainCache,X(west?west.center:0)-terrainCache.width/2,Y(-408)-440)
+  g.drawImage(terrainCache,X(west?west.center:0)-terrainCache.width/2,Y(atlasY)-440)
  }else{
  g.fillStyle='#163342';g.fillRect(0,0,w,h)
  g.fillStyle='#547576';g.fillRect(X(-354),Y(-1180),708*z,1545*z)
  if(west){
-   g.fillRect(X(west.left),Y(west.top),657*z,695*z)
+   g.fillRect(X(west.left),Y(west.top),657*z,(west.bottom-west.top)*z)
    path([[west.left,-755],[-354,-755]],'#204c65',70*z)
+   path(west.ridge,'#cab898',3)
    path(west.trail,'#ddc396',4)
    path([[west.bridge,-796],[west.bridge,-714]],'#ac7451',46*z)
    for(const [x,y] of woodlandStands)if(x< -354)oval(x,y,15*z,22*z,'#284c50')
@@ -56,7 +58,7 @@ function showMap(){
  if(modal||hero.dead)return
  openPanel('Крижаний перевал','<canvas id="atlas" width="'+(west?880:490)+'" height="980" style="margin:auto;width:min(100%,'+(west?55:31)+'dvh);height:auto;cursor:crosshair"></canvas><p style="text-align:center"><span style="color:#40e8ff">● Герой</span>　<span style="color:#ff775f">● Ворог</span>　<span style="color:#8df2b5">● Мешканець</span></p><small>Торкнись карти, щоб вирушити туди. Схованки '+s.found.length+'/'+(boxes.length-1)+'</small>')
  let el=$('atlas');atlas(el,true)
- el.onclick=e=>{let b=el.getBoundingClientRect(),y=clamp(((e.clientY-b.top)/b.height-.5)*980/.59-408,-1180,365),x=clamp(((e.clientX-b.left)/b.width-.5)*el.width/.59+(west?west.center:0),worldLeft(y),354);hide();if(crossing)crossing.paused=false;walkTo({x,y})}
+ el.onclick=e=>{let b=el.getBoundingClientRect(),y=clamp(((e.clientY-b.top)/b.height-.5)*980/atlasScale+atlasY,west?west.top:-1180,365),x=clamp(((e.clientX-b.left)/b.width-.5)*el.width/atlasScale+(west?west.center:0),worldLeft(y),y< -1180?-355:354);hide();if(crossing)crossing.paused=false;walkTo({x,y})}
 }
 let prints=[],lastPrint=null,foot=1
 function tracks(){

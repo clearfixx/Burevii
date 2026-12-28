@@ -55,6 +55,7 @@ function landmarks(){
  }
 }
 function locationHint(){
+ if(west&&hero.y< -1100&&hero.x< -354)return 'Хребет Вітрів'
  if(west&&D(hero.x-digger.x,hero.y-digger.y)<120)return 'Завал · торкнись старого'
  if(west&&D(hero.x-ashes[0],hero.y-ashes[1])<108)return 'Згарище · Незгасла пам’ять'
  if(west&&D(hero.x-bivouac[0],hero.y-bivouac[1])<100)return 'Покинутий табір'
@@ -67,7 +68,7 @@ function locationHint(){
 }
 // Walk around camp props and use the bridge when crossing the stream.
 function blocked(x,y){
- return x<worldLeft(y)||x>354||y< -1180||y>365||(Math.abs(y+755)<35&&Math.abs(x-bridgeAt(x))>40)||solids.some(([a,b,r])=>D(x-a,y-b)<r+3)
+ return x<worldLeft(y)||x>354||y<worldTop(x)||y>365||(Math.abs(y+755)<35&&Math.abs(x-bridgeAt(x))>40)||solids.some(([a,b,r])=>D(x-a,y-b)<r+3)
 }
 function walkTo(dest){
  if(!dest)return

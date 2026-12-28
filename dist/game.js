@@ -114,7 +114,7 @@ if(len){hero.heading=Math.atan2(x,y/.8);hero.dir=Math.sign(x)||hero.dir}
 let ease=1-Math.exp(-dt*(len?19:35))
 vx+=((len?x/len*speed:0)-vx)*ease;vy+=((len?y/len*speed:0)-vy)*ease
 hero.walk=D(vx,vy)>5
-let oldY=hero.y;hero.x=clamp(hero.x+vx*dt,worldLeft(oldY),354);hero.y=clamp(hero.y+vy*dt,-1180,365);if(hero.x<worldLeft(hero.y))hero.y=oldY
+let oldY=hero.y;hero.x=clamp(hero.x+vx*dt,worldLeft(oldY),oldY< -1180?-355:354);hero.y=clamp(hero.y+vy*dt,worldTop(hero.x),365);if(hero.x<worldLeft(hero.y))hero.y=oldY
 let bridge=bridgeAt(hero.x)
 if(Math.abs(hero.y+755)<35&&Math.abs(hero.x-bridge)>40){if(Math.abs(oldY+755)<35)hero.x=clamp(hero.x,bridge-40,bridge+40);else hero.y=oldY}
 for(let [px,py,r] of [...solids,...mobs.filter(o=>!o.dead).map(o=>[o.x,o.y,o.i?43:32])]){

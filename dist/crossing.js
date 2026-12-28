@@ -5,7 +5,7 @@ const crossing = (() => {
   if (!['day', 'base', 'hero', 'forest', 'pass', 'light', 'evening', 'snow'].includes(mode)) return null
   const views = {bank:[0,-610], bridge:[0,-755], ruins:[-131,-855],grove:[83,-852],hut:[-132,-558]}
   const west=query.get('world')==='west'&&['light','evening','snow'].includes(mode)
-  if(west)Object.assign(views,{west:[-740,-622],ashes:[-737,-926],camp:[-747,-446],free:[0,218],gate:[230,-172]})
+  if(west)Object.assign(views,{ridge:[-702,-1100],west:[-740,-622],ashes:[-737,-926],camp:[-747,-446],free:[0,218],gate:[230,-172]})
   const tempest=west&&mode==='snow'&&query.get('dusk')==='1'
   if(tempest)views.watch=[259,-400]
   const view = Object.hasOwn(views,query.get('view')) ? query.get('view') : 'bank'
@@ -65,7 +65,7 @@ function crossingMenu() {
   }
   for(const [id,name] of [['bank','Берег'],['bridge','Міст'],['ruins','Руїни'],['grove','Гай']])
     link(name,'?art='+mode+'&view='+id,view===id)
-  if(crossing.west)for(const [id,title] of [['ashes','Згарище'],['camp','Намети'],['free','Табір'],['gate','Завал']])link(title,'?art='+mode+'&view='+id,view===id)
+  if(crossing.west)for(const [id,title] of [['ashes','Згарище'],['camp','Намети'],['free','Табір'],['gate','Завал'],['ridge','Хребет']])link(title,'?art='+mode+'&view='+id,view===id)
   if(crossing.west)link('Захід','?art='+mode+'&view=west',view==='west')
   if(crossing.forest)link('Хата','?art='+mode+'&view=hut',view==='hut')
   if(crossing.light)link(crossing.combat?'До UX':'Бій UX','?art='+mode+'&view='+view+'&ux='+(crossing.combat?'old':'combat'))
@@ -113,7 +113,7 @@ function paintCrossing(){
   const canvas=document.createElement('canvas')
   canvas.width=west?2048:1024;canvas.height=1024
   const ctx=canvas.getContext('2d')
-  const left=west?-1305:-435,top=-1160,width=west?1740:870,height=800
+  const left=west?-1305:-435,top=west?-1540:-1160,width=west?1740:870,height=west?1180:800
   ctx.scale(canvas.width/width,1024/height);ctx.translate(-left,-top)
   let seed=9137
   const rand=()=> (seed=seed*16807%2147483647)/2147483647
@@ -171,6 +171,8 @@ function paintCrossing(){
     }
   }
   if(west){
+    for(let i=1;i<west.ridge.length;i++)path(...west.ridge[i-1],...west.ridge[i],0,21)
+    wash(-700,-1240,131,48,winter.shade,.54)
     wash(...ashes,111,83,'#42363a',.94)
     wash(...bivouac,97,67,'#78624a',.51)
     wash(...bivouac,38,32,'#211f25',.96)
