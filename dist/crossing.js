@@ -101,10 +101,38 @@ function crossingMenu() {
   if(crossing.combat)installCompactHud(bar)
   link('Вийти',location.pathname)
   document.querySelector('footer').style.display='none'
-  document.body.append(bar)
-  const fitHint=()=>{$('techniques').style.bottom=document.getElementById('hint').style.bottom=(innerHeight-bar.getBoundingClientRect().top+5)+'px'}
+  let dock=bar
+  if(crossing.queue){
+    dock=document.createElement('div')
+    dock.id='fieldMenu'
+    const drawer=document.createElement('details')
+    const title=document.createElement('summary')
+    title.textContent='Перевал · тест'
+    drawer.append(title,bar)
+    bar.style.cssText=''
+    const warning=document.createElement('small')
+    warning.textContent='Перехід за посиланням скине прогрес.'
+    bar.prepend(warning)
+    dock.append(drawer,zoom)
+    drawer.addEventListener('toggle',()=>{
+      if(drawer.open)stop()
+      crossing.menuOpen=drawer.open
+      crossing.sample?.(null)
+    })
+    document.addEventListener('pointerdown',e=>{
+      if(drawer.open&&!drawer.contains(e.target))drawer.open=false
+    },true)
+    document.addEventListener('keydown',e=>{
+      if(e.code==='Escape'&&drawer.open){drawer.open=false;title.focus()}
+    })
+  }
+  document.body.append(dock)
+  const fitHint=()=>{
+    $('techniques').style.bottom=$('hint').style.bottom=(innerHeight-dock.getBoundingClientRect().top+7)+'px'
+    crossing.measureHud?.()
+  }
   fitHint()
-  if(typeof ResizeObserver!=='undefined')new ResizeObserver(fitHint).observe(bar)
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(fitHint).observe(dock)
   window.addEventListener('resize',fitHint)
 }
 

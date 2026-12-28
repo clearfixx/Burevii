@@ -283,7 +283,7 @@ caption('bagBtn','Рюкзак '+s.bag.length+'/12')
 caption('hunt','◇ Маршрут')}
 if(crossing?.queue)$('gearButton').hidden=false
 if(crossing&&document.querySelector)crossingMenu()
-function loop(t){let dt=Math.min(.05,(t-last)/1000);last=t;if(!modal){if(impact>0){impact-=dt;dt*=.31}if(!crossing?.paused)tick(dt);draw(dt);if(!modal)crossing?.sample?.(t)}requestAnimationFrame(loop)}
+function loop(t){let dt=Math.min(.05,(t-last)/1000);last=t;if(!modal&&!crossing?.menuOpen){if(impact>0){impact-=dt;dt*=.31}if(!crossing?.paused)tick(dt);draw(dt);if(!modal)crossing?.sample?.(t)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop)
 
 // Direct links for reviewing each live sheet in the disposable camp.
