@@ -289,7 +289,8 @@ requestAnimationFrame(loop)
 // Direct links for reviewing each live sheet in the disposable camp.
 if(crossing?.queue&&crossing.view==='free'){
  const sheet=new URLSearchParams(location.search).get('sheet')
- if(['hero','gear','smith','shop','vault'].includes(sheet))draw(.016)
+ if(['hero','gear','smith','shop','vault','compare'].includes(sheet))draw(.016)
+ if(sheet==='compare')compareExample()
  if(sheet==='smith')smith()
  if(sheet==='shop')shop()
  if(sheet==='vault')vault()

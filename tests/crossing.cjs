@@ -27,6 +27,24 @@ function run(search) {
     requestAnimationFrame:noop,URLSearchParams,console,performance}
   const state=vm.runInNewContext(source+'\nrender3d(.016);save();({hero,mobs,seed,solids,crossing})',env)
   const initialLocation=[state.hero.x,state.hero.y]
+  if(search.includes('sheet=compare')){
+    const html=elements.panel.innerHTML
+    for(const label of ['tier3','art6','art0','Втратиться','−40','+9','+4 п.п.','2/6 → 1/6'])assert(html.includes(label),label)
+    assert(!html.includes('onclick="act('))
+    env.verify=assert
+    vm.runInNewContext(`
+      verify(!s.eq.some(Boolean)&&!s.bag.length)
+      const snapshot=JSON.stringify(s)
+      compareExample()
+      verify.equal(JSON.stringify(s),snapshot)
+      verify(itemIdentity({j:1,n:5,q:0}).includes('+20'))
+      verify(itemIdentity({j:3,n:5,q:0}).includes('+15'))
+      verify(itemIdentity({j:4,n:6,q:5,storm:true}).includes('Подих зими'))
+      verify(gearChanges(calc(),calc()).includes('не зміняться'))
+      verify(gearChanges({rate:1.15},{rate:1.19}).includes('+0,04'))
+    `,env)
+    return
+  }
   if(search.includes('servicesTest')){
     env.verify=assert
     vm.runInNewContext(`
@@ -767,3 +785,4 @@ run('?art=light&world=west&view=free&ux=hud&furyTest')
 run('?art=light&world=west&view=free&ux=hud&skillTest')
 for(const sheet of ['hero','gear'])run('?world=west&art=light&view=free&ux=hud&sheet='+sheet)
 run('?world=west&art=light&view=free&ux=hud&sheet=shop&servicesTest')
+run('?world=west&art=light&view=free&ux=hud&sheet=compare')
