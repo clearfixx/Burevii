@@ -20,26 +20,26 @@ function plan(lv,weights){
   return allocate(total-r*6,weights).map(x=>x+r)
 }
 const usable=(o,a,lv)=>lv>=(o.level||1)&&(!o.min||a[o.stat]>=o.min)
-function chooseArea(model,s,lv,scaling){
-  if(!scaling)return {area:1,list:ENCOUNTERS.map(k=>group(model,s,k,lv,1)).filter(g=>g.loss*OPTIONS.safety<s.hp)}
+function chooseArea(model,s,lv,scaling,encounters=ENCOUNTERS){
+  if(!scaling)return {area:1,list:encounters.map(k=>group(model,s,k,lv,1)).filter(g=>g.loss*OPTIONS.safety<s.hp)}
   let best=null
   for(let area=Math.max(1,lv-6);area<=lv+8;area++){
-    const list=ENCOUNTERS.map(k=>group(model,s,k,lv,area)).filter(g=>g.loss*OPTIONS.safety<s.hp)
+    const list=encounters.map(k=>group(model,s,k,lv,area)).filter(g=>g.loss*OPTIONS.safety<s.hp)
     if(!list.length)continue
     // Швидкість повного кола безпечними зустрічами.
     const time=list.reduce((t,g)=>t+g.time+g.loss/s.regen,0)+2600*OPTIONS.detour/s.speed
     const rate=list.reduce((t,g)=>t+g.xp,0)/time
     if(!best||rate>best.rate)best={area,list,rate}
   }
-  return best||{area:Math.max(1,lv-6),list:[group(model,s,ENCOUNTERS[0],lv,Math.max(1,lv-6))]}
+  return best||{area:Math.max(1,lv-6),list:[group(model,s,encounters[0],lv,Math.max(1,lv-6))]}
 }
-function session(model,weights,rng,{hours=20,scaling=model.id!=='current',marks=[1,2,5,10,20],maxLevel=Infinity}={}){
-  const st={lv:1,xp:0,gold:0,earned:0,spent:0,eq:Array(6).fill(null),k:0}
+function session(model,weights,rng,{hours=20,scaling=model.id!=='current',marks=[1,2,5,10,20],maxLevel=Infinity,startLevel=1,encounters=ENCOUNTERS,decision=OPTIONS.decision,onDrop=null}={}){
+  const st={lv:startLevel,xp:0,gold:0,earned:0,spent:0,eq:Array(6).fill(null),k:0}
   const log={levels:{1:0},marks:[],sets:null,unique:null,uniques:new Set(),setSlots:new Set(),allUniques:null,upgrades:[],bosses:0,drops:0,quality:[0,0,0,0,0,0],rerolls:0,unhit:null}
-  const ready=ENCOUNTERS.map(()=>0),end=hours*3600
+  const ready=encounters.map(()=>0),end=hours*3600
   const tries=new Map(),done=new Set()
   let t=0,x=0,y=80,hp=null,a,s,zone
-  const rebuild=()=>{a=plan(st.lv,weights);s=model.hero({lv:st.lv,a,eq:st.eq});zone=chooseArea(model,s,st.lv,scaling);hp=Math.min(hp??s.hp,s.hp)}
+  const rebuild=()=>{a=plan(st.lv,weights);s=model.hero({lv:st.lv,a,eq:st.eq});zone=chooseArea(model,s,st.lv,scaling,encounters);if(!zone.list.length)throw new Error('немає безпечної зустрічі для рівня '+st.lv);hp=Math.min(hp??s.hp,s.hp)}
   const value=eq=>duelIndex(model,model.hero({lv:st.lv,a,eq}),model.foe('knight',scaling?st.lv:1))
   rebuild()
   let next=0
@@ -47,7 +47,7 @@ function session(model,weights,rng,{hours=20,scaling=model.id!=='current',marks=
     while(next<marks.length&&t>=marks[next]*3600){log.marks.push({hour:marks[next],lv:st.lv,gold:st.gold,area:zone.area,boss:duelIndex(model,s,model.foe('guardian',scaling?st.lv:1))});next++}
     let pick=null
     for(const g of zone.list){
-      const i=ENCOUNTERS.indexOf(g.keys)
+      const i=encounters.indexOf(g.keys)
       const walk=Math.hypot(g.x-x,g.y-y)*OPTIONS.detour/s.speed
       const wantHp=Math.min(s.hp,g.loss*OPTIONS.safety+1)
       const wait=Math.max(walk,ready[i]-t,(wantHp-hp)/s.regen)
@@ -64,8 +64,8 @@ function session(model,weights,rng,{hours=20,scaling=model.id!=='current',marks=
       const first=st.k===1
       if(!first&&rng()>=model.dropChance(f))continue
       const o=model.roll(rng,{lv:st.lv,boss:f.boss,foe:f,firstKill:first})
-      log.drops++;log.quality[o.q]++;t+=OPTIONS.decision
-      ready.forEach((_,j)=>ready[j]+=OPTIONS.decision) // меню зупиняє ігровий час
+      log.drops++;log.quality[o.q]++;onDrop?.(t,f,o);t+=decision
+      ready.forEach((_,j)=>ready[j]+=decision) // меню зупиняє ігровий час
       if(o.q===4&&log.setSlots.size<6){log.setSlots.add(o.j);if(log.setSlots.size===6)log.sets=t}
       if(o.q===5){log.unique??=t;log.uniques.add(o.j);if(log.uniques.size===6)log.allUniques??=t}
       let sold=o
