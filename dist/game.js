@@ -140,7 +140,7 @@ function pos(e){return [(e.clientX-W/2)/Z+cx,(e.clientY-H*.53)/Z+cam]}
 cv.onpointerdown=e=>{if(modal||hero.dead)return;if(crossing)crossing.paused=false;cv.setPointerCapture(e.pointerId);let [x,y]=pos(e);joy={x:e.clientX,y:e.clientY,dx:0,dy:0,target:findTarget(x,y)};goal=null}
 cv.onpointermove=e=>{if(joy){let x=e.clientX-joy.x,y=e.clientY-joy.y;if(D(x,y)>6||joy.drag)Object.assign(joy,{dx:x,dy:y,drag:true})}}
 cv.onpointerup=()=>{if(joy&&!joy.drag)walkTo(joy.target);joy=null};cv.onpointercancel=stop;onblur=stop
-onkeydown=e=>{if(modal){if(e.code==='Escape'&&(!loot||crossing?.queue))hide();return}if(e.code==='KeyL'&&crossing?.queue)reviewDrops();else if(e.code==='KeyM')showMap();else if(e.code==='KeyI')bag();else if(e.code==='KeyC')stats();else{if(crossing)crossing.paused=false;keys[e.code]=1;goal=null}}
+onkeydown=e=>{if(modal){if(e.code==='Escape'&&(!loot||crossing?.queue))hide();return}if(e.code==='KeyE'&&west&&storyHint())followStory();else if(e.code==='KeyL'&&crossing?.queue)reviewDrops();else if(e.code==='KeyM')showMap();else if(e.code==='KeyI')bag();else if(e.code==='KeyC')stats();else{if(crossing)crossing.paused=false;keys[e.code]=1;goal=null}}
 onkeyup=e=>delete keys[e.code]
 function poly(col,...p){c.fillStyle=col;c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fill()}
 function oval(x,y,w,h,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fill()}
@@ -220,7 +220,7 @@ for(let [x,y,f,r] of trees)if(Math.abs(y-cam)<H/Z*.7+150)f(x,y,f===pine?.6+r*.66
 for(let x of [-110,110]){rock(x,-345,25);line('#473638',5,x,-345,x,-417);poly('#a54336',x,-415,x+28,-408,x+20,-397,x+26,-389,x,-392)}
 tracks();if(goal){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.ellipse(goal.x,goal.y,19,9,0,0,7);c.stroke()}
 for(let u of [...mobs,hero].sort((a,b)=>a.y-b.y))actor(u)
-}landmarks();drawCamp();if(!crossing?.combat||!render3d)for(let f of fx)label(f.txt,f.x,f.y-64*(.8-f.t),17,f.col)
+}landmarks();drawCamp();if(west)storyMarker(c);if(!crossing?.combat||!render3d)for(let f of fx)label(f.txt,f.x,f.y-64*(.8-f.t),17,f.col)
 c.restore()
 if(render3d&&crossing?.combat)combatOverlay()
 if(!crossing)for(let i=0;i<90;i++)oval((i*137+time*14)%W,(i*79+time*(18+i%16))%H,1+i%2,.95,'#ffffffaa')
@@ -229,7 +229,12 @@ let a=calc(),h=$('hud'),v=crossing?.compact?compactVitals(s,hero.hp,a.hp,need())
 if(crossing?.queue)caption('bagCount',s.bag.length+'/12')
 if(h.lastHUD!==v){h.innerHTML=v;h.lastHUD=v}
 let hint=crossing?.paused?'Торкнись землі або рушай клавішами':hero.dead?'Ви загинули · повернення за '+Math.ceil(hero.dead)+' с':until>time?msg:mobs.some(m=>!m.dead&&D(hero.x-m.x,hero.y-m.y)<70)?'Автобій · відійди, щоб відступити':locationHint()?locationHint():hero.y>0?'Табір Вільних · торкнись мешканця чи скрині':hero.y< -875?'Крижана брама · небезпека':alertPack?'Зграя переслідує тебе':hero.y< -280?'Вовча улоговина':'Північна стежка · Іклан'
-if($('hint').textContent!==hint)$('hint').innerHTML='<span>'+hint+'</span>'
+const prompt=west&&!mobs.some(u=>!u.dead&&D(u.x-hero.x,u.y-hero.y)<70)?storyHint():''
+const hintNode=$('hint'),nextHint=prompt?'quest:'+prompt:hint
+if(hintNode.lastHint!==nextHint){
+ hintNode.lastHint=nextHint
+ hintNode.innerHTML=prompt?'<button onclick="followStory()">◆ '+prompt+'</button>':'<span>'+hint+'</span>'
+}
 if(hero.dead&&hero.dead<2.5){c.save();c.globalAlpha*=clamp((2.5-hero.dead)/.38,0,1);c.fillStyle='#30172775';c.fillRect(0,0,W,H);label('ВИ ЗАГИНУЛИ',W/2,H*.4,26,'#ffac94');c.restore()}
 function caption(id,str){let el=$(id);if(el.textContent!==str)el.textContent=str}
 caption('statBtn','Герой'+(s.points?' +'+s.points:''))
