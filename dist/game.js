@@ -30,6 +30,12 @@ function hide(){offer=null;allocation=null;if(crossing?.queue)loot=null;modal=fa
 const icons=['M5 28L23 4M16 6L23 10L29 13L23 21L16 14L12 12Z','M3 8L11 3Q16 12 21 3L29 8L25 14L23 12V28H9V12L7 14Z','M4 6L16 2L28 6V17L16 30L4 17Z M16 3V28','M6 4H18V17L27 22V27H6Z','M16 3L27 14L16 29L5 14Z M5 14H27','M4 25V14Q16 -6 28 14V25L20 28V19H24V15H8V19H12V28Z']
 icons.push('M6 26L23 3L28 2L27 8L8 27M4 17L16 27')
 function icon(i,z=24){return '<svg width="'+z+'" height="'+z+'" viewBox="0 0 32 32"><path d="'+icons[i]+'" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>'}
+// Keep outlines for empty sockets. Art depends on item identity, never on tier.
+function gearArt(o,size,slot){
+ if(!o)return icon(slot,24)
+ const cell=o.storm?7:o.weapon==='sword'?6:o.j
+ return '<span aria-hidden="true" class="gearArt art'+cell+'" style="--size:'+size+'px;--rim:'+colors[o.q]+'"></span>'
+}
 let loot=null
 // UX-01. Pending items belong to the disposable crossing session only.
 const pendingDrops=[]
@@ -58,6 +64,7 @@ function showDropNotice(){
   if(!o)return
   $('dropTier').textContent='['+tiers[o.q]+']'
   $('dropName').textContent=title(o)
+  $('noticeArt').innerHTML=gearArt(o,36)
   notice.style.setProperty('--rarity',colors[o.q])
   noticeUntil=time+2.4
 }
@@ -76,7 +83,7 @@ function reviewDrops(){
     '<small>Рюкзак '+s.bag.length+'/12 · До виходу з тестової локації</small><p>'+
     '<button onclick="packDrops()" '+(count?'':'disabled')+'>'+(count?'Взяти · '+count:'Рюкзак повний')+'</button>'+
     '<button class="sub" onclick="bag()">Рюкзак</button></p>'+
-    pendingDrops.map((o,i)=>'<button class="sub" style="width:100%;text-align:left;color:'+colors[o.q]+'" onclick="inspectDrop('+i+')">'+icon(o.weapon==='sword'?6:o.j,24)+' '+title(o)+' +'+o.n+'</button>').join(''))
+    pendingDrops.map((o,i)=>'<button class="sub" style="width:100%;text-align:left;color:'+colors[o.q]+'" onclick="inspectDrop('+i+')">'+gearArt(o,34)+' '+title(o)+' +'+o.n+'</button>').join(''))
 }
 function inspectDrop(index){
   loot=pendingDrops[index]
@@ -92,7 +99,7 @@ function drop(enemy){loot=enemyReward(enemy);item(-1)}
 const colors=['#d2e2e4','#75e6b0','#80c6ff','#ce9fff','#91eb67','#ffc165'],names=['Сокира ловця','Куртка слідопита','Круглий щит','Чоботи гончака','Око бурі','Шолом варти'],labels=['Здоров’я','Шкода','Пробиття','Броня','Атак/с','Швидкість','Крит %','Сила криту %','Блок %','Відновлення/с','Вампіризм %']
 function compare(a,b,all=false){return Object.keys(a).map((k,i)=>!all&&a[k]===b[k]?'':'<div class="row"><small>'+labels[i]+'</small><span>'+Number(a[k].toFixed(2))+(a[k]===b[k]?'':' → <b style="color:'+ (b[k]>a[k]?colors[1]:'#ffa591')+'">'+Number(b[k].toFixed(2))+'</b>')+'</span></div>').join('')}
 function item(idx,worn=false){if(crossing?.queue)return showItemCard(idx,worn);let o=worn?s.eq[idx]:idx<0?loot:s.bag[idx],j=o.j,e=s.eq.slice();e[j]=worn?null:o
-openPanel(worn?'Споряджено':idx<0?'Здобич':'У рюкзаку',`<p style="color:${colors[o.q]}"><span class="icon">${icon(j,42)}</span><strong style="color:inherit">${title(o)} +${o.n}</strong><br>${tiers[o.q]} якість · ${slots[j]}</p><p>${['Загартоване вістря посилює удари.','Товсте хутро збільшує запас здоров’я.','Дозволяє повністю відбити удар.','Допомагають бігти по насту.','Підвищує шанс критичного удару.','Зменшує вхідну шкоду.'][j]}</p>${details(o)}<br><small>${worn?'Після зняття':'Зараз → після заміни · '+(s.eq[j]?title(s.eq[j])+' +'+s.eq[j].n:'вільна комірка')}</small>${compare(calc(),calc(e))||'<p>Характеристики однакові</p>'}<p>${worn?`<button onclick="take(${idx})" ${s.bag.length>=12?'disabled':''}>Зняти</button>`:`<button onclick="act(${idx},0)" ${!allows(o)||idx<0&&s.eq[j]&&s.bag.length>=12?'disabled':''}>Спорядити</button>${idx<0?'<button class="sub" onclick="act(-1,1)" '+(s.bag.length>=12?'disabled':'')+'>Взяти</button>':''}<button class="sub" onclick="act(${idx},2)">Продати · ${o.n*3} ◈</button><button class="sub danger" onclick="act(${idx},3)">Викинути</button>`}</p>${s.bag.length>=12?'<small>Рюкзак повний</small>':''}${idx>=0?'<button class="sub" onclick="returnToGear()">← Назад</button>':crossing?.queue?'<button class="sub" onclick="reviewDrops()">← Здобич</button>':''}`,idx>=0||crossing?.queue)}
+openPanel(worn?'Споряджено':idx<0?'Здобич':'У рюкзаку',`<p style="color:${colors[o.q]}"><span class="icon">${gearArt(o,48)}</span><strong style="color:inherit">${title(o)} +${o.n}</strong><br>${tiers[o.q]} якість · ${slots[j]}</p><p>${['Загартоване вістря посилює удари.','Товсте хутро збільшує запас здоров’я.','Дозволяє повністю відбити удар.','Допомагають бігти по насту.','Підвищує шанс критичного удару.','Зменшує вхідну шкоду.'][j]}</p>${details(o)}<br><small>${worn?'Після зняття':'Зараз → після заміни · '+(s.eq[j]?title(s.eq[j])+' +'+s.eq[j].n:'вільна комірка')}</small>${compare(calc(),calc(e))||'<p>Характеристики однакові</p>'}<p>${worn?`<button onclick="take(${idx})" ${s.bag.length>=12?'disabled':''}>Зняти</button>`:`<button onclick="act(${idx},0)" ${!allows(o)||idx<0&&s.eq[j]&&s.bag.length>=12?'disabled':''}>Спорядити</button>${idx<0?'<button class="sub" onclick="act(-1,1)" '+(s.bag.length>=12?'disabled':'')+'>Взяти</button>':''}<button class="sub" onclick="act(${idx},2)">Продати · ${o.n*3} ◈</button><button class="sub danger" onclick="act(${idx},3)">Викинути</button>`}</p>${s.bag.length>=12?'<small>Рюкзак повний</small>':''}${idx>=0?'<button class="sub" onclick="returnToGear()">← Назад</button>':crossing?.queue?'<button class="sub" onclick="reviewDrops()">← Здобич</button>':''}`,idx>=0||crossing?.queue)}
 function take(i){if(!s.eq[i]||s.bag.length>=12)return;s.bag.push(s.eq[i]);s.eq[i]=null;update()}
 function update(){hero.hp=Math.min(hero.hp,calc().hp);save();returnToGear()}
 function act(i,t){
