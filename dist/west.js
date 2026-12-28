@@ -1,0 +1,46 @@
+// WORLD-01A. Same movement coordinates for bounds, encounters and atlas.
+const west=crossing?.west?{
+  left:-1010,top:-1100,bottom:-405,bridge:-740,center:-328,
+  trail:[[-170,-556],[-395,-535],[-563,-605],[-740,-626],[-740,-890],[-570,-955],[-382,-916],[-210,-917]],
+  cache:[-943,-958]
+}:null
+function worldLeft(y){
+ return west&&y>=west.top&&y<=west.bottom?west.left:-354
+}
+function bridgeAt(x){
+ return west&&x<west.bridge/2?west.bridge:0
+}
+function westernPass(){
+ woodlandStands.push([-441,-636,134],[-610,-455,153],[-858,-519,143],[-960,-677,156],
+   [-462,-1035,162],[-547,-835,117],[-827,-1058,142],[-959,-836,126])
+ woodlandRocks.push([-517,-487,32],[-675,-676,23],[-866,-616,32],[-648,-1034,36],[-833,-871,26])
+ const [x,y]=west.cache
+ boxes.push({x,y,id:boxes.length,line:true})
+ solids.push([x,y,20])
+ for(const [kind,x,y] of [['boar',-476,-559],['boar',-590,-652],['spirit',-879,-459],
+   ['spirit',-589,-960],['knight',-863,-963],['boar',-429,-858]]){
+   const base=mobs.find(m=>m.kind===kind)
+   mobs.push({...base,x,y,home:[x,y],western:true})
+ }
+}
+// Sleep distant patrols. Death and respawn are handled by the shared clock.
+function westernPatrol(dt){
+ for(const u of mobs){
+   if(!u.western||u.dead)continue
+   const [x,y]=u.home
+   const distance=D(hero.x-u.x,hero.y-u.y)
+   if(distance>380&&!u.walk)continue
+   const chase=distance<157&&D(hero.x-x,hero.y-y)<194&&
+     (hero.y+755)*(y+755)>0&&Math.abs(hero.y+755)>35
+   const dx=(chase?hero.x:x)-u.x,dy=(chase?hero.y:y)-u.y
+   const length=D(dx,dy),step=Math.min(Math.max(0,length-(chase?50:0)),dt*76)
+   u.walk=step>.01
+   if(!u.walk)continue
+   const nx=u.x+dx*step/length,ny=u.y+dy*step/length
+   if(!blocked(nx,u.y))u.x=nx
+   if(!blocked(u.x,ny))u.y=ny
+   u.heading=Math.atan2(dx,dy/.8)
+   u.stride=(u.stride||0)+step*.1
+   u.gait=1
+ }
+}

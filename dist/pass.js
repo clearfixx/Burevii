@@ -15,8 +15,8 @@ function paintRiver(ctx,wash){
   ctx.translate(0,riverY)
   function band(width,color){
     ctx.beginPath()
-    for(const side of [-1,1])for(let i=0;i<=220;i++){
-      const x=side*(440-i*4)
+    for(const side of [-1,1])for(let i=0;i<=(west?440:220);i++){
+      const x=(west?-440:0)+side*((west?880:440)-i*4)
       ctx.lineTo(x,side*channelWidth(x,side)*width)
     }
     ctx.closePath();ctx.fillStyle=color;ctx.fill()
@@ -31,11 +31,11 @@ function paintRiver(ctx,wash){
   band(1.035,'#7daab7');band(.97,'#6095a4')
   band(.86,'#417c8b');band(.66,'#356675')
   for(let i=0;i<180;i++){
-    const x=rand()*880-440,y=rand()*57-28
+    const x=rand()*(west?1760:880)-(west?1320:440),y=rand()*57-28
     streak(x,y,4+rand()*44,1+rand()*4,i%2?'#1c43533b':'#90c2c631')
   }
   for(const side of [-1,1])for(let i=0;i<130;i++){
-    const x=rand()*880-440,y=side*channelWidth(x,side)
+    const x=rand()*(west?1760:880)-(west?1320:440),y=side*channelWidth(x,side)
     streak(x,y+side*4,5+rand()*16,1+rand()*5,i%3?'#f5f6ee':'#cadce6')
     streak(x,y*.87,3+rand()*11,.6+rand()*1.3,'#c1e2dfaf')
   }
@@ -153,6 +153,11 @@ function buildPass(land,group,mesh,gem,box,pipe){
     block(deck,timber[(i+8)%4],rand()*2-1,7,z,92+rand()*4,5,7.35)
     layer(block(deck,dark,rand()*40-20,9.6,z+rand()*4-2,12+rand()*29,.3,.55),8)
     if(i%3)layer(block(deck,snow,(i%2?1:-1)*39,10,z,6+rand()*8,1.4,7),12)
+  }
+  if(west){
+    const second=deck.clone()
+    second.position.x=west.bridge
+    land.add(second)
   }
   for(const [x,y,r] of shoals){
     gem(deck,stone[0],x,1,y/.8,r,r*.7,r*.8)

@@ -16,7 +16,7 @@ function interact(u){
  stop()
  if(s.found.includes(u.id))return say('Тут уже порожньо')
  s.found.push(u.id);s.gold+=25*u.id;save()
- return openPanel('Схованка · '+s.found.length+'/3','<p>Знайдено <b>'+25*u.id+' ◈</b>. Тепер у тебе '+s.gold+' ◈.</p><button onclick="hide()">Забрати й закрити</button>',false)
+ return openPanel('Схованка · '+s.found.length+'/'+(boxes.length-1),'<p>Знайдено <b>'+25*u.id+' ◈</b>. Тепер у тебе '+s.gold+' ◈.</p><button onclick="hide()">Забрати й закрити</button>',false)
  }
  if(u.role==='smith')return smith()
  if(u.role==='shop')return shop()
@@ -50,6 +50,7 @@ function landmarks(){
  }
 }
 function locationHint(){
+ if(west&&hero.x< -354)return Math.abs(hero.y+755)<48?'Західна переправа':hero.y< -755?'Тиха варта':'Смерековий яр'
  if(hero.x< -125&&Math.abs(hero.y+290)<140)return 'Покинута хата'
  if(hero.x>85&&Math.abs(hero.y+505)<165)return 'Озеро Тиша'
  if(hero.x< -125&&Math.abs(hero.y+940)<160)return 'Руїни дозорної вежі'
@@ -58,7 +59,7 @@ function locationHint(){
 }
 // Walk around camp props and use the bridge when crossing the stream.
 function blocked(x,y){
- return Math.abs(x)>354||y< -1180||y>365||(Math.abs(y+755)<35&&Math.abs(x)>40)||solids.some(([a,b,r])=>D(x-a,y-b)<r+3)
+ return x<worldLeft(y)||x>354||y< -1180||y>365||(Math.abs(y+755)<35&&Math.abs(x-bridgeAt(x))>40)||solids.some(([a,b,r])=>D(x-a,y-b)<r+3)
 }
 function walkTo(dest){
  if(!dest)return

@@ -10,6 +10,7 @@ function calc(eq=s.eq,a=s.a){let [m,v,d,p,r,w]=a;let n=eq.map(o=>o?.n||0);return
 let hero={x:0,y:80,hp:calc().hp,cd:0,spawn:1,dir:1},mobs=[['Іклан',-57,-82,61,9,2,7],['Вартовий криги',55,-1050,950,68,19,15]].map(([name,x,y,max,atk,armor,delay],i)=>({name,x,y,max,hp:max,atk,armor,delay,i,cd:0,dir:-1}))
 for(let i=0;i<3;i++){let max=i?44:145;mobs.push({name:i?'Вовк':'Сивогрив',x:-90+[0,-52,52][i],y:-565,max,hp:max,atk:i?7:15,armor:i?1:5,delay:i?24:36,i:0,leader:!i,pack:true,cd:0,dir:1})}
 expand()
+if(west)westernPass()
 if(crossing)prepareCrossing()
 function say(t){msg=t;until=time+3}
 function stop(){goal=joy=null;keys={};vx=vy=0}
@@ -102,9 +103,10 @@ if(!b.hp){b.wind=0;b.dead=b===hero?3:b.delay;if(!crossing?.queue||b===hero)stop(
 function tick(dt){time+=dt;if(crossing?.queue)advanceDrops();let a=calc();fx=fx.filter(f=>(f.t-=dt)>0)
 for(let u of [hero,...mobs]){for(let k of ['cd','flash','swing','spawn'])u[k]=Math.max(0,(u[k]||0)-dt)
 if(u.reward>0&&(u.reward-=dt)<=0){drop(u.leader?1:u.i);return}
-if(u.dead&&(u.dead-=dt)<=0){u.dead=0;u.spawn=.8;u.hp=u.max||a.hp;if(u.pack){let i=mobs.filter(m=>m.pack).indexOf(u);u.x=-95+[0,-52,52][i];u.y=-565+(i?47:0);u.walk=false;u.wind=u.swing=0}if(u===hero){vx=vy=0;cx=hero.x=0;cam=hero.y=crossing?-610:80;stop();say('Ти повернувся до вогню')}}}
+if(u.dead&&(u.dead-=dt)<=0){u.dead=0;u.spawn=.8;u.hp=u.max||a.hp;if(u.western)[u.x,u.y]=u.home;if(u.pack){let i=mobs.filter(m=>m.pack).indexOf(u);u.x=-95+[0,-52,52][i];u.y=-565+(i?47:0);u.walk=false;u.wind=u.swing=0}if(u===hero){vx=vy=0;cx=hero.x=0;cam=hero.y=crossing?-610:80;stop();say('Ти повернувся до вогню')}}}
 if(hero.dead || mobs.some(o=>o.reward>0))return
 patrol(dt)
+if(west)westernPatrol(dt)
 if(goal?.line&&D(goal.x-hero.x,goal.y-hero.y)<57){interact(goal);return}
 let x=0,y=0;if(joy){x=joy.dx;y=joy.dy}else if(goal){x=goal.x-hero.x;y=goal.y-hero.y;if(D(x,y)<(goal.max?49:goal.next?10:5)){goal=goal.next||null;x=y=0}}else{x=+(keys.KeyD||keys.ArrowRight||0)-(keys.KeyA||keys.ArrowLeft||0);y=+(keys.KeyS||keys.ArrowDown||0)-(keys.KeyW||keys.ArrowUp||0)}
 let len=D(x,y),speed=a.speed*(joy?Math.min(1,len/37):1)
@@ -112,7 +114,9 @@ if(len){hero.heading=Math.atan2(x,y/.8);hero.dir=Math.sign(x)||hero.dir}
 let ease=1-Math.exp(-dt*(len?19:35))
 vx+=((len?x/len*speed:0)-vx)*ease;vy+=((len?y/len*speed:0)-vy)*ease
 hero.walk=D(vx,vy)>5
-let oldY=hero.y;hero.x=clamp(hero.x+vx*dt,-354,354);hero.y=clamp(hero.y+vy*dt,-1180,365);if(Math.abs(hero.y+755)<35&&Math.abs(hero.x)>40){if(Math.abs(oldY+755)<35)hero.x=clamp(hero.x,-40,40);else hero.y=oldY}
+let oldY=hero.y;hero.x=clamp(hero.x+vx*dt,worldLeft(oldY),354);hero.y=clamp(hero.y+vy*dt,-1180,365);if(hero.x<worldLeft(hero.y))hero.y=oldY
+let bridge=bridgeAt(hero.x)
+if(Math.abs(hero.y+755)<35&&Math.abs(hero.x-bridge)>40){if(Math.abs(oldY+755)<35)hero.x=clamp(hero.x,bridge-40,bridge+40);else hero.y=oldY}
 for(let [px,py,r] of [...solids,...mobs.filter(o=>!o.dead).map(o=>[o.x,o.y,o.i?43:32])]){
 let dx=hero.x-px,dy=hero.y-py,l=D(dx,dy)
 if(l<r){hero.x=px+dx*r/(l||1);hero.y=py+dy*r/(l||1);if(goal&&!goal.max&&!goal.line)goal=goal.next||null}}
@@ -131,7 +135,7 @@ u.cd=Math.max(.04,interval-d);return true}
 if(strike(hero,Math.min(.22,.35/a.rate),1/a.rate)){let cr=rand()*100<a.crit,n=Math.max(2,Math.round((a.atk-Math.max(0,m.armor-a.pierce))*(cr?a.power/100:1)));hit(hero,m,n,cr);hero.hp=Math.min(a.hp,hero.hp+n*a.leech/100)}
 if(!m.dead)for(let foe of nearby)if(strike(foe,foe.i?.65:.34,foe.i?1.25:1.05)){hit(foe,hero,rand()*100<a.block?0:Math.max(1,foe.atk-a.armor));if(hero.dead)break}}
 else for(let o of mobs)if(!o.dead)o.hp=Math.min(o.max,o.hp+dt*o.max*.08)
-cam+=(hero.y-cam)*Math.min(1,dt*6);cx+=(hero.x*.94-cx)*Math.min(1,dt*6)}
+cam+=(hero.y-cam)*Math.min(1,dt*6);cx+=(hero.x*(west?1:.94)-cx)*Math.min(1,dt*6)}
 function pos(e){return [(e.clientX-W/2)/Z+cx,(e.clientY-H*.53)/Z+cam]}
 cv.onpointerdown=e=>{if(modal||hero.dead)return;if(crossing)crossing.paused=false;cv.setPointerCapture(e.pointerId);let [x,y]=pos(e);joy={x:e.clientX,y:e.clientY,dx:0,dy:0,target:findTarget(x,y)};goal=null}
 cv.onpointermove=e=>{if(joy){let x=e.clientX-joy.x,y=e.clientY-joy.y;if(D(x,y)>6||joy.drag)Object.assign(joy,{dx:x,dy:y,drag:true})}}

@@ -18,20 +18,23 @@ const snow=0xe2f3fa,iron=0x233149,ice=0x57e8fc,gold=0xffb439,red=0xbf3b22
 let land=group(scene)
 mesh(land,box,0x689db2,0,-28,0,4000,10,4000)
 mesh(land,box,0xb4d1e3,0,-12,-510,870,24,2130)
+if(west)mesh(land,box,0xc1d3e1,-895,-15,-900,1080,24,2240)
 for(let i=0;i<1470;i++){
 let x=R()*1030-515,z=R()*2350-1685
 if(x>68&&Math.abs(z+625)<190&&x<381)continue
 if(Math.abs(x)>400||z< -1540||z>555){
-let r=22+R()*45,y=R()*26
+let start=land.children.length,r=22+R()*45,y=R()*26
 gem(land,0x536980,x,-11,z,r,y+17,r);gem(land,snow,x,y*.65,z,r,13,r)
 if(R()<.49){
-if(crossing?.forest&&z< -475){R();continue}
+if(crossing?.forest&&z< -475){R();if(west&&x< -395&&inStudy(z))land.children.length=start;continue}
 let t=group(land,x,y,z);t.scale.setScalar(.55+R()*.88)
 mesh(t,pipe,0x463332,0,29,0,6,60,6)
 for(let j=0;j<3;j++){let w=41-8*j
 mesh(t,tip,0x154553,0,52+j*29,0,w,72,w)
 mesh(t,tip,0xcce8f5,0,61+j*29,0,w*.94,70,w*.94)}
-}}
+}
+if(west&&x< -395&&inStudy(z))land.children.length=start
+}
 else {
  // Consume the original samples even where the baked surface replaces them.
  const tint=R()<.5?0xc6dfec:0xd4eaf4,w=16+R()*39,h=4+R()*2,d=14+R()*22
@@ -415,6 +418,7 @@ function pose(dt){
   .08,-.15-.36*strike-.64*down)
 }
 return dt=>{
+if(west&&!h&&(Math.abs(cx-u.x)>W/(2*Z)+110||Math.abs(cam-u.y)>H*.55/Z+145)){root.visible=shadow.visible=false;return}
 for(let [j,o] of kit){let item=s.eq[j];o.visible=!!item
  if(item&&o.userData.q!==item.q){
  let tint=[0x939da4,0x438776,0x4d8bc2,0x9866b3,0x709b56,0xe5a44c][item.q]
@@ -492,7 +496,8 @@ if(crossing?.perf)crossing.calls=renderer.info?.render?.calls
 }}
 function software(T){
 let el=$('scene'),g=el.getContext('2d'),map=document.createElement('canvas'),d=1
-map.width=2100;map.height=3600
+const origin=west?1370:700
+map.width=west?3105:2100;map.height=3600
 function paint(ctx,obj,dx,dy){
 let tris=[],sun=new T.Vector3(-.36,.72,.59),normal=new T.Vector3(),edge=new T.Vector3(),col=new T.Color()
 if(crossing?.light)sun.set(...atmosphere.towardSun).normalize()
@@ -524,7 +529,7 @@ if(crossing){
 }
 col.multiplyScalar(light);col.r+=warmth*.54;col.g+=warmth*.15;col.b*=1-.46*warmth
 let color=col.getStyle()
-tris.push([obj.userData.waterFaces?.has(i)?-7000:Math.max(Math.abs(a.x),Math.abs(b.x),Math.abs(f.x))>1000?-9000:Math.max(a.x,b.x,f.x)-Math.min(a.x,b.x,f.x)>400?-8000:(obj.userData.bakeOrder?.get(i)||0)+.8*(a.y+b.y+f.y)+.6*(a.z+b.z+f.z),color,a.x,a.z*.8-a.y*.6,b.x,b.z*.8-b.y*.6,f.x,f.z*.8-f.y*.6])
+tris.push([obj.userData.waterFaces?.has(i)?-7000:Math.max(Math.abs(a.x),Math.abs(b.x),Math.abs(f.x))>(west?1400:1000)?-9000:Math.max(a.x,b.x,f.x)-Math.min(a.x,b.x,f.x)>400?-8000:(obj.userData.bakeOrder?.get(i)||0)+.8*(a.y+b.y+f.y)+.6*(a.z+b.z+f.z),color,a.x,a.z*.8-a.y*.6,b.x,b.z*.8-b.y*.6,f.x,f.z*.8-f.y*.6])
 }})
 ctx.save();ctx.translate(dx,dy);ctx.lineWidth=.55;if(crossing?.articulated)ctx.lineJoin="round"
 // The software renderer bakes the painted plane between the foundation and props.
@@ -539,12 +544,12 @@ for(let [depth,color,...pts] of tris.sort((a,b)=>a[0]-b[0])){
 let ready=false
 return {setPixelRatio(v){d=v},setSize(w,h){el.width=w*d;el.height=h*d;g.setTransform(d,0,0,d,0,0)},render(scene){
 scene.updateMatrixWorld(true);let staticMesh=scene.children.find(o=>o.geometry?.attributes.color)
-if(!ready){let m=map.getContext('2d');m.scale(1.5,1.5);paint(m,staticMesh,700,1620)
+if(!ready){let m=map.getContext('2d');m.scale(1.5,1.5);paint(m,staticMesh,origin,1620)
 for(let [x,y,r] of [...solids,...people.map(p=>[p.x,p.y,13])]){
- m.fillStyle=crossing?.light?'#27396315':'#2437552e';m.beginPath();m.ellipse(700+x+r*.61,1620+y-r*.24,r*1.18,r*.55,-.35,0,7);m.fill()
+ m.fillStyle=crossing?.light?'#27396315':'#2437552e';m.beginPath();m.ellipse(origin+x+r*.61,1620+y-r*.24,r*1.18,r*.55,-.35,0,7);m.fill()
 }
 ready=true}
-g.fillStyle='#739bb0';g.fillRect(0,0,W,H);g.save();g.translate(W/2,H*.53);g.scale(Z,Z);g.translate(-cx,-cam);g.drawImage(map,-700,-1620,1400,2400)
+g.fillStyle='#739bb0';g.fillRect(0,0,W,H);g.save();g.translate(W/2,H*.53);g.scale(Z,Z);g.translate(-cx,-cam);g.drawImage(map,-origin,-1620,origin+700,2400)
 if(crossing?.light)canvasAir(g,cx,cam,W/Z,H/Z)
 staticMesh.visible=false
 for(let o of scene.children)if(o.isMesh&&o.material.transparent){o.visible=false;g.fillStyle='#26384c48';g.beginPath();g.ellipse(o.position.x,o.position.z*.8,o.scale.x,o.scale.y*.8,0,0,7);g.fill()}

@@ -91,7 +91,14 @@ function appendWoodland(T,xyz,rgb){
   // Sparse windbreak along the inaccessible rim.
   for(let i=0;i<17;i++)spruce(-390+48*i+rand()*21,-1220-rand()*59,110+rand()*65)
   for(const sign of [-1,1])for(let i=0;i<12;i++)
-    spruce(sign*(402+rand()*28),-1190+i*62,104+rand()*58)
+    spruce(sign*((west&&sign<0?1055:402)+rand()*28),-1190+i*62,104+rand()*58)
+  if(west){
+    for(const side of [-1,1])for(let i=0;i<17;i++){
+      const x=-420-i*39+rand()*16,y=(side<0?west.top:west.bottom)+side*(44+rand()*48)
+      spruce(x,y,86+rand()*88)
+      outcrop(x+10,y+side*24,28+rand()*38)
+    }
+  }
   for(const [x,y,r] of woodlandRocks){
     outcrop(x,y,r)
     outcrop(x+r*.93,y+5,r*.53)

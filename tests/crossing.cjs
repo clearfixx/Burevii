@@ -27,6 +27,50 @@ function run(search) {
     requestAnimationFrame:noop,URLSearchParams,console}
   const state=vm.runInNewContext(source+'\nrender3d(.016);save();({hero,mobs,seed,solids,crossing})',env)
   const initialLocation=[state.hero.x,state.hero.y]
+  if(state.crossing?.west){
+    env.verify=assert
+    vm.runInNewContext(`
+      verify.equal(mobs.filter(m=>m.western).length,6)
+      for(const u of mobs.filter(m=>m.western))verify(!blocked(u.x,u.y),u.name+' '+u.x)
+      verify(!blocked(hero.x,hero.y))
+      verify(blocked(-600,-755))
+      verify(blocked(-760,-300))
+      verify(!blocked(-740,-755))
+      verify.equal(boxes.length,5)
+      const hunter=mobs.find(o=>o.western)
+      const savedX=hero.x,savedY=hero.y
+      hero.x=hunter.x+100;hero.y=hunter.y
+      westernPatrol(.05)
+      verify(hunter.x>hunter.home[0])
+      hero.x=0;hero.y=80
+      westernPatrol(.05)
+      verify.equal(hunter.x,hunter.home[0])
+      hero.x=savedX;hero.y=savedY
+      showMap()
+      const mapEl=$('atlas')
+      mapEl.width=880
+      mapEl.getBoundingClientRect=()=>({left:0,top:0,width:880,height:980})
+      mapEl.onclick({clientX:440+(-740-west.center)*.59,clientY:490+(-895+408)*.59})
+      let lastNode=goal
+      while(lastNode.next)lastNode=lastNode.next
+      verify(Math.abs(lastNode.x+740)<.001&&Math.abs(lastNode.y+895)<.001)
+      verify(!crossing.paused)
+      stop()
+      const simulateRoute=(x,y)=>{
+        walkTo({x,y})
+        for(let i=0;i<1400&&D(hero.x-x,hero.y-y)>22;i++)tick(1/60)
+        verify(D(hero.x-x,hero.y-y)<23,'stalled at '+hero.x+','+hero.y+' heading to '+x+','+y)
+      }
+      const remembered=mobs.map(u=>({...u}))
+      for(const u of mobs)u.dead=999
+      simulateRoute(-740,-895)
+      simulateRoute(-131,-855)
+      simulateRoute(0,-610)
+      simulateRoute(-740,-622)
+      mobs.forEach((u,i)=>Object.assign(u,remembered[i]))
+      stop()
+    `,env)
+  }
   if(state.crossing?.light){
     assert.ok(scene.fog.near>1055 && scene.fog.far>scene.fog.near)
     assert.equal(scene.children.filter(o=>o.isLight).length,3)
@@ -355,3 +399,4 @@ const vitals=ui.compactVitals({lv:4,xp:35,gold:123},19.2,100,70)
 for(const value of ['Рівень 4','20 / 100','35 / 70 XP','Золото 123','--earned:50%','#ff6653','--life:19.2%','class="face"'])
   assert.ok(vitals.includes(value))
 assert.deepEqual(run('?art=light&view=hut&ux=hud'),pass)
+console.log('West',run('?art=light&world=west&view=west&ux=hud').triangles)

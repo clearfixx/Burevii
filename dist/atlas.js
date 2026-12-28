@@ -1,24 +1,32 @@
 const places=[['Табір Вільних',0,158],['Стежка',-57,-82],['Хата',-257,-320],['Улоговина',-105,-550],['Озеро Тиша',223,-500],['Міст',0,-755],['Руїни',-215,-945],['Брама',55,-1050]]
+if(west)places.push(['Яр',-600,-560],['Переправа',-740,-755],['Тиха варта',-825,-951])
 let terrainCache
 function atlas(canvas,full=false,bake=false){
  const g=canvas.getContext('2d'),w=canvas.width,h=canvas.height,z=full?.59:.4
- const X=x=>w/2+(x-(full||bake?0:hero.x))*z,Y=y=>h/2+(y-(full||bake?-408:hero.y))*z
+ const X=x=>w/2+(x-(full||bake?(west?west.center:0):hero.x))*z,Y=y=>h/2+(y-(full||bake?-408:hero.y))*z
  function oval(x,y,a,b,color){g.beginPath();g.ellipse(X(x),Y(y),a,b,0,0,7);g.fillStyle=color;g.fill()}
  function dot(x,y,r,col){oval(x,y,r+2,r+2,'#102933');oval(x,y,r,r,col)}
  function path(points,col,t){g.strokeStyle=col;g.lineWidth=t;g.beginPath();for(let [x,y] of points)g.lineTo(X(x),Y(y));g.stroke()}
  if(!full&&!bake){
   if(!terrainCache){
    terrainCache=document.createElement('canvas')
-   terrainCache.width=544;terrainCache.height=880
+   terrainCache.width=west?816:544;terrainCache.height=880
    atlas(terrainCache,false,true)
   }
-  g.drawImage(terrainCache,X(0)-272,Y(-408)-440)
+  g.drawImage(terrainCache,X(west?west.center:0)-terrainCache.width/2,Y(-408)-440)
  }else{
  g.fillStyle='#163342';g.fillRect(0,0,w,h)
  g.fillStyle='#547576';g.fillRect(X(-354),Y(-1180),708*z,1545*z)
+ if(west){
+   g.fillRect(X(west.left),Y(west.top),657*z,695*z)
+   path([[west.left,-755],[-354,-755]],'#204c65',70*z)
+   path(west.trail,'#ddc396',4)
+   path([[west.bridge,-796],[west.bridge,-714]],'#ac7451',46*z)
+   for(const [x,y] of woodlandStands)if(x< -354)oval(x,y,15*z,22*z,'#284c50')
+ }
  for(let i=0;i<370;i++){let x=330*Math.sin(i*13.12),y=-1150+(i*157)%1490;oval(x,y,z*18,z*11,i%2?'#57797b':'#507073')}
  for(let i=0;i<140;i++){
- let x=(i%2?1:-1)*(295+44*Math.sin(i*47)),y=-1150+i*10.7
+ let x=(i%2?1:-1)*(295+44*Math.sin(i*47)),y=-1150+i*10.7;if(west&&x<0&&worldLeft(y)< -354)x-=656
  g.fillStyle=i%3?'#284c50':'#3b6161';g.beginPath();g.moveTo(X(x),Y(y)-9);g.lineTo(X(x)-6,Y(y)+5);g.lineTo(X(x)+6,Y(y)+5);g.fill()
  }
  path([[-354,-755],[354,-755]],'#204c65',70*z)
@@ -43,9 +51,9 @@ function atlas(canvas,full=false,bake=false){
 }
 function showMap(){
  if(modal||hero.dead)return
- openPanel('Крижаний перевал','<canvas id="atlas" width="490" height="980" style="margin:auto;width:min(100%,31dvh);height:auto;cursor:crosshair"></canvas><p style="text-align:center"><span style="color:#40e8ff">● Герой</span>　<span style="color:#ff775f">● Ворог</span>　<span style="color:#8df2b5">● Мешканець</span></p><small>Торкнись карти, щоб вирушити туди. Схованки '+s.found.length+'/3</small>')
+ openPanel('Крижаний перевал','<canvas id="atlas" width="'+(west?880:490)+'" height="980" style="margin:auto;width:min(100%,'+(west?55:31)+'dvh);height:auto;cursor:crosshair"></canvas><p style="text-align:center"><span style="color:#40e8ff">● Герой</span>　<span style="color:#ff775f">● Ворог</span>　<span style="color:#8df2b5">● Мешканець</span></p><small>Торкнись карти, щоб вирушити туди. Схованки '+s.found.length+'/'+(boxes.length-1)+'</small>')
  let el=$('atlas');atlas(el,true)
- el.onclick=e=>{let b=el.getBoundingClientRect(),x=clamp(((e.clientX-b.left)/b.width-.5)*490/.59,-354,354),y=clamp(((e.clientY-b.top)/b.height-.5)*980/.59-408,-1180,365);hide();walkTo({x,y})}
+ el.onclick=e=>{let b=el.getBoundingClientRect(),y=clamp(((e.clientY-b.top)/b.height-.5)*980/.59-408,-1180,365),x=clamp(((e.clientX-b.left)/b.width-.5)*el.width/.59+(west?west.center:0),worldLeft(y),354);hide();if(crossing)crossing.paused=false;walkTo({x,y})}
 }
 let prints=[],lastPrint=null,foot=1
 function tracks(){
