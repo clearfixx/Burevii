@@ -6,7 +6,7 @@ const crossing = (() => {
   const views = {bank:[0,-610], bridge:[0,-755], ruins:[-131,-855],grove:[83,-852],hut:[-132,-558]}
   const view = Object.hasOwn(views,query.get('view')) ? query.get('view') : 'bank'
   const light=['light','evening','snow'].includes(mode),pass=light||mode==='pass',forest=pass||mode==='forest'
-  return {zoom:query.get('zoom')==='2'?2:1,light, day:mode!=='base', pass, forest, articulated:mode==='hero'||forest, mode, view, start:views[view], fire:[-65,-590],
+  return {perf:query.get('perf')==='1',zoom:query.get('zoom')==='2'?2:1,light, day:mode!=='base', pass, forest, articulated:mode==='hero'||forest, mode, view, start:views[view], fire:[-65,-590],
     hut:[-139,-650], paused:true, backend:'2D'}
 })()
 
@@ -34,8 +34,23 @@ function crossingMenu() {
   bar.setAttribute('aria-label','Переправа · тест без збереження')
   bar.style.cssText='position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(97%,440px);text-align:center;background:#12222bf5;padding:7px 3px;border-radius:10px;font:12px system-ui'
   bar.innerHTML='<div>Переправа · '+(mode==='evening'?'Вечір':mode==='snow'?'Снігопад':crossing.light?'Денне світло':crossing.pass?'Застава':mode==='forest'?'Ліс':mode==='hero'?'Варвар':day?'День':'База')+' · '+backend+' · без збереження</div>'
+  if(crossing.perf){
+    const meter=document.createElement('div')
+    meter.style.color='#ffca77'
+    bar.append(meter)
+    crossing.sample=frameProbe(data=>{
+      const calls=crossing.calls
+      meter.textContent=data?data.fps+' FPS · p95 '+data.p95.toFixed(1)+' мс'+
+        (calls==null?'':' · '+calls+' викл. WebGL'):'Збір 120 кадрів…'
+    })
+    const reset=()=>crossing.sample(null)
+    document.addEventListener('visibilitychange',reset)
+    window.addEventListener('resize',reset)
+    reset()
+  }
   function link(name,url,current=false){
     const a=document.createElement('a')
+    if(crossing.perf&&url.startsWith('?'))url+='&perf=1'
     a.href=url+(url.startsWith("?")&&crossing.zoom===2?"&zoom=2":"");a.textContent=name
     a.style.cssText='display:inline-block;padding:10px 4px 6px;color:'+(current?'#ffca77':'#edf4fa')
     if(current)a.setAttribute('aria-current','page')
@@ -68,6 +83,7 @@ function crossingMenu() {
       link.href=url.href
     }
     resize()
+    crossing.sample?.(null)
     zoom.blur()
   }
   bar.append(zoom)
@@ -139,4 +155,27 @@ function paintCrossing(){
   if(crossing.light)daylightGround(wash,crossing.fire)
   if(crossing.pass)paintRiver(ctx,wash)
   return {canvas,left,top,width,height}
+}
+
+// Use real frame intervals rather than the clamped simulation clock.
+function frameProbe(report){
+  const samples=new Float64Array(120)
+  let previous,count=0,total=0
+  return function sample(timestamp){
+    if(timestamp==null){
+      previous=undefined;count=total=0
+      report(null)
+      return
+    }
+    const elapsed=timestamp-previous
+    previous=timestamp
+    if(!(elapsed>0))return
+    samples[count++]=elapsed
+    total+=elapsed
+    if(count===samples.length){
+      samples.sort()
+      report({fps:Math.round(count*1000/total),p95:samples[Math.ceil(count*.95)-1]})
+      count=total=0
+    }
+  }
 }

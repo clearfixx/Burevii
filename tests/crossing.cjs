@@ -168,3 +168,17 @@ function flakes(reduced){
 }
 flakes(false)
 flakes(true)
+const probe=vm.runInNewContext(read('crossing.js')+'\nframeProbe',{URLSearchParams})
+const reports=[]
+const sample=probe(data=>reports.push(data))
+sample(0)
+for(let i=1;i<=120;i++)sample(i*20)
+assert.equal(reports[0].fps,50)
+assert.equal(reports[0].p95,20)
+sample(2410)
+sample(null)
+assert.equal(reports[1],null)
+sample(10000)
+for(let i=1;i<=120;i++)sample(10000+i*10+Math.max(0,i-113)*20)
+assert.equal(reports[2].p95,30)
+assert.equal(reports[2].fps,90)
