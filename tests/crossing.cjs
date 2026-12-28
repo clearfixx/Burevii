@@ -45,6 +45,29 @@ function run(search) {
     `,env)
     return
   }
+  if(search.includes('demo=vault')){
+    env.verify=assert
+    vm.runInNewContext(`
+      verify($('panel').innerHTML.includes('vaultBoard'))
+      const vaultFirst=vaultRows(s.storage)[0]
+      verify(vaultFirst.i!==0)
+      showVault(1)
+      const vaultSample=vaultRows(s.storage)[12]
+      viewOffer('takeOut',vaultSample.i);cancelOffer()
+      verify.equal(vaultPage,1)
+      viewOffer('takeOut',vaultSample.i);acceptOffer();acceptOffer()
+      verify.equal(s.storage.length,14)
+      verify.equal(s.bag[3],vaultSample.o)
+      verify($('panel').innerHTML.includes('arrived'))
+      const vaultRare=s.bag[0]
+      viewOffer('store',0);acceptOffer()
+      verify.equal(vaultPage,0)
+      verify.equal(vaultRows(s.storage)[0].o,vaultRare)
+      verify.equal(s.storage.length,15)
+      verify.equal(s.bag.length,3)
+    `,env)
+    return
+  }
   if(search.includes('demo=forge')||search.includes('demo=trade')){
     env.verify=assert
     vm.runInNewContext(`
@@ -809,6 +832,7 @@ run('?art=light&world=west&view=ridge&ux=hud&patrolTest')
 run('?art=light&world=west&view=free&ux=hud&furyTest')
 run('?art=light&world=west&view=free&ux=hud&skillTest')
 for(const sheet of ['hero','gear'])run('?world=west&art=light&view=free&ux=hud&sheet='+sheet)
+run('?world=west&art=light&view=free&ux=hud&sheet=vault&demo=vault')
 run('?world=west&art=light&view=free&ux=hud&sheet=shop&servicesTest')
 run('?world=west&art=light&view=free&ux=hud&sheet=shop&demo=trade')
 run('?world=west&art=light&view=free&ux=hud&sheet=smith&demo=forge')

@@ -136,3 +136,17 @@
 #panel .tradeActions button{width:auto;margin:0}
 #panel .tradeActions button:disabled{opacity:.55}
 @media(max-width:365px){.service .wares{gap:5px;font-size:14px}.service .stockRow>span{flex-basis:70px}.service .wares .gearArt{max-width:38px;max-height:38px}}
+
+/* Personal chest */
+.vaultBoard header,.vaultBoard nav{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.vaultBoard header{background:var(--grain),linear-gradient(105deg,#603437,#282430 80%);padding:6px 10px;color:var(--vellum);font:17px Georgia,serif;border-bottom:1px solid var(--rule)}
+.vaultBoard header:nth-of-type(2){background:var(--grain),linear-gradient(105deg,#604730,#252633 80%)}
+.vaultBoard [role=status]{font:15px/1.35 Georgia,serif;color:var(--brass);margin:9px 0}
+#panel .vaultBoard nav button{min-height:44px;flex:1;margin:4px 0 0;font:bold 16px Georgia,serif}
+#panel .vaultBoard nav [aria-pressed=true]{background:var(--grain),#cfb384;color:#231f19}
+#panel .vaultBoard nav button:disabled{opacity:.42}
+#panel .vaultGrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#panel .vaultGrid>*{margin:0;width:100%;aspect-ratio:1;min-height:44px;background:var(--grain),#101822}
+#panel .vaultGrid button{background:radial-gradient(ellipse at bottom,#394552,#101720);border-color:var(--quality)}
+#panel .vaultGrid .arrived{outline:2px solid #ffdc88;outline-offset:1px}
+@media(max-width:365px){#panel .vaultGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
