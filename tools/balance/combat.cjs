@@ -14,7 +14,7 @@ function advance(u,wind,interval,dt){
 function fight(model,stats,foes,rng,{maxTime=600,hp=stats.hp,fxDraw=false,frame=FRAME,trace=null}={}){
   const h={hp,cd:0,wind:0},list=foes.map(f=>({f,hp:f.hp,cd:0,wind:0,pause:0,t:timing(f)}))
   let game=0,real=0,impact=0,dealt=0,received=0,hits=0,healed=0,pool=0
-  const heroWind=Math.min(.22,.35/stats.rate),heroInterval=1/stats.rate,regen=model.combatRegen(stats)
+  const heroWind=stats.wind??Math.min(.22,.35/stats.rate),heroInterval=1/stats.rate,regen=model.combatRegen(stats)
   const leechCap=stats.leechCap??Infinity
   while(real<maxTime){
     let dt=frame
@@ -45,6 +45,7 @@ function fight(model,stats,foes,rng,{maxTime=600,hp=stats.hp,fxDraw=false,frame=
     }
     if(target.hp>0)for(const u of list)if(u.hp>0&&advance(u,u.t.wind,u.t.interval,dt)){
       const rage=u.f.rage?1+u.f.rage.rate*Math.max(0,game-u.f.rage.after):1
+      if(model.dodge&&rng()*100<model.dodge(stats,u.f))continue
       const n=Math.round(model.taken(stats,u.f,rng()*100<stats.block)*rage)
       h.hp=Math.max(0,h.hp-n);received+=n;impact=IMPACT
       if(fxDraw)rng()
@@ -61,7 +62,8 @@ function expected(model,s,foe){
   const mean=a*(1-c)+b*c,second=a*a*(1-c)+b*b*c
   const wind=Math.min(.22,.35/s.rate),period=wind+Math.max(.04,1/s.rate-wind)
   const bl=s.block/100,t=timing(foe)
-  const inRate=(model.taken(s,foe,false)*(1-bl)+model.taken(s,foe,true)*bl)/t.interval
+  // Ухилення є лише в моделях, що оголосили dodge(); поточна гра і P1 його не мають.
+  const inRate=(1-(model.dodge?model.dodge(s,foe):0)/100)*(model.taken(s,foe,false)*(1-bl)+model.taken(s,foe,true)*bl)/t.interval
   const dps=mean/period
   // Теорія відновлення: очікуване число ударів до нуля з урахуванням перебору шкоди.
   const blows=Math.max(1,foe.hp/mean+second/(2*mean*mean))
