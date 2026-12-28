@@ -119,7 +119,7 @@ function installCompactHud(bar){
   apply()
   // Reserve actual bounds including safe-area insets, only on layout changes.
   const measure=()=>{
-    crossing.reserved=['hud','mini','drops','gearButton'].filter(id=>!$(id).hidden).map(id=>{
+    crossing.reserved=['hud','mini','drops','gearButton','mapZoom'].filter(id=>!$(id).hidden).map(id=>{
       const r=$(id).getBoundingClientRect()
       return {x:r.left,y:r.top,w:r.width,h:r.height}
     })

@@ -5,7 +5,7 @@ const crossing = (() => {
   if (!['day', 'base', 'hero', 'forest', 'pass', 'light', 'evening', 'snow'].includes(mode)) return null
   const views = {bank:[0,-610], bridge:[0,-755], ruins:[-131,-855],grove:[83,-852],hut:[-132,-558]}
   const west=query.get('world')==='west'&&['light','evening','snow'].includes(mode)
-  if(west)Object.assign(views,{west:[-740,-622],ashes:[-737,-926],camp:[-747,-446],free:[0,218]})
+  if(west)Object.assign(views,{west:[-740,-622],ashes:[-737,-926],camp:[-747,-446],free:[0,218],gate:[230,-172]})
   const view = Object.hasOwn(views,query.get('view')) ? query.get('view') : 'bank'
   const light=['light','evening','snow'].includes(mode),pass=light||mode==='pass',forest=pass||mode==='forest'
   return {west,sectors:query.get('sectors')!=='0',queue:query.get('ux')==='hud',compact:query.get('ux')==='hud',combat:['combat','hud'].includes(query.get('ux')),perf:query.get('perf')==='1',zoom:query.get('zoom')==='2'?2:1,light, day:mode!=='base', pass, forest, articulated:mode==='hero'||forest, mode, view, start:views[view], fire:[-65,-590],
@@ -62,7 +62,7 @@ function crossingMenu() {
   }
   for(const [id,name] of [['bank','Берег'],['bridge','Міст'],['ruins','Руїни'],['grove','Гай']])
     link(name,'?art='+mode+'&view='+id,view===id)
-  if(crossing.west)for(const [id,title] of [['ashes','Згарище'],['camp','Намети'],['free','Табір']])link(title,'?art='+mode+'&view='+id,view===id)
+  if(crossing.west)for(const [id,title] of [['ashes','Згарище'],['camp','Намети'],['free','Табір'],['gate','Завал']])link(title,'?art='+mode+'&view='+id,view===id)
   if(crossing.west)link('Захід','?art='+mode+'&view=west',view==='west')
   if(crossing.forest)link('Хата','?art='+mode+'&view=hut',view==='hut')
   if(crossing.light)link(crossing.combat?'До UX':'Бій UX','?art='+mode+'&view='+view+'&ux='+(crossing.combat?'old':'combat'))

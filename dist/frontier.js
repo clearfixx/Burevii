@@ -8,9 +8,11 @@ const boxes=[{name:'Моя скриня',x:0,y:258,line:true,id:0},{x:-330,y:-29
 boxes.forEach((b,i)=>Object.assign(b,{id:i,line:true}))
 solids.push([-257,-320,58],...boxes.map(b=>[b.x,b.y,20]))
 function findTarget(x,y){
+ if(west&&D(x-digger.x,y-digger.y+28)<32)return digger
  return storyHit(x,y)||boxes.find(b=>D(x-b.x,y-b.y+12)<31)||people.find(p=>D(x-p.x,y-p.y+29)<38)||mobs.find(o=>!o.dead&&D(x-o.x,y-o.y+24)<47)||{x,y}
 }
 function interact(u){
+ if(west&&u===digger)return openPanel(digger.name,'<p>Ох, герою, важка це робота… Та комусь же треба її робити. Вхід у підземелля завалено. Приходь пізніше.</p>')
  if(u.story)return storyInteract(u)
  if(u.id===0)return vault()
  if(u.id){
@@ -45,12 +47,14 @@ function shop(){
 function buy(i){if(s.gold>=20&&s.bag.length<12){s.gold-=20;s.bag.push({...stock[i]});save()}shop()}
 function sell(i){if(s.bag[i]){s.gold+=s.bag.splice(i,1)[0].n*3;save()}shop()}
 function landmarks(){
+ if(west&&D(hero.x-digger.x,hero.y-digger.y)<140)label('◇ '+digger.name,digger.x,digger.y-54,11,'#ffdf9f')
  for(let b of boxes){
  if(b.id&&D(hero.x-b.x,hero.y-b.y)>115)continue
  label(b.id?s.found.includes(b.id)?'Відкрито':'◇ Схованка':b.name,b.x,b.y-30,12,'#ffe098')
  }
 }
 function locationHint(){
+ if(west&&D(hero.x-digger.x,hero.y-digger.y)<120)return 'Завал · торкнись старого'
  if(west&&D(hero.x-ashes[0],hero.y-ashes[1])<108)return 'Згарище · Незгасла пам’ять'
  if(west&&D(hero.x-bivouac[0],hero.y-bivouac[1])<100)return 'Покинутий табір'
  if(west&&hero.x< -354)return Math.abs(hero.y+755)<48?'Західна переправа':hero.y< -755?'Тиха варта':'Смерековий яр'

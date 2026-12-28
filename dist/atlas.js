@@ -1,5 +1,5 @@
 const places=[['Табір Вільних',0,158],['Стежка',-57,-82],['Хата',-257,-320],['Улоговина',-105,-550],['Озеро Тиша',223,-500],['Міст',0,-755],['Руїни',-215,-945],['Брама',55,-1050]]
-if(west)places.push(['Намети',...bivouac],['Переправа',-740,-755],['Згарище',...ashes])
+if(west)places.push(['Завал',...sealedGate],['Намети',...bivouac],['Переправа',-740,-755],['Згарище',...ashes])
 let terrainCache
 function atlas(canvas,full=false,bake=false){
  const g=canvas.getContext('2d'),w=canvas.width,h=canvas.height,z=full?.59:.4
@@ -39,6 +39,7 @@ function atlas(canvas,full=false,bake=false){
  dot(x,y,full?8:5,'#ffcc76')
  if(full){g.font='bold 24px system-ui';g.textAlign=x>180?'right':x< -180?'left':'center';g.strokeStyle='#163342';g.lineWidth=6;g.strokeText(name,X(x),Y(y)-17);g.fillStyle='#fff8de';g.fillText(name,X(x),Y(y)-17)}
  }
+ if(west)dot(digger.x,digger.y,5,'#8df2b5')
  for(let p of people)dot(p.x,p.y,4,'#8df2b5')
  if(bake)return
  }
@@ -49,7 +50,7 @@ function atlas(canvas,full=false,bake=false){
  let p=goal;while(p?.next)p=p.next
  if(p)dot(p.x,p.y,9,'#fff')
  dot(hero.x,hero.y,10,'#40e8ff');oval(hero.x,hero.y,4,4,'white')
- if(!full){g.fillStyle='#fff';g.textAlign='center';g.font='bold 21px system-ui';g.fillText('Пн',w/2,27)}
+
 }
 function showMap(){
  if(modal||hero.dead)return

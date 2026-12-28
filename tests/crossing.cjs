@@ -98,6 +98,16 @@ function run(search) {
         for(let i=0;i<1400&&D(hero.x-x,hero.y-y)>22;i++)tick(1/60)
         verify(D(hero.x-x,hero.y-y)<23,'stalled at '+hero.x+','+hero.y+' heading to '+x+','+y)
       }
+      verify(blocked(...sealedGate))
+      verify(!blocked(230,-172))
+      hero.x=230;hero.y=-172
+      const oldTarget=findTarget(digger.x,digger.y-28)
+      verify.equal(oldTarget,digger)
+      walkTo(oldTarget)
+      for(let i=0;i<100&&!modal;i++)tick(1/60)
+      verify(modal)
+      verify($("panel").innerHTML.includes("Приходь пізніше"))
+      hide();hero.x=savedX;hero.y=savedY;stop()
       const remembered=mobs.map(u=>({...u}))
       for(const u of mobs)u.dead=999
       const questTest=()=>{
@@ -462,7 +472,7 @@ const hudEnv={
 const ui=vm.runInNewContext(read('combat-ui.js')+'\n;({installCompactHud,compactVitals})',hudEnv)
 ui.installCompactHud(menu)
 assert.equal(compact,true)
-assert.equal(hudEnv.crossing.reserved.length,4)
+assert.equal(hudEnv.crossing.reserved.length,5)
 toggle.onclick()
 assert.equal(compact,false)
 toggle.onclick()
