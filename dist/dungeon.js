@@ -1,4 +1,4 @@
-// WORLD-01E. A sealed landmark, without a level transition or quest state.
+// WORLD-01E. A sealed landmark. quest.js decides when the way is open.
 const sealedGate=[239,-286]
 const digger={x:272,y:-222,line:true,name:'Дід Остапко'}
 function registerGate(){
@@ -8,7 +8,7 @@ function registerGate(){
  }
  solids.push([x,y-9,47],[x,y+27,23],[digger.x,digger.y,15])
 }
-function buildGate(land,group,mesh,gem,box){
+function buildGate(land,group,mesh,gem,box,scene){
  const [x,y]=sealedGate,p=group(land,x,0,y/.8)
  const rock=[0x56515a,0x756e70,0x696677,0x878382,0x4e5061]
  const snow=0xd2e0e6
@@ -36,13 +36,16 @@ function buildGate(land,group,mesh,gem,box){
  }
  // Interlocked boulders and loose scree seal the opening.
  const pile=[[-19,35,21,28],[18,25,23,27],[4,62,15,21],[24,53,18,15],[-29,12,44,22],[7,14,43,24],[39,10,48,13],[-5,6,65,13]]
+ const heap=group(scene,x,0,y/.8)
+ heap.name='gate-rubble'
  for(const [i,[a,h,z,r]] of pile.entries()){
-   const b=gem(p,rock[(i+3)%5],a,h,z,r,r*.91,r*.84)
+   const b=gem(heap,rock[(i+3)%5],a,h,z,r,r*.91,r*.84)
    b.rotation.set(.17*i,.54*i,.37*i)
-   if(i%3===0)gem(p,snow,a-2,h+r*.77,z-3,r*.75,4,r*.62)
+   if(i%3===0)gem(heap,snow,a-2,h+r*.77,z-3,r*.75,4,r*.62)
  }
- gem(p,0x71503b,17,1,74,26,4,17)
+ gem(heap,0x71503b,17,1,74,26,4,17)
  for(let i=0;i<24;i++)gem(p,rock[i%5],Math.sin(i*7)*52,3,58+Math.cos(i*3)*14,3+i%5,4,5)
+ return ()=>{heap.visible=!dungeonOpen()&&Math.abs(cx-x)<W/Z/2+160&&Math.abs(cam-y)<H/Z*.55+160}
 }
 function makeDigger(T,scene,group,mesh,gem,box,pipe){
  const root=group(scene,digger.x,0,digger.y/.8)
@@ -82,7 +85,8 @@ function makeDigger(T,scene,group,mesh,gem,box,pipe){
    clock=(clock+dt)%7.6
    root.visible=Math.abs(cx-digger.x)<W/Z/2+110&&Math.abs(cam-digger.y)<H/Z*.55+110
    if(!root.visible)return
-   const t=stillAir?0:clock
+   // The work is done: he stands and leans on the shovel.
+   const t=stillAir||dungeonOpen()?0:clock
    const ease=(a,b)=>{const u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u)}
    const bend=ease(.65,2.2)-ease(2.45,3.75)
    const lift=ease(2.35,3.8)-ease(4.1,5.6)
