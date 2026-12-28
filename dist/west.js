@@ -35,10 +35,13 @@ function westernPass(){
  }
  for(const [kind,x,y] of [['boar',-476,-559],['boar',-590,-652],['spirit',-879,-459],
    ['spirit',-589,-960],['knight',-863,-963],['boar',-429,-858],
-   ['boar',-880,-1210],['spirit',-491,-1264],['knight',-719,-1315]]){
+   ['spirit',-491,-1264],['knight',-719,-1315]]){
    const base=mobs.find(m=>m.kind===kind)
    mobs.push({...base,x,y,home:[x,y],western:true})
  }
+ // One territorial opponent replaces the boar at the western bend.
+ mobs.push({kind:'bear',name:'Бурий ведмідь',x:-880,y:-1210,home:[-880,-1210],
+   western:true,max:162,hp:162,atk:23,armor:3,delay:35,i:0,cd:0,dir:1})
  if(crossing.tempest){
    const lake=mobs.find(m=>m.kind==='spirit'&&!m.western)
    lake.lake=true
@@ -52,17 +55,22 @@ function westernPatrol(dt){
    const [x,y]=u.home
    const distance=D(hero.x-u.x,hero.y-u.y)
    if(distance>380&&!u.walk)continue
-   const chase=distance<157&&D(hero.x-x,hero.y-y)<194&&
+   const bear=u.kind==='bear'
+   if(bear&&(u.wind||u.swing>0)){u.walk=false;continue}
+   const chase=distance<(bear?128:157)&&D(hero.x-x,hero.y-y)<(bear?155:194)&&
      (hero.y+755)*(y+755)>0&&Math.abs(hero.y+755)>35
    const dx=(chase?hero.x:x)-u.x,dy=(chase?hero.y:y)-u.y
-   const length=D(dx,dy),step=Math.min(Math.max(0,length-(chase?50:0)),dt*76)
+   const length=D(dx,dy),step=Math.min(Math.max(0,length-(chase?(bear?62:50):0)),dt*(bear?54:76))
    u.walk=step>.01
    if(!u.walk)continue
+   const ox=u.x,oy=u.y
    const nx=u.x+dx*step/length,ny=u.y+dy*step/length
    if(!blocked(nx,u.y))u.x=nx
    if(!blocked(u.x,ny))u.y=ny
    u.heading=Math.atan2(dx,dy/.8)
-   u.stride=(u.stride||0)+step*.1
+   const moved=D(u.x-ox,(u.y-oy)/.8)
+   u.walk=moved>.01
+   u.stride=(u.stride||0)+(bear?moved*Math.PI/22:step*.1)
    u.gait=1
  }
 }

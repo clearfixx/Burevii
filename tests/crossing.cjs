@@ -27,6 +27,36 @@ function run(search) {
     requestAnimationFrame:noop,URLSearchParams,console}
   const state=vm.runInNewContext(source+'\nrender3d(.016);save();({hero,mobs,seed,solids,crossing})',env)
   const initialLocation=[state.hero.x,state.hero.y]
+  if(state.crossing?.view==='bear'){
+    env.verify=assert
+    assert(scene.getObjectByName('ridge-bear'))
+    vm.runInNewContext(`
+      const bear=mobs.find(m=>m.kind==='bear')
+      verify(!blocked(hero.x,hero.y))
+      crossing.paused=false
+      const initial=hero.hp
+      for(let i=0;i<45;i++)tick(1/60)
+      verify(bear.wind>0&&bear.stride>0)
+      verify.equal(hero.hp,initial)
+      keys.KeyS=true
+      for(let i=0;i<20;i++)tick(1/60)
+      stop()
+      verify.equal(bear.wind,0)
+      verify.equal(hero.hp,initial)
+      hero.x=-685;hero.y=-1080
+      for(let i=0;i<70;i++)westernPatrol(1/60)
+      verify(D(bear.x-bear.home[0],bear.y-bear.home[1])<1)
+      hero.x=bear.x+60;hero.y=bear.y
+      for(let i=0;i<62;i++)tick(1/60)
+      verify(hero.hp<initial&&bear.swing>0)
+      hit(hero,bear,999)
+      verify(bear.dead&&pendingDrops.length===1)
+      bear.dead=.01;tick(1/60)
+      verify.equal(bear.hp,bear.max)
+      verify.equal(pendingDrops.length,1)
+    `,env)
+    return
+  }
   if(state.crossing?.tempest){
     env.verify=assert
     vm.runInNewContext(`
@@ -538,3 +568,4 @@ assert.deepEqual(run('?art=light&view=hut&ux=hud'),pass)
 console.log('West',run('?art=light&world=west&view=west&ux=hud').triangles)
 assert(run('?art=light&world=west&view=west&sectors=0').triangles>212855)
 run('?art=snow&world=west&dusk=1&view=watch&ux=hud')
+run('?art=light&world=west&view=bear&ux=hud&zoom=2')

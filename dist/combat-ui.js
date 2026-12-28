@@ -25,7 +25,7 @@ function combatOverlay(){
   function bar(u){
     const distance=D(u.x-hero.x,u.y-hero.y)
     if(u.dead||crossing.mode==='snow'&&!u.wind&&u!==goal&&distance>165)return
-    const x=X(u.x),y=Y(u.y-(u.i?94:u.crowned?76:53))
+    const x=X(u.x),y=Y(u.y-(u.kind==='bear'?83:u.i?94:u.crowned?76:53))
     const active=u===focus||(!focus&&u===goal)
     const title=active||u.crowned||u.i||u.leader?u.name+' · '+Math.ceil(u.hp):''
     const w=title?Math.max(76,Math.ceil(c.measureText(title).width)+16):36

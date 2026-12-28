@@ -294,7 +294,7 @@ if(crossing){
  }
 }
 function model(u){
-let blade,rig,crown
+let blade,rig,crown,bearPose
 const kit=[]
 let h=u===hero,b=u.i,w=!h&&!b,root=group(scene),body=group(root),legs=[],arms=[]
 let shadow=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x143355,transparent:true,opacity:.29,depthWrite:false}));scene.add(shadow);shadow.rotation.x=-Math.PI/2
@@ -320,6 +320,44 @@ if(u.kind==='spirit'){
  let a=group(body,i*21,42,0);arms.push(a);gem(a,0x607187,0,-9,0,10,18,11)
  if(i>0)mesh(a,box,snow,0,-19,17,6,6,50)
  else mesh(a,pipe,red,0,-13,11,17,6,17).rotation.x=1.57}
+}else if(u.kind==="bear"){
+ root.name='ridge-bear'
+ const fur=0x583526,dark=0x372422,rust=0x75462e
+ const shoulders=group(body,0,31,10),head=group(shoulders,0,6,22)
+ gem(body,fur,0,27,-9,23,21,32)
+ gem(body,dark,0,23,-22,21,17,19)
+ gem(shoulders,rust,0,3,1,25,23,23)
+ gem(shoulders,fur,0,11,-3,19,17,16)
+ gem(head,fur,0,0,0,18,16,16)
+ gem(head,0xa9754d,0,-5,13,11,8,12)
+ gem(head,0x251e21,0,-3,22,7,5,5)
+ for(const side of [-1,1]){
+   gem(head,dark,side*13,12,-2,6,6,4)
+   gem(head,0x211c20,side*8,3,13,2.4,2.4,2)
+   for(const front of [false,true]){
+     const limb=group(front?shoulders:body,side*14,front?0:31,front?6:-19)
+     legs.push(limb)
+     gem(limb,front?fur:dark,0,-7,0,10,15,11)
+     gem(limb,dark,0,-21,1,7,11,8)
+     gem(limb,0x2c2223,0,-29,4,8,5,11)
+     if(front)for(const j of [-1,0,1])gem(limb,0xc8ab85,j*3,-30,14,1,1.6,3)
+   }
+ }
+ bearPose=(fall,prep,slash,flinch)=>{
+   const walk=u.walk&&!fall?1:0,phase=u.stride||0
+   const lift=prep*10,rock=Math.sin(phase)*walk
+   body.rotation.set(0,.12*prep-.2*slash,fall*1.48+rock*.035)
+   body.position.set(0,fall*22+rock*rock,slash*5-flinch*2)
+   shoulders.position.y=31+lift+Math.sin(time*2)*.65
+   head.rotation.x=.13-.38*prep+.26*slash+.16*flinch
+   for(let i=0;i<4;i++){
+     const leg=legs[i],p=phase+[0,1.55,3.14,4.69][i]
+     const paw=i===1
+     leg.rotation.x=.42*Math.sin(p)*walk-(paw?1.82*prep+.92*slash:0)
+     leg.rotation.z=paw?-.72*prep+.34*slash:0
+     leg.position.y=(i%2?-lift*(paw?0:1):31)+walk*(Math.max(0,Math.cos(p))*5-30*(1-Math.cos(leg.rotation.x)))
+   }
+ }
 }else if(w){
 if(u.kind==='boar'){gem(body,wood,0,26,0,21,19,28);for(let i of [-1,1])mesh(body,tip,snow,12*i,30,31,5,23,5).rotation.z=-i*.35}
 
@@ -490,6 +528,11 @@ if(h){
   const p=blade.getWorldPosition(new T.Vector3())
   trail.push({x:p.x,y:.8*p.z-.6*p.y,t:time})
  }
+ return
+}
+if(bearPose){
+ shadow.scale.set(32*scale,26*scale,1)
+ bearPose(fall,prep,slash,flinch)
  return
 }
 if(crossing?.articulated&&legs.length===4){
