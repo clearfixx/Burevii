@@ -2,11 +2,12 @@ const $=id=>document.getElementById(id),cv=$('world'),c=cv.getContext('2d'),D=Ma
 let W,H,Z,cam=80,cx=0,time=0,last=0,modal=false,goal=null,joy=null,keys={},fx=[],msg='',until=0
 function resize(){W=innerWidth;H=innerHeight;Z=Math.min(W/414,H/735,1.65)*(crossing?.zoom||1);let d=Math.min(devicePixelRatio,2);cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0)}
 onresize=resize;resize()
-const slots=['Зброя','Броня','Щит','Взуття','Аксесуар','Шолом'],attr=['Міць','Статура','Вправність','Пильність','Стійкість','Воля'],desc=['+3 шкоди, +1 пробиття','+14 здоров’я, +0,3 відновлення/с','+5% темпу атак, +2 швидкості','+3% шансу криту, +4% сили криту','+2 броні, +1% блоку','+1% викрадення життя, +0,8 відновлення/с']
+const slots=['Зброя','Броня','Щит','Взуття','Аксесуар','Шолом'],attr=['Сила','Статура','Спритність','Пильність','Стійкість','Воля'],desc=['+3 шкоди, +1 пробиття','+14 здоров’я, +0,3 відновлення/с','+5% темпу атак, +2 швидкості','+3% шансу криту, +4% сили криту','+2 броні, +1% блоку','+1% викрадення життя, +0,8 відновлення/с']
 let s={a:[0,0,0,0,0,0],eq:Array(6).fill(null),bag:[],lv:1,xp:0,points:0,gold:0,k:0,deaths:0,boss:0}
+if(crossing?.queue)s.skills={}
 if(!crossing)try{s=JSON.parse(localStorage.bur1)||s}catch{}
 function save(){if(crossing)return;try{localStorage.bur1=JSON.stringify(s)}catch{}}
-function calc(eq=s.eq,a=s.a){let [m,v,d,p,r,w]=a;let n=eq.map(o=>o?.n||0);return boost({hp:110+14*v+n[1]*4,atk:17+m*3+n[0],pierce:m,armor:r*2+n[5],rate:1.15+d*.05,speed:140+d*2+n[3]*3,crit:Math.min(80,6+p*3+n[4]),power:155+p*4,block:Math.min(60,r+n[2]),regen:3+.3*v+.8*w,leech:Math.min(40,w)},eq)}
+function calc(eq=s.eq,a=s.a){let [m,v,d,p,r,w]=a;let n=eq.map(o=>o?.n||0);return trained(boost({hp:110+14*v+n[1]*4,atk:17+m*3+n[0],pierce:m,armor:r*2+n[5],rate:1.15+d*.05,speed:140+d*2+n[3]*3,crit:Math.min(80,6+p*3+n[4]),power:155+p*4,block:Math.min(60,r+n[2]),regen:3+.3*v+.8*w,leech:Math.min(40,w)},eq),eq)}
 let hero={x:0,y:80,hp:calc().hp,cd:0,spawn:1,dir:1},mobs=[['Іклан',-57,-82,61,9,2,7],['Вартовий криги',55,-1050,950,68,19,15]].map(([name,x,y,max,atk,armor,delay],i)=>({name,x,y,max,hp:max,atk,armor,delay,i,cd:0,dir:-1}))
 for(let i=0;i<3;i++){let max=i?44:145;mobs.push({name:i?'Вовк':'Сивогрив',x:-90+[0,-52,52][i],y:-565,max,hp:max,atk:i?7:15,armor:i?1:5,delay:i?24:36,i:0,leader:!i,pack:true,cd:0,dir:1})}
 expand()
@@ -17,7 +18,8 @@ function stop(){goal=joy=null;keys={};vx=vy=0}
 function go(i){if(hero.dead||modal)return;goal=mobs[i];joy=null}
 function openPanel(title,html,close=true){crossing?.sample?.(null);stop();modal=true;$('veil').hidden=false;$('panel').innerHTML='<div class="row"><h2>'+title+'</h2>'+(close?'<button class="sub" onclick="hide()">✕</button>':'')+'</div>'+html;$('panel').scrollTop=0}
 function hide(){allocation=null;if(crossing?.queue)loot=null;modal=false;$('veil').hidden=true;save()}
-const icons=['M6 26L23 3L28 2L27 8L8 27M4 17L16 27','M3 8L11 3Q16 12 21 3L29 8L25 14L23 12V28H9V12L7 14Z','M4 6L16 2L28 6V17L16 30L4 17Z M16 3V28','M6 4H18V17L27 22V27H6Z','M16 3L27 14L16 29L5 14Z M5 14H27','M4 25V14Q16 -6 28 14V25L20 28V19H24V15H8V19H12V28Z']
+const icons=['M5 28L23 4M16 6L23 10L29 13L23 21L16 14L12 12Z','M3 8L11 3Q16 12 21 3L29 8L25 14L23 12V28H9V12L7 14Z','M4 6L16 2L28 6V17L16 30L4 17Z M16 3V28','M6 4H18V17L27 22V27H6Z','M16 3L27 14L16 29L5 14Z M5 14H27','M4 25V14Q16 -6 28 14V25L20 28V19H24V15H8V19H12V28Z']
+icons.push('M6 26L23 3L28 2L27 8L8 27M4 17L16 27')
 function icon(i,z=24){return '<svg width="'+z+'" height="'+z+'" viewBox="0 0 32 32"><path d="'+icons[i]+'" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>'}
 let loot=null
 // UX-01. Pending items belong to the disposable crossing session only.
@@ -65,7 +67,7 @@ function reviewDrops(){
     '<small>Рюкзак '+s.bag.length+'/12 · До виходу з тестової локації</small><p>'+
     '<button onclick="packDrops()" '+(count?'':'disabled')+'>'+(count?'Взяти · '+count:'Рюкзак повний')+'</button>'+
     '<button class="sub" onclick="bag()">Рюкзак</button></p>'+
-    pendingDrops.map((o,i)=>'<button class="sub" style="width:100%;text-align:left;color:'+colors[o.q]+'" onclick="inspectDrop('+i+')">'+icon(o.j,24)+' '+title(o)+' +'+o.n+'</button>').join(''))
+    pendingDrops.map((o,i)=>'<button class="sub" style="width:100%;text-align:left;color:'+colors[o.q]+'" onclick="inspectDrop('+i+')">'+icon(o.weapon==='sword'?6:o.j,24)+' '+title(o)+' +'+o.n+'</button>').join(''))
 }
 function inspectDrop(index){
   loot=pendingDrops[index]

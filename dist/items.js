@@ -3,10 +3,11 @@ const prefix=[['Сталев','armor',2],['Морозн','atk',4],['Спритн
 const suffix=[['сокола','crit',4],['припливу','regen',2],['тиші','pierce',3],['люті','power',18]]
 const relics=['Зуб Сивогрива','Кіраса першої варти','Брама зими','Слід хуртовини','Серце Тиші','Корона інею']
 function roll(boss,random=rand){
- if(s.k===1)return {j:0,n:8,q:1,pre:1}
+ if(s.k===1)return {j:0,n:8,q:1,pre:1,...(s.skills&&weaponType(s.eq)==='sword'?{weapon:'sword'}:{})}
  const r=random(),j=Math.floor(random()*6)
  let q=boss?(r<.12?5:r<.44?4:r<.67?3:2):r<.002?5:r<.017?4:r<.04?3:r<.15?2:r<.46?1:0
  let o={j,q,n:3+q*2+Math.floor(random()*4)+Math.floor(s.lv/2),level:Math.max(1,s.lv-1,q-1),stat:[0,1,4,2,5,3][j],min:Math.max(0,q-2)}
+ if(s.skills&&j===0&&q!==5&&random()<.5)o.weapon='sword'
  if(q&&q!==5)o.pre=Math.floor(random()*4)
  if(q>=2&&q!==5)o.post=Math.floor(random()*4)
  return o
@@ -18,8 +19,8 @@ function enemyReward(enemy){
 function title(o){
  if(o.storm)return 'Око завірюхи'
  if(o.q===5)return relics[o.j]
- let base=names[o.j]
- if(o.pre!=null)base=prefix[o.pre][0]+['ий','а','ий','і','е','ий'][o.j]+' '+base.toLowerCase()
+ let base=o.weapon==='sword'?'Меч ловця':names[o.j]
+ if(o.pre!=null)base=prefix[o.pre][0]+(o.weapon==='sword'?'ий':['ий','а','ий','і','е','ий'][o.j])+' '+base.toLowerCase()
  if(o.post!=null)base+=' '+suffix[o.post][0]
  return base
 }
@@ -108,12 +109,12 @@ function equipmentBoard(){
    const o=s.eq[j]
    const count=s.bag.filter(it=>it.j===j).length
    return `<button class="socket" aria-pressed="${chosenSlot===j}" style="--ink:${o?colors[o.q]:'#95adb5'}" onclick="chooseSlot(${j})">
-     ${icon(j,24)}<span>${slots[j]}</span><small>${o?'+'+o.n:'Вільно'}</small>${count?'<sup>'+count+'</sup>':''}
+     ${icon(o?.weapon==='sword'?6:j,24)}<span>${slots[j]}</span><small>${o?'+'+o.n:'Вільно'}</small>${count?'<sup>'+count+'</sup>':''}
    </button>`
  }
  function card(o,i,equipped){
    return `<button class="gearRow" style="--quality:${colors[o.q]}" onclick="inspectGear(${i},${equipped})">
-     ${icon(o.j,28)}<span><small>${equipped?'Споряджено':allows(o)?'Можна спорядити':'Не виконано вимоги'} · ${tiers[o.q]}</small><br>${title(o)} +${o.n}</span>›</button>`
+     ${icon(o.weapon==='sword'?6:o.j,28)}<span><small>${equipped?'Споряджено':allows(o)?'Можна спорядити':'Не виконано вимоги'} · ${tiers[o.q]}</small><br>${title(o)} +${o.n}</span>›</button>`
  }
  return `<div class="loadout">
    <div>${slot(5)}${slot(0)}${slot(4)}</div>

@@ -28,7 +28,7 @@ function interact(u){
  greet(u)
 }
 function row(o,text,fn,disabled=false){
- return '<div class="row stat"><span style="color:'+colors[o.q]+'">'+icon(o.j,19)+' '+title(o)+' +'+o.n+'</span><button '+(disabled?'disabled':'')+' onclick="'+fn+'">'+text+'</button></div>'
+ return '<div class="row stat"><span style="color:'+colors[o.q]+'">'+icon(o.weapon==='sword'?6:o.j,19)+' '+title(o)+' +'+o.n+'</span><button '+(disabled?'disabled':'')+' onclick="'+fn+'">'+text+'</button></div>'
 }
 function vault(){
  openPanel('Особиста скриня','<p><b>Сховище · '+s.storage.length+'/36</b></p>'+s.storage.map((o,i)=>row(o,'Забрати','moveItem('+i+',true)',s.bag.length>=12)).join('')+'<p><b>Рюкзак · '+s.bag.length+'/12</b></p>'+s.bag.map((o,i)=>row(o,'Покласти','moveItem('+i+',false)',s.storage.length>=36)).join('')+(!s.storage.length&&!s.bag.length?'<small>Обидва відділення порожні. Сюди можна покласти речі з рюкзака.</small>':''))
@@ -42,6 +42,7 @@ function smith(){
 }
 function forge(i){let o=s.eq[i];if(o&&s.gold>=o.n*2&&!(o.plus>=3)){s.gold-=o.n*2;o.plus=(o.plus||0)+1;o.n++;save()}smith()}
 const stock=Array.from({length:6},(_,j)=>({j,n:5,q:0}))
+if(crossing?.queue)stock.push({j:0,n:5,q:0,weapon:'sword'})
 function shop(){
  openPanel('Лада · торговиця','<p>Монети <b>'+s.gold+' ◈</b> · Рюкзак '+s.bag.length+'/12</p><b>Купити</b>'+stock.map((o,i)=>row(o,'20 ◈','buy('+i+')',s.gold<20||s.bag.length>=12)).join('')+'<p><b>Продати з рюкзака</b></p>'+s.bag.map((o,i)=>row(o,'+'+3*o.n+' ◈','sell('+i+')')).join(''))
 }

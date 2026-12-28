@@ -78,6 +78,11 @@ html:not(.compact):has(#gearButton:not([hidden])) #mapZoom{right:calc(54px + max
 #techniques button:disabled{color:#a4b1b6;border-color:#50606a;opacity:1}
 #techniques button[aria-pressed=true]{background:#65321b;border-color:#ffca70;color:#ffedc7}
 #techniques small{display:block;color:inherit;font-size:11px}
+.sheetTabs{display:flex;gap:4px;margin:4px 0 12px}
+.heroSheet .sheetTabs button{flex:1;padding:5px 3px;font-size:clamp(11px,3vw,13px);line-height:1.2}
+.sheetTabs [aria-current]{color:#ffdc97;border-color:#ebb767;background:#42352b}
+.skills .attribute button{width:auto;min-width:44px;font-size:13px}
+.skills .attribute{padding:12px 0}
 </style>
 <canvas id="scene" style="position:fixed;inset:0"></canvas><canvas style="position:relative" id="world"></canvas><header id="hud"></header><button hidden id="heroButton" onclick="stats()" aria-label="Відкрити характеристики Варвара"></button><button hidden id="drops" onclick="reviewDrops()"><svg id="pouch" width="26" height="28" viewBox="0 0 32 34" aria-hidden="true">
 <path fill="#ae6237" stroke="#ffcf84" stroke-width="1.5" d="M12 10 8 3l6 1 4-2 6 1-4 7c3 4 10 8 9 15-1 5-7 6-13 6S4 30 3 25c-1-7 6-11 9-15Z"/>
