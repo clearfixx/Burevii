@@ -103,7 +103,7 @@ if(!b.hp){b.wind=0;b.dead=b===hero?3:b.delay;if(!crossing?.queue||b===hero)stop(
 function tick(dt){time+=dt;if(crossing?.queue)advanceDrops();let a=calc();fx=fx.filter(f=>(f.t-=dt)>0)
 for(let u of [hero,...mobs]){for(let k of ['cd','flash','swing','spawn'])u[k]=Math.max(0,(u[k]||0)-dt)
 if(u.reward>0&&(u.reward-=dt)<=0){drop(u);return}
-if(u.dead&&(u.dead-=dt)<=0){u.dead=0;if(u.lake)lakeSpawn(u);u.spawn=.8;u.hp=u.max||a.hp;if(u.western)[u.x,u.y]=u.home;if(u.pack){let i=mobs.filter(m=>m.pack).indexOf(u);u.x=-95+[0,-52,52][i];u.y=-565+(i?47:0);u.walk=false;u.wind=u.swing=0}if(u===hero){vx=vy=0;cx=hero.x=0;cam=hero.y=crossing?-610:80;stop();say('Ти повернувся до вогню')}}}
+if(u.dead&&(u.dead-=dt)<=0){u.dead=0;if(u.lake)lakeSpawn(u);u.spawn=.8;u.hp=u.max||a.hp;if(u.western){[u.x,u.y]=u.home;u.walk=false;u.wind=u.swing=u.cd=0;u.stride=0}if(u.pack){let i=mobs.filter(m=>m.pack).indexOf(u);u.x=-95+[0,-52,52][i];u.y=-565+(i?47:0);u.walk=false;u.wind=u.swing=0}if(u===hero){vx=vy=0;cx=hero.x=0;cam=hero.y=crossing?-610:80;stop();say('Ти повернувся до вогню')}}}
 if(hero.dead || mobs.some(o=>o.reward>0))return
 patrol(dt)
 if(west)westernPatrol(dt)
@@ -117,7 +117,7 @@ hero.walk=D(vx,vy)>5
 let oldY=hero.y;hero.x=clamp(hero.x+vx*dt,worldLeft(oldY),oldY< -1180?-355:354);hero.y=clamp(hero.y+vy*dt,worldTop(hero.x),365);if(hero.x<worldLeft(hero.y))hero.y=oldY
 let bridge=bridgeAt(hero.x)
 if(Math.abs(hero.y+755)<35&&Math.abs(hero.x-bridge)>40){if(Math.abs(oldY+755)<35)hero.x=clamp(hero.x,bridge-40,bridge+40);else hero.y=oldY}
-for(let [px,py,r] of [...solids,...mobs.filter(o=>!o.dead).map(o=>[o.x,o.y,o.i?43:32])]){
+for(let [px,py,r] of [...solids,...mobs.filter(o=>!o.dead).map(o=>[o.x,o.y,o.kind==='bear'?46:o.i?43:32])]){
 let dx=hero.x-px,dy=hero.y-py,l=D(dx,dy)
 if(l<r){hero.x=px+dx*r/(l||1);hero.y=py+dy*r/(l||1);if(goal&&!goal.max&&!goal.line)goal=goal.next||null}}
 
@@ -133,7 +133,7 @@ u.wind=Math.max(0,u.wind-dt)
 if(u.wind)return false
 u.cd=Math.max(.04,interval-d);return true}
 if(strike(hero,Math.min(.22,.35/a.rate),1/a.rate)){let cr=rand()*100<a.crit,n=Math.max(2,Math.round((a.atk-Math.max(0,m.armor-a.pierce))*(cr?a.power/100:1)));hit(hero,m,n,cr);hero.hp=Math.min(a.hp,hero.hp+n*a.leech/100)}
-if(!m.dead)for(let foe of nearby)if(strike(foe,foe.i?.65:.34,foe.i?1.25:1.05)){hit(foe,hero,rand()*100<a.block?0:Math.max(1,foe.atk-a.armor));if(hero.dead)break}}
+if(!m.dead)for(let foe of nearby)if(strike(foe,foe.kind==='bear'?.95:foe.i?.65:.34,foe.kind==='bear'?2.15:foe.i?1.25:1.05)){hit(foe,hero,rand()*100<a.block?0:Math.max(1,foe.atk-a.armor));if(hero.dead)break}}
 else for(let o of mobs)if(!o.dead)o.hp=Math.min(o.max,o.hp+dt*o.max*.08)
 cam+=(hero.y-cam)*Math.min(1,dt*6);cx+=(hero.x*(west?1:.94)-cx)*Math.min(1,dt*6)}
 function pos(e){return [(e.clientX-W/2)/Z+cx,(e.clientY-H*.53)/Z+cam]}
@@ -180,6 +180,14 @@ for(let side of [-1,1]){let x=side*19;line('#233448',10,x,-34,x+side*(3+swing*6)
 if(b){for(let i=-2;i<=2;i++){let x=i*9;poly('#68cbd6',x-7,-40,x*1.5,-67+Math.abs(i)*5,x+8,-43);poly('#d1ffff',x,-42,x*1.5,-67+Math.abs(i)*5,x+8,-43)}rock(0,-38,14);line('#8ffeff',4,-7,-42,7,-42)}
 else{poly('#e68b33',-15,-40,-10,-56,2,-61,13,-53,15,-37,1,-32);poly('#ffca69',-15,-40,-10,-56,2,-61,0,-47);poly('#202e37',-8,-43,2,-51,10,-43,6,-36,-6,-36);line('#9de8ef',2,-4,-43,6,-43);poly('#f7ae3f',-13,-38,14,-36,0,-30,-23,-31,-35,-25+step,-28,-36)
 c.save();c.translate(u.dir*20,-20);c.rotate(u.swing?u.angle+1.7-3.4*u.swing/.4:u.dir>0?-.9:4);line('#372e2b',5,-6,0,26+swing*12,0);c.translate(26+swing*12,0);poly('#233448',-5,4,-9,-13,10,-15,5,6);line('#e8fcff',3,-9,-13,10,-15);c.restore()}}
+else if(u.kind==='bear'){
+ oval(0,-23,30,23,'#593932')
+ for(let i of [-1,1]){
+   oval(i*15,-9,8,11,'#392826')
+   oval(i*13,-44,6,6,'#352329')
+ }
+ oval(0,-34,18,15,'#774832');oval(0,-27,10,7,'#b58256');oval(0,-29,5,4,'#241c23')
+}
 else if(u.crowned){
  poly('#433965',-19,-28,0,-48,19,-28,11,-6,0,-15,-12,-4)
  poly('#ffd076',-18,-50,-8,-41,0,-54,8,-41,18,-50,12,-35,-12,-35)
@@ -200,7 +208,7 @@ if(crossing?.light)drawAir(c,performance.now()/1000)
 if(crossing?.pass&&Math.abs(cam-riverY)<H/Z*.55+35)riverGlints(c,performance.now()/1000)
 tracks();if(goal){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.ellipse(goal.x,goal.y,16,12,0,0,7);c.stroke()}
 for(let u of [hero,...mobs]){
-let h=u===hero,y=u.y-(h?68:u.i?94:53);if(!h&&crossing?.mode==="snow"&&!u.wind&&u!==goal&&D(u.x-hero.x,u.y-hero.y)>165)continue
+let h=u===hero,y=u.y-(h?68:u.kind==='bear'?82:u.i?94:53);if(!h&&crossing?.mode==="snow"&&!u.wind&&u!==goal&&D(u.x-hero.x,u.y-hero.y)>165)continue
 if(h&&mobs.some(m=>!m.dead&&D(m.x-u.x,m.y-u.y)<88))y=u.y+32
 if(u.dead){if(!h&&!crossing?.combat)label('↻ '+Math.ceil(u.dead)+' с',u.x,u.y);continue}
 if(u.wind&&!h){c.beginPath();c.ellipse(u.x,u.y,70,70,0,0,Math.PI*2);c.fillStyle='#b233192c';c.fill();c.strokeStyle='#da432a';c.lineWidth=3;c.beginPath();c.arc(u.x,u.y,70,-1.57,6.283*(1-u.wind/u.duration)-1.57);c.stroke()}
