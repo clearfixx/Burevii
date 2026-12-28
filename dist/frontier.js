@@ -54,7 +54,7 @@ function servicePanel(mode,content){
  openPanel(name,'<section class="service">'+status+content+'</section>',true,portrait)
 }
 function merchandise(o,detail){
- return '<div class="wares" style="--tier:'+colors[o.q]+'">'+icon(o.weapon==='sword'?6:o.j,29)+
+ return '<div class="wares" style="--tier:'+colors[o.q]+'">'+gearArt(o,44)+
   '<div>'+title(o)+' +'+o.n+'<small>'+detail+'</small></div></div>'
 }
 function browseService(mode,notice='',scroll=0){

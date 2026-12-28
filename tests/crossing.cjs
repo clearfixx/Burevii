@@ -500,6 +500,11 @@ function run(search) {
   if(state.crossing?.queue){
     env.check=assert
     vm.runInNewContext(`
+      for(let j=0;j<6;j++)check(gearArt({j,q:1},40).includes('art'+j))
+      check(gearArt(null,32,0).includes('<svg'))
+      check(gearArt({j:0,q:0,weapon:'sword'},36).includes('art6'))
+      check(gearArt({j:4,q:5,storm:true},36).includes('art7'))
+      check(gearArt({j:4,q:5},36).includes('art4'))
       keys.KeyD=1
       const packTest=mobs.filter(o=>o.pack)
       for(const enemy of packTest)hit(hero,enemy,enemy.hp)
@@ -510,6 +515,7 @@ function run(search) {
       for(const o of pendingDrops){
         check.equal($('dropTier').textContent,'['+tiers[o.q]+']')
         check.equal($('dropName').textContent,title(o))
+        check.equal($('noticeArt').innerHTML,gearArt(o,36))
         check.equal($('dropNotice').style['--rarity'],colors[o.q])
         time+=2.5;advanceDrops()
       }

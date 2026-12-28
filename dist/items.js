@@ -53,7 +53,7 @@ function bag(filter=0){
  if(hero.dead)return
  function tile(o,i,worn){
  let color=o?colors[o.q]:'#718b9b'
- return '<button class="tile" style="color:'+color+'" '+(o?'onclick="item('+i+','+worn+')"':'disabled')+'>'+icon(o?.j??i,24)+'<small>'+(o?tiers[o.q]+(!allows(o)?' · 🔒':''):slots[i])+'</small><br>'+(o?title(o)+' +'+o.n:'Вільно')+'</button>'
+ return '<button class="tile" style="color:'+color+'" '+(o?'onclick="item('+i+','+worn+')"':'disabled')+'>'+gearArt(o,32,i)+'<small>'+(o?tiers[o.q]+(!allows(o)?' · 🔒':''):slots[i])+'</small><br>'+(o?title(o)+' +'+o.n:'Вільно')+'</button>'
  }
  let list=inventoryRows(filter)
  openPanel('Спорядження','<small>'+s.gold+' ◈　·　Варта перевалу '+pieces(s.eq)+'/6</small><div class="grid">'+s.eq.map((o,i)=>tile(o,i,true)).join('')+'</div><b>Рюкзак · '+s.bag.length+'/12</b><p>'+['Усе','Доступне','Рідкісне +'].map((t,i)=>'<button class="'+(filter===i?'':'sub')+'" onclick="bag('+i+')">'+t+'</button>').join('')+'</p><div class="grid">'+(list.map(({o,i})=>tile(o,i,false)).join('')||'<small>Немає речей</small>')+'</div>')
@@ -77,12 +77,12 @@ function openInventory(worn=false,filter=inventoryView.filter,restore=false){
    const name=o?title(o)+' +'+o.n:'Вільно'
    const note=o?tiers[o.q]+' · '+slot+(!allows(o)?' · Недоступно':''):slot
    return `<button class="gearRow" style="--quality:${tone}" ${o?'onclick="inspectGear('+i+')"':'disabled'}>
-     ${icon(o?.weapon==='sword'?6:o?.j??i,30)}<span><small>${note}</small><br>${name}</span>${o?'›':''}</button>`
+     ${gearArt(o,38,i)}<span><small>${note}</small><br>${name}</span>${o?'›':''}</button>`
  }
  function cell({o,i}){
    const label=tiers[o.q]+' · '+title(o)+' +'+o.n
    return `<button aria-label="${label}" title="${label}" style="--quality:${colors[o.q]}" onclick="inspectGear(${i})">
-    ${icon(o.weapon==='sword'?6:o.j,32)}<small>+${o.n}</small></button>`
+    ${gearArt(o,32)}<small>+${o.n}</small></button>`
  }
  const grid=()=>'<div class="satchel">'+rows.map(cell).join('')+'<div aria-hidden="true"></div>'.repeat(Math.max(0,12-rows.length))+'</div>'
  const nav=tabs.map((t,i)=>`<button aria-pressed="${Boolean(i)===worn}" onclick="openInventory(${Boolean(i)})">${t}</button>`).join('')
@@ -118,12 +118,12 @@ function equipmentBoard(){
    const o=s.eq[j]
    const count=s.bag.filter(it=>it.j===j).length
    return `<button class="socket" aria-pressed="${chosenSlot===j}" style="--ink:${o?colors[o.q]:'#95adb5'}" onclick="chooseSlot(${j})">
-     ${icon(o?.weapon==='sword'?6:j,24)}<span>${slots[j]}</span><small>${o?'+'+o.n:'Вільно'}</small>${count?'<sup>'+count+'</sup>':''}
+     ${gearArt(o,36,j)}<span>${slots[j]}</span><small>${o?'+'+o.n:'Вільно'}</small>${count?'<sup>'+count+'</sup>':''}
    </button>`
  }
  function card(o,i,equipped){
    return `<button class="gearRow" style="--quality:${colors[o.q]}" onclick="inspectGear(${i},${equipped})">
-     ${icon(o.weapon==='sword'?6:o.j,28)}<span><small>${equipped?'Споряджено':allows(o)?'Можна спорядити':'Не виконано вимоги'} · ${tiers[o.q]}</small><br>${title(o)} +${o.n}</span>›</button>`
+     ${gearArt(o,38)}<span><small>${equipped?'Споряджено':allows(o)?'Можна спорядити':'Не виконано вимоги'} · ${tiers[o.q]}</small><br>${title(o)} +${o.n}</span>›</button>`
  }
  return `<div class="loadout">
    <div>${slot(5)}${slot(0)}${slot(4)}</div>
