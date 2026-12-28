@@ -27,6 +27,33 @@ function run(search) {
     requestAnimationFrame:noop,URLSearchParams,console}
   const state=vm.runInNewContext(source+'\nrender3d(.016);save();({hero,mobs,seed,solids,crossing})',env)
   const initialLocation=[state.hero.x,state.hero.y]
+  if(state.crossing?.tempest){
+    env.verify=assert
+    vm.runInNewContext(`
+      const lake=mobs.find(u=>u.crowned)
+      verify(lake&&lake.lake&&!blocked(hero.x,hero.y))
+      verify.equal(mobs.filter(u=>u.lake).length,1)
+      crossing.paused=false
+      walkTo(lake)
+      for(let i=0;i<1000&&!lake.dead;i++)tick(1/60)
+      verify(lake.dead>0,'lake fight failed '+[hero.x,hero.y,hero.hp,lake.hp,s.deaths])
+      verify.equal(pendingDrops.length,1)
+      const charm=pendingDrops[0]
+      verify.equal(title(charm),'Око завірюхи')
+      verify(allows(charm))
+      verify.equal(calc([null,null,null,null,charm,null]).regen,5)
+      lake.dead=.01;tick(1/60)
+      verify.equal(lake.hp,lake.max)
+      verify.equal(lake.dead,0)
+      verify.equal(pendingDrops.length,1)
+      lakeSpawn(lake,()=>.2)
+      verify(!lake.crowned&&!enemyReward(lake).storm)
+      lakeSpawn(lake,()=>.19)
+      verify(lake.crowned)
+    `,env)
+    return
+  }
+  assert(!state.mobs.some(u=>u.crowned||u.lake))
   if(state.crossing?.west){
     env.verify=assert
     if(state.crossing.landStats){
@@ -486,3 +513,4 @@ for(const value of ['Рівень 4','20 / 100','35 / 70 XP','Золото 123',
 assert.deepEqual(run('?art=light&view=hut&ux=hud'),pass)
 console.log('West',run('?art=light&world=west&view=west&ux=hud').triangles)
 assert(run('?art=light&world=west&view=west&sectors=0').triangles>212855)
+run('?art=snow&world=west&dusk=1&view=watch&ux=hud')

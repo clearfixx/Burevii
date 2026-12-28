@@ -6,7 +6,11 @@ const daylight = Object.freeze({
   near:1098, far:1630, towardSun:[-870,930,510]
 })
 
-const atmosphere = Object.freeze(crossing?.mode==='evening' ? {
+const atmosphere = Object.freeze(crossing?.tempest ? {
+  sun:0xffb77c, sky:0x8fabe1, bounce:0x75628d, air:0x757eaa,
+  near:1060, far:1260, towardSun:[-970,530,340],
+  fill:1.12, direct:.94, shadows:.24, fire:1.85
+} : crossing?.mode==='evening' ? {
   sun:0xff9753, sky:0x9eaff4, bounce:0x836594, air:0x958aa8,
   near:1085, far:1530, towardSun:[-970,530,340],
   fill:1.04, direct:1.36, shadows:.44, fire:1.8
@@ -18,7 +22,7 @@ const atmosphere = Object.freeze(crossing?.mode==='evening' ? {
 
 function daylightGround(wash,fire){
   // Fixed in map space: the pools of light must not follow the camera.
-  if(crossing.mode==='evening'){
+  if(crossing.tempest||crossing.mode==='evening'){
     wash(-185,-690,370,112,'#f79759',.54,-.35)
     wash(176,-851,355,141,'#705182',.45,-.35)
     for(const x of [-160,-100])wash(x,-612,38,23,'#ff9839',.89,0)
@@ -75,7 +79,7 @@ function bakeDayShadows(surface,vertices){
 function canvasAir(ctx,x,y,w,h){
   if(crossing.mode!=='light'){
     ctx.save()
-    ctx.fillStyle=crossing.mode==='evening'?'#28205188':'#acbfd633'
+    ctx.fillStyle=crossing.tempest||crossing.mode==='evening'?'#28205188':'#acbfd633'
     ctx.fillRect(x-w/2,y-h*.53,w,h)
     ctx.restore()
   }
@@ -97,7 +101,7 @@ function canvasAir(ctx,x,y,w,h){
 // Independent of the loot RNG and the paused combat clock.
 const stillAir=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 function drawAir(ctx,seconds){
-  const dusk=crossing.mode==='evening'
+  const dusk=crossing.tempest||crossing.mode==='evening'
   if(!dusk&&crossing.mode!=='snow')return
   ctx.save()
   if(dusk){
@@ -110,7 +114,9 @@ function drawAir(ctx,seconds){
       ctx.fillStyle=glow
       ctx.fillRect(x-r,y-r,2*r,2*r)
     }
-  }else{
+    ctx.globalCompositeOperation='source-over'
+  }
+  if(crossing.mode==='snow'){
     const t=stillAir?0:seconds
     const gust=.5+.32*Math.sin(1.7*t)+.18*Math.sin(3.1*t)
     const wind=156*t-50*Math.cos(1.7*t)-16*Math.cos(3.1*t)
@@ -118,7 +124,7 @@ function drawAir(ctx,seconds){
     // Keep melee range open even when the camera is zoomed in.
     const fog=ctx.createRadialGradient(cx,cam-16,44,cx,cam-16,265)
     for(const [at,alpha] of [[0,.04],[.22,.16],[.6,.49],[1,.83]])
-      fog.addColorStop(at,'rgba(200,218,231,'+alpha+')')
+      fog.addColorStop(at,(crossing.tempest?'rgba(91,105,148,':'rgba(200,218,231,')+alpha+')')
     ctx.fillStyle=fog
     ctx.fillRect(left,top,w,h)
     // Windblown sheets cut diagonally across the field.

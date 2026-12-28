@@ -10,6 +10,14 @@ function worldLeft(y){
 function bridgeAt(x){
  return west&&x<west.bridge/2?west.bridge:0
 }
+// Only the lake spirit rolls on spawn. Western copies stay ordinary.
+function lakeSpawn(u,random=Math.random,preview=false){
+ const crowned=preview||random()<.2
+ Object.assign(u,crowned?
+   {crowned,name:'Вінець Бурі',max:145,atk:11,armor:3,delay:38}:
+   {crowned,name:'Крижаний дух',max:134,atk:17,armor:4,delay:16})
+ u.hp=u.max
+}
 function westernPass(){
  registerRemains()
  registerGate()
@@ -23,6 +31,11 @@ function westernPass(){
    ['spirit',-589,-960],['knight',-863,-963],['boar',-429,-858]]){
    const base=mobs.find(m=>m.kind===kind)
    mobs.push({...base,x,y,home:[x,y],western:true})
+ }
+ if(crossing.tempest){
+   const lake=mobs.find(m=>m.kind==='spirit'&&!m.western)
+   lake.lake=true
+   lakeSpawn(lake,Math.random,crossing.view==='watch')
  }
 }
 // Sleep distant patrols. Death and respawn are handled by the shared clock.
