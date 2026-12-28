@@ -52,7 +52,7 @@ function pursue(dt){
    u.state==='chase'&&D(u.x-u.anchor[0],u.y-u.anchor[1])>=pursuit.leash)goHome(u)
   move(u,spot,dt)
   // Only an enemy that has let the hero go recovers.
-  if((u.state==='idle'||u.state==='home')&&d>=pursuit.range)u.hp=Math.min(u.max,u.hp+dt*u.max*.08)
+  if((u.state==='idle'||u.state==='home')&&d>=pursuit.range){u.hp=Math.min(u.max,u.hp+dt*u.max*.08);if(u.hp===u.max)u.fury=0}
  }
  alertPack=pack.some(o=>!o.dead&&(o.state==='fight'||o.state==='chase'))
 }
