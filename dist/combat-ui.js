@@ -16,7 +16,7 @@ function combatOverlay(){
   const X=x=>W/2+(x-cx)*Z,Y=y=>H*.53+(y-cam)*Z
   const focus=mobs.find(u=>!u.dead&&D(u.x-hero.x,u.y-hero.y)<70)
   const mini=Math.max(85,Math.min(125,W*.23))
-  const used=[{x:0,y:0,w:W,h:96},{x:W-mini-14,y:100,w:mini+14,h:mini+6}]
+  const used=crossing.reserved?.slice()||[{x:0,y:0,w:W,h:96},{x:W-mini-14,y:100,w:mini+14,h:mini+6}]
   const maxHP=calc().hp
   c.save()
   c.font='600 12px system-ui'
@@ -65,4 +65,60 @@ function combatOverlay(){
     c.fillText(f.txt,b.x+b.w/2,b.y+10)
   }
   c.restore()
+}
+
+// UX-00B. Keep the bars in CSS pixels at either camera zoom.
+function compactVitals(state,hp,max,xpGoal){
+  const percent=(n,total)=>Math.max(0,Math.min(100,100*n/total))
+  const life=percent(hp,max)
+  return `<div class="rank" aria-label="Рівень ${state.lv}">${state.lv}</div>
+    <div class="vitals">
+      <div class="life" aria-label="Здоров’я" style="--life:${life}%;--tone:${life<=25?'#ab413a':'#257868'}">
+        <span>♥ ${Math.ceil(hp)} / ${max}</span>
+      </div>
+      <div class="progress"><span>${state.xp} / ${xpGoal} XP</span><span aria-label="Золото ${state.gold}">◈ ${state.gold}</span></div>
+      <div class="experience" style="--earned:${percent(state.xp,xpGoal)}%"></div>
+    </div>`
+}
+
+function installCompactHud(bar){
+  const root=document.documentElement
+  const toggle=document.createElement('button')
+  toggle.style.cssText='padding:5px 6px;font-size:12px'
+  function apply(){
+    root.classList.toggle('compact',crossing.compact)
+    toggle.textContent=crossing.compact?'HUD до':'HUD після'
+    toggle.setAttribute('aria-pressed',String(crossing.compact))
+    for(const a of bar.querySelectorAll('a')){
+      const url=new URL(a.href)
+      if(url.searchParams.has('art')&&url.searchParams.get('ux')!=='old'){
+        url.searchParams.set('ux',crossing.compact?'hud':'combat')
+        a.href=url.href
+      }
+    }
+    crossing.sample?.(null)
+  }
+  toggle.onclick=()=>{
+    crossing.compact=!crossing.compact
+    apply()
+    const url=new URL(location.href)
+    url.searchParams.set('ux',crossing.compact?'hud':'combat')
+    history.replaceState(null,'',url)
+    toggle.blur()
+  }
+  bar.append(toggle)
+  apply()
+  // Reserve actual bounds including safe-area insets, only on layout changes.
+  const measure=()=>{
+    crossing.reserved=['hud','mini'].map(id=>{
+      const r=$(id).getBoundingClientRect()
+      return {x:r.left,y:r.top,w:r.width,h:r.height}
+    })
+  }
+  if(typeof ResizeObserver!=='undefined'){
+    const observer=new ResizeObserver(measure)
+    observer.observe($('hud'));observer.observe($('mini'))
+  }
+  window.addEventListener('resize',measure)
+  measure()
 }
