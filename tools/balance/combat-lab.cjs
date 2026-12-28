@@ -118,6 +118,7 @@ function fight(model,stats,foes,rng,options={}){
     events.sort((a,b)=>a[0]-b[0]||a[1]-b[1])
     for(const [,,u] of events){
       if(!u){
+        if(target.f.dodge&&rng()*100<target.f.dodge){r.missed=(r.missed||0)+1;continue}
         const crit=rng()*100<stats.crit,n=model.strike(stats,target.f,crit)
         target.hp=Math.max(0,target.hp-n);r.dealt+=n;r.hits++;clock.impact=T.IMPACT
         let g=model.leech(stats,n);if(cap<Infinity){g=Math.min(g,pool);pool-=g}

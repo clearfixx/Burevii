@@ -33,7 +33,7 @@ function fight(model,stats,foes,rng,{maxTime=600,hp=stats.hp,fxDraw=false,frame=
     if(!target)break
     h.hp=Math.min(stats.hp,h.hp+dt*regen)
     pool=Math.min(leechCap,pool+leechCap*dt)
-    if(advance(h,heroWind,heroInterval,dt)){
+    if(advance(h,heroWind,heroInterval,dt)&&!(target.f.dodge&&rng()*100<target.f.dodge)){
       const crit=rng()*100<stats.crit,n=model.strike(stats,target.f,crit)
       target.hp=Math.max(0,target.hp-n);dealt+=n;hits++;impact=IMPACT
       if(fxDraw)rng()
@@ -59,7 +59,8 @@ function fight(model,stats,foes,rng,{maxTime=600,hp=stats.hp,fxDraw=false,frame=
 // Середні величини за формулами, без випадковості.
 function expected(model,s,foe){
   const c=s.crit/100,a=model.strike(s,foe,false),b=model.strike(s,foe,true)
-  const mean=a*(1-c)+b*c,second=a*a*(1-c)+b*b*c
+  const land=1-(foe.dodge||0)/100 // ухилення ворога, лише в моделі локацій
+  const mean=(a*(1-c)+b*c)*land,second=(a*a*(1-c)+b*b*c)*land
   const wind=Math.min(.22,.35/s.rate),period=wind+Math.max(.04,1/s.rate-wind)
   const bl=s.block/100,t=timing(foe)
   // Ухилення є лише в моделях, що оголосили dodge(); поточна гра і P1 його не мають.

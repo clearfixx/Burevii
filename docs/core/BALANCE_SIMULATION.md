@@ -83,5 +83,6 @@
 | `attack-timer.cjs`, `timing-lab.cjs` | CORE-01A: прототип таймерів і порівняння з `tick()` |
 | `combat-lab.cjs`, `leader-loot.cjs` | CORE-01A: бій із рухом, таблиці Сивогрива |
 | `p2-model.cjs`, `p2-calibrate.cjs`, `p2-builds.cjs`, `p2-lab.cjs` | [CORE-01B](CORE_01B_P2_MODEL.md): модель P2, калібрування, білди, звіт |
+| `world-model.cjs`, `world-lab.cjs` | [CORE-01C](CORE_01C_WORLD.md): локації, крива досвіду, звіт |
 | `fit.cjs` | Квадратична апроксимація кривих |
 | `lab.cjs` | Повний звіт [CORE-01A](CORE_01A_COMBAT_LAB.md) |

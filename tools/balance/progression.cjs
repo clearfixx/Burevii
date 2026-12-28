@@ -20,10 +20,12 @@ function plan(lv,weights){
   return allocate(total-r*6,weights).map(x=>x+r)
 }
 const usable=(o,a,lv)=>lv>=(o.level||1)&&(!o.min||a[o.stat]>=o.min)
-function chooseArea(model,s,lv,scaling,encounters=ENCOUNTERS){
+// areas(lv) — перелік доступних зон для моделі з локаціями; без нього рівень зони від −6 до +8.
+function chooseArea(model,s,lv,scaling,encounters=ENCOUNTERS,areas=null){
   if(!scaling)return {area:1,list:encounters.map(k=>group(model,s,k,lv,1)).filter(g=>g.loss*OPTIONS.safety<s.hp)}
   let best=null
-  for(let area=Math.max(1,lv-6);area<=lv+8;area++){
+  const range=areas?areas(lv):Array.from({length:15},(_,i)=>lv-6+i).filter(x=>x>=1)
+  for(const area of range){
     const list=encounters.map(k=>group(model,s,k,lv,area)).filter(g=>g.loss*OPTIONS.safety<s.hp)
     if(!list.length)continue
     // Швидкість повного кола безпечними зустрічами.
@@ -31,19 +33,20 @@ function chooseArea(model,s,lv,scaling,encounters=ENCOUNTERS){
     const rate=list.reduce((t,g)=>t+g.xp,0)/time
     if(!best||rate>best.rate)best={area,list,rate}
   }
+  if(!best&&areas)return {area:range[0],list:[group(model,s,encounters[0],lv,range[0])]}
   return best||{area:Math.max(1,lv-6),list:[group(model,s,encounters[0],lv,Math.max(1,lv-6))]}
 }
-function session(model,weights,rng,{hours=20,scaling=model.id!=='current',marks=[1,2,5,10,20],maxLevel=Infinity,startLevel=1,encounters=ENCOUNTERS,decision=OPTIONS.decision,onDrop=null}={}){
-  const st={lv:startLevel,xp:0,gold:0,earned:0,spent:0,eq:Array(6).fill(null),k:0}
-  const log={levels:{1:0},marks:[],sets:null,unique:null,uniques:new Set(),setSlots:new Set(),allUniques:null,upgrades:[],bosses:0,drops:0,quality:[0,0,0,0,0,0],rerolls:0,unhit:null}
+function session(model,weights,rng,{hours=20,scaling=model.id!=='current',marks=[1,2,5,10,20],maxLevel=Infinity,startLevel=1,encounters=ENCOUNTERS,decision=OPTIONS.decision,onDrop=null,areas=null,until=Infinity,gear=null}={}){
+  const st={lv:startLevel,xp:0,gold:0,earned:0,spent:0,eq:gear?gear.slice():Array(6).fill(null),k:0}
+  const log={levels:{1:0},marks:[],sets:null,unique:null,uniques:new Set(),setSlots:new Set(),allUniques:null,upgrades:[],bosses:0,kills:{},areas:{},drops:0,quality:[0,0,0,0,0,0],rerolls:0,unhit:null}
   const ready=encounters.map(()=>0),end=hours*3600
   const tries=new Map(),done=new Set()
   let t=0,x=0,y=80,hp=null,a,s,zone
-  const rebuild=()=>{a=plan(st.lv,weights);s=model.hero({lv:st.lv,a,eq:st.eq});zone=chooseArea(model,s,st.lv,scaling,encounters);if(!zone.list.length)throw new Error('немає безпечної зустрічі для рівня '+st.lv);hp=Math.min(hp??s.hp,s.hp)}
+  const rebuild=()=>{a=plan(st.lv,weights);s=model.hero({lv:st.lv,a,eq:st.eq});zone=chooseArea(model,s,st.lv,scaling,encounters,areas);log.areas[st.lv]=zone.area;if(!zone.list.length)throw new Error('немає безпечної зустрічі для рівня '+st.lv);hp=Math.min(hp??s.hp,s.hp)}
   const value=eq=>duelIndex(model,model.hero({lv:st.lv,a,eq}),model.foe('knight',scaling?st.lv:1))
   rebuild()
   let next=0
-  while(t<end){
+  while(t<end&&st.lv<until){
     while(next<marks.length&&t>=marks[next]*3600){log.marks.push({hour:marks[next],lv:st.lv,gold:st.gold,area:zone.area,boss:duelIndex(model,s,model.foe('guardian',scaling?st.lv:1))});next++}
     let pick=null
     for(const g of zone.list){
@@ -59,7 +62,7 @@ function session(model,weights,rng,{hours=20,scaling=model.id!=='current',marks=
     t+=g.time;hp=Math.max(1,Math.min(s.hp,hp-g.loss));ready[i]=t+g.delay
     let changed=false
     for(const f of g.foes){
-      st.k++;st.xp+=model.xpFor(f,st.lv);if(f.boss)log.bosses++
+      st.k++;log.kills[st.lv]=(log.kills[st.lv]||0)+1;st.xp+=model.xpFor(f,st.lv);if(f.boss)log.bosses++
       while(st.xp>=model.need(st.lv)&&st.lv<maxLevel){st.xp-=model.need(st.lv);st.lv++;log.levels[st.lv]=t;changed=true}
       const first=st.k===1
       if(!first&&rng()>=model.dropChance(f))continue
