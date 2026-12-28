@@ -88,7 +88,7 @@ function run(search) {
         s.found.push(4)
         const sectorSnapshot=JSON.stringify([s,mobs,pendingDrops])
         const startCam=[cx,cam,Z]
-        for(const [x,y,z] of [[0,158,2],[0,-755,1],[-740,-755,1],[-740,-622,2]]){
+        for(const [x,y,z] of [[0,158,2],[0,-755,1],[-740,-755,1],[-740,-622,2],[-700,-1250,2]]){
           cx=x;cam=y;Z=z
           render3d(0)
           console.log('Camera',x,y,z,crossing.landStats.triangles)
@@ -105,7 +105,7 @@ function run(search) {
       assert.equal(stats.loads-stats.releases,stats.active)
     }
     vm.runInNewContext(`
-      verify.equal(mobs.filter(m=>m.western).length,6)
+      verify.equal(mobs.filter(m=>m.western).length,9)
       for(const u of mobs.filter(m=>m.western))verify(!blocked(u.x,u.y),u.name+' '+u.x)
       verify(!blocked(hero.x,hero.y))
       verify(blocked(-600,-755))
@@ -114,7 +114,7 @@ function run(search) {
       for(const [x,y] of [[-737,-926],[-747,-446],[0,218],ashes])verify(!blocked(x,y))
       verify(blocked(ashes[0]-65,ashes[1]))
       verify(blocked(...bivouac))
-      verify.equal(boxes.length,5)
+      verify.equal(boxes.length,6)
       const hunter=mobs.find(o=>o.western)
       const savedX=hero.x,savedY=hero.y
       hero.x=hunter.x+100;hero.y=hunter.y
@@ -128,7 +128,7 @@ function run(search) {
       const mapEl=$('atlas')
       mapEl.width=880
       mapEl.getBoundingClientRect=()=>({left:0,top:0,width:880,height:980})
-      mapEl.onclick({clientX:440+(-740-west.center)*.59,clientY:490+(-895+408)*.59})
+      mapEl.onclick({clientX:440+(-740-west.center)*atlasScale,clientY:490+(-895-atlasY)*atlasScale})
       let lastNode=goal
       while(lastNode.next)lastNode=lastNode.next
       verify(Math.abs(lastNode.x+740)<.001&&Math.abs(lastNode.y+895)<.001)
@@ -190,6 +190,16 @@ function run(search) {
       questTest()
       for(const u of mobs)u.dead=999
       simulateRoute(-740,-895)
+      verify(blocked(-520,-1400)&&blocked(-200,-1250))
+      for(const [x,y] of west.ridge.slice(1))simulateRoute(x,y)
+      simulateRoute(-927,-1265)
+      const stash=boxes[5],prior=s.gold
+      walkTo(stash)
+      for(let i=0;i<100&&!modal;i++)tick(1/60)
+      verify(modal&&s.found.includes(stash.id))
+      hide();interact(stash);verify.equal(s.gold,prior+125)
+      simulateRoute(-382,-916)
+      for(const [x,y] of west.ridge.slice().reverse().slice(1))simulateRoute(x,y)
       simulateRoute(-131,-855)
       simulateRoute(0,-610)
       simulateRoute(-740,-622)
