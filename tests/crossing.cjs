@@ -131,6 +131,11 @@ function run(search) {
       const price=loot.n*3, beforeGold=s.gold
       act(-1,2);act(-1,2)
       check.equal(s.gold,beforeGold+price)
+      const setTest=Array.from({length:6},(_,j)=>({j,n:4,q:4}))
+      for(const n of [2,4,6]){
+        check(setPreview(setTest.slice(0,n-1),setTest.slice(0,n)).includes('Додасться'))
+        check(setPreview(setTest.slice(0,n),setTest.slice(0,n-1)).includes('Втратиться'))
+      }
       const oldWeapon={j:0,q:0,n:4},upgrade={j:0,q:3,n:19}
       s.eq[0]=oldWeapon
       s.bag[9]=upgrade
@@ -168,6 +173,18 @@ function run(search) {
       check.equal(pendingDrops.length,1)
       check.equal(s.bag.length,12)
       check.equal(modal,false)
+      const snapshot=JSON.stringify(s)
+      s.eq[1]=setTest[1]
+      s.bag[0]={...setTest[0],level:99}
+      item(0)
+      check($('panel').innerHTML.includes('Додасться'))
+      check($('panel').innerHTML.includes('✕ Рівень'))
+      check($('panel').innerHTML.includes('disabled'))
+      s.eq[0]=setTest[0]
+      item(0,true)
+      check($('panel').innerHTML.includes('Втратиться'))
+      s=JSON.parse(snapshot)
+      hide()
       s.points=3
       const original=s.a.slice()
       const damage=calc().atk
