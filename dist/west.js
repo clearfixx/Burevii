@@ -1,16 +1,14 @@
 // WORLD-01A. Same movement coordinates for bounds, encounters and atlas.
-const west=crossing?.west?{
+let west=crossing?.west?{
   left:-1010,top:-1390,bottom:-405,bridge:-740,center:-328,
   trail:[[-170,-556],[-395,-535],[-563,-605],[-740,-626],[-740,-890],[-570,-955],[-382,-916],[-210,-917]],
   ridge:[[-740,-890],[-702,-1100],[-877,-1230],[-740,-1310],[-539,-1260],[-406,-1138],[-382,-916]],
   cache:[-943,-958]
 }:null
+const westernLand=west // an interior switches west off until the hero comes back
 function worldTop(x){return west&&x< -354?west.top:-1180}
 function worldLeft(y){
  return west&&y>=west.top&&y<=west.bottom?west.left:-354
-}
-function bridgeAt(x){
- return west&&x<west.bridge/2?west.bridge:0
 }
 // Only the lake spirit rolls on spawn. Western copies stay ordinary.
 function lakeSpawn(u,random=Math.random,preview=false){
@@ -73,7 +71,7 @@ function excursion(u,style){
    let clear=true
    for(let n=1;n<=12;n++){
      const px=x+dx*n/12,py=y+dy*n/12
-     if(blocked(px,py)||Math.abs(py+755)<42){clear=false;break}
+     if(blocked(px,py)){clear=false;break}
    }
    if(clear)return [x+dx,y+dy]
  }

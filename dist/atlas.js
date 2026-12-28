@@ -1,5 +1,6 @@
 const places=[['Табір Вільних',0,158],['Стежка',-57,-82],['Хата',-257,-320],['Улоговина',-105,-550],['Озеро Тиша',223,-500],['Міст',0,-755],['Руїни',-215,-945],['Брама',55,-1050]]
-const atlasY=west?-512:-408,atlasScale=west?.51:.59
+const atlasView=()=>west?[-512,.51]:[-408,.59]
+let [atlasY,atlasScale]=atlasView()
 if(west)places.push(['Хребет Вітрів',-760,-1290],['Завал',...sealedGate],['Намети',...bivouac],['Переправа',-740,-755],['Згарище',...ashes])
 let terrainCache
 function atlas(canvas,full=false,bake=false,focus=null){
@@ -17,6 +18,8 @@ function atlas(canvas,full=false,bake=false,focus=null){
   g.drawImage(terrainCache,X(west?west.center:0)-terrainCache.width/2,Y(atlasY)-440)
  }else{
  g.fillStyle='#163342';g.fillRect(0,0,w,h)
+ if(world.plan)planMap(g,X,Y,z)
+ else{
  g.fillStyle='#547576';g.fillRect(X(-354),Y(-1180),708*z,1545*z)
  if(west){
    g.fillRect(X(west.left),Y(west.top),657*z,(west.bottom-west.top)*z)
@@ -36,13 +39,15 @@ function atlas(canvas,full=false,bake=false,focus=null){
  path([[0,250],[0,0],[-57,-82],[23,-247],[-43,-480],[29,-650],[0,-750],[0,-865],[55,-1050]],'#ddc396',5)
  path([[-257,-320],[23,-247]],'#bea985',3);path([[-215,-945],[0,-865]],'#bea985',3)
  path([[0,-796],[0,-714]],'#ac7451',46*z)
+ }
  for(let [x,y] of tents){g.fillStyle='#deb785';g.fillRect(X(x)-5,Y(y)-4,10,8)}
- for(let [name,x,y] of places){
+ for(let [name,x,y] of world.spots||places){
  dot(x,y,full?8:5,'#ffcc76')
  if(full){g.font='bold 27px Georgia,serif';g.textAlign=x>180?'right':x< -180?'left':'center';g.strokeStyle='#163342';g.lineWidth=6;g.strokeText(name,X(x),Y(y)-17);g.fillStyle='#fff8de';g.fillText(name,X(x),Y(y)-17)}
  }
  if(west)dot(digger.x,digger.y,5,'#8df2b5')
  for(let p of people)dot(p.x,p.y,4,'#8df2b5')
+ for(let p of gates())dot(p.x,p.y,6,'#d9c48c')
  if(bake)return
  }
  const quest=focus||storyTarget()
@@ -88,9 +93,9 @@ function showMap(index=-1,swap=false){
  if((modal&&!swap)||hero.dead)return
  const entry=fieldEntries()[index],focus=entry?.[4]
  const caption=focus?'<b>'+entry[0]+'</b> · '+entry[3]+'<button id="fieldGo">Вирушити до цілі</button>':'Торкнися карти, щоб вирушити до вибраного місця.'
- openPanel('Крижаний перевал',fieldTabs(false)+'<div class="fieldChart"><canvas id="atlas" width="'+(west?880:490)+'" height="980" style="width:min(100%,'+(west?51:29)+'dvh);height:auto;cursor:crosshair"></canvas></div>'+
+ openPanel(world.name,fieldTabs(false)+'<div class="fieldChart"><canvas id="atlas" width="'+(west?880:490)+'" height="980" style="width:min(100%,'+(west?51:29)+'dvh);height:auto;cursor:crosshair"></canvas></div>'+
    '<div class="fieldKey"><span style="color:#67e6fa">● Герой</span><span style="color:#ff9680">● Ворог</span><span style="color:#8df2b5">● Мешканець</span>'+(west?'<span style="color:#ffdc78">◇ Ціль</span>':'')+'</div>'+
-   '<div class="fieldNote">'+caption+'</div><small>Схованки · '+s.found.length+'/'+(boxes.length-1)+'</small>')
+   '<div class="fieldNote">'+caption+'</div><small>Схованки · '+foundHere()+'/'+(boxes.length-1)+'</small>')
  let el=$('atlas');atlas(el,true,false,focus)
  if(focus)$('fieldGo').onclick=()=>{hide();if(crossing)crossing.paused=false;walkTo(focus)}
  el.onclick=e=>{let b=el.getBoundingClientRect(),y=clamp(((e.clientY-b.top)/b.height-.5)*980/atlasScale+atlasY,west?west.top:-1180,365),x=clamp(((e.clientX-b.left)/b.width-.5)*el.width/atlasScale+(west?west.center:0),worldLeft(y),y< -1180?-355:354);hide();if(crossing)crossing.paused=false;walkTo({x,y})}

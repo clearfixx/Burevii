@@ -1,9 +1,7 @@
 // UX-05. Project one slot on a copy so viewing a drop never equips it.
 function setPreview(before,after){
  const from=pieces(before),to=pieces(after)
- const effects=typeof rules==='undefined'
-   ?['+40 здоров’я','+12 шкоди','+6 відновлення/с']
-   :['+'+rules.set.hpPct+'% здоров’я','+'+rules.set.atkPct+'% шкоди','+'+rules.set.haste+' до рейтингу темпу']
+ const effects=['+'+rules.set.hpPct+'% здоров’я','+'+rules.set.atkPct+'% шкоди','швидші удари']
  const rows=[2,4,6].map((n,i)=>{
    const was=from>=n,next=to>=n
    const status=was===next?(next?'Активно':'Закрито'):next?'Додасться':'Втратиться'
@@ -12,9 +10,9 @@ function setPreview(before,after){
  return `<h3>Варта перевалу · ${from}/6 → ${to}/6</h3>${rows.join('')}`
 }
 
-const statNames={hp:'Здоров’я',atk:'Шкода',pierce:'Пробиття',armor:'Броня',rate:'Атак/с',speed:'Швидкість',crit:'Шанс криту',power:'Сила криту',block:'Блок',regen:'Відновлення/с',leech:'Вампіризм'}
+const statNames={hp:'Здоров’я',atk:'Шкода',pierce:'Пробиття',armor:'Захист',rate:'Атак/с',speed:'Швидкість',crit:'Шанс криту',power:'Сила криту',block:'Блок',regen:'Відновлення/с',leech:'Вампіризм',dodge:'Ухилення'}
 const statNumber=n=>String(+n.toFixed(2)).replace('.',',')
-const percentStat=key=>['crit','block','power','leech'].includes(key)
+const percentStat=key=>['pierce','armor','crit','block','power','leech','dodge'].includes(key)
 function gearChanges(before,after){
  const changes=Object.keys(before).map(key=>{
    const a=before[key],b=after[key],delta=+(b-a).toFixed(2)
@@ -30,9 +28,9 @@ function gearChanges(before,after){
 }
 function itemIdentity(o){
  const key=['atk','hp','block','speed','crit','armor'][o.j]
- const value=o.n*[1,4,1,3,1,1][o.j]
- const properties=[[null,key,value],...mods(o)].map(([name,k,n],i)=>
-   `<div class="property"><span>${o.storm&&name?name+' · ':''}${statNames[k]}</span><b>+${statNumber(n)}${percentStat(k)?'%':''}</b></div>`).join('')
+ const lines=[[null,worth(o,key,{...o,n:0})],...mods(o).map(([name,k],i)=>[name,worth(o,k,{...o,mute:i})])]
+ const properties=lines.map(([name,{k,text}])=>
+   `<div class="property"><span>${o.storm&&name?name+' · ':''}${statNames[k]}</span><b>${text}${percentStat(k)?'%':''}</b></div>`).join('')
  return `<div class="relic tier${o.q}" style="--tone:${colors[o.q]}">
    <div class="itemLead">${gearArt(o,72)}<div>
    <small>${tiers[o.q]} · ${slots[o.j]}</small>

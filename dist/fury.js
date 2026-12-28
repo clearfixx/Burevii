@@ -19,11 +19,13 @@ function barbarianStrike(target,a){
  }else if(crossing?.queue)fury.value=Math.min(100,fury.value+15)
  const victims=id==='whirl'?[...mobs.filter(o=>o!==target&&!o.dead&&D(o.x-hero.x,o.y-hero.y)<78),target]:[target]
  for(const enemy of victims){
+   if(enemy.dodge&&rand()*100<enemy.dodge){miss(hero,enemy);continue}
    const cr=rand()*100<a.crit
-   const base=a.atk-Math.max(0,enemy.armor-a.pierce)
-   const n=Math.max(2,Math.round(base*(move?.factor??1)*(cr?a.power/100:1)))
+   const n=Math.max(1,Math.round(strikeDamage(a,enemy,cr)*(move?.factor??1)))
    hit(hero,enemy,n,cr)
-   hero.hp=Math.min(a.hp,hero.hp+n*a.leech/100)
+   const heal=Math.min(hero.pool||0,n*a.leech/100)
+   hero.pool=(hero.pool||0)-heal
+   hero.hp=Math.min(a.hp,hero.hp+heal)
  }
 }
 function drawStrike(){

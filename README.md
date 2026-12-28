@@ -7,4 +7,5 @@
 - [Художній напрям](docs/ART_DIRECTION.md)
 - [Графічна архітектура та вимірювання](docs/VISUAL_FOUNDATION.md)
 - [План робіт](docs/ART_ROADMAP.md)
+- [Темп ударів і погоня](docs/CORE_02_PURSUIT.md)
 - [Ліцензія Three.js](dist/three-license.txt)
