@@ -146,3 +146,23 @@ assert.equal(pass.reads+pass.writes,0)
 console.log('Pass static geometry',pass.triangles+2)
 const light=run('?art=light&view=hut')
 assert.deepEqual(light,pass,'Daylight must preserve layout, spawn, storage and geometry counts')
+for(const mode of ['evening','snow']){
+  assert.deepEqual(run('?art='+mode+'&view=hut'),pass)
+}
+function flakes(reduced){
+  const points=[]
+  const env={crossing:{mode:'snow'},W:393,H:852,Z:1,cx:0,cam:-610,
+    matchMedia:()=>({matches:reduced})}
+  const draw=vm.runInNewContext(read('daylight.js')+'\ndrawAir',env)
+  const noop=()=>{}
+  const ctx={save:noop,restore:noop,beginPath:noop,fill:noop,moveTo:noop,
+    arc(x,y){assert.ok(Number.isFinite(x+y));points.push([x,y])}}
+  draw(ctx,0)
+  const first=points.splice(0)
+  assert.ok(first.length>0 && first.length<230)
+  draw(ctx,1)
+  if(reduced)assert.deepEqual(points,first)
+  else assert.notDeepEqual(points,first)
+}
+flakes(false)
+flakes(true)
