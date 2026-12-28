@@ -27,6 +27,47 @@ function run(search) {
     requestAnimationFrame:noop,URLSearchParams,console,performance}
   const state=vm.runInNewContext(source+'\nrender3d(.016);save();({hero,mobs,seed,solids,crossing})',env)
   const initialLocation=[state.hero.x,state.hero.y]
+  if(search.includes('servicesTest')){
+    env.verify=assert
+    vm.runInNewContext(`
+      verify($('panel').innerHTML.includes('bust lada'))
+      viewOffer('buy',0);acceptOffer()
+      verify.equal(s.bag.length,0)
+      s.gold=100
+      viewOffer('buy',6)
+      verify($('panel').innerHTML.includes('Якщо спорядити'))
+      acceptOffer();acceptOffer()
+      verify.equal(s.gold,80)
+      verify.equal(s.bag.length,1)
+      const blade=s.bag[0]
+      verify.equal(blade.weapon,'sword')
+      viewOffer('sell',0);cancelOffer();acceptOffer()
+      verify.equal(s.gold,80)
+      vault();viewOffer('store',0);acceptOffer()
+      verify.equal(s.storage[0],blade)
+      s.bag=Array(12).fill(stock[1])
+      viewOffer('takeOut',0);acceptOffer()
+      verify.equal(s.storage.length,1)
+      s.bag=[]
+      viewOffer('takeOut',0);acceptOffer()
+      verify.equal(s.bag[0],blade)
+      s.eq[0]=s.bag.pop()
+      smith();verify($('panel').innerHTML.includes('bust danylo'))
+      for(let n=0;n<4;n++){viewOffer('forge',0);acceptOffer()}
+      verify.equal(blade.n,8);verify.equal(blade.plus,3)
+      verify.equal(s.gold,44)
+      s.bag.push(blade);s.eq[0]=null
+      viewOffer('sell',0);acceptOffer();acceptOffer()
+      verify.equal(s.gold,68)
+      verify.equal(s.bag.length,0)
+      s.storage=Array(36).fill(stock[1]);s.bag=[blade]
+      viewOffer('store',0);acceptOffer()
+      verify.equal(s.bag[0],blade)
+      viewOffer('sell',0);hide();shop();acceptOffer()
+      verify.equal(s.bag[0],blade)
+    `,env)
+    return
+  }
   if(search.includes('sheet=')){
     const html=elements.panel.innerHTML
     assert(html.includes('heroArt')&&html.includes('banner'))
@@ -719,3 +760,4 @@ run('?art=light&world=west&view=ridge&ux=hud&patrolTest')
 run('?art=light&world=west&view=free&ux=hud&furyTest')
 run('?art=light&world=west&view=free&ux=hud&skillTest')
 for(const sheet of ['hero','gear'])run('?world=west&art=light&view=free&ux=hud&sheet='+sheet)
+run('?world=west&art=light&view=free&ux=hud&sheet=shop&servicesTest')

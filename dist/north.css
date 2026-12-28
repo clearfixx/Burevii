@@ -75,3 +75,17 @@
 #panel .questBlock strong{display:block;font:700 19px Georgia;margin-bottom:5px}
 @media(max-width:360px){#panel .sheetTabs button{font-size:11px}.champion .heroArt{height:169px}.attribute svg{display:none}}
 @media(max-height:500px){#panel .banner{position:static}.champion .heroArt{height:150px}#panel:has(.speaker){max-height:100%}}
+#panel .speaker .lada,#panel .speaker .danylo{background-image:var(--traders);background-size:200% 100%;background-position:left center}
+#panel .speaker .danylo{background-position:right center}
+#panel .service{font:15px/1.4 system-ui}
+.service .purse{border-block:1px solid var(--rule);padding:8px 0;flex-wrap:wrap}
+#panel .service .gearTabs button[aria-pressed=false]{background:#121a22;color:var(--vellum)}
+#panel .service .stockRow{display:flex;align-items:center;justify-content:space-between;width:100%;margin:4px 0;gap:6px;text-align:left;background:#10172094;border:1px solid var(--rule);padding:9px;color:var(--brass);font-size:14px}
+.wares{display:flex;align-items:center;gap:9px;color:var(--tier);overflow-wrap:anywhere}
+.wares svg{flex:none;border:1px solid;border-radius:3px;padding:4px;width:38px;height:38px}
+.service small{display:block;font-weight:400;font-size:12px}
+.stockRow>span{text-align:right;flex:0 0 82px}
+.offer{padding-top:15px}
+.offer .row{margin-top:10px;flex-wrap:wrap}
+.offer button{flex:auto}
+.receipt{color:#aadbbe;background:#192c2b;padding:9px;margin:5px 0;font-size:14px}
