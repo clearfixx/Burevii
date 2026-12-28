@@ -80,9 +80,9 @@ function drop(i){loot=roll(i);item(-1)}
 const colors=['#d2e2e4','#75e6b0','#80c6ff','#ce9fff','#91eb67','#ffc165'],names=['Сокира ловця','Куртка слідопита','Круглий щит','Чоботи гончака','Око бурі','Шолом варти'],labels=['Здоров’я','Шкода','Пробиття','Броня','Атак/с','Швидкість','Крит %','Сила криту %','Блок %','Відновлення/с','Вампіризм %']
 function compare(a,b,all=false){return Object.keys(a).map((k,i)=>!all&&a[k]===b[k]?'':'<div class="row"><small>'+labels[i]+'</small><span>'+Number(a[k].toFixed(2))+(a[k]===b[k]?'':' → <b style="color:'+ (b[k]>a[k]?colors[1]:'#ffa591')+'">'+Number(b[k].toFixed(2))+'</b>')+'</span></div>').join('')}
 function item(idx,worn=false){let o=worn?s.eq[idx]:idx<0?loot:s.bag[idx],j=o.j,e=s.eq.slice();e[j]=worn?null:o
-openPanel(worn?'Споряджено':idx<0?'Здобич':'У рюкзаку',`<p style="color:${colors[o.q]}"><span class="icon">${icon(j,42)}</span><strong style="color:inherit">${title(o)} +${o.n}</strong><br>${tiers[o.q]} якість · ${slots[j]}</p><p>${['Загартоване вістря посилює удари.','Товсте хутро збільшує запас здоров’я.','Дозволяє повністю відбити удар.','Допомагають бігти по насту.','Підвищує шанс критичного удару.','Зменшує вхідну шкоду.'][j]}</p>${details(o)}<br><small>${worn?'Після зняття':'Зараз → після заміни · '+(s.eq[j]?title(s.eq[j])+' +'+s.eq[j].n:'вільна комірка')}</small>${compare(calc(),calc(e))||'<p>Характеристики однакові</p>'}<p>${worn?`<button onclick="take(${idx})" ${s.bag.length>=12?'disabled':''}>Зняти</button>`:`<button onclick="act(${idx},0)" ${!allows(o)||idx<0&&s.eq[j]&&s.bag.length>=12?'disabled':''}>Спорядити</button>${idx<0?'<button class="sub" onclick="act(-1,1)" '+(s.bag.length>=12?'disabled':'')+'>Взяти</button>':''}<button class="sub" onclick="act(${idx},2)">Продати · ${o.n*3} ◈</button><button class="sub danger" onclick="act(${idx},3)">Викинути</button>`}</p>${s.bag.length>=12?'<small>Рюкзак повний</small>':''}${idx>=0?'<button class="sub" onclick="bag()">← Назад</button>':crossing?.queue?'<button class="sub" onclick="reviewDrops()">← Здобич</button>':''}`,idx>=0||crossing?.queue)}
-function take(i){s.bag.push(s.eq[i]);s.eq[i]=null;update()}
-function update(){hero.hp=Math.min(hero.hp,calc().hp);save();bag()}
+openPanel(worn?'Споряджено':idx<0?'Здобич':'У рюкзаку',`<p style="color:${colors[o.q]}"><span class="icon">${icon(j,42)}</span><strong style="color:inherit">${title(o)} +${o.n}</strong><br>${tiers[o.q]} якість · ${slots[j]}</p><p>${['Загартоване вістря посилює удари.','Товсте хутро збільшує запас здоров’я.','Дозволяє повністю відбити удар.','Допомагають бігти по насту.','Підвищує шанс критичного удару.','Зменшує вхідну шкоду.'][j]}</p>${details(o)}<br><small>${worn?'Після зняття':'Зараз → після заміни · '+(s.eq[j]?title(s.eq[j])+' +'+s.eq[j].n:'вільна комірка')}</small>${compare(calc(),calc(e))||'<p>Характеристики однакові</p>'}<p>${worn?`<button onclick="take(${idx})" ${s.bag.length>=12?'disabled':''}>Зняти</button>`:`<button onclick="act(${idx},0)" ${!allows(o)||idx<0&&s.eq[j]&&s.bag.length>=12?'disabled':''}>Спорядити</button>${idx<0?'<button class="sub" onclick="act(-1,1)" '+(s.bag.length>=12?'disabled':'')+'>Взяти</button>':''}<button class="sub" onclick="act(${idx},2)">Продати · ${o.n*3} ◈</button><button class="sub danger" onclick="act(${idx},3)">Викинути</button>`}</p>${s.bag.length>=12?'<small>Рюкзак повний</small>':''}${idx>=0?'<button class="sub" onclick="returnToGear()">← Назад</button>':crossing?.queue?'<button class="sub" onclick="reviewDrops()">← Здобич</button>':''}`,idx>=0||crossing?.queue)}
+function take(i){if(!s.eq[i]||s.bag.length>=12)return;s.bag.push(s.eq[i]);s.eq[i]=null;update()}
+function update(){hero.hp=Math.min(hero.hp,calc().hp);save();returnToGear()}
 function act(i,t){
 if(i<0&&crossing?.queue){
   const index=pendingDrops.indexOf(loot)
@@ -221,6 +221,7 @@ if(render3d&&crossing?.combat)combatOverlay()
 if(!crossing)for(let i=0;i<90;i++)oval((i*137+time*14)%W,(i*79+time*(18+i%16))%H,1+i%2,.95,'#ffffffaa')
 if(joy?.drag){let l=D(joy.dx,joy.dy),r=Math.min(42/l,1);oval(joy.x,joy.y,49,49,'#10233355');oval(joy.x+joy.dx*r,joy.y+joy.dy*r,22,22,'#fff9')}
 let a=calc(),h=$('hud'),v=crossing?.compact?compactVitals(s,hero.hp,a.hp,need()):`<div class="row"><b>Буревій · ${s.lv}</b><small>КРИЖАНИЙ ПЕРЕВАЛ · ${render3d?"3D":"2D"}</small></div><i><em style="width:${hero.hp/a.hp}%"></em></i><div class="row"><small>♥ ${Math.ceil(hero.hp)} / ${a.hp}</small><small>${s.xp} / ${need()} XP</small><small>◈ ${s.gold}</small></div>`
+if(crossing?.queue)caption('bagCount',s.bag.length+'/12')
 if(h.lastHUD!==v){h.innerHTML=v;h.lastHUD=v}
 let hint=crossing?.paused?'Торкнись землі або рушай клавішами':hero.dead?'Ви загинули · повернення за '+Math.ceil(hero.dead)+' с':until>time?msg:mobs.some(m=>!m.dead&&D(hero.x-m.x,hero.y-m.y)<70)?'Автобій · відійди, щоб відступити':locationHint()?locationHint():hero.y>0?'Табір Вільних · торкнись мешканця чи скрині':hero.y< -875?'Крижана брама · небезпека':alertPack?'Зграя переслідує тебе':hero.y< -280?'Вовча улоговина':'Північна стежка · Іклан'
 if($('hint').textContent!==hint)$('hint').innerHTML='<span>'+hint+'</span>'
@@ -229,6 +230,7 @@ function caption(id,str){let el=$(id);if(el.textContent!==str)el.textContent=str
 caption('statBtn','Герой'+(s.points?' +'+s.points:''))
 caption('bagBtn','Рюкзак '+s.bag.length+'/12')
 caption('hunt','◇ Маршрут')}
+if(crossing?.queue)$('gearButton').hidden=false
 if(crossing&&document.querySelector)crossingMenu()
 function loop(t){let dt=Math.min(.05,(t-last)/1000);last=t;if(!modal){if(impact>0){impact-=dt;dt*=.31}if(!crossing?.paused)tick(dt);draw(dt);if(!modal)crossing?.sample?.(t)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop)
