@@ -100,6 +100,44 @@ function run(search) {
       }
       const remembered=mobs.map(u=>({...u}))
       for(const u of mobs)u.dead=999
+      const questTest=()=>{
+        const gold=s.gold,bag=s.bag
+        s.bag=Array(12).fill({j:0,q:0,n:3})
+        const travel=(expected)=>{
+          followStory()
+          for(let i=0;!modal&&i<1000;i++)tick(1/60)
+          verify(modal,'quest stalled at '+hero.x+','+hero.y+' going to '+expected)
+          verify.equal(embers,expected)
+          hide()
+        }
+        hero.x=-737;hero.y=-926
+        verify.equal(findTarget(ashes[0],ashes[1]-35),hearth)
+        travel('search')
+        travel('return')
+        travel('return')
+        verify.equal(s.gold,gold)
+        followStory()
+        finishEmbers();finishEmbers()
+        verify.equal(s.gold,gold+50)
+        verify.equal(storyTarget(),null)
+        verify.equal(s.bag.length,12)
+        hide()
+        embers='new'
+        hero.x=-747;hero.y=-446
+        verify.equal(storyTarget(),letter)
+        travel('return')
+        travel('return')
+        followStory();finishEmbers()
+        verify.equal(s.gold,gold+100)
+        hide()
+        s.gold=gold;s.bag=bag
+        hero.x=savedX;hero.y=savedY
+        embers='new'
+      }
+      questTest()
+      mobs.forEach((u,i)=>Object.assign(u,remembered[i]))
+      questTest()
+      for(const u of mobs)u.dead=999
       simulateRoute(-740,-895)
       simulateRoute(-131,-855)
       simulateRoute(0,-610)

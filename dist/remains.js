@@ -115,6 +115,7 @@ function haunting(g,t){
    }
    g.globalAlpha=1
  }
+ if(embers==='done'){g.restore();return}
  // A house spirit, independent of the enemy list and loot table.
  g.translate(6*Math.sin(t*.69),-5+3*Math.sin(t*1.7))
  mist(0,-24,40,'#87efff80')

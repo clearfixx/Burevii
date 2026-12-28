@@ -42,6 +42,8 @@ function atlas(canvas,full=false,bake=false){
  for(let p of people)dot(p.x,p.y,4,'#8df2b5')
  if(bake)return
  }
+ const quest=storyTarget()
+ if(quest)dot(quest.x,quest.y,full?11:7,"#ffe485")
  for(let u of mobs)if(!u.dead)dot(u.x,u.y,u.leader||u.i?8:5,'#ff775f')
  for(let b of boxes)if(!b.id||s.found.includes(b.id))dot(b.x,b.y,4,'#e3c297')
  let p=goal;while(p?.next)p=p.next
