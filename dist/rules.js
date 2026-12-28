@@ -18,10 +18,13 @@ const rules=Object.freeze({
  foes:{
   fang:[4,.12,.10,20,1],wolf:[2.5,.04,.05,45,.5],boar:[5,.18,.15,30,1.2],spirit:[6,.22,.15,30,1.5],
   leader:[10,.35,.20,90,3],knight:[12,.45,.25,60,3.5],guardian:[30,.85,.30,240,10],
-  bear:[8,.30,.15,60,2],crown:[9,.30,.15,60,2.5]
+  bear:[8,.30,.15,60,2],crown:[9,.30,.15,60,2.5],
+  goblin:[3,.07,.05,45,.7],thief:[8,.28,.10,180,3],troll:[12,.40,.25,180,4],mage:[11,.25,.10,300,6]
  },
  offence:[14.63,.475,.0815],defence:[134.8,13.73,.341],
- zones:[{min:1,end:15,entry:.75,dodge:0},{min:15,end:30,entry:.95,dodge:5},{min:30,end:45,entry:1,dodge:10},{min:45,end:60,entry:1.1,dodge:15}],
+ zones:[{min:1,end:15,entry:.75,dodge:0},{min:15,end:30,entry:.95,dodge:5},{min:30,end:45,entry:1,dodge:10},{min:45,end:60,entry:1.1,dodge:15},
+  {min:10,end:20,entry:.9,dodge:0}],
+ raise:10, // seconds between goblins raised by the troll mage,
  pace:.5,gap:.0135,gapMax:20,
  fury:{after:45,rate:.04},
  xp:{base:4,first:10,second:100,growth:1.075,flatFrom:59},cap:60,decay:.12,floor:.01
@@ -75,12 +78,13 @@ const rage=t=>1+rules.fury.rate*Math.max(0,t-rules.fury.after)
 
 const foeKeys={'Іклан':'fang','Вовк':'wolf','Сивогрив':'leader','Вепр':'boar','Крижаний дух':'spirit','Вартовий руїн':'knight','Вартовий криги':'guardian',
  'Бурий ведмідь':'bear','Вінець Бурі':'crown',
+ 'Гоблін':'goblin','Гоблін-злодій':'thief','Троль':'troll','Троль-маг':'mage',
  'Рись':'fang','Вовкулака':'wolf','Сіроманець':'leader','Ведмідь':'boar','Мара':'spirit','Кам’яний сторож':'knight','Полісун':'guardian'}
 // Seconds between blows and the visible windup, by kind.
-const tempo={guardian:[1.25,.65],bear:[2.15,.95]}
+const tempo={guardian:[1.25,.65],bear:[2.15,.95],troll:[1.8,.8],mage:[1.5,.6]}
 const foeInterval=u=>(tempo[foeKeys[u.name]]||[1.05,.34])[0]
 const foeWindup=u=>(tempo[foeKeys[u.name]]||[1.05,.34])[1]
-function foeStats(key,lv,z=world.id){
+function foeStats(key,lv,z=zoneOf(world.id)){
  const Z=rules.zones[z],[ttk,loss,dr,delay]=rules.foes[key],level=Math.max(Z.min,lv)
  // The enemy has the hero's level but grows slower than the hero, so progress is felt.
  const lead=c=>Z.entry*(curve(c,level)/curve(c,Z.min))**(1-rules.pace)
@@ -90,7 +94,7 @@ function foeStats(key,lv,z=world.id){
   atk:curve(rules.defence,level)*(loss/ttk+rules.regen[0]*.25/100)*(tempo[key]||[1.05])[0]/lead(rules.defence)*gap,
   armor:mitigation(level)*dr/(1-dr)}
 }
-function foeReward(key,lv,z=world.id){
+function foeReward(key,lv,z=zoneOf(world.id)){
  const Z=rules.zones[z],fade=Math.max(rules.floor,Math.exp(-rules.decay*Math.max(0,lv-Z.end)))
  return Math.max(1,Math.round((rules.xp.base+Math.max(Z.min,lv))*rules.foes[key][4]*fade))
 }
@@ -102,6 +106,8 @@ function experience(lv){
 function fitFoe(u,full=false){
  const part=full||!u.max?1:u.hp/u.max
  Object.assign(u,foeStats(foeKeys[u.name],s.lv))
+ if(u.rest)u.delay=u.rest
+ if(u.might){u.max=Math.round(u.max*u.might);u.atk*=u.might}
  if(!u.dead)u.hp=u.max*part
 }
 

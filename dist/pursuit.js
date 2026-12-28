@@ -36,8 +36,10 @@ function packSpot(i){
 }
 function goHome(u){if(u.state!=='home'){u.state='home';u.homeTime=0}}
 function pursue(dt){
- const pack=mobs.filter(o=>o.pack),safe=hero.y>pursuit.camp
+ const pack=mobs.filter(o=>o.pack),safe=hero.y>campLine()
  const noticed=!safe&&pack.some(o=>!o.dead&&D(hero.x-o.x,hero.y-o.y)<pursuit.notice)
+ // A band acts together, but never sees through walls.
+ const roused=new Set(mobs.filter(o=>o.band&&!o.dead&&(o.state==='fight'||D(hero.x-o.x,hero.y-o.y)<pursuit.notice&&clearSight(o.x,o.y,hero.x,hero.y))).map(o=>o.band))
  for(const u of mobs){
   if(!u.pack)u.home??=[u.x,u.y]
   if(u.dead){u.state='idle';u.walk=false;continue}
@@ -52,11 +54,12 @@ function pursue(dt){
   if(safe){if(u.state!=='idle')goHome(u)}
   else if(d<pursuit.range){u.state='fight';u.anchor=[u.x,u.y]} // re-engaging restarts the leash
   else if(u.state==='fight')u.state='chase'
-  else if(u.state==='idle'&&u.pack&&noticed){u.state='chase';u.anchor=[u.x,u.y]}
+  else if(u.state==='idle'&&(u.pack&&noticed||roused.has(u.band))){u.state='chase';u.anchor=[u.x,u.y]}
   const engaged=u.state==='fight'||u.state==='chase'
   if(engaged&&D(u.x-spot[0],u.y-spot[1])>=pursuit.tether||
    u.state==='chase'&&D(u.x-u.anchor[0],u.y-u.anchor[1])>=pursuit.leash)goHome(u)
-  move(u,spot,dt)
+  if(u.still){u.walk=false;if(engaged)u.dir=Math.sign(hero.x-u.x)||u.dir}
+  else move(u,spot,dt)
   // Only an enemy that has let the hero go recovers.
   if((u.state==='idle'||u.state==='home')&&d>=pursuit.range){u.hp=Math.min(u.max,u.hp+dt*u.max*.08);if(u.hp===u.max)u.fury=0}
  }
@@ -85,9 +88,12 @@ function move(u,spot,dt){
   u.x+=dx*step/len;u.y+=dy*step/len
   if(u.state!=='idle')keepOut(u,dx,dy,step)
   // The river and the camp hold everyone on their own side.
+  if(world.halls)stayInside(u,x0,y0)
+  else{
   const water=world.river.y,north=spot[1]<water
   u.x=clamp(u.x,-354,354)
   u.y=north?clamp(u.y,-1180,water-river.bank):clamp(u.y,water+river.bank,pursuit.camp)
+  }
   const travel=D(u.x-x0,(u.y-y0)/.8)
   u.heading=Math.atan2(dx,dy/.8);u.dir=Math.sign(dx)||u.dir
   u.stride=(u.stride||mobs.indexOf(u)*2)+travel*(u.leader||u.i?.09:.125)

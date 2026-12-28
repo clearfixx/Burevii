@@ -9,22 +9,26 @@ boxes.forEach((b,i)=>Object.assign(b,{id:i,line:true}))
 solids.push([-257,-320,58],...boxes.map(b=>[b.x,b.y,20]))
 function findTarget(x,y){
  if(west&&D(x-digger.x,y-digger.y+28)<32)return digger
+ if(tomeHere()&&D(x-tome.x,y-tome.y)<34)return tome
  return gates().find(g=>D(x-g.x,y-g.y+12)<36)||storyHit(x,y)||boxes.find(b=>D(x-b.x,y-b.y+12)<31)||people.find(p=>D(x-p.x,y-p.y+29)<38)||mobs.find(o=>!o.dead&&D(x-o.x,y-o.y+24)<47)||{x,y}
 }
+const boxGold=b=>b.gold||25*b.id
 const foundHere=()=>boxes.filter(b=>b.id&&s.found.includes(b.id)).length
 function interact(u){
  if(u.to!==undefined){stop();return gatePanel(u)}
  if(west&&u.role==='guide')return lakeRumor()
- if(west&&u===digger)return openPanel(digger.name,'<p>Ох, герою, важка це робота… Та комусь же треба її робити. Вхід у підземелля завалено. Приходь пізніше.</p>')
+ if(west&&u===digger)return diggerTalk()
+ if(u.role==='hunter')return hunterTalk()
+ if(u.tome)return takeTome()
  if(u.story)return storyInteract(u)
  if(u.id===0)return vault()
  if(u.id){
  stop()
  if(s.found.includes(u.id))return say('Тут уже порожньо')
- s.found.push(u.id);s.gold+=25*u.id;save()
- return openPanel('Схованка · '+foundHere()+'/'+(boxes.length-1),'<p>Знайдено <b>'+25*u.id+' ◈</b>. Тепер у тебе '+s.gold+' ◈.</p><button onclick="hide()">Забрати й закрити</button>',false)
+ s.found.push(u.id);s.gold+=boxGold(u);save()
+ return openPanel('Схованка · '+foundHere()+'/'+boxes.filter(b=>b.id).length,'<p>Знайдено <b>'+boxGold(u)+' ◈</b>. Тепер у тебе '+s.gold+' ◈.</p><button onclick="hide()">Забрати й закрити</button>',false)
  }
- if(u.role==='smith')return smith()
+ if(u.role==='smith')return smithTalk()
  if(u.role==='shop')return shop()
  if(u.role==='heal')return openPanel('Рута · цілителька','<p>'+u.line+'</p><p>Здоров’я '+Math.ceil(hero.hp)+' / '+calc().hp+'</p><button onclick="hero.hp=calc().hp;hide();say(\'Здоров’я відновлено\')">Зцілитися безкоштовно</button>',true,'ruta')
  greet(u)
@@ -115,6 +119,7 @@ function acceptOffer(){
 }
 function landmarks(){
  drawGates()
+ questMarks()
  if(west&&D(hero.x-digger.x,hero.y-digger.y)<140)label('◇ '+digger.name,digger.x,digger.y-54,11,'#ffdf9f')
  for(let b of boxes){
  if(b.id&&D(hero.x-b.x,hero.y-b.y)>115)continue
@@ -124,7 +129,7 @@ function landmarks(){
 function locationHint(){
  if(world.id)return worldHint()
  if(west&&hero.y< -1100&&hero.x< -354)return 'Хребет Вітрів'
- if(west&&D(hero.x-digger.x,hero.y-digger.y)<120)return 'Завал · торкнись старого'
+ if(west&&D(hero.x-digger.x,hero.y-digger.y)<120)return dungeonOpen()?'Вхід у підземелля':'Завал · торкнись старого'
  if(west&&D(hero.x-ashes[0],hero.y-ashes[1])<108)return 'Згарище · Незгасла пам’ять'
  if(west&&D(hero.x-bivouac[0],hero.y-bivouac[1])<100)return 'Покинутий табір'
  if(west&&hero.x< -354)return Math.abs(hero.y+755)<48?'Західна переправа':hero.y< -755?'Тиха варта':'Смерековий яр'
@@ -136,7 +141,7 @@ function locationHint(){
 }
 // Walk around camp props and use the bridge when crossing the stream.
 function blocked(x,y){
- return x<worldLeft(y)||x>354||y<worldTop(x)||y>365||wet(x,y)||solids.some(([a,b,r])=>D(x-a,y-b)<r+3)
+ return x<worldLeft(y)||x>354||y<worldTop(x)||y>365||!inHalls(x,y)||wet(x,y)||solids.some(([a,b,r])=>D(x-a,y-b)<r+3)
 }
 function walkTo(dest){
  if(!dest)return

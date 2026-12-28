@@ -66,7 +66,8 @@ function atlas(canvas,full=false,bake=false,focus=null){
 
 }
 function fieldEntries(){
- if(!west)return []
+ const own=westernLand&&bookEntry()
+ if(!west)return own?[own]:[]
  const memory={
    new:['Чутка','Досліди згарище за західним мостом.',hearth],
    search:['Пошук','Оглянь згасле багаття біля покинутих наметів.',letter],
@@ -76,14 +77,14 @@ function fieldEntries(){
  const crown=hunt.paid?['Виконано','Остап почув історію про бій на озері.',null]:
    hunt.won?['Нагорода','Повернися до Остапа в Табір Вільних.',people.find(p=>p.role==='guide')]:
    ['Полювання','Здолай Вінець Бурі на озері Тиша під час вечірньої завірюхи.',{x:195,y:-478}]
- return [['Незгасла пам’ять',50,...memory],['Корона на льоду',60,...crown]]
+ return [['Незгасла пам’ять',50,...memory],['Корона на льоду',60,...crown],...(own?[own]:[])]
 }
 function fieldTabs(book){
- if(!west)return ''
+ if(!westernLand)return ''
  return '<nav class="fieldTabs"><button class="sub" aria-pressed="'+!book+'" onclick="showMap(-1,true)">Карта</button><button class="sub" aria-pressed="'+book+'" onclick="fieldJournal(true)">Журнал</button></nav>'
 }
 function fieldJournal(swap=false){
- if(!west||hero.dead||(modal&&!swap))return
+ if(!westernLand||hero.dead||(modal&&!swap))return
  const pages=fieldEntries().map(([name,gold,state,line,target],i)=>
    '<article class="fieldPage"><small>'+state+'</small><h3>'+name+'</h3><p>'+line+'</p><footer><b>'+(target?'':'Отримано ')+gold+' золотих</b>'+
    (target?'<button class="sub" onclick="showMap('+i+',true)">На карті ↗</button>':'✓')+'</footer></article>')
@@ -95,7 +96,7 @@ function showMap(index=-1,swap=false){
  const caption=focus?'<b>'+entry[0]+'</b> · '+entry[3]+'<button id="fieldGo">Вирушити до цілі</button>':'Торкнися карти, щоб вирушити до вибраного місця.'
  openPanel(world.name,fieldTabs(false)+'<div class="fieldChart"><canvas id="atlas" width="'+(west?880:490)+'" height="980" style="width:min(100%,'+(west?51:29)+'dvh);height:auto;cursor:crosshair"></canvas></div>'+
    '<div class="fieldKey"><span style="color:#67e6fa">● Герой</span><span style="color:#ff9680">● Ворог</span><span style="color:#8df2b5">● Мешканець</span>'+(west?'<span style="color:#ffdc78">◇ Ціль</span>':'')+'</div>'+
-   '<div class="fieldNote">'+caption+'</div><small>Схованки · '+foundHere()+'/'+(boxes.length-1)+'</small>')
+   '<div class="fieldNote">'+caption+'</div><small>Схованки · '+foundHere()+'/'+boxes.filter(b=>b.id).length+'</small>')
  let el=$('atlas');atlas(el,true,false,focus)
  if(focus)$('fieldGo').onclick=()=>{hide();if(crossing)crossing.paused=false;walkTo(focus)}
  el.onclick=e=>{let b=el.getBoundingClientRect(),y=clamp(((e.clientY-b.top)/b.height-.5)*980/atlasScale+atlasY,west?west.top:-1180,365),x=clamp(((e.clientX-b.left)/b.width-.5)*el.width/atlasScale+(west?west.center:0),worldLeft(y),y< -1180?-355:354);hide();if(crossing)crossing.paused=false;walkTo({x,y})}

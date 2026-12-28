@@ -1,5 +1,7 @@
 // CORE-04. Locations: borders, river, camp, enemies, gates. Combat numbers live in rules.js.
 // Every location shares the outer frame x ±354, y −1180…365, so maps and paths work the same way.
+// How much stronger the mage's guard is than the same enemies in the corridors.
+const squad=1.35
 const worlds=[
  {id:0,name:'Крижаний перевал',home:[0,80],
   river:{y:-755,crossings:[[0,40]]},pack:{x:-95,y:-565,rx:120,ry:60},
@@ -15,26 +17,49 @@ const worlds=[
    {name:'Ведмідь',x:-215,y:-235,kind:'boar'},
    {name:'Мара',x:-165,y:-605,kind:'spirit'},
    {name:'Кам’яний сторож',x:225,y:-915,kind:'knight'}],
-  boxes:[{id:0,name:'Моя скриня',x:95,y:215},{id:4,x:-322,y:-318},{id:5,x:325,y:-600},{id:6,x:318,y:-1035}],
+  boxes:[{id:0,name:'Моя скриня',x:95,y:215},{id:14,gold:100,x:-322,y:-318},{id:15,gold:125,x:325,y:-600},{id:16,gold:150,x:318,y:-1035}],
   solids:[[0,158,24],[-120,150,42],[-20,-215,34],[190,-265,38],[-325,-120,40],[-40,-545,30],[290,-760,36],[-110,-820,40],[60,-900,34],[-290,-960,46],[150,-1110,40]],
   routes:[['Стоянка','Вогнище · скриня · брама',[0,120]],['Галявина','Рись · легкий бій',0],['Барліг','Ведмідь',5],
    ['Брід','Переправа до зграї та Мари',[-70,-400]],['Колода','Переправа до сторожа',[262,-400]],
    ['Мокра балка','Мара',6],['Вовче урочище','Сіроманець і двоє вовкулак',2],['Кам’яне коло','Кам’яний сторож',7],['Серце лісу','Полісун · смертельна загроза',1]],
-  spots:[['Барліг',-215,-235,110],['Брід',-70,-400,60],['Колода',262,-400,60],['Мокра балка',-165,-605,105],['Вовче урочище',110,-690,170],['Кам’яне коло',225,-915,120],['Серце лісу',-70,-1075,150]]}
+  spots:[['Барліг',-215,-235,110],['Брід',-70,-400,60],['Колода',262,-400,60],['Мокра балка',-165,-605,105],['Вовче урочище',110,-690,170],['Кам’яне коло',225,-915,120],['Серце лісу',-70,-1075,150]]},
+ // An interior: reached without a page reload, walls instead of a river, no camp. Halls are x0,y0,x1,y1.
+ {id:2,name:'Гоблінські нори',plan:true,zone:4,home:[0,250],
+  halls:[[-110,150,110,335],[-52,-330,52,170],[-160,-440,160,-300],
+   [-330,-428,-140,-322],[-330,-740,-226,-330],[-345,-915,-190,-725],
+   [140,-428,330,-322],[226,-330,330,-60],[180,-90,345,95],
+   [-52,-860,52,-430],[-85,-1165,330,-845]],
+  gates:[{x:0,y:312,line:true,to:0,when:()=>true,name:'Вихід на перевал'}],
+  foes:[
+   {name:'Гоблін',kind:'goblin',x:5,y:-75},{name:'Гоблін',kind:'goblin',x:-15,y:-235},
+   {name:'Гоблін',kind:'goblin',x:-278,y:-520},
+   {name:'Гоблін-злодій',kind:'goblin',thief:true,loot:2,band:'thieves',x:-262,y:-800},{name:'Гоблін',kind:'goblin',band:'thieves',x:-300,y:-765},
+   {name:'Троль',kind:'troll',x:278,y:-25},
+   // The mage goes first: whoever reaches him strikes him, not his guard.
+   {name:'Троль-маг',kind:'mage',raiser:true,still:true,loot:1,band:'trolls',might:squad,rest:300,x:150,y:-1115},
+   {name:'Гоблін',kind:'goblin',raisable:true,band:'trolls',might:squad,rest:300,x:20,y:-925},{name:'Гоблін',kind:'goblin',raisable:true,band:'trolls',might:squad,rest:300,x:95,y:-905},{name:'Гоблін',kind:'goblin',raisable:true,band:'trolls',might:squad,rest:300,x:180,y:-925},
+   {name:'Троль',kind:'troll',band:'trolls',might:squad,rest:300,x:70,y:-1015},{name:'Троль',kind:'troll',band:'trolls',might:squad,rest:300,x:215,y:-1015}],
+  boxes:[{id:21,gold:120,x:320,y:70},{id:22,gold:400,x:295,y:-1140}],
+  solids:[[-60,-372,16],[75,-400,18]],
+  routes:[['Вихід','Назад на перевал',[0,280]],['Роздоріжжя','Три коридори',[0,-360]],['Західний коридор','Лігво злодіїв',[-268,-690]],['Східний коридор','Самотній троль і скриня',[278,-130]],['Північний коридор','Рев. Дуже небезпечно',[0,-790]]],
+  spots:[['Вихід',0,312,70],['Роздоріжжя',0,-370,120],['Лігво злодіїв',-268,-820,110],['Стара комора',265,10,110],['Тронний зал',120,-1010,240]]}
 ]
+// The dungeon door on the pass exists where Codex's sealed gate stands.
+if(west)worlds[0].gates.push({x:sealedGate[0],y:sealedGate[1]+30,line:true,to:2,when:()=>!!west&&dungeonOpen(),name:'Вхід у підземелля'})
 if(west)worlds[0].river.crossings.push([west.bridge,40])
 const river={half:35,bank:37}
 // ?preview=2&lv=15 — a disposable hero in a location that has no scene yet. The real save is never read or written.
 const preview=crossing?null:(q=>worlds[q.get('preview')-1]?{place:q.get('preview')-1,lv:Math.min(rules.cap,Math.max(1,Math.round(+q.get('lv'))||15))}:null)(new URLSearchParams(globalThis.location?.search||''))
 const saveKey=preview?'bur1_preview':'bur1'
 let world=worlds[0]
-const isOpen=g=>preview||g.open&&!crossing
+const zoneOf=id=>worlds[id].zone??id
+const isOpen=g=>g.when?g.when():preview||g.open&&!crossing
 const gates=()=>world.gates.filter(isOpen)
 
-function previewHero(){
- const lv=preview.lv,points=3*(lv-1),n=Math.floor(points/3)
+function previewHero(lv=preview.lv,place=preview.place){
+ const points=3*(lv-1),n=Math.floor(points/3)
  return {a:[n,n,0,0,points-2*n,0],eq:lv<2?Array(6).fill(null):[0,1,2,3,4,5].map(j=>({j,q:2,n:Math.round(itemPower(lv)*rules.item.quality[2]),level:lv,pre:[4,3,3,4,0,3][j],post:[4,1,1,1,0,1][j]})),
-  bag:[],lv,xp:0,points:0,gold:0,k:0,deaths:0,boss:0,v:2,place:preview.place}
+  bag:[],lv,xp:0,points:0,gold:0,k:0,deaths:0,boss:0,v:2,place,...(place===2?{quests:{book:2}}:{})}
 }
 // Called once, right after the save is read.
 function enterWorld(){
@@ -45,8 +70,8 @@ function enterWorld(){
  s.place=world.id
 }
 function settle(){
- const p=world.pack
- mobs=world.foes.map(o=>({x:p.x,y:p.y,i:0,cd:0,dir:1,...o}))
+ const p=world.pack||{x:0,y:0}
+ mobs=world.foes.map(o=>({...p,i:0,cd:0,dir:1,...o}))
  mobs.filter(o=>o.pack).forEach((o,i)=>{o.x=p.x+[0,-52,52][i];o.y=p.y+(i?47:0)})
  people.length=tents.length=0
  boxes.splice(0,boxes.length,...world.boxes.map(b=>({...b,line:true})))
@@ -80,7 +105,7 @@ function restoreDown(){
 }
 
 // River and gates.
-const wet=(x,y)=>Math.abs(y-world.river.y)<river.half&&!world.river.crossings.some(([a,w])=>Math.abs(x-a)<=w)
+const wet=(x,y)=>!!world.river&&Math.abs(y-world.river.y)<river.half&&!world.river.crossings.some(([a,w])=>Math.abs(x-a)<=w)
 function stayDry(oldY){
  if(!wet(hero.x,hero.y))return
  if(Math.abs(oldY-world.river.y)>=river.half){hero.y=oldY;return}
@@ -88,23 +113,25 @@ function stayDry(oldY){
  hero.x=clamp(hero.x,a-w,a+w)
 }
 function gatePanel(g){
- const next=worlds[g.to],level=rules.zones[g.to].min,weak=s.lv<level
- openPanel(g.name,'<p>За брамою — <b>'+next.name+'</b>.</p>'+(weak?'<p style="color:#ffa591">Там вороги '+level+' рівня, а в тебе '+s.lv+'. Один удар може стати останнім.</p>':'<p>Вороги твого рівня.</p>')+
+ const next=worlds[g.to],level=rules.zones[zoneOf(g.to)].min,weak=s.lv<level
+ openPanel(g.name,'<p>За брамою — <b>'+next.name+'</b>.</p>'+(g.to===2?'<p>З темряви тягне димом і сирою шкірою. Десь у глибині щось реве.</p>':weak?'<p style="color:#ffa591">Там вороги '+level+' рівня, а в тебе '+s.lv+'. Один удар може стати останнім.</p>':'<p>Вороги твого рівня.</p>')+
   '<button onclick="passGate('+g.to+')">'+(weak?'Усе одно йти':'Увійти')+'</button><button class="sub" onclick="hide()">Лишитися</button>')
 }
 function passGate(to){
  if(hero.dead||!gates().some(g=>g.to===to&&D(g.x-hero.x,g.y-hero.y)<75))return
+ if(to===2||outside)return passInside(to)
  s.arrival={from:world.id,hp:hero.hp};s.place=to;save()
  globalThis.location.reload()
 }
 function drawGates(){for(const g of gates())label('◇ '+g.name,g.x,g.y-30,12,'#ffe098')}
 function worldHint(){
  const spot=(world.spots||[]).find(([,x,y,r])=>D(hero.x-x,hero.y-y)<r)
- return spot?spot[0]:hero.y>pursuit.camp?'Стоянка · торкнись скрині чи брами':alertPack?'Зграя переслідує тебе':world.name
+ return spot?spot[0]:hero.y>campLine()?'Стоянка · торкнись скрині чи брами':alertPack?'Зграя переслідує тебе':world.name
 }
 
 // Flat plan shown until the location gets its scene. Not final art.
 function drawPlan(){
+ if(world.halls)return drawHalls()
  c.fillStyle='#1b2a26';c.fillRect(-1500,-2200,3000,3600)
  c.fillStyle='#2c463b';c.fillRect(-354,-1180,708,1545)
  c.fillStyle='#4b5a3f';c.fillRect(-354,pursuit.camp,708,365-pursuit.camp)
@@ -116,9 +143,92 @@ function drawPlan(){
  for(const g of world.gates){c.fillStyle='#d9c48c';c.fillRect(g.x-26,g.y-8,52,14)}
 }
 function planMap(g,X,Y,z){
+ if(world.halls){
+  g.fillStyle='#4a4650';for(const [a,b,x,y] of world.halls)g.fillRect(X(a),Y(b),(x-a)*z,(y-b)*z)
+  return
+ }
  g.fillStyle='#2c463b';g.fillRect(X(-354),Y(-1180),708*z,1545*z)
  g.fillStyle='#4b5a3f';g.fillRect(X(-354),Y(pursuit.camp),708*z,(365-pursuit.camp)*z)
  g.fillStyle='#2f6a83';g.fillRect(X(-354),Y(world.river.y-river.half),708*z,river.half*2*z)
  for(const [x,w] of world.river.crossings){g.fillStyle='#c39b66';g.fillRect(X(x-w),Y(world.river.y-river.half),w*2*z,river.half*2*z)}
  for(const [x,y,r] of world.solids){g.beginPath();g.arc(X(x),Y(y),r*z,0,7);g.fillStyle='#53605a';g.fill()}
+}
+
+// Interiors. The outer world waits in memory, so nothing outside is rebuilt or lost.
+let outside=null
+const campLine=()=>world.halls?Infinity:pursuit.camp
+const onFloor=(x,y)=>world.halls.some(([a,b,p,q])=>x>=a&&x<=p&&y>=b&&y<=q)
+// The body must fit from every side; joined halls count as one floor, so a doorway is never a seam.
+const inHalls=(x,y,m=14)=>!world.halls||onFloor(x,y)&&(!m||[[m,0],[-m,0],[0,m],[0,-m]].every(([i,j])=>onFloor(x+i,y+j)))
+function clearSight(x0,y0,x1,y1){
+ for(let i=1;i<10;i++)if(!inHalls(x0+(x1-x0)*i/10,y0+(y1-y0)*i/10,0))return false
+ return true
+}
+function stayInside(u,x0,y0){
+ if(inHalls(u.x,u.y))return
+ const {x,y}=u
+ if(inHalls(x,y0)){u.y=y0;return}
+ if(inHalls(x0,y)){u.x=x0;return}
+ if(inHalls(x0,y0)){u.x=x0;u.y=y0}
+}
+function passInside(to){
+ hide();stop()
+ if(outside)comeOut();else goIn(to)
+ vx=vy=0;fx=[];prints=[];hero.wind=0;alertPack=false
+ cx=hero.x*(west?1:.94);cam=hero.y
+ ;[atlasY,atlasScale]=atlasView();terrainCache=null
+ $('scene').hidden=!render3d
+ save();say(world.name)
+}
+function goIn(to){
+ outside={world,west,mobs,render3d,time,x:hero.x,y:hero.y,lists:[people,tents,boxes,solids].map(l=>[...l])}
+ world=worlds[to];west=null;render3d=null
+ settle()
+ for(const u of mobs)fitFoe(u,true)
+ restoreDown()
+ ;[hero.x,hero.y]=world.home
+}
+function comeOut(){
+ const o=outside;outside=null
+ ;({world,west,mobs,render3d}=o)
+ ;[people,tents,boxes,solids].forEach((l,i)=>l.splice(0,l.length,...o.lists[i]))
+ for(const u of mobs){fitFoe(u);if(u.dead)u.dead=Math.max(.01,u.dead-(time-o.time))}
+ hero.x=sealedGate[0];hero.y=sealedGate[1]+95
+}
+// The troll mage. While he lives, one fallen goblin of his band stands up every ten seconds.
+function chant(dt){
+ for(const m of mobs){
+  if(!m.raiser||m.dead){if(m.raiser)m.chant=0;continue}
+  const fallen=mobs.filter(o=>o.raisable&&o.band===m.band&&o.dead)
+  if(!fallen.length){m.chant=0;continue}
+  m.chant=(m.chant||0)+dt
+  if(m.chant<rules.raise)continue
+  m.chant=0;m.swing=.4
+  // The one who has been down the longest.
+  const u=fallen.sort((a,b)=>a.dead-b.dead)[0]
+  Object.assign(u,{dead:0,hp:u.max,raised:true,spawn:.8,fury:0,wind:0,cd:.6,reward:0,state:'idle'})
+  if(s.down)delete s.down[downKey(u)]
+  fx.push({x:u.x,y:u.y-60,t:.8,txt:'Повстань!',col:'#d7a6ff'})
+ }
+}
+
+function drawHalls(){
+ c.fillStyle='#100f16';c.fillRect(-1500,-2200,3000,3600)
+ for(const [a,b,x,y] of world.halls){c.fillStyle='#2b2733';c.fillRect(a-9,b-9,x-a+18,y-b+18)}
+ for(const [a,b,x,y] of world.halls){c.fillStyle='#4a4650';c.fillRect(a,b,x-a,y-b)}
+ for(const [x,y,r] of world.solids)oval(x,y,r,r,'#6a6470')
+ for(const b of boxes){c.fillStyle='#b98a4b';c.fillRect(b.x-13,b.y-10,26,20)}
+ for(const g of world.gates){c.fillStyle='#d9c48c';c.fillRect(g.x-26,g.y-8,52,14)}
+}
+// Placeholder figures for the flat plan.
+function caveDweller(u){
+ const big=u.kind!=='goblin',k=big?1.35:.85
+ c.scale(k,k)
+ const skin=u.kind==='goblin'?'#7f9a4c':u.kind==='mage'?'#7b6a9c':'#6f7d78'
+ for(const i of [-1,1])oval(i*7,-6,5,8,'#2c2a2c')
+ oval(0,-22,big?17:12,17,skin);oval(0,-42,10,9,skin)
+ if(!big)for(const i of [-1,1])poly(skin,i*8,-44,i*21,-50,i*9,-38)
+ for(const i of [-1,1])oval(i*4,-43,1.8,1.8,u.thief?'#ff6a4a':'#ffd86a')
+ if(u.kind==='mage'){line('#8a6a45',4,20,-2,20,-62);oval(20,-66,6,6,'#c78bff')}
+ else if(big)line('#5b4634',8,18,-14,30,-46)
 }

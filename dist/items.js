@@ -19,7 +19,7 @@ function roll(boss,random=rand){
 }
 function enemyReward(enemy){
  if(enemy.crowned)return {j:4,n:Math.round(itemPower(s.lv)*rules.item.quality[5]),q:5,storm:true,level:s.lv}
- return roll(enemy.leader?2:enemy.i)
+ return roll(enemy.loot??(enemy.leader?2:enemy.i))
 }
 function title(o){
  if(o.storm)return 'Око завірюхи'
