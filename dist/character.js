@@ -23,6 +23,10 @@ function applyPoints(){
  s.a=allocation.slice()
  hide()
 }
+function crest(i){
+ const paths=['M3 19L9 6H16L13 11H10L9 16Q17 12 21 17L24 14L29 22Q13 32 3 23Z','M16 28L4 16C-3 4 12 0 16 10C20 0 35 4 28 16Z','M4 29L21 10M8 23Q5 6 28 3Q28 24 8 23Z M16 16H24','M2 16Q16-3 30 16Q16 35 2 16Z M21 16A5 5 0 1 1 11 16A5 5 0 1 1 21 16','M5 5H27V16L16 28L5 16Z M16 5V27','M16 2Q32 18 23 26Q13 33 7 24Q3 19 10 11L13 16Z']
+ return '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 32 32"><path d="'+paths[i]+'" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>'
+}
 function renderCharacter(scroll){
  const left=remainingPoints(),changed=left!==s.points
  const current=calc(),preview=calc(s.eq,allocation)
@@ -40,7 +44,7 @@ function renderCharacter(scroll){
    }).filter(Boolean).join(' · ')
    const added=value-s.a[i]
    return `<div class="attribute">
-     <div><strong>${attr[i]}</strong> <b>${value}</b>${added?' <span>+'+added+'</span>':''}
+     <div>${crest(i)}<strong>${attr[i]}</strong> <b>${value}</b>${added?' <span>+'+added+'</span>':''}
      <small>${gains||'Досягнуто межі'}</small></div>
      <button class="sub" aria-label="Повернути очко — ${attr[i]}" onclick="adjustPoint(${i},-1)" ${added?'':'disabled'}>−</button>
      <button aria-label="Додати очко — ${attr[i]}" onclick="adjustPoint(${i},1)" ${left?'':'disabled'}>+</button>
@@ -51,13 +55,19 @@ function renderCharacter(scroll){
    return `<div class="row"><small>${metrics[i]}</small><span>${before}${before===after?'':' → <b>'+after+'</b>'}</span></div>`
  }
  const keys=Object.keys(current)
- openPanel('Варвар · рівень '+s.lv,`<section class="heroSheet">
+ openPanel('Герой',`<section class="heroSheet">
    ${sheetTabs(0)}
-   <small>${s.xp} / ${need()} XP · Перемог ${s.k} · Загибелей ${s.deaths}</small>
+   <div class="champion">
+    <div class="heroArt" aria-hidden="true"></div>
+    <div><h3>Варвар</h3><small>Рівень ${s.lv} · ${s.xp} / ${need()} XP</small>
+    <i><em style="width:${100*s.xp/need()}%"></em></i>
+    ${[0,1,3,5,6].map(i=>metric(keys[i],i)).join('')}
+    </div>
+   </div>
    <div class="pointHeader"><b>Вільні очки · ${left}</b><button class="sub" onclick="openCharacter()" ${changed?'':'disabled'}>Скинути зміни</button></div>
    <small>Під кожною характеристикою — ефект наступного очка.</small>
    ${allocation.map(attribute).join('')}
-   <h3>Бойові показники</h3>
+   <h3>Бойові показники</h3><small>Перемог ${s.k} · Загибелей ${s.deaths}</small>
    ${keys.map(metric).join('')}
    ${s.points?`<div class="pointActions">
      <div aria-live="polite">${keys.map((key,i)=>current[key]===preview[key]?'':metric(key,i)).join('')}</div>
@@ -102,7 +112,7 @@ function sheetPage(i){
  pendingTraining=null
  if(i===0)return renderCharacter(0)
  if(i===1)return skillSheet()
- openPanel('Варвар · рівень '+s.lv,'<section class="heroSheet">'+sheetTabs(2)+
+ openPanel('Герой','<section class="heroSheet">'+sheetTabs(2)+
  '<h3>Розкол · Q</h3><p>30 люті · 230% шкоди одній цілі.</p><h3>Вихор · R</h3><p>45 люті · 145% шкоди ворогам навколо.</p><small>Обери прийом під час бою. Він спрацює з наступним ударом. Влучання дає 15 люті, отримання шкоди — 5.</small></section>')
 }
 function skillSheet(catalog=false){
@@ -122,7 +132,7 @@ function skillSheet(catalog=false){
    return '<div class="attribute"><div><strong>'+name+(rank?' · '+rank:'')+'</strong><small>'+effect+(rank&&inactive?' · потрібна інша зброя':'')+'</small></div>'+
     (action?'<button onclick="askTraining(\''+id+'\')">'+action+'</button>':'')+'</div>'
  }
- openPanel('Варвар · рівень '+s.lv,'<section class="heroSheet skills">'+sheetTabs(1)+
+ openPanel('Герой','<section class="heroSheet skills">'+sheetTabs(1)+
  '<h3>'+(catalog?'Обери навичку':'Мої навички')+'</h3><p>Вибір · '+choices()+'　Розвиток · '+practice()+'</p>'+
  '<small>У руках — '+(active==='axe'?'сокира':'меч')+'. Бонус зброї діє лише для її типу.</small>'+rows+
  (catalog?'<button class="sub" onclick="skillSheet()">Назад</button>':'<small>Кожен новий рівень дає 1 очко розвитку. Бонуси вказані за один ранг.</small>')+'</section>')

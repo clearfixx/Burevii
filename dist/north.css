@@ -1,0 +1,77 @@
+/* Northern field kit. Text stays live, including values, names and item tiers. */
+#veil{
+ --ink:#171f28;--vellum:#f2e5cb;--brass:#daba82;--rule:#c8ae8040;
+ --grain:url("grain.svg");
+ background:linear-gradient(#07101c3d,#07101ca3);
+ padding:max(9px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+ z-index:30;grid-template: minmax(0,1fr) / minmax(0,1fr)
+}
+#panel{
+ width:min(100%,486px);max-height:min(100%,92dvh);overscroll-behavior:contain;
+ border:0;border-radius:3px 7px 2px 5px;position:relative;
+ color:var(--vellum);background:var(--grain),radial-gradient(ellipse at 26% 6%,#303844,transparent 73%),var(--ink);
+ box-shadow:inset 0 0 0 2px #0c141c,inset 0 0 0 3px #69645a,inset 0 0 28px #060b12ab,0 12px 25px #08101c85;
+ scrollbar-width:thin;scrollbar-color:#776955 transparent;
+}
+#veil:not([hidden]) #panel{animation:unfold .19s ease-out}
+@keyframes unfold{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){#veil:not([hidden]) #panel{animation:none}}
+#panel .banner{position:sticky;top:-16px;z-index:5;margin:-16px -16px 9px;padding:7px 8px 7px 4px;gap:5px;background:linear-gradient(#18212b 80%,transparent)}
+#panel .banner h2{
+ position:relative;margin:0;min-width:0;overflow-wrap:anywhere;padding:10px 28px 13px 18px;
+ background:var(--grain),linear-gradient(115deg,#522529,#713639 45%,#482027);
+ color:#ffedcd;font:700 clamp(19px,5vw,24px)/1.18 Georgia,serif;text-shadow:0 2px 2px #200f13;
+ clip-path:polygon(0 7%,12% 2%,33% 6%,64% 1%,90% 5%,100% 1%,95% 50%,96% 56%,92% 94%,74% 91%,62% 98%,60% 93%,36% 95%,30% 90%,28% 99%,10% 94%,0 98%)
+}
+.banner h2:before{content:'◆';margin-right:10px;color:#d8b786;font-size:14px}
+#panel button{min-height:44px;border-radius:3px;touch-action:manipulation}
+#panel button:not(.sub):not(.gear button):not(.closePanel){
+ background:var(--grain),linear-gradient(110deg,#e2c79a,#b7996e);color:#261e19;border:1px solid #987952
+}
+#panel .sub,#panel .closePanel{background:var(--grain),#28313a;border:1px solid #655e52;color:#ebdfc6}
+#panel .closePanel{flex:none;width:44px;font:24px Georgia;margin:0;color:var(--brass)}
+#panel button:focus-visible{outline:2px solid #eee1b1;outline-offset:-3px}
+#panel small{color:#c3c6c4}
+#panel h3,#panel strong,#panel b{color:#eed4a6}
+#panel .sheetTabs,.gearTabs{gap:3px;border-bottom:1px solid var(--rule)}
+#panel .sheetTabs button,.gearTabs button{background:#10172080;border:0;color:#d6ccbb;font-size:12px;font-weight:600}
+#panel .sheetTabs [aria-current],#panel .gearTabs [aria-pressed=true]{background:var(--grain),#d8bf94;color:#281f1b}
+.heroArt{background:var(--north-art) left center/200% 100% no-repeat;aspect-ratio:1/2;mask-image:linear-gradient(90deg,transparent,#000 13% 87%,transparent),linear-gradient(transparent,#000 3% 96%,transparent);mask-composite:intersect}
+.champion{display:grid;grid-template-columns:43% 1fr;align-items:center;background:radial-gradient(ellipse at 20% 54%,#58606866,transparent 65%);margin:0 -8px 6px;padding-right:8px}
+.champion .heroArt{height:clamp(166px,26dvh,226px);justify-self:center}
+.champion .row{border-bottom:1px solid var(--rule);padding:4px 0;font-size:13px}
+#panel .champion h3{margin:0;font:700 23px Georgia;color:var(--vellum)}
+.champion i{height:4px;margin:5px 0}
+.champion em{background:#b69863}
+#panel .attribute{border-color:var(--rule);gap:4px}
+#panel .attribute strong{font:600 16px Georgia;color:var(--vellum)}
+#panel .attribute button{min-width:44px}
+.attribute svg{vertical-align:middle;color:var(--brass);margin-right:5px}
+#panel .pointHeader{border-color:var(--rule);background:var(--grain),linear-gradient(90deg,#602e30,transparent);padding:4px 0 4px 9px;margin:9px 0}
+#panel .pointActions{background:var(--grain),var(--ink);border-top:1px solid var(--rule)}
+#panel .pointActions b,.attribute span{color:#9dd7b7}
+#panel .loadout{background:radial-gradient(ellipse,#60574955,transparent 74%);grid-template-columns:1fr 1.35fr 1fr}
+.loadout .heroArt{width:100%;max-height:256px;max-width:128px;justify-self:center}
+#panel .socket,#panel .gearRow,#panel .itemLead{background:var(--grain),#101720aa}
+#panel .gear .socket{border-color:var(--ink);box-shadow:inset 0 0 10px #0005}
+#panel .gear .socket[aria-pressed=true]{outline:2px solid var(--brass);outline-offset:1px}
+#panel .gear .gearFilters button{color:#c9c9c3}
+#panel .gear .gearFilters [aria-pressed=true]{color:#ebc585}
+.satchel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0}
+#panel .satchel>*{background:#0a111982;border:1px solid var(--quality,#93867566);aspect-ratio:1.15;border-radius:3px;position:relative;display:grid;place-items:center;color:var(--quality);padding:2px}
+.satchel button small{position:absolute;right:3px;bottom:0;font-size:10px}
+#panel .satchel button svg{width:55%;height:65%}
+#panel .gear .switchView{padding:5px 10px;background:#343a3f;color:#f2dfc2}
+#veil:has(.speaker){align-items:end;background:linear-gradient(transparent 15%,#08121b8c)}
+#panel:has(.speaker){max-height:min(100%,72dvh);font:17px/1.45 Georgia,serif}
+#panel .speaker{justify-content:flex-start;padding:0 6px 0 0}
+#panel .speaker .closePanel{margin-left:auto}
+.speaker .bust{width:clamp(68px,22vw,99px);aspect-ratio:1;flex:none;background:var(--north-art) right top/200% 200%;mask-image:radial-gradient(ellipse,#000 48%,transparent 73%)}
+.speaker .ruta{background-position:right bottom}
+#panel .speaker h2{margin-left:-14px}
+#panel:has(.speaker)>button{display:block;width:100%;margin:8px 0;min-height:48px;text-align:left}
+#panel:has(.speaker)>button:before{content:'➤';margin-right:10px}
+#panel .questBlock{padding:10px;border-block:1px solid var(--rule);background:#100f173d;font:15px/1.45 system-ui}
+#panel .questBlock strong{display:block;font:700 19px Georgia;margin-bottom:5px}
+@media(max-width:360px){#panel .sheetTabs button{font-size:11px}.champion .heroArt{height:169px}.attribute svg{display:none}}
+@media(max-height:500px){#panel .banner{position:static}.champion .heroArt{height:150px}#panel:has(.speaker){max-height:100%}}

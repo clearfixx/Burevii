@@ -60,7 +60,7 @@ function bag(filter=0){
 }
 
 // UX-02. Sorted entries keep their original index for swapping and selling.
-const inventoryView={worn:false,filter:0,scroll:0}
+const inventoryView={list:false,worn:false,filter:0,scroll:0}
 function inventoryRows(filter){
  return s.bag.map((o,i)=>({o,i}))
    .filter(({o})=>!filter||(filter===1?allows(o):o.q>=2))
@@ -77,8 +77,14 @@ function openInventory(worn=false,filter=inventoryView.filter,restore=false){
    const name=o?title(o)+' +'+o.n:'Вільно'
    const note=o?tiers[o.q]+' · '+slot+(!allows(o)?' · Недоступно':''):slot
    return `<button class="gearRow" style="--quality:${tone}" ${o?'onclick="inspectGear('+i+')"':'disabled'}>
-     ${icon(o?.j??i,30)}<span><small>${note}</small><br>${name}</span>${o?'›':''}</button>`
+     ${icon(o?.weapon==='sword'?6:o?.j??i,30)}<span><small>${note}</small><br>${name}</span>${o?'›':''}</button>`
  }
+ function cell({o,i}){
+   const label=tiers[o.q]+' · '+title(o)+' +'+o.n
+   return `<button aria-label="${label}" title="${label}" style="--quality:${colors[o.q]}" onclick="inspectGear(${i})">
+    ${icon(o.weapon==='sword'?6:o.j,32)}<small>+${o.n}</small></button>`
+ }
+ const grid=()=>'<div class="satchel">'+rows.map(cell).join('')+'<div aria-hidden="true"></div>'.repeat(Math.max(0,12-rows.length))+'</div>'
  const nav=tabs.map((t,i)=>`<button aria-pressed="${Boolean(i)===worn}" onclick="openInventory(${Boolean(i)})">${t}</button>`).join('')
  const filters=choices.map((t,i)=>`<button aria-pressed="${filter===i}" onclick="openInventory(false,${i})">${t}</button>`).join('')
  const empty=s.bag.length?'За цим фільтром речей немає.':'Рюкзак порожній. Після бою відкрий «Здобич», щоб забрати речі.'
@@ -86,7 +92,10 @@ function openInventory(worn=false,filter=inventoryView.filter,restore=false){
    <div class="row"><small>Золото · ${s.gold}</small><small>Варта перевалу · ${pieces(s.eq)}/6</small></div>
    <div class="gearTabs">${nav}</div>
    ${worn?'':'<div class="gearFilters">'+filters+'</div>'}
-   ${worn?equipmentBoard():rows.map(row).join('')||'<p>'+empty+'</p>'}
+   ${worn?equipmentBoard():`
+   <div class="row"><small>${rows.length} з 12 · за якістю</small><button class="switchView" onclick="inventoryView.list=!inventoryView.list;openInventory()">${inventoryView.list?'Сітка':'Список'}</button></div>
+   ${inventoryView.list?rows.map(row).join(''):grid()}
+   ${rows.length?'':'<p>'+empty+'</p>'}`}
    ${pendingDrops.length?'<button class="sub" onclick="reviewDrops()">Здобич · '+pendingDrops.length+'</button>':''}
  </div>`)
  if(restore)$('panel').scrollTop=inventoryView.scroll
@@ -118,18 +127,7 @@ function equipmentBoard(){
  }
  return `<div class="loadout">
    <div>${slot(5)}${slot(0)}${slot(4)}</div>
-   <svg viewBox="0 0 110 220" aria-hidden="true">
-     <path fill="none" stroke="#557079" d="M55 3 107 58 94 166 55 215 16 166 3 58Z"/>
-     <g fill="#719098" stroke="#122631" stroke-width="2">
-       <path d="M42 18 55 11 68 18 65 37 55 44 45 37Z"/>
-       <path d="M42 38 55 46 68 38 88 48 79 75 69 89 71 105 39 105 41 89 31 75 22 48Z"/>
-       <path id="armLeft" d="M23 47 13 59 12 80 6 96 6 121 15 124 21 99 29 81 32 68Z"/>
-       <path d="M87 47 97 59 98 80 104 96 104 121 95 124 89 99 81 81 78 68Z"/>
-       <path d="M38 107 72 107 79 133 75 158 80 193 90 203 70 204 58 151 55 135 52 151 40 204 20 203 30 193 35 158 31 133Z"/>
-     </g>
-     <path fill="none" stroke="#324e58" stroke-width="3" d="M33 67 55 72 77 67M55 53V72M37 113H73M8 93 22 97M88 97 102 93M31 167 46 170M64 170 79 167"/>
-     <circle cx="55" cy="113" r="5" fill="#ebc585"/>
-   </svg>
+   <div class="heroArt" aria-hidden="true"></div>
    <div>${slot(1)}${slot(2)}${slot(3)}</div>
  </div>
  <div class="row"><b>${slots[chosenSlot]}</b><small>У рюкзаку · ${choices.length}</small></div>

@@ -18,15 +18,28 @@ function run(search) {
     render(world){scene=world}
   }
   const noop=()=>{}
-  const ctx=new Proxy({createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop})
+  const ctx=new Proxy({measureText:t=>({width:t.length*7}),createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop})
   const canvas=()=>({style:{setProperty(k,v){this[k]=v}},getContext:()=>ctx,width:220,height:220})
   const storage={get bur1(){reads++;return ''}, set bur1(value){writes++}}
   const elements={}
   const env={THREE:{...three,WebGLRenderer:Renderer},document:{getElementById:id=>elements[id]??=canvas(),createElement:canvas},
     location:{search},localStorage:storage,innerWidth:393,innerHeight:852,devicePixelRatio:3,
-    requestAnimationFrame:noop,URLSearchParams,console}
+    requestAnimationFrame:noop,URLSearchParams,console,performance}
   const state=vm.runInNewContext(source+'\nrender3d(.016);save();({hero,mobs,seed,solids,crossing})',env)
   const initialLocation=[state.hero.x,state.hero.y]
+  if(search.includes('sheet=')){
+    const html=elements.panel.innerHTML
+    assert(html.includes('heroArt')&&html.includes('banner'))
+    assert(elements.hud.innerHTML.includes('portrait'))
+    if(search.includes('sheet=gear')){
+      assert(html.includes('loadout'))
+      vm.runInNewContext('openInventory(false)',env)
+      assert(elements.panel.innerHTML.includes('satchel'))
+      vm.runInNewContext('inventoryView.list=true;openInventory(false)',env)
+      assert(elements.panel.innerHTML.includes('Сітка'))
+    }else assert(html.includes('champion'))
+    return
+  }
   if(search.includes('skillTest')){
     env.verify=assert
     vm.runInNewContext(`
@@ -705,3 +718,4 @@ run('?art=light&world=west&view=bear&ux=hud&zoom=2')
 run('?art=light&world=west&view=ridge&ux=hud&patrolTest')
 run('?art=light&world=west&view=free&ux=hud&furyTest')
 run('?art=light&world=west&view=free&ux=hud&skillTest')
+for(const sheet of ['hero','gear'])run('?world=west&art=light&view=free&ux=hud&sheet='+sheet)

@@ -53,14 +53,15 @@ function drawCamp(){
 // WORLD-01G. Proof is the victory, independent of where the charm is stored.
 const hunt={won:false,paid:false}
 function lakeRumor(){
- if(hunt.paid)return openPanel('Остап','<p>Тепер і я маю що розказати біля вогню. А ти бережи себе на льоду.</p>')
- if(hunt.won)return openPanel('Остап · Корона на льоду',
+ const speak=html=>openPanel('Остап',html,true,'ostap')
+ if(hunt.paid)return speak('<p>Тепер і я маю що розказати біля вогню. А ти бережи себе на льоду.</p>')
+ if(hunt.won)return speak(
    '<p>То був ти! Ми аж тут чули, як тріснула крига. Забирай винагороду, а «Око завірюхи» лиши собі.</p><button onclick="claimHunt()">Отримати 60 золотих</button>')
  const line=crossing.tempest?
    'Чуєш, як вітер гуде в соснах? Сьогодні він може вийти на лід. Якщо побачиш звичайного духа, перевір озеро знову після його відродження.':
    'Удень я бачив там лише крижаного духа. А якось увечері, коли завірюха замела наші сліди, над льодом спалахнула золота корона.'
- openPanel('Остап · Корона на льоду','<p>'+line+'</p>'+
-   '<p>Шукай Вінець Бурі на <b>озері Тиша</b> під час вечірньої завірюхи. Кажуть, він носить оберіг «Око завірюхи».</p>'+
+ speak('<p>'+line+'</p>'+
+   '<div class="questBlock"><strong>◆ Корона на льоду</strong>Шукай Вінець Бурі на <b>озері Тиша</b> під час вечірньої завірюхи. Кажуть, він носить оберіг «Око завірюхи».</div>'+
    '<p>Здолай його й повернися до мене за 60 золотими.</p><button onclick="travel(5)">До озера Тиша</button>')
 }
 function claimHunt(){
