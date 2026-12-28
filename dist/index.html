@@ -17,10 +17,20 @@ html.compact{--edge:max(10px,env(safe-area-inset-top));--map:clamp(72px,20vw,96p
 .compact .progress{color:#c3dbe4;font-size:11px;line-height:14px}
 .compact .experience{height:3px;margin:5px 0 3px;background:linear-gradient(to right,#9ecee0 var(--earned),#314750 var(--earned))}
 #drops{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 86px);left:max(10px,env(safe-area-inset-left));background:#122632f5;color:#ffdb93;border:1px solid #ac8d58;padding:0 12px;height:42px;margin:0}
+#drops{display:flex;align-items:center;gap:7px;padding-left:8px}
+#pouch{transform-origin:50% 35%}
+#dropNotice{position:absolute;pointer-events:none;left:max(10px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 134px);max-width:min(310px,90vw);padding:7px 10px;background:#10232df2;border-radius:5px;border-left:3px solid var(--rarity);font:500 13px/1.4 system-ui}
+#dropTier{color:var(--rarity);font-weight:700}
+#dropName{display:block;color:#fff6e4;font-weight:600}
 #drops[hidden]{display:none}
 .compact #mini{top:var(--edge);right:var(--east);margin:0;width:var(--map);height:var(--map);border-color:#dbbb84}
 .compact #mini:after{font-size:12px;line-height:1.2}
 @media(max-width:355px){.compact #hud{font-size:11px}.compact .portrait{width:62px;height:62px}.compact .progress{font-size:10px}}
 </style>
-<canvas id="scene" style="position:fixed;inset:0"></canvas><canvas style="position:relative" id="world"></canvas><header id="hud"></header><button hidden id="drops" onclick="reviewDrops()"></button><div id="hint"></div><footer><button id="hunt" onclick="routes()">◇ Полювання</button><button id="bagBtn" onclick="bag()">Рюкзак</button><button id="statBtn" onclick="stats()">Герой</button></footer><button id="mini" aria-label="Відкрити карту" onclick="showMap()"><canvas id="radar" width="220" height="220"></canvas></button><aside hidden id="veil"><article id="panel"></article></aside>
+<canvas id="scene" style="position:fixed;inset:0"></canvas><canvas style="position:relative" id="world"></canvas><header id="hud"></header><button hidden id="drops" onclick="reviewDrops()"><svg id="pouch" width="26" height="28" viewBox="0 0 32 34" aria-hidden="true">
+<path fill="#ae6237" stroke="#ffcf84" stroke-width="1.5" d="M12 10 8 3l6 1 4-2 6 1-4 7c3 4 10 8 9 15-1 5-7 6-13 6S4 30 3 25c-1-7 6-11 9-15Z"/>
+<path fill="#e49c52" d="M13 12Q1 24 9 27q6 3 14-1-6-3-5-14Z"/>
+<path d="M10 9q6 2 12 0m-1 1 5 5m-6-4 1 6" fill="none" stroke="#ffe0a2" stroke-linecap="round" stroke-width="2"/>
+<path fill="#69381f" d="m16 16 4 5-4 5-4-5Z"/></svg><span id="dropCount"></span></button>
+<div id="dropNotice" role="status" aria-live="polite" aria-atomic="true" hidden>Отримано <b id="dropTier"></b> <span id="dropName"></span></div><div id="hint"></div><footer><button id="hunt" onclick="routes()">◇ Полювання</button><button id="bagBtn" onclick="bag()">Рюкзак</button><button id="statBtn" onclick="stats()">Герой</button></footer><button id="mini" aria-label="Відкрити карту" onclick="showMap()"><canvas id="radar" width="220" height="220"></canvas></button><aside hidden id="veil"><article id="panel"></article></aside>
 <script src="three.min.js"></script><script src="crossing.js"></script><script src="barbarian.js"></script><script src="woodland.js"></script><script src="pass.js"></script><script src="daylight.js"></script><script src="scene.js"></script><script src="camp.js"></script><script src="frontier.js"></script><script src="items.js"></script><script src="atlas.js"></script><script src="combat-ui.js"></script><script src="game.js"></script></html>

@@ -24,14 +24,40 @@ const pendingDrops=[]
 function refreshDrops(){
   const button=$('drops')
   button.hidden=!pendingDrops.length
-  button.textContent='Здобич · '+pendingDrops.length
+  $('dropCount').textContent='Здобич · '+pendingDrops.length
 }
 function collectDrop(enemy){
-  pendingDrops.push(roll(enemy.leader?1:enemy.i))
+  const reward=roll(enemy.leader?1:enemy.i)
+  if(!reward)return
+  pendingDrops.push(reward)
   refreshDrops()
+  if(!stillAir)$('pouch').animate?.([
+    {transform:'rotate(0)'},{transform:'translateY(-5px) rotate(-16deg)'},
+    {transform:'rotate(12deg)'},{transform:'rotate(-6deg)'},{transform:'rotate(0)'}
+  ],{duration:560,easing:'ease-out'})
+  dropNotices.push(reward)
+  if(dropNotices.length===1)showDropNotice()
+}
+const dropNotices=[]
+let noticeUntil=0
+function showDropNotice(){
+  const notice=$('dropNotice'),o=dropNotices[0]
+  notice.hidden=!o
+  if(!o)return
+  $('dropTier').textContent='['+tiers[o.q]+']'
+  $('dropName').textContent=title(o)
+  notice.style.setProperty('--rarity',colors[o.q])
+  noticeUntil=time+2.4
+}
+function advanceDrops(){
+  if(dropNotices.length&&time>=noticeUntil){
+    dropNotices.shift()
+    showDropNotice()
+  }
 }
 function reviewDrops(){
   if(!pendingDrops.length||hero.dead)return
+  dropNotices.length=0;showDropNotice()
   loot=null
   const count=Math.min(12-s.bag.length,pendingDrops.length)
   openPanel('Здобич · '+pendingDrops.length,
@@ -73,7 +99,7 @@ function need(){return 40+(s.lv-1)*15}
 function hit(a,b,n,crit=false){a.swing=.4;a.dir=b.x<a.x?-1:1;a.angle=Math.atan2(b.y-a.y,b.x-a.x);b.heavyHit=crit;b.flash=.15;impact=.075;b.hp=Math.max(0,b.hp-n)
 fx.push({x:b.x+rand()*24-12,y:b.y-60,t:.8,txt:n?(crit?'✦ ':'')+'−'+n:'Блок',col:b===hero?'#ff9683':'#ffe397'})
 if(!b.hp){b.wind=0;b.dead=b===hero?3:b.delay;if(!crossing?.queue||b===hero)stop();else if(goal===b)goal=null;if(b===hero){s.deaths++;a.hp=a.max;alertPack=false;save()}else{s.k++;s.boss+=b.leader?1:b.i;s.xp+=b.leader?85:b.i?120:b.pack?20:40;while(s.xp>=need()){s.xp-=need();s.lv++;s.points+=3}save();if(crossing?.queue)collectDrop(b);else b.reward=.85}}}
-function tick(dt){time+=dt;let a=calc();fx=fx.filter(f=>(f.t-=dt)>0)
+function tick(dt){time+=dt;if(crossing?.queue)advanceDrops();let a=calc();fx=fx.filter(f=>(f.t-=dt)>0)
 for(let u of [hero,...mobs]){for(let k of ['cd','flash','swing','spawn'])u[k]=Math.max(0,(u[k]||0)-dt)
 if(u.reward>0&&(u.reward-=dt)<=0){drop(u.leader?1:u.i);return}
 if(u.dead&&(u.dead-=dt)<=0){u.dead=0;u.spawn=.8;u.hp=u.max||a.hp;if(u.pack){let i=mobs.filter(m=>m.pack).indexOf(u);u.x=-95+[0,-52,52][i];u.y=-565+(i?47:0);u.walk=false;u.wind=u.swing=0}if(u===hero){vx=vy=0;cx=hero.x=0;cam=hero.y=crossing?-610:80;stop();say('Ти повернувся до вогню')}}}

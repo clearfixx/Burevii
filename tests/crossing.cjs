@@ -19,9 +19,10 @@ function run(search) {
   }
   const noop=()=>{}
   const ctx=new Proxy({createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop})
-  const canvas=()=>({style:{},getContext:()=>ctx,width:220,height:220})
+  const canvas=()=>({style:{setProperty(k,v){this[k]=v}},getContext:()=>ctx,width:220,height:220})
   const storage={get bur1(){reads++;return ''}, set bur1(value){writes++}}
-  const env={THREE:{...three,WebGLRenderer:Renderer},document:{getElementById:canvas,createElement:canvas},
+  const elements={}
+  const env={THREE:{...three,WebGLRenderer:Renderer},document:{getElementById:id=>elements[id]??=canvas(),createElement:canvas},
     location:{search},localStorage:storage,innerWidth:393,innerHeight:852,devicePixelRatio:3,
     requestAnimationFrame:noop,URLSearchParams,console}
   const state=vm.runInNewContext(source+'\nrender3d(.016);save();({hero,mobs,seed,solids,crossing})',env)
@@ -108,6 +109,14 @@ function run(search) {
       check.equal(pendingDrops.length,3)
       check.equal(modal,false)
       check.equal(keys.KeyD,1)
+      check.equal($('dropCount').textContent,'Здобич · 3')
+      for(const o of pendingDrops){
+        check.equal($('dropTier').textContent,'['+tiers[o.q]+']')
+        check.equal($('dropName').textContent,title(o))
+        check.equal($('dropNotice').style['--rarity'],colors[o.q])
+        time+=2.5;advanceDrops()
+      }
+      check.equal($('dropNotice').hidden,true)
       check(!packTest.some(o=>o.reward>0))
       reviewDrops()
       check(modal)
