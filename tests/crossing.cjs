@@ -206,3 +206,31 @@ for(const width of [320,393,1366]){
   assert.equal(slot([],150,10,110,24,width,768),undefined)
 }
 assert.deepEqual(run('?art=light&view=hut&ux=combat'),pass)
+
+// Toggle HUD without reloading the running encounter or losing zoom and perf.
+const links=['?art=snow&view=hut&zoom=2&perf=1&ux=combat','?art=snow&ux=old','/']
+  .map(path=>({href:new URL(path,'https://preview.example').href}))
+let compact=false,toggle
+const menu={append(el){toggle=el},querySelectorAll(){return links}}
+const hudEnv={
+  URL,location:{href:links[0].href},history:{replaceState(_,__,url){hudEnv.location.href=url.href}},
+  crossing:{compact:true},window:{addEventListener(){}},
+  document:{documentElement:{classList:{toggle(_,value){compact=value}}},
+    createElement(){return {style:{},setAttribute(){},blur(){}}}},
+  $:()=>({getBoundingClientRect:()=>({left:10,top:10,width:210,height:57})})
+}
+const ui=vm.runInNewContext(read('combat-ui.js')+'\n;({installCompactHud,compactVitals})',hudEnv)
+ui.installCompactHud(menu)
+assert.equal(compact,true)
+assert.equal(hudEnv.crossing.reserved.length,2)
+toggle.onclick()
+assert.equal(compact,false)
+toggle.onclick()
+assert.equal(compact,true)
+assert.equal(links[0].href,'https://preview.example/?art=snow&view=hut&zoom=2&perf=1&ux=hud')
+assert.equal(links[1].href,'https://preview.example/?art=snow&ux=old')
+assert.equal(links[2].href,'https://preview.example/')
+const vitals=ui.compactVitals({lv:4,xp:35,gold:123},19.2,100,70)
+for(const value of ['Рівень 4','20 / 100','35 / 70 XP','◈ 123','--earned:50%','#ab413a'])
+  assert.ok(vitals.includes(value))
+assert.deepEqual(run('?art=light&view=hut&ux=hud'),pass)
