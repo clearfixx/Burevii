@@ -15,25 +15,64 @@ function say(t){msg=t;until=time+3}
 function stop(){goal=joy=null;keys={};vx=vy=0}
 function go(i){if(hero.dead||modal)return;goal=mobs[i];joy=null}
 function openPanel(title,html,close=true){crossing?.sample?.(null);stop();modal=true;$('veil').hidden=false;$('panel').innerHTML='<div class="row"><h2>'+title+'</h2>'+(close?'<button class="sub" onclick="hide()">✕</button>':'')+'</div>'+html;$('panel').scrollTop=0}
-function hide(){modal=false;$('veil').hidden=true;save()}
+function hide(){if(crossing?.queue)loot=null;modal=false;$('veil').hidden=true;save()}
 const icons=['M6 26L23 3L28 2L27 8L8 27M4 17L16 27','M3 8L11 3Q16 12 21 3L29 8L25 14L23 12V28H9V12L7 14Z','M4 6L16 2L28 6V17L16 30L4 17Z M16 3V28','M6 4H18V17L27 22V27H6Z','M16 3L27 14L16 29L5 14Z M5 14H27','M4 25V14Q16 -6 28 14V25L20 28V19H24V15H8V19H12V28Z']
 function icon(i,z=24){return '<svg width="'+z+'" height="'+z+'" viewBox="0 0 32 32"><path d="'+icons[i]+'" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>'}
 let loot=null
+// UX-01. Pending items belong to the disposable crossing session only.
+const pendingDrops=[]
+function refreshDrops(){
+  const button=$('drops')
+  button.hidden=!pendingDrops.length
+  button.textContent='Здобич · '+pendingDrops.length
+}
+function collectDrop(enemy){
+  pendingDrops.push(roll(enemy.leader?1:enemy.i))
+  refreshDrops()
+}
+function reviewDrops(){
+  if(!pendingDrops.length||hero.dead)return
+  loot=null
+  const count=Math.min(12-s.bag.length,pendingDrops.length)
+  openPanel('Здобич · '+pendingDrops.length,
+    '<small>Рюкзак '+s.bag.length+'/12 · До виходу з тестової локації</small><p>'+
+    '<button onclick="packDrops()" '+(count?'':'disabled')+'>'+(count?'Взяти · '+count:'Рюкзак повний')+'</button>'+
+    '<button class="sub" onclick="bag()">Рюкзак</button></p>'+
+    pendingDrops.map((o,i)=>'<button class="sub" style="width:100%;text-align:left;color:'+colors[o.q]+'" onclick="inspectDrop('+i+')">'+icon(o.j,24)+' '+title(o)+' +'+o.n+'</button>').join(''))
+}
+function inspectDrop(index){
+  loot=pendingDrops[index]
+  if(loot)item(-1)
+}
+function packDrops(){
+  s.bag.push(...pendingDrops.splice(0,Math.max(0,12-s.bag.length)))
+  refreshDrops()
+  pendingDrops.length?reviewDrops():hide()
+}
+
 function drop(i){loot=roll(i);item(-1)}
 const colors=['#d2e2e4','#75e6b0','#80c6ff','#ce9fff','#91eb67','#ffc165'],names=['Сокира ловця','Куртка слідопита','Круглий щит','Чоботи гончака','Око бурі','Шолом варти'],labels=['Здоров’я','Шкода','Пробиття','Броня','Атак/с','Швидкість','Крит %','Сила криту %','Блок %','Відновлення/с','Вампіризм %']
 function compare(a,b,all=false){return Object.keys(a).map((k,i)=>!all&&a[k]===b[k]?'':'<div class="row"><small>'+labels[i]+'</small><span>'+Number(a[k].toFixed(2))+(a[k]===b[k]?'':' → <b style="color:'+ (b[k]>a[k]?colors[1]:'#ffa591')+'">'+Number(b[k].toFixed(2))+'</b>')+'</span></div>').join('')}
 function item(idx,worn=false){let o=worn?s.eq[idx]:idx<0?loot:s.bag[idx],j=o.j,e=s.eq.slice();e[j]=worn?null:o
-openPanel(worn?'Споряджено':idx<0?'Здобич':'У рюкзаку',`<p style="color:${colors[o.q]}"><span class="icon">${icon(j,42)}</span><strong style="color:inherit">${title(o)} +${o.n}</strong><br>${tiers[o.q]} якість · ${slots[j]}</p><p>${['Загартоване вістря посилює удари.','Товсте хутро збільшує запас здоров’я.','Дозволяє повністю відбити удар.','Допомагають бігти по насту.','Підвищує шанс критичного удару.','Зменшує вхідну шкоду.'][j]}</p>${details(o)}<br><small>${worn?'Після зняття':'Зараз → після заміни · '+(s.eq[j]?title(s.eq[j])+' +'+s.eq[j].n:'вільна комірка')}</small>${compare(calc(),calc(e))||'<p>Характеристики однакові</p>'}<p>${worn?`<button onclick="take(${idx})" ${s.bag.length>=12?'disabled':''}>Зняти</button>`:`<button onclick="act(${idx},0)" ${!allows(o)||idx<0&&s.eq[j]&&s.bag.length>=12?'disabled':''}>Спорядити</button>${idx<0?'<button class="sub" onclick="act(-1,1)" '+(s.bag.length>=12?'disabled':'')+'>Взяти</button>':''}<button class="sub" onclick="act(${idx},2)">Продати · ${o.n*3} ◈</button><button class="sub danger" onclick="act(${idx},3)">Викинути</button>`}</p>${s.bag.length>=12?'<small>Рюкзак повний</small>':''}${idx>=0?'<button class="sub" onclick="bag()">← Назад</button>':''}`,idx>=0)}
+openPanel(worn?'Споряджено':idx<0?'Здобич':'У рюкзаку',`<p style="color:${colors[o.q]}"><span class="icon">${icon(j,42)}</span><strong style="color:inherit">${title(o)} +${o.n}</strong><br>${tiers[o.q]} якість · ${slots[j]}</p><p>${['Загартоване вістря посилює удари.','Товсте хутро збільшує запас здоров’я.','Дозволяє повністю відбити удар.','Допомагають бігти по насту.','Підвищує шанс критичного удару.','Зменшує вхідну шкоду.'][j]}</p>${details(o)}<br><small>${worn?'Після зняття':'Зараз → після заміни · '+(s.eq[j]?title(s.eq[j])+' +'+s.eq[j].n:'вільна комірка')}</small>${compare(calc(),calc(e))||'<p>Характеристики однакові</p>'}<p>${worn?`<button onclick="take(${idx})" ${s.bag.length>=12?'disabled':''}>Зняти</button>`:`<button onclick="act(${idx},0)" ${!allows(o)||idx<0&&s.eq[j]&&s.bag.length>=12?'disabled':''}>Спорядити</button>${idx<0?'<button class="sub" onclick="act(-1,1)" '+(s.bag.length>=12?'disabled':'')+'>Взяти</button>':''}<button class="sub" onclick="act(${idx},2)">Продати · ${o.n*3} ◈</button><button class="sub danger" onclick="act(${idx},3)">Викинути</button>`}</p>${s.bag.length>=12?'<small>Рюкзак повний</small>':''}${idx>=0?'<button class="sub" onclick="bag()">← Назад</button>':crossing?.queue?'<button class="sub" onclick="reviewDrops()">← Здобич</button>':''}`,idx>=0||crossing?.queue)}
 function take(i){s.bag.push(s.eq[i]);s.eq[i]=null;update()}
 function update(){hero.hp=Math.min(hero.hp,calc().hp);save();bag()}
-function act(i,t){if(!t&&!allows(i<0?loot:s.bag[i]))return;let o=i<0?loot:s.bag.splice(i,1)[0];if(!t){if(s.eq[o.j])s.bag.push(s.eq[o.j]);s.eq[o.j]=o}if(t===1)s.bag.push(o);if(t===2)s.gold+=o.n*3;hero.hp=Math.min(hero.hp,calc().hp);loot=null;i<0?hide():update()}
+function act(i,t){
+if(i<0&&crossing?.queue){
+  const index=pendingDrops.indexOf(loot)
+  if(index<0||(!t&&!allows(loot)))return
+  if(s.bag.length>=12&&(t===1||(!t&&s.eq[loot.j])))return
+  pendingDrops.splice(index,1)
+  refreshDrops()
+}
+if(!t&&!allows(i<0?loot:s.bag[i]))return;let o=i<0?loot:s.bag.splice(i,1)[0];if(!t){if(s.eq[o.j])s.bag.push(s.eq[o.j]);s.eq[o.j]=o}if(t===1)s.bag.push(o);if(t===2)s.gold+=o.n*3;hero.hp=Math.min(hero.hp,calc().hp);loot=null;i<0?hide():update()}
 let draft
 function stats(a=s.a.slice()){if(hero.dead)return;draft=a;let left=s.points-a.reduce((n,x,i)=>n+x-s.a[i],0);openPanel('Буревій · рівень '+s.lv,`<small>${s.xp}/${need()} XP · Перемог ${s.k} · Загибелей ${s.deaths}</small><p><b>Доступно очок · ${left}</b> · Розподіл незворотний</p>${a.map((x,i)=>`<div class="row stat"><div>${attr[i]} · <b>${x}</b><br><small>${desc[i]}</small></div><button onclick="draft[${i}]++;stats(draft)" ${left?'':'disabled'}>＋</button></div>`).join('')}<p><button onclick="commit(${left})" ${left===s.points?'disabled':''}>Підтвердити</button><button class="sub" onclick="stats()">Скасувати</button></p>${compare(calc(),calc(s.eq,a),true)}`)}
 function commit(n){s.points=n;s.a=draft;hide()}
 function need(){return 40+(s.lv-1)*15}
 function hit(a,b,n,crit=false){a.swing=.4;a.dir=b.x<a.x?-1:1;a.angle=Math.atan2(b.y-a.y,b.x-a.x);b.heavyHit=crit;b.flash=.15;impact=.075;b.hp=Math.max(0,b.hp-n)
 fx.push({x:b.x+rand()*24-12,y:b.y-60,t:.8,txt:n?(crit?'✦ ':'')+'−'+n:'Блок',col:b===hero?'#ff9683':'#ffe397'})
-if(!b.hp){b.wind=0;b.dead=b===hero?3:b.delay;stop();if(b===hero){s.deaths++;a.hp=a.max;alertPack=false;save()}else{s.k++;s.boss+=b.leader?1:b.i;s.xp+=b.leader?85:b.i?120:b.pack?20:40;while(s.xp>=need()){s.xp-=need();s.lv++;s.points+=3}save();b.reward=.85}}}
+if(!b.hp){b.wind=0;b.dead=b===hero?3:b.delay;if(!crossing?.queue||b===hero)stop();else if(goal===b)goal=null;if(b===hero){s.deaths++;a.hp=a.max;alertPack=false;save()}else{s.k++;s.boss+=b.leader?1:b.i;s.xp+=b.leader?85:b.i?120:b.pack?20:40;while(s.xp>=need()){s.xp-=need();s.lv++;s.points+=3}save();if(crossing?.queue)collectDrop(b);else b.reward=.85}}}
 function tick(dt){time+=dt;let a=calc();fx=fx.filter(f=>(f.t-=dt)>0)
 for(let u of [hero,...mobs]){for(let k of ['cd','flash','swing','spawn'])u[k]=Math.max(0,(u[k]||0)-dt)
 if(u.reward>0&&(u.reward-=dt)<=0){drop(u.leader?1:u.i);return}
@@ -71,7 +110,7 @@ function pos(e){return [(e.clientX-W/2)/Z+cx,(e.clientY-H*.53)/Z+cam]}
 cv.onpointerdown=e=>{if(modal||hero.dead)return;if(crossing)crossing.paused=false;cv.setPointerCapture(e.pointerId);let [x,y]=pos(e);joy={x:e.clientX,y:e.clientY,dx:0,dy:0,target:findTarget(x,y)};goal=null}
 cv.onpointermove=e=>{if(joy){let x=e.clientX-joy.x,y=e.clientY-joy.y;if(D(x,y)>6||joy.drag)Object.assign(joy,{dx:x,dy:y,drag:true})}}
 cv.onpointerup=()=>{if(joy&&!joy.drag)walkTo(joy.target);joy=null};cv.onpointercancel=stop;onblur=stop
-onkeydown=e=>{if(modal){if(e.code==='Escape'&&!loot)hide();return}if(e.code==='KeyM')showMap();else if(e.code==='KeyI')bag();else if(e.code==='KeyC')stats();else{if(crossing)crossing.paused=false;keys[e.code]=1;goal=null}}
+onkeydown=e=>{if(modal){if(e.code==='Escape'&&(!loot||crossing?.queue))hide();return}if(e.code==='KeyL'&&crossing?.queue)reviewDrops();else if(e.code==='KeyM')showMap();else if(e.code==='KeyI')bag();else if(e.code==='KeyC')stats();else{if(crossing)crossing.paused=false;keys[e.code]=1;goal=null}}
 onkeyup=e=>delete keys[e.code]
 function poly(col,...p){c.fillStyle=col;c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fill()}
 function oval(x,y,w,h,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fill()}

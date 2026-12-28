@@ -96,9 +96,39 @@ function run(search) {
       assert(point(edge).distanceTo(base)<.05)
     }
   }
-  return {reads,writes,location:initialLocation,seed:state.seed,
+  const result={reads,writes,location:initialLocation,seed:state.seed,
     layout:JSON.stringify([state.mobs,state.solids]),triangles:land.geometry.attributes.position.count/3,
     planes:scene.children.filter(o=>o.material?.map?.isCanvasTexture).length}
+  if(state.crossing?.queue){
+    env.check=assert
+    vm.runInNewContext(`
+      keys.KeyD=1
+      const packTest=mobs.filter(o=>o.pack)
+      for(const enemy of packTest)hit(hero,enemy,enemy.hp)
+      check.equal(pendingDrops.length,3)
+      check.equal(modal,false)
+      check.equal(keys.KeyD,1)
+      check(!packTest.some(o=>o.reward>0))
+      reviewDrops()
+      check(modal)
+      inspectDrop(0);hide()
+      check.equal(pendingDrops.length,3)
+      s.bag=Array(11).fill(pendingDrops[0])
+      packDrops()
+      check.equal(s.bag.length,12)
+      check.equal(pendingDrops.length,2)
+      inspectDrop(0);act(-1,1)
+      check.equal(pendingDrops.length,2)
+      const price=loot.n*3, beforeGold=s.gold
+      act(-1,2);act(-1,2)
+      check.equal(s.gold,beforeGold+price)
+      check.equal(pendingDrops.length,1)
+      check.equal(s.bag.length,12)
+      check.equal(modal,false)
+    `,env)
+    assert.equal(writes,0)
+  }
+  return result
 }
 const normal=run('')
 assert.deepEqual(normal.location,[0,80])
@@ -222,7 +252,7 @@ const hudEnv={
 const ui=vm.runInNewContext(read('combat-ui.js')+'\n;({installCompactHud,compactVitals})',hudEnv)
 ui.installCompactHud(menu)
 assert.equal(compact,true)
-assert.equal(hudEnv.crossing.reserved.length,2)
+assert.equal(hudEnv.crossing.reserved.length,3)
 toggle.onclick()
 assert.equal(compact,false)
 toggle.onclick()
@@ -231,6 +261,6 @@ assert.equal(links[0].href,'https://preview.example/?art=snow&view=hut&zoom=2&pe
 assert.equal(links[1].href,'https://preview.example/?art=snow&ux=old')
 assert.equal(links[2].href,'https://preview.example/')
 const vitals=ui.compactVitals({lv:4,xp:35,gold:123},19.2,100,70)
-for(const value of ['Рівень 4','20 / 100','35 / 70 XP','◈ 123','--earned:50%','#ab413a'])
+for(const value of ['Рівень 4','20 / 100','35 / 70 XP','Золото 123','--earned:50%','#ff6653','--life:19.2%','class="face"'])
   assert.ok(vitals.includes(value))
 assert.deepEqual(run('?art=light&view=hut&ux=hud'),pass)
