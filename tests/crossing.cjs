@@ -27,6 +27,45 @@ function run(search) {
     requestAnimationFrame:noop,URLSearchParams,console}
   const state=vm.runInNewContext(source+'\nrender3d(.016);save();({hero,mobs,seed,solids,crossing})',env)
   const initialLocation=[state.hero.x,state.hero.y]
+  if(search.includes('skillTest')){
+    env.verify=assert
+    vm.runInNewContext(`
+      verify.equal(choices(),1)
+      verify.equal(practice(),0)
+      verify.equal(Object.keys(s.skills).length,0)
+      openCharacter();sheetPage(1);skillSheet(true)
+      verify($('panel').innerHTML.includes('Парирування'))
+      askTraining('sword');skillSheet()
+      confirmTraining();verify.equal(choices(),1)
+      askTraining('sword');confirmTraining();confirmTraining()
+      verify.equal(choices(),0)
+      verify.equal(calc().atk,19)
+      verify.equal(weaponType(s.eq),'sword')
+      render3d(.016)
+      askTraining('axe');confirmTraining();verify(!s.skills.axe)
+      s.lv=3;s.points=6
+      adjustPoint(0,1);sheetPage(1)
+      askTraining('sword');confirmTraining()
+      verify.equal(practice(),1)
+      verify.equal(s.points,6)
+      verify.equal(remainingPoints(),5)
+      askTraining('axe');confirmTraining()
+      verify.equal(calc([{j:0,n:5}]).atk,25)
+      verify.equal(calc([{j:0,n:5,weapon:'sword'}]).atk,26)
+      verify.equal(calc().atk,21)
+      s.lv=6
+      askTraining('parry');confirmTraining()
+      verify.equal(calc().block,2)
+      verify.equal(choices(),0)
+      verify.equal(practice(),4)
+      s.skills={stamina:1,recovery:1}
+      verify.equal(calc().hp,126)
+      verify.equal(calc().regen,3.4)
+      sheetPage(2);verify($('panel').innerHTML.includes('Вихор'))
+    `,env)
+    assert(scene.getObjectByName('training-sword').visible)
+    return
+  }
   if(search.includes('furyTest')){
     env.verify=assert
     vm.runInNewContext(`
@@ -665,3 +704,4 @@ run('?art=snow&world=west&dusk=1&view=watch&ux=hud')
 run('?art=light&world=west&view=bear&ux=hud&zoom=2')
 run('?art=light&world=west&view=ridge&ux=hud&patrolTest')
 run('?art=light&world=west&view=free&ux=hud&furyTest')
+run('?art=light&world=west&view=free&ux=hud&skillTest')

@@ -66,10 +66,18 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
   const axe=group(arms[1].hand), blade=group(axe,0,13,24)
   blade.name='edge'
   axe.rotation.z=Math.PI-.83
-  mesh(axe,pipe,leather,0,0,8,1.55,44,1.55).rotation.x=Math.PI/2
-  mesh(axe,box,steel,0,0,26,5,10,9)
-  shape(axe,0,0,26,[[1,3,4,0,steel],[7,2.4,7,-1,steel],[11,1.4,10,-2,0xa4b7bc],[13,.45,10,-2,0xe0ece8]],8)
-  kit.push([0,mesh(axe,box,bronze,0,4,26,6,2,9)])
+  const sword=group(axe),axeHead=group(axe)
+  sword.name='training-sword'
+  mesh(sword,pipe,leather,0,0,0,1.65,18,1.65).rotation.x=Math.PI/2
+  mesh(sword,box,bronze,0,0,8,3,16,3)
+  mesh(sword,box,0xb8ccd1,0,0,26,2,5,34)
+  mesh(sword,box,steel,1,0,26,.6,1,33)
+  mesh(sword,box,bronze,0,0,-10,4,4,4)
+  sword.visible=false
+  mesh(axeHead,pipe,leather,0,0,8,1.55,44,1.55).rotation.x=Math.PI/2
+  mesh(axeHead,box,steel,0,0,26,5,10,9)
+  shape(axeHead,0,0,26,[[1,3,4,0,steel],[7,2.4,7,-1,steel],[11,1.4,10,-2,0xa4b7bc],[13,.45,10,-2,0xe0ece8]],8)
+  kit.push([0,mesh(axeHead,box,bronze,0,4,26,6,2,9)])
   const downAxis=new T.Vector3(0,-1,0), along=new T.Vector3(), pole=new T.Vector3()
   const upper=new T.Vector3(),lower=new T.Vector3(),inverse=new T.Quaternion()
   function plant({thigh,shin,foot,side},x,y,z,fall){
@@ -87,6 +95,10 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     foot.rotateY(side*(.1+.32*fall))
   }
   return {chest,blade,pose(p){
+    sword.visible=weaponType(s.eq)==='sword'
+    axeHead.visible=!sword.visible
+    if(sword.visible)blade.position.set(0,0,43)
+    else blade.position.set(0,13,24)
     const {phase,gait,forward,lateral,walk,shift,dip,down,breath,back,strike,follow,
       armBack,reach,crouch,recoil}=p
     const sway=shift*.65, bob=-1.6*gait*Math.sin(phase)**2

@@ -38,7 +38,7 @@ function showItemCard(idx,worn){
     ${drop?'<button class="sub" onclick="act(-1,1)" '+(full?'disabled':'')+'>Взяти</button>':''}
     <button class="sub" onclick="act(${idx},2)">Продати · ${o.n*3} ◈</button>`
  openPanel(worn?'На герої':drop?'Здобич':'Рюкзак',`<section class="itemCard" style="--tone:${colors[o.q]}">
-   <div class="itemLead">${icon(o.j,40)}<div><small>${tiers[o.q]} · ${slots[o.j]}</small><br><strong>${title(o)} +${o.n}</strong></div></div>
+   <div class="itemLead">${icon(o.weapon==='sword'?6:o.j,40)}<div><small>${tiers[o.q]} · ${slots[o.j]}</small><br><strong>${title(o)} +${o.n}</strong></div></div>
    <div class="requirements">${checks}</div>
    ${bonuses.length?'<div class="traits">'+bonuses.join('<br>')+'</div>':''}
    ${worn?'':`<small>Зараз · ${current?title(current)+' +'+current.n:'Вільна комірка'}</small>`}
