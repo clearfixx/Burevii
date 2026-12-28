@@ -2,7 +2,7 @@ const places=[['Табір Вільних',0,158],['Стежка',-57,-82],['Х�
 const atlasY=west?-512:-408,atlasScale=west?.51:.59
 if(west)places.push(['Хребет Вітрів',-760,-1290],['Завал',...sealedGate],['Намети',...bivouac],['Переправа',-740,-755],['Згарище',...ashes])
 let terrainCache
-function atlas(canvas,full=false,bake=false){
+function atlas(canvas,full=false,bake=false,focus=null){
  const g=canvas.getContext('2d'),w=canvas.width,h=canvas.height,z=full?atlasScale:.4
  const X=x=>w/2+(x-(full||bake?(west?west.center:0):hero.x))*z,Y=y=>h/2+(y-(full||bake?atlasY:hero.y))*z
  function oval(x,y,a,b,color){g.beginPath();g.ellipse(X(x),Y(y),a,b,0,0,7);g.fillStyle=color;g.fill()}
@@ -39,25 +39,60 @@ function atlas(canvas,full=false,bake=false){
  for(let [x,y] of tents){g.fillStyle='#deb785';g.fillRect(X(x)-5,Y(y)-4,10,8)}
  for(let [name,x,y] of places){
  dot(x,y,full?8:5,'#ffcc76')
- if(full){g.font='bold 24px system-ui';g.textAlign=x>180?'right':x< -180?'left':'center';g.strokeStyle='#163342';g.lineWidth=6;g.strokeText(name,X(x),Y(y)-17);g.fillStyle='#fff8de';g.fillText(name,X(x),Y(y)-17)}
+ if(full){g.font='bold 27px Georgia,serif';g.textAlign=x>180?'right':x< -180?'left':'center';g.strokeStyle='#163342';g.lineWidth=6;g.strokeText(name,X(x),Y(y)-17);g.fillStyle='#fff8de';g.fillText(name,X(x),Y(y)-17)}
  }
  if(west)dot(digger.x,digger.y,5,'#8df2b5')
  for(let p of people)dot(p.x,p.y,4,'#8df2b5')
  if(bake)return
  }
- const quest=storyTarget()
+ const quest=focus||storyTarget()
  if(quest)dot(quest.x,quest.y,full?11:7,"#ffe485")
  for(let u of mobs)if(!u.dead)dot(u.x,u.y,u.leader||u.i?8:5,'#ff775f')
  for(let b of boxes)if(!b.id||s.found.includes(b.id))dot(b.x,b.y,4,'#e3c297')
  let p=goal;while(p?.next)p=p.next
  if(p)dot(p.x,p.y,9,'#fff')
  dot(hero.x,hero.y,10,'#40e8ff');oval(hero.x,hero.y,4,4,'white')
+ if(full&&quest){
+   const x=X(quest.x),y=Y(quest.y)
+   g.beginPath();g.moveTo(x,y-32);g.lineTo(x+25,y);g.lineTo(x,y+32);g.lineTo(x-25,y);g.lineTo(x,y-32)
+   g.strokeStyle='#392316';g.lineWidth=11;g.stroke()
+   g.strokeStyle='#ffdc78';g.lineWidth=6;g.stroke()
+ }
 
 }
-function showMap(){
- if(modal||hero.dead)return
- openPanel('Крижаний перевал','<canvas id="atlas" width="'+(west?880:490)+'" height="980" style="margin:auto;width:min(100%,'+(west?55:31)+'dvh);height:auto;cursor:crosshair"></canvas><p style="text-align:center"><span style="color:#40e8ff">● Герой</span>　<span style="color:#ff775f">● Ворог</span>　<span style="color:#8df2b5">● Мешканець</span></p><small>Торкнись карти, щоб вирушити туди. Схованки '+s.found.length+'/'+(boxes.length-1)+'</small>')
- let el=$('atlas');atlas(el,true)
+function fieldEntries(){
+ if(!west)return []
+ const memory={
+   new:['Чутка','Досліди згарище за західним мостом.',hearth],
+   search:['Пошук','Оглянь згасле багаття біля покинутих наметів.',letter],
+   return:['Повернення','Передай лист Марти привидові на згарищі.',hearth],
+   done:['Виконано','Привид дізнався, що його родина врятувалася.',null]
+ }[embers]
+ const crown=hunt.paid?['Виконано','Остап почув історію про бій на озері.',null]:
+   hunt.won?['Нагорода','Повернися до Остапа в Табір Вільних.',people.find(p=>p.role==='guide')]:
+   ['Полювання','Здолай Вінець Бурі на озері Тиша під час вечірньої завірюхи.',{x:195,y:-478}]
+ return [['Незгасла пам’ять',50,...memory],['Корона на льоду',60,...crown]]
+}
+function fieldTabs(book){
+ if(!west)return ''
+ return '<nav class="fieldTabs"><button class="sub" aria-pressed="'+!book+'" onclick="showMap(-1,true)">Карта</button><button class="sub" aria-pressed="'+book+'" onclick="fieldJournal(true)">Журнал</button></nav>'
+}
+function fieldJournal(swap=false){
+ if(!west||hero.dead||(modal&&!swap))return
+ const pages=fieldEntries().map(([name,gold,state,line,target],i)=>
+   '<article class="fieldPage"><small>'+state+'</small><h3>'+name+'</h3><p>'+line+'</p><footer><b>'+(target?'':'Отримано ')+gold+' золотих</b>'+
+   (target?'<button class="sub" onclick="showMap('+i+',true)">На карті ↗</button>':'✓')+'</footer></article>')
+ openPanel('Журнал завдань',fieldTabs(true)+pages.join(''))
+}
+function showMap(index=-1,swap=false){
+ if((modal&&!swap)||hero.dead)return
+ const entry=fieldEntries()[index],focus=entry?.[4]
+ const caption=focus?'<b>'+entry[0]+'</b> · '+entry[3]+'<button id="fieldGo">Вирушити до цілі</button>':'Торкнися карти, щоб вирушити до вибраного місця.'
+ openPanel('Крижаний перевал',fieldTabs(false)+'<div class="fieldChart"><canvas id="atlas" width="'+(west?880:490)+'" height="980" style="width:min(100%,'+(west?51:29)+'dvh);height:auto;cursor:crosshair"></canvas></div>'+
+   '<div class="fieldKey"><span style="color:#67e6fa">● Герой</span><span style="color:#ff9680">● Ворог</span><span style="color:#8df2b5">● Мешканець</span>'+(west?'<span style="color:#ffdc78">◇ Ціль</span>':'')+'</div>'+
+   '<div class="fieldNote">'+caption+'</div><small>Схованки · '+s.found.length+'/'+(boxes.length-1)+'</small>')
+ let el=$('atlas');atlas(el,true,false,focus)
+ if(focus)$('fieldGo').onclick=()=>{hide();if(crossing)crossing.paused=false;walkTo(focus)}
  el.onclick=e=>{let b=el.getBoundingClientRect(),y=clamp(((e.clientY-b.top)/b.height-.5)*980/atlasScale+atlasY,west?west.top:-1180,365),x=clamp(((e.clientX-b.left)/b.width-.5)*el.width/atlasScale+(west?west.center:0),worldLeft(y),y< -1180?-355:354);hide();if(crossing)crossing.paused=false;walkTo({x,y})}
 }
 let prints=[],lastPrint=null,foot=1

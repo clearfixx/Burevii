@@ -281,12 +281,14 @@ function run(search) {
       verify.equal(pendingDrops.length,1)
       const before=s.gold
       verify(hunt.won)
+      verify.equal(fieldEntries()[1][4],guide)
       stop()
       followStory()
       for(let i=0;i<900&&!modal;i++)tick(1/60)
       verify(modal&&$('panel').innerHTML.includes('Отримати 60'))
       claimHunt();claimHunt()
       verify.equal(s.gold,before+60)
+      verify.equal(fieldEntries()[1][4],null)
       const charm=pendingDrops[0]
       verify.equal(title(charm),'Око завірюхи')
       verify(allows(charm))
@@ -359,6 +361,8 @@ function run(search) {
       westernPatrol(.05)
       verify.equal(hunter.x,hunter.home[0])
       hero.x=savedX;hero.y=savedY
+      fieldJournal();verify(modal);verify.equal(fieldEntries()[0][4],hearth);verify.equal(fieldEntries()[1][4].x,195)
+      showMap(1,true);verify(modal);hide()
       showMap()
       const mapEl=$('atlas')
       mapEl.width=880
@@ -394,6 +398,7 @@ function run(search) {
           for(let i=0;!modal&&i<1000;i++)tick(1/60)
           verify(modal,'quest stalled at '+hero.x+','+hero.y+' going to '+expected)
           verify.equal(embers,expected)
+          verify.equal(fieldEntries()[0][4],expected==='search'?letter:hearth)
           hide()
         }
         hero.x=-737;hero.y=-926

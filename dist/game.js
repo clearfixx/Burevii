@@ -167,7 +167,7 @@ onkeydown=e=>{if(modal){if(e.code==='Escape'&&(!loot||crossing?.queue))hide();re
  if(!e.repeat)chooseStrike(e.code==='KeyQ'?'cleave':'whirl')
  return
 }
-if(e.code==='KeyE'&&west&&storyHint())followStory();else if(e.code==='KeyL'&&crossing?.queue)reviewDrops();else if(e.code==='KeyM')showMap();else if(e.code==='KeyI')bag();else if(e.code==='KeyC')stats();else{if(crossing)crossing.paused=false;keys[e.code]=1;goal=null}}
+if(e.code==='KeyE'&&west&&storyHint())followStory();else if(e.code==='KeyL'&&crossing?.queue)reviewDrops();else if(e.code==='KeyJ'&&west)fieldJournal();else if(e.code==='KeyM')showMap();else if(e.code==='KeyI')bag();else if(e.code==='KeyC')stats();else{if(crossing)crossing.paused=false;keys[e.code]=1;goal=null}}
 onkeyup=e=>delete keys[e.code]
 function poly(col,...p){c.fillStyle=col;c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fill()}
 function oval(x,y,w,h,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fill()}
