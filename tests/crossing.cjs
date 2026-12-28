@@ -29,6 +29,40 @@ function run(search) {
   const initialLocation=[state.hero.x,state.hero.y]
   if(state.crossing?.west){
     env.verify=assert
+    if(state.crossing.landStats){
+      const stats=state.crossing.landStats
+      const resident=()=>scene.children.filter(o=>o.name.startsWith('land:'))
+      console.log('West start',JSON.stringify(stats))
+      assert(stats.active<stats.total)
+      const initial=stats.triangles
+      const counts=resident().reduce((n,m)=>n+m.geometry.attributes.position.count/3,0)
+      assert.equal(counts,initial)
+      let disposed=0
+      for(const o of resident())o.geometry.addEventListener('dispose',()=>disposed++)
+      vm.runInNewContext(`
+        const victim=mobs.find(m=>m.western)
+        const alive=victim.dead
+        victim.dead=12
+        pendingDrops.push({j:0,n:8,q:1})
+        s.found.push(4)
+        const sectorSnapshot=JSON.stringify([s,mobs,pendingDrops])
+        const startCam=[cx,cam,Z]
+        for(const [x,y,z] of [[0,158,2],[0,-755,1],[-740,-755,1],[-740,-622,2]]){
+          cx=x;cam=y;Z=z
+          render3d(0)
+          console.log('Camera',x,y,z,crossing.landStats.triangles)
+        }
+        verify.equal(JSON.stringify([s,mobs,pendingDrops]),sectorSnapshot)
+        victim.dead=alive
+        pendingDrops.pop()
+        s.found.pop()
+        ;[cx,cam,Z]=startCam
+        render3d(0)
+      `,env)
+      assert(disposed>0)
+      assert.equal(stats.active,resident().length)
+      assert.equal(stats.loads-stats.releases,stats.active)
+    }
     vm.runInNewContext(`
       verify.equal(mobs.filter(m=>m.western).length,6)
       for(const u of mobs.filter(m=>m.western))verify(!blocked(u.x,u.y),u.name+' '+u.x)
@@ -142,7 +176,7 @@ function run(search) {
     }
   }
   const result={reads,writes,location:initialLocation,seed:state.seed,
-    layout:JSON.stringify([state.mobs,state.solids]),triangles:land.geometry.attributes.position.count/3,
+    layout:JSON.stringify([state.mobs,state.solids]),triangles:state.crossing?.landStats?.triangles??land.geometry.attributes.position.count/3,
     planes:scene.children.filter(o=>o.material?.map?.isCanvasTexture).length}
   if(state.crossing?.queue){
     env.check=assert
@@ -400,3 +434,4 @@ for(const value of ['Рівень 4','20 / 100','35 / 70 XP','Золото 123',
   assert.ok(vitals.includes(value))
 assert.deepEqual(run('?art=light&view=hut&ux=hud'),pass)
 console.log('West',run('?art=light&world=west&view=west&ux=hud').triangles)
+assert.equal(run('?art=light&world=west&view=west&sectors=0').triangles,212855)

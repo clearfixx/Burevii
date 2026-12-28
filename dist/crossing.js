@@ -8,7 +8,7 @@ const crossing = (() => {
   if(west)views.west=[-740,-622]
   const view = Object.hasOwn(views,query.get('view')) ? query.get('view') : 'bank'
   const light=['light','evening','snow'].includes(mode),pass=light||mode==='pass',forest=pass||mode==='forest'
-  return {west,queue:query.get('ux')==='hud',compact:query.get('ux')==='hud',combat:['combat','hud'].includes(query.get('ux')),perf:query.get('perf')==='1',zoom:query.get('zoom')==='2'?2:1,light, day:mode!=='base', pass, forest, articulated:mode==='hero'||forest, mode, view, start:views[view], fire:[-65,-590],
+  return {west,sectors:query.get('sectors')!=='0',queue:query.get('ux')==='hud',compact:query.get('ux')==='hud',combat:['combat','hud'].includes(query.get('ux')),perf:query.get('perf')==='1',zoom:query.get('zoom')==='2'?2:1,light, day:mode!=='base', pass, forest, articulated:mode==='hero'||forest, mode, view, start:views[view], fire:[-65,-590],
     hut:[-139,-650], paused:true, backend:'2D'}
 })()
 
@@ -41,9 +41,9 @@ function crossingMenu() {
     meter.style.color='#ffca77'
     bar.append(meter)
     crossing.sample=frameProbe(data=>{
-      const calls=crossing.calls
+      const calls=crossing.calls,land=crossing.landStats
       meter.textContent=data?data.fps+' FPS · p95 '+data.p95.toFixed(1)+' мс'+
-        (calls==null?'':' · '+calls+' викл. WebGL'):'Збір 120 кадрів…'
+        (calls==null?'':' · '+calls+' викл. WebGL')+(land?' · Сектори '+land.active+'/'+land.total:''):'Збір 120 кадрів…'
     })
     const reset=()=>crossing.sample(null)
     document.addEventListener('visibilitychange',reset)
@@ -54,7 +54,7 @@ function crossingMenu() {
     const a=document.createElement('a')
     if(crossing.combat&&url.startsWith('?')&&!url.includes('ux='))url+='&ux=combat'
     if(crossing.perf&&url.startsWith('?'))url+='&perf=1'
-    if(crossing.west&&url.startsWith('?'))url+='&world=west'
+    if(crossing.west&&url.startsWith('?'))url+='&world=west'+(crossing.sectors?'':'&sectors=0')
     a.href=url+(url.startsWith("?")&&crossing.zoom===2?"&zoom=2":"");a.textContent=name
     a.style.cssText='display:inline-block;padding:10px 4px 6px;color:'+(current?'#ffca77':'#edf4fa')
     if(current)a.setAttribute('aria-current','page')

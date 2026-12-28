@@ -222,13 +222,21 @@ let xyz=[],rgb=[],v=new T.Vector3()
 land.traverse(o=>{if(!o.isMesh)return;let g=o.geometry,att=g.attributes.position
 for(let i=0;i<(g.index?.count||att.count);i++){v.fromBufferAttribute(att,g.index?g.index.getX(i):i).applyMatrix4(o.matrixWorld);if(bakeOrder&&o.userData.bakeOrder&&i%3===0)bakeOrder.set(xyz.length/3,o.userData.bakeOrder);if(crossing&&o.userData.stream&&i%3===0)waterFaces.add(xyz.length/3);xyz.push(v.x,v.y,v.z);let k=o.material.color;rgb.push(k.r,k.g,k.b)}})
 if(crossing?.forest)appendWoodland(T,xyz,rgb)
-let geo=new T.BufferGeometry()
-geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3));geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.computeVertexNormals()
 scene.remove(land)
-const terrainMesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,flatShading:true}))
+let terrainMesh,stream
+if(west&&renderer.info&&crossing.sectors){
+ stream=streamLand(T,scene,renderer,partitionLand(xyz,rgb,atmosphere.towardSun))
+ crossing.landStats=stream.stats
+}else{
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+ geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+ geo.computeVertexNormals()
+ terrainMesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,flatShading:true}))
 scene.add(terrainMesh)
 if(bakeOrder)terrainMesh.userData.bakeOrder=bakeOrder
 if(crossing)terrainMesh.userData.waterFaces=waterFaces
+}
 if(surface){
  const {canvas,left,top,width,height}=surface
  if(renderer.info){
@@ -241,7 +249,7 @@ if(surface){
   floor.receiveShadow=true
   scene.add(floor)
  }else {
-  if(lit)bakeDayShadows(surface,geo.attributes.position.array)
+  if(lit)bakeDayShadows(surface,terrainMesh.geometry.attributes.position.array)
   terrainMesh.userData.ground=surface
  }
 }
@@ -256,7 +264,7 @@ if(renderer.shadowMap){
  Object.assign(sun.shadow.camera,{left:-1220,right:1220,top:1280,bottom:-1280,near:1,far:3200})
  sun.shadow.camera.updateProjectionMatrix();sun.shadow.mapSize.set(2048,2048)
  sun.shadow.normalBias=1.4;sun.shadow.bias=-.00025;sun.castShadow=true
- terrainMesh.castShadow=terrainMesh.receiveShadow=true
+ if(terrainMesh)terrainMesh.castShadow=terrainMesh.receiveShadow=true
 }
 land=null;xyz=rgb=null
 let fire=new T.PointLight(0xff7619,9500,165);fire.position.set(0,28,198);scene.add(fire)
@@ -491,6 +499,7 @@ if(oldW!==W||oldH!==H||oldZ!==Z){oldW=W;oldH=H;oldZ=Z;renderer.setSize(W,H,false
 Object.assign(camera,{left:-W/2/Z,right:W/2/Z,top:H*.53/Z,bottom:-H*.47/Z});camera.updateProjectionMatrix()}
 camera.position.set(cx,800,cam/.8+600);camera.lookAt(cx,0,cam/.8)
 fire.intensity=(lit?atmosphere.fire:1)*(10800+1300*Math.sin(time*9)+600*Math.sin(time*22));actors.forEach(f=>f(dt));flames.forEach((o,i)=>o.scale.y=27+Math.sin(time*11+i)*11)
+stream?.update(cx,cam,W/Z,H/Z)
 renderer.render(scene,camera)
 if(crossing?.perf)crossing.calls=renderer.info?.render?.calls
 }}
