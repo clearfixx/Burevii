@@ -51,6 +51,12 @@ html:not(.compact) #gearButton{top:calc(116px + env(safe-area-inset-top) + clamp
 .pointActions>div:first-child{max-height:12dvh;overflow:auto}
 .pointActions>.row{margin-top:5px}
 @media(max-height:540px){.pointActions{position:static}}
+.loadout{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:8px;align-items:center;margin-bottom:12px;background:radial-gradient(ellipse,#254453,transparent 70%)}
+.loadout>svg{width:100%;height:226px}
+.loadout>div{display:grid;gap:6px}
+.gear .socket{position:relative;display:grid;justify-items:center;align-content:center;gap:2px;min-height:74px;padding:4px;color:var(--ink);background:#102430;border:1px solid #385361;font-size:12px}
+.gear .socket[aria-pressed=true]{border-color:#e9bd78;background:#30444a;color:#ffe2a5}
+.socket small{font-size:11px}.socket sup{position:absolute;right:5px;top:4px;color:#f7ce8b}.loadout+.row{margin-bottom:8px}
 </style>
 <canvas id="scene" style="position:fixed;inset:0"></canvas><canvas style="position:relative" id="world"></canvas><header id="hud"></header><button hidden id="heroButton" onclick="stats()" aria-label="Відкрити характеристики Варвара"></button><button hidden id="drops" onclick="reviewDrops()"><svg id="pouch" width="26" height="28" viewBox="0 0 32 34" aria-hidden="true">
 <path fill="#ae6237" stroke="#ffcf84" stroke-width="1.5" d="M12 10 8 3l6 1 4-2 6 1-4 7c3 4 10 8 9 15-1 5-7 6-13 6S4 30 3 25c-1-7 6-11 9-15Z"/>

@@ -62,8 +62,8 @@ function inventoryRows(filter){
 function openInventory(worn=false,filter=inventoryView.filter,restore=false){
  if(hero.dead)return
  Object.assign(inventoryView,{worn,filter})
- const rows=worn?s.eq.map((o,i)=>({o,i})):inventoryRows(filter)
- const tabs=['Рюкзак '+s.bag.length+'/12','Споряджено '+s.eq.filter(Boolean).length+'/6']
+ const rows=worn?[]:inventoryRows(filter)
+ const tabs=['Рюкзак '+s.bag.length+'/12','На герої '+s.eq.filter(Boolean).length+'/6']
  const choices=['Усе','Доступне','Рідкісне +']
  function row({o,i}){
    const slot=slots[worn?i:o.j],tone=o?colors[o.q]:'#76909c'
@@ -79,16 +79,57 @@ function openInventory(worn=false,filter=inventoryView.filter,restore=false){
    <div class="row"><small>Золото · ${s.gold}</small><small>Варта перевалу · ${pieces(s.eq)}/6</small></div>
    <div class="gearTabs">${nav}</div>
    ${worn?'':'<div class="gearFilters">'+filters+'</div>'}
-   ${rows.map(row).join('')||'<p>'+empty+'</p>'}
+   ${worn?equipmentBoard():rows.map(row).join('')||'<p>'+empty+'</p>'}
    ${pendingDrops.length?'<button class="sub" onclick="reviewDrops()">Здобич · '+pendingDrops.length+'</button>':''}
  </div>`)
  if(restore)$('panel').scrollTop=inventoryView.scroll
 }
-function inspectGear(index){
+function inspectGear(index,worn=inventoryView.worn){
  inventoryView.scroll=$('panel').scrollTop
- item(index,inventoryView.worn)
+ item(index,worn)
 }
 function returnToGear(){
  if(crossing?.queue)openInventory(inventoryView.worn,inventoryView.filter,true)
  else bag()
+}
+
+// UX-04. Slot ids are the original equipment indices, not display positions.
+let chosenSlot=0
+function equipmentBoard(){
+ const worn=s.eq[chosenSlot]
+ const choices=inventoryRows(0).filter(({o})=>o.j===chosenSlot)
+ function slot(j){
+   const o=s.eq[j]
+   const count=s.bag.filter(it=>it.j===j).length
+   return `<button class="socket" aria-pressed="${chosenSlot===j}" style="--ink:${o?colors[o.q]:'#95adb5'}" onclick="chooseSlot(${j})">
+     ${icon(j,24)}<span>${slots[j]}</span><small>${o?'+'+o.n:'Вільно'}</small>${count?'<sup>'+count+'</sup>':''}
+   </button>`
+ }
+ function card(o,i,equipped){
+   return `<button class="gearRow" style="--quality:${colors[o.q]}" onclick="inspectGear(${i},${equipped})">
+     ${icon(o.j,28)}<span><small>${equipped?'Споряджено':allows(o)?'Можна спорядити':'Не виконано вимоги'} · ${tiers[o.q]}</small><br>${title(o)} +${o.n}</span>›</button>`
+ }
+ return `<div class="loadout">
+   <div>${slot(5)}${slot(0)}${slot(4)}</div>
+   <svg viewBox="0 0 110 220" aria-hidden="true">
+     <path fill="none" stroke="#557079" d="M55 3 107 58 94 166 55 215 16 166 3 58Z"/>
+     <g fill="#719098" stroke="#122631" stroke-width="2">
+       <path d="M42 18 55 11 68 18 65 37 55 44 45 37Z"/>
+       <path d="M42 38 55 46 68 38 88 48 79 75 69 89 71 105 39 105 41 89 31 75 22 48Z"/>
+       <path id="armLeft" d="M23 47 13 59 12 80 6 96 6 121 15 124 21 99 29 81 32 68Z"/>
+       <path d="M87 47 97 59 98 80 104 96 104 121 95 124 89 99 81 81 78 68Z"/>
+       <path d="M38 107 72 107 79 133 75 158 80 193 90 203 70 204 58 151 55 135 52 151 40 204 20 203 30 193 35 158 31 133Z"/>
+     </g>
+     <path fill="none" stroke="#324e58" stroke-width="3" d="M33 67 55 72 77 67M55 53V72M37 113H73M8 93 22 97M88 97 102 93M31 167 46 170M64 170 79 167"/>
+     <circle cx="55" cy="113" r="5" fill="#ebc585"/>
+   </svg>
+   <div>${slot(1)}${slot(2)}${slot(3)}</div>
+ </div>
+ <div class="row"><b>${slots[chosenSlot]}</b><small>У рюкзаку · ${choices.length}</small></div>
+ ${worn?card(worn,chosenSlot,true):'<small>Комірка вільна</small>'}
+ ${choices.map(({o,i})=>card(o,i,false)).join('')||'<p>У рюкзаку немає речей для цієї комірки.</p>'}`
+}
+function chooseSlot(j){
+ chosenSlot=j
+ openInventory(true,inventoryView.filter,true)
 }
