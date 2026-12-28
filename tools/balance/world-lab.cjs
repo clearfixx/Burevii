@@ -58,11 +58,12 @@ function running(cfg,rng){
 }
 // 4. Крива досвіду і винагорода за простого моба (Іклана) у кожній локації.
 function curve(){
-  return [1,2,3,5,10,14,15,20,30,40,45,50,55,59].map(lv=>({lv,mobs:Math.round(w.mobs(lv)),need:w.need(lv),
+  return [1,2,3,5,10,14,15,20,30,40,45,50,55,59,60,80,99].map(lv=>({lv,mobs:Math.round(w.mobs(lv)),need:w.need(lv),
     reward:w.WORLD.zones.map((z,i)=>lv>=z.min?w.xpFor(w.foe('fang',w.at(i,lv)),lv):null),
     kills:w.WORLD.zones.map((z,i)=>lv>=z.min?Math.ceil(w.need(lv)/w.xpFor(w.foe('fang',w.at(i,lv)),lv)):null)}))
 }
-// 5. Повний шлях до 60-го рівня ідеальним фармом.
+// 5. Повний шлях до 60-го рівня ідеальним фармом. realDays додає 25 % на загибелі, меню та відпочинок.
+const LOSS=.25
 function journey(cfg,rng){
   const rows=[]
   for(const [name,weights] of Object.entries(B.BUILDS)){
@@ -71,7 +72,7 @@ function journey(cfg,rng){
     const zone={};for(let l=1;l<60;l++){const z=runs.map(r=>r.log.areas[l]?.zone).filter(x=>x!=null);zone[l]=z.sort((a,b)=>a-b)[z.length>>1]}
     rows.push({name,runs:runs.length,hours:Object.fromEntries(L.map(l=>[l,avg(r=>r.log.levels[l]/3600)])),
       last:{hours:avg(r=>(r.log.levels[60]-r.log.levels[59])/3600),kills:round(summary(runs.map(r=>r.log.kills[59])).mean,0)},
-      kills:round(summary(runs.map(r=>r.k)).mean,0),days:avg(r=>r.log.levels[60]/3600/PLAY),moves:[1,2,3].map(z=>Number(Object.keys(zone).find(l=>zone[l]>=z)||0)||null),
+      kills:round(summary(runs.map(r=>r.k)).mean,0),days:avg(r=>r.log.levels[60]/3600/PLAY),realDays:avg(r=>r.log.levels[60]/3600/PLAY/(1-LOSS)),moves:[1,2,3].map(z=>Number(Object.keys(zone).find(l=>zone[l]>=z)||0)||null),
       sets:round(summary(runs.map(r=>r.log.sets==null?NaN:r.log.sets/3600)).mean)})
   }
   return rows
@@ -101,7 +102,7 @@ function markdown(r){
   if(r.feeling)add('Відчуття прокачки: ворог завжди рівня героя (але не нижче мінімуму локації)',table(['Локація','Рівень','Ворог','Перевага','Перемоги, %','Час, с','Найнижче HP, %'],r.feeling.map(x=>[x.zone+1,x.lv,x.foe,x.edge,x.win,x.time,x.low])))
   if(r.running)add('Пробіжка героя 1-го рівня повз ворогів',table(['Локація','Ворог','Відстань збоку','Вижив, %','Ударів','Втрачено HP, %'],r.running.map(x=>[x.zone+1,x.foe,x.offset,x.alive,x.hits,x.lost])))
   if(r.curve)add('Крива досвіду: простий моб — Іклан',table(['Рівень','Простих мобів','XP до наступного','XP за моба: лок. 1','2','3','4','Мобів до рівня: лок. 1','2','3','4'],r.curve.map(x=>[x.lv,x.mobs,x.need,...x.reward,...x.kills])))
-  if(r.journey)add('Шлях до 60-го рівня, години ідеального фарму',table(['Білд',...Object.keys(r.journey[0].hours),'59→60, год','59→60, убивств','Убивств усього',`Днів по ${PLAY} год`,'Перехід у лок. 2 / 3 / 4 на рівні','Комплектні речі, год'],r.journey.map(x=>[x.name,...Object.values(x.hours),x.last.hours,x.last.kills,x.kills,x.days,x.moves.join(' / '),x.sets])))
+  if(r.journey)add('Шлях до 60-го рівня, години ідеального фарму',table(['Білд',...Object.keys(r.journey[0].hours),'59→60, год','59→60, убивств','Убивств усього',`Днів по ${PLAY} год`,'Днів із втратами 25 %','Перехід у лок. 2 / 3 / 4 на рівні','Комплектні речі, год'],r.journey.map(x=>[x.name,...Object.values(x.hours),x.last.hours,x.last.kills,x.kills,x.days,x.realDays,x.moves.join(' / '),x.sets])))
   if(r.lastLevel)add('Останній рівень 59→60',table(['Спосіб','Убивств/год','Годин','Убивств',`Днів по ${PLAY} год`],r.lastLevel.map(x=>[x.name,x.killsPerHour,x.hours,x.kills,x.days])))
   return o.join('\n')+'\n'
 }

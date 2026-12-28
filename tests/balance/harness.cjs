@@ -1,7 +1,8 @@
 'use strict'
-// Запускає справжній код dist/ у node:vm без браузера. Файли гри лише читаються.
+// Запускає код гри v9 (main 8e4803c) у node:vm без браузера: саме її досліджував аудит CORE-00.
+// Копія у fixtures незмінна, тому зміни в dist/ не ламають доказ паритету.
 const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path')
-const read=f=>fs.readFileSync(path.join(__dirname,'../../dist',f),'utf8')
+const read=f=>fs.readFileSync(path.join(__dirname,'fixtures/game-v9',f),'utf8')
 function load(random){
   const noop=()=>{},ctx=new Proxy({},{get:(o,k)=>o[k]??(()=>({addColorStop:noop}))})
   const el=()=>({style:{},getContext:()=>ctx,width:220,height:220,innerHTML:'',textContent:''})

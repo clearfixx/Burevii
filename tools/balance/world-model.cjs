@@ -14,8 +14,10 @@ const WORLD={
   pace:.5,
   // Герой нижчий за мінімум локації: шкода ворога ×e^(gap·Δ²), шкода героя ділиться на корінь із цього.
   gap:.0135,gapMax:20,
-  // Досвід: простий моб рівня λ дає 4+λ. first і second — мобів на рівні 1→2 і 2→3, last — на 59→60.
-  xp:{base:4,first:10,second:100,last:40000},
+  // Досвід: простий моб рівня λ дає 4+λ. first і second — мобів на рівні 1→2 і 2→3, далі зростання відрізками.
+  // Кожен відрізок діє до свого рівня: підняття межі до 100 додає новий відрізок і не змінює пройдених рівнів.
+  xp:{base:4,first:10,second:100,segments:[{to:60,growth:1.075},{to:100,growth:1}]},
+  cap:60,
   decay:.12,floor:.01 // локацію переросли: −11 % досвіду за кожен рівень понад її межу
 }
 const zoneFor=lv=>WORLD.zones.reduce((b,z,i)=>lv>=z.min?i:b,0)
@@ -32,12 +34,17 @@ function foe(key,area){
   const lv=levelIn(zone,hero),f=P1.foe(key,lv,P2.PARAMS),g=gapFactor(zone,hero)
   return {...f,zone,dodge:WORLD.zones[zone].dodge,hp:Math.max(1,Math.round(f.hp/lead('offence',zone,hero)*Math.sqrt(g))),atk:f.atk/lead('defence',zone,hero)*g}
 }
-const growth=(W=WORLD)=>(W.xp.last/W.xp.second)**(1/57)
-const mobs=(lv,W=WORLD)=>lv===1?W.xp.first:W.xp.second*growth(W)**(lv-2)
+function mobs(lv,W=WORLD){
+  if(lv===1)return W.xp.first
+  let n=W.xp.second,from=2
+  for(const s of W.xp.segments){const end=Math.min(lv,s.to-1);if(end>from){n*=s.growth**(end-from);from=end}}
+  if(lv>from)n*=W.xp.segments.at(-1).growth**(lv-from)
+  return n
+}
 const mobXp=(lv,W=WORLD)=>W.xp.base+lv
 const need=lv=>Math.round(mobs(lv)*mobXp(lv))
 const reward=(zone,hero,W=WORLD)=>Math.max(W.floor,Math.exp(-W.decay*Math.max(0,hero-W.zones[zone].end)))
 const xpFor=(f,hero)=>Math.max(1,Math.round(mobXp(f.lv)*P2.PARAMS.xpRole[f.key]*reward(f.zone,hero)))
 // Доступні всі локації, у яких герой досяг мінімального рівня.
 const areas=lv=>WORLD.zones.map((_,i)=>at(i,lv)).filter(a=>lv>=WORLD.zones[a.zone].min)
-module.exports={...P2,id:'world',WORLD,zoneFor,at,levelIn,lead,edge,gapFactor,foe,growth,mobs,mobXp,need,reward,xpFor,areas}
+module.exports={...P2,id:'world',WORLD,zoneFor,at,levelIn,lead,edge,gapFactor,foe,mobs,mobXp,need,reward,xpFor,areas}

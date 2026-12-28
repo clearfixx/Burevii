@@ -8,13 +8,19 @@ test('вимога: 1→2 — 50 XP або 10 простих мобів, 2→3 �
   const xp=lv=>w.xpFor(w.foe('fang',w.at(0,lv)),lv)
   assert.equal(w.need(1),50);assert.equal(w.need(1)/xp(1),10);assert.equal(w.need(2)/xp(2),100)
 })
-test('вимога: кожен наступний рівень довший, останній — десятки тисяч простих мобів',()=>{
+test('вимога: кожен наступний рівень довший за попередній',()=>{
   for(let l=2;l<59;l++)assert.ok(w.mobs(l+1)>w.mobs(l)&&w.need(l+1)>w.need(l))
-  assert.ok(w.mobs(59)>=20000&&w.mobs(59)<=60000)
 })
-test('вимога: за рівень 59→60 ідеальний гравець витрачає 60–100 годин',()=>{
-  const r=session(w,B.BUILDS['Берсерк'],createRng('last'),{hours:20,startLevel:59,maxLevel:59,marks:[],gear:B.best('Берсерк',59).eq,areas:l=>[w.at(3,l)]})
-  const hours=w.need(59)/(r.xp/20);assert.ok(hours>60&&hours<100,'годин '+hours)
+test('вимога: шлях 1→60 — близько 3 місяців по 2,5 год (ідеально 165–205 год, з утратами чверті часу 220–270)',()=>{
+  for(const n of ['Берсерк','Страж']){
+    const r=session(w,B.BUILDS[n],createRng(n),{hours:1000,areas:w.areas,until:60,marks:[]}),h=r.log.levels[60]/3600
+    assert.ok(h>165&&h<205,n+' '+h)
+  }
+})
+test('вимога: підняття межі до 100 не змінює рівні 1–59, крива неперервна',()=>{
+  const now=Array.from({length:59},(_,i)=>w.mobs(i+1)),other={...w.WORLD,xp:{...w.WORLD.xp,segments:[w.WORLD.xp.segments[0],{to:100,growth:1.05}]}}
+  now.forEach((n,i)=>assert.equal(n,w.mobs(i+1,other)))
+  for(let l=59;l<99;l++){const k=w.mobs(l+1,other)/w.mobs(l,other);assert.ok(k>1&&k<1.06,l+': '+k)}
 })
 test('вимога: у переслій локації нагорода слабшає з кожним рівнем',()=>{
   for(let l=16;l<53;l++)assert.ok(w.reward(0,l)<w.reward(0,l-1))
