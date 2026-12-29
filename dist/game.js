@@ -1,4 +1,5 @@
 const $=id=>document.getElementById(id),cv=$('world'),c=cv.getContext('2d'),D=Math.hypot,rand=Math.random,clamp=(n,a,b)=>Math.max(a,Math.min(n,b))
+let gameSound
 let W,H,Z,cam=80,cx=0,time=0,last=0,modal=false,goal=null,joy=null,keys={},fx=[],msg='',until=0
 function resize(){W=innerWidth;H=innerHeight;Z=Math.min(W/414,H/735,1.65)*(crossing?.zoom||1);let d=Math.min(devicePixelRatio,2);cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0)}
 onresize=resize;resize()
@@ -147,6 +148,7 @@ if(grown){for(let u of mobs)fitFoe(u);clearRubble();if(westernLand&&bookReady())
 function miss(a,b){a.swing=.4;a.dir=b.x<a.x?-1:1;a.angle=Math.atan2(b.y-a.y,b.x-a.x)
 fx.push({x:b.x+rand()*24-12,y:b.y-60,t:.8,txt:'Ухилення',col:'#c9e6ff'})}
 function hit(a,b,n,crit=false,blocked=false){a.swing=.4;a.dir=b.x<a.x?-1:1;a.angle=Math.atan2(b.y-a.y,b.x-a.x);b.heavyHit=crit;b.flash=.15;impact=.075;b.hp=Math.max(0,b.hp-n)
+gameSound?.strike(b,crit,blocked)
 if(crossing?.queue&&b===hero){
  if(!b.hp){fury.value=0;fury.queued=null}
  else if(n>0)fury.value=Math.min(100,fury.value+5)
@@ -174,6 +176,7 @@ for(let [px,py,r] of [...solids,...mobs.filter(o=>!o.dead).map(o=>[o.x,o.y,o.kin
 let dx=hero.x-px,dy=hero.y-py,l=D(dx,dy)
 if(l<r){hero.x=px+dx*r/(l||1);hero.y=py+dy*r/(l||1);if(goal&&!goal.max&&!goal.line)goal=goal.next||null}}
 stayInside(hero,oldX,oldY)
+gameSound?.move(D(hero.x-oldX,(hero.y-oldY)/.8))
 let nearby=mobs.filter(o=>!o.dead&&D(o.x-hero.x,o.y-hero.y)<70)
 let m=nearby[0]
 if(!m)fury.queued=null
@@ -329,6 +332,7 @@ if(crossing?.queue)$('gearButton').hidden=false
 if(refunded){try{draw(0)}catch{}
 openPanel('Нові правила бою','<p>Твій рівень і речі збережено. Очки характеристик повернуто: <b>'+refunded+'</b>. Розподіли їх заново.</p><p><small>Темп атак, швидкість і вампіризм тепер дають лише речі. Вороги ростуть разом із тобою.</small></p><button onclick="hide();stats()">Розподілити</button><button class="sub" onclick="hide()">Пізніше</button>',false);save()}
 if(crossing&&document.querySelector)crossingMenu()
+if(document.querySelector)gameSound=installSound(document.querySelector("#fieldMenu")||document.querySelector(crossing?"body > nav":"body > footer"))
 function loop(t){let dt=Math.min(.05,(t-last)/1000);last=t;if(!modal&&!crossing?.menuOpen){if(impact>0){let slow=Math.min(dt,impact);impact-=slow;dt-=slow*.69}if(!crossing?.paused)tick(dt);draw(dt);if(!modal)crossing?.sample?.(t)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop)
 

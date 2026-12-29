@@ -1,0 +1,103 @@
+// One Web Audio graph per page. No device, fetch or decoding until opt-in.
+function installSound(host){
+ const Audio=globalThis.AudioContext||globalThis.webkitAudioContext
+ if(!Audio||!host)return
+ const button=document.createElement('button')
+ host.append(button)
+ button.id='soundSwitch'
+ let context,master,loading,enabled=false,ready=false,distance=0,foot=0,lastHit=-1
+ const buffers={},beds={},voices=new Set()
+ function icon(){
+   const label=enabled?'Вимкнути звук':'Увімкнути звук'
+   button.title=label
+   button.setAttribute('aria-label',label)
+   button.setAttribute('aria-pressed',String(enabled))
+   button.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3Z"/><path d="'+(enabled?'M16 9q3 3 0 6M19 6q6 6 0 12':'M17 10l5 5m0-5-5 5')+'"/></svg>'
+ }
+ function source(key,gain,rate,loop=false){
+   const node=context.createBufferSource(),level=context.createGain()
+   node.buffer=buffers[key];node.loop=loop;node.playbackRate.value=rate
+   level.gain.value=gain;node.connect(level);level.connect(master)
+   if(!loop){
+     voices.add(node)
+     node.onended=()=>{voices.delete(node);node.disconnect();level.disconnect()}
+   }
+   node.start()
+   return level.gain
+ }
+ function mix(){
+   if(!ready)return
+   const cave=!!world.halls,storm=crossing?.mode==='snow'
+   const near=world.id===0?Math.max(0,1-D(hero.x,hero.y-158)/185):0
+   const target={wind:cave?0:storm?.37:.16,fire:near*near*.82,cave:cave?.69:0}
+   for(const k in beds)if(beds[k].last!==target[k]){
+     beds[k].gain.setTargetAtTime(target[k],context.currentTime,.19)
+     beds[k].last=target[k]
+   }
+ }
+ async function loadBank(){
+   const response=await fetch('audio-bank.json')
+   if(!response.ok)throw Error('Audio bank')
+   const data=await response.json()
+   await Promise.all(['step','hit','block','wind','fire','cave'].map(async key=>{
+     const bytes=Uint8Array.from(atob(data[key]),ch=>ch.charCodeAt(0))
+     buffers[key]=await context.decodeAudioData(bytes.buffer)
+   }))
+   for(const k of ['wind','fire','cave'])beds[k]={gain:source(k,0,1,true)}
+   ready=true;mix()
+ }
+ async function sync(){
+   if(!context)return
+   if(!enabled||document.hidden){
+     master.gain.value=0
+     for(const v of voices)v.stop()
+     await context.suspend()
+     return
+   }
+   await context.resume()
+   if(enabled&&!document.hidden){master.gain.value=.72;mix()}
+ }
+ function failure(){
+   enabled=false;icon()
+   if(master)master.gain.value=0
+   say('Звук недоступний')
+ }
+ button.onclick=async()=>{
+   enabled=!enabled;icon()
+   try{
+     if(!context){
+       context=new Audio()
+       master=context.createGain();master.connect(context.destination)
+     }
+     await sync()
+     if(enabled&&!ready){
+       loading??=loadBank().finally(()=>{loading=null})
+       await loading
+     }
+   }catch{failure()}
+ }
+ document.addEventListener('visibilitychange',()=>sync().catch(failure))
+ icon()
+ return {
+   move(length){
+     if(!ready||!enabled||document.hidden)return
+     mix()
+     if(!hero.walk||hero.dead||length>25)return
+     distance+=length
+     if(distance<22)return
+     distance%=22
+     const hard=world.halls||Math.abs(hero.y+755)<40
+     source('step',hard?.13:.21,(hard?1.33:.94)+(foot++%2)*.07)
+   },
+   strike(target,crit,blocked){
+     if(!ready||!enabled||document.hidden||voices.size>=8)return
+     const d=D(hero.x-target.x,hero.y-target.y)
+     if(d>300)return
+     const gain=(crit?.65:blocked?.45:.42)*(1-d/360)
+     const stacked=time-lastHit<.055
+     lastHit=time
+     source(blocked?'block':'hit',gain*(stacked?.45:1),blocked?1.04:crit?.78:target===hero?.91:1)
+   },
+   transition(){distance=0;mix()}
+ }
+}

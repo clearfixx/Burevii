@@ -1,0 +1,47 @@
+const assert=require('node:assert/strict')
+const fs=require('node:fs'),vm=require('node:vm')
+const read=name=>fs.readFileSync(__dirname+'/../dist/'+name,'utf8')
+const clips=JSON.parse(read('audio-bank.json'))
+const button={setAttribute(k,v){this[k]=v}},events={},sources=[]
+let fetched=0,active=false
+class AudioContext {
+ currentTime=0
+ resume(){active=true}
+ suspend(){active=false}
+ createGain(){return {gain:{setTargetAtTime(v){this.value=v}},connect(){},disconnect(){}}}
+ decodeAudioData(bytes){
+   const key=Object.keys(clips).find(k=>Buffer.from(bytes).toString('base64')===clips[k])
+   assert(key&&bytes.byteLength>2000)
+   return key
+ }
+ createBufferSource(){
+   return {playbackRate:{},connect(level){this.level=level},start(){sources.push(this)},stop(){this.onended?.()},disconnect(){}}
+ }
+}
+const env={AudioContext,atob,D:Math.hypot,hero:{x:0,y:158,walk:true},world:{id:0},crossing:{mode:'light'},time:2,
+ document:{createElement:()=>button,addEventListener(k,v){events[k]=v}},
+ fetch:async()=>{fetched++;return {ok:true,json:async()=>clips}},say:assert.fail}
+const sound=vm.runInNewContext(read('sound.js')+'\ninstallSound({append(){}})',env)
+async function test(){
+ assert.equal(fetched,0)
+ await button.onclick()
+ assert(active);assert.equal(sources.length,3)
+ const volume=name=>sources.find(n=>n.buffer===name).level.gain.value
+ assert(volume('fire')>0);assert.equal(volume('cave'),0)
+ sound.move(11);sound.move(11)
+ assert.equal(sources.at(-1).buffer,'step')
+ env.hero.walk=false;sound.move(23)
+ assert.equal(sources.length,4)
+ env.hero.y=-95;sound.move(0);assert.equal(volume('fire'),0)
+ env.world={id:2,halls:[]};sound.transition()
+ assert(volume('cave')>0);assert.equal(volume('wind'),0)
+ sound.strike(env.hero,true,false);assert.equal(sources.at(-1).buffer,'hit')
+ sound.strike(env.hero,false,true);assert.equal(sources.at(-1).buffer,'block')
+ env.document.hidden=true;await events.visibilitychange();assert(!active)
+ env.document.hidden=false;await events.visibilitychange();assert(active)
+ await button.onclick();assert(!active)
+ sound.strike(env.hero,true,false);assert.equal(sources.length,6)
+ await button.onclick();assert.equal(fetched,1);assert.equal(sources.length,6)
+ console.log('sound passed')
+}
+test().catch(e=>{console.error(e);process.exitCode=1})
