@@ -26,6 +26,19 @@ function run(search) {
     location:{search},localStorage:storage,innerWidth:393,innerHeight:852,devicePixelRatio:3,
     requestAnimationFrame:noop,URLSearchParams,console,performance}
   const state=vm.runInNewContext(source+'\nrender3d(.016);save();({hero,mobs,seed,solids,crossing})',env)
+  if(search.includes('outfit=')){
+    for(const set of [1,2,3,1,0]){
+      vm.runInNewContext('s.eq.forEach(o=>o.set='+set+');render3d(.016)',env)
+      const seen=new Set()
+      scene.traverseVisible(o=>{if(o.name.startsWith('outfit-')){
+        assert.equal(+o.name.split('-')[1],set)
+        assert(o.geometry.attributes.position.array.every(Number.isFinite))
+        seen.add(o.name)
+      }})
+      assert.equal(seen.size,set?6:0)
+    }
+    return
+  }
   const initialLocation=[state.hero.x,state.hero.y]
   if(search.includes('sheet=loot')){
     env.verify=assert
@@ -924,7 +937,7 @@ const hudEnv={
 const ui=vm.runInNewContext(read('combat-ui.js')+'\n;({installCompactHud,compactVitals})',hudEnv)
 ui.installCompactHud(menu)
 assert.equal(compact,true)
-assert.equal(hudEnv.crossing.reserved.length,8)
+assert.equal(hudEnv.crossing.reserved.length,9)
 toggle.onclick()
 assert.equal(compact,false)
 toggle.onclick()
@@ -954,3 +967,5 @@ run('?world=west&art=light&view=free&ux=hud&sheet=compare')
 
 run('?world=west&art=light&view=free&ux=hud&sheet=gear&demo=protect')
 run('?world=west&art=light&view=free&ux=hud&sheet=loot')
+
+run('?art=light&world=west&ux=hud&view=free&zoom=2&outfit=1')

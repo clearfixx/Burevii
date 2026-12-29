@@ -37,8 +37,8 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
   shape(body,0,0,0,[[28.5,10.2,7.5,0,fur],[29.3,10.7,7.9,0,0x976040],[31.7,10.5,7.9,0,leather],[32.6,10.3,7.7,0,0x945939],[33,10,7.5,0,fur]])
   mesh(body,box,bronze,0,31,8,5,3.3,1.3)
   mesh(body,box,fur,0,31,8.7,2.8,1.55,.35)
-  shape(chest,0,0,0,[[-2,8,6,0,shadow],[5,8.4,6.4,0,skin],[12,12.4,8,0,skin],
-    [17,14.4,8.3,.3,light],[20,11.6,6.4,0,skin],[23,4.2,4.4,-.4,shadow]],12)
+  const torso=[shape(chest,0,0,0,[[-2,8,6,0,shadow],[5,8.4,6.4,0,skin],[12,12.4,8,0,skin],
+    [17,14.4,8.3,.3,light],[20,11.6,6.4,0,skin],[23,4.2,4.4,-.4,shadow]],12)]
   shape(head,0,0,0,[[-4,4,4,0,shadow],[2,3.7,4,0,skin],[4,5.3,5,1,light],
     [9,5.6,5.5,1,skin],[12,4,4,0,skin]])
   shape(head,0,0,0,[[6,5.9,5,-1,fur],[10,6.3,6.7,0,0x693727],[13,4.5,5,-1,0x86462c],[14,2,2,-1,0x75402a]])
@@ -48,7 +48,7 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
   mesh(head,box,skin,0,5.6,6.3,1.8,2.8,2)
   for(const side of [-1,1]){
     mesh(head,box,fur,side*2.4,7,5.8,3.2,.85,1).rotation.z=side*.13
-    shape(chest,side*6.1,0,5,[[12,4,2,0,shadow],[14,6,4,0,skin],[18,6.5,3.6,0,light],[20,3,1,0,skin]])
+    torso.push(shape(chest,side*6.1,0,5,[[12,4,2,0,shadow],[14,6,4,0,skin],[18,6.5,3.6,0,light],[20,3,1,0,skin]]))
     const arm=group(chest,side*13,17,0), elbow=group(arm,0,-11,0),hand=group(elbow,0,-11,0)
     shape(arm,0,0,0,[[-12,3,3,0,shadow],[-7,4.4,4.7,.3,skin],[-4,4.2,4,0,skin],
       [0,5.7,5.8,0,light],[4,3,3,0,skin],[4.5,1,1,0,skin]])
@@ -79,6 +79,131 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
   mesh(axeHead,box,steel,0,0,26,5,10,9)
   shape(axeHead,0,0,26,[[1,3,4,0,steel],[7,2.4,7,-1,steel],[11,1.4,10,-2,0xa4b7bc],[13,.45,10,-2,0xe0ece8]],8)
   kit.push([0,mesh(axeHead,box,bronze,0,4,26,6,2,9)])
+  // Bake each attachment into one vertex-coloured mesh per moving joint.
+  const fittings=[]
+  const spike=new T.ConeGeometry(1,1,7)
+  function fitting(parent,slot,build){
+    let active=0,part
+    const cache=[]
+    fittings.push(()=>{
+      const id=Math.max(0,family(s.eq[slot]))
+      if(active===id)return
+      active=id
+      if(part)part.visible=false
+      if(!id)return
+      if(!cache[id]){
+        const draft=new T.Group(),pos=[],rgb=[],v=new T.Vector3()
+        const put=(g,k,x,y,z,w,h,d,tilt=0,pitch=0)=>{
+          const m=mesh(draft,g,k,x,y,z,w,h,d)
+          m.rotation.set(pitch,0,tilt)
+        }
+        build(id,collections[id],put,draft)
+        draft.updateMatrixWorld(true)
+        for(const m of draft.children){
+          const g=m.geometry,k=g.attributes.color
+          for(let i=0;i<(g.index?.count||g.attributes.position.count);i++){
+            const j=g.index?g.index.getX(i):i
+            v.fromBufferAttribute(g.attributes.position,j).applyMatrix4(m.matrixWorld)
+            pos.push(v.x,v.y,v.z)
+            if(k)rgb.push(k.getX(j),k.getY(j),k.getZ(j))
+            else rgb.push(...m.material.color.toArray())
+          }
+        }
+        const geo=new T.BufferGeometry()
+        geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+        geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+        geo.computeVertexNormals()
+        const obj=new T.Mesh(geo,matte)
+        obj.name='outfit-'+id+'-'+slot
+        parent.add(obj);cache[id]=obj
+      }
+      part=cache[id];part.visible=true
+    })
+  }
+  const dark=0x231e29,mail=0x49505c
+  fitting(head,5,(id,{metal,edge,gem},put,draft)=>{
+    shape(draft,0,0,0,[[0,6,7,1,edge],[1,6.2,7,1,metal],[6,7.3,8,1,metal],[7,7.3,8,1,dark],[8,7.5,8,1,dark],[9,7.8,8.3,.5,edge],[10,7.5,8,0,metal],[13,6.3,6,-.5,metal],[15,4,4,0,metal],[16,.8,1,0,metal]],16)
+    for(let j=0;j<5;j++)put(box,edge,0,15.8-j*.83,1+j*1.65,.85,.75,2,0,.48)
+    for(const x of [-4,-2,2,4])put(box,dark,x,3.6,9,.72,4.3,1)
+    put(box,dark,0,7,8.6,11,2,1.1)
+    put(box,edge,0,6,9,1.4,8,1)
+    for(const side of [-1,1]){
+      put(box,metal,side*3,3,8,4.3,5,1.8,side*.12)
+      if(id===1){
+        put(pipe,edge,side*7.4,10,0,3.2,2,3.2,-side*1.45)
+        for(let j=0;j<6;j++){
+          const a=j*.27,r=2.95-j*.47
+          put(pipe,j<2?0x996443:j<4?0xd9ad72:0xffe6b3,side*(8+9*Math.sin(a)),10+9*(1-Math.cos(a)),0,r,3.2,r,-side*(1.57-a))
+        }
+        put(box,dark,side*3,3.2,9,.8,4,1)
+      }else if(id===2){
+        put(spike,edge,side*5,16,0,2.9,12,3,-side*.39)
+      }else{
+        for(let j=0;j<3;j++)put(spike,j===2?edge:metal,side*(9+j),12+j*1.7,-3-j,2.6,14-j,2,-side*(1.1-.26*j),-.55)
+      }
+    }
+    if(id===2)put(spike,gem,0,19,1,3.4,15,3)
+    put(box,gem,0,10,8.6,3,3,1,.785)
+  })
+  fitting(chest,1,(id,{metal,edge,gem},put,draft)=>{
+    shape(draft,0,0,0,[[-1,10,8,0,dark],[3,10,8,0,metal],[9,12,8,0,dark],[11,13.6,9,0,metal],[16,15.6,10.8,0,metal],[19,14,9,0,metal],[21,10,7,0,dark],[23,6,5,0,mail]],16)
+    for(let k=0;k<3;k++)shape(draft,0,2+k*3,0,[[0,11+k,8.8,0,edge],[.55,11+k,8.9,0,metal],[2.6,10.7+k,8.3,0,dark]],14)
+    const mantle=[0,0x593728,0xb8b4a4,0x342f3e][id]
+    for(const side of [-1,1])for(let j=0;j<5;j++){
+      shape(draft,side*(5+j*2),20-j*.6,2,[[0,3,6,0,dark],[2,4,6,0,mantle],[4+(j%2),2,4,0,mantle]],7)
+    }
+    for(const side of [-1,1]){
+      put(box,edge,side*4.5,14,10,10,1.4,1,side*.45)
+      put(box,dark,side*4,11.6,9.6,9,1,1,side*.45)
+    }
+    put(box,edge,0,12,11,3.8,3.8,1,.785)
+    put(box,gem,0,12,11.6,2.4,2.4,1,.785)
+  })
+  fitting(body,1,(id,{metal,edge},put,draft)=>{
+    shape(draft,0,0,0,[[20,13,9,0,edge],[21,13,9,0,mail],[26,12,9,0,dark],[29,11,8,0,metal]],12)
+    for(const side of [-1,1])put(box,metal,side*10,24,4,5,11,7,side*.16)
+  })
+  for(const [i,{arm,elbow}] of arms.entries()){
+    const side=i?1:-1
+    fitting(arm,1,(id,{metal,edge},put,draft)=>{
+      shape(draft,0,0,0,[[-7,5,5,0,mail],[-4,5,5,0,dark],[1,6,6,0,metal],[5,3,3,0,metal]])
+      for(let k=0;k<3;k++){
+        const r=5.9+k*.7
+        shape(draft,side*1.1,k*2.7-6,0,[[0,r,r,0,edge],[.58,r,r,0,metal],[2.7,r-.9,r-1,0,metal],[4,r-3,r-3,0,dark]],12)
+        put(box,edge,side*2,k*2.7-4.6,r-.45,1,1,1,.78)
+      }
+      if(id!==1)for(let k=0;k<2;k++)put(spike,id===2?edge:metal,side*(5+k*2),4-k*2,-2,2,10,2,-side*(id===2?.45:1.1))
+    })
+    fitting(elbow,1,(id,{metal,edge},put,draft)=>{
+      shape(draft,0,0,0,[[-10,3.7,4,0,edge],[-8,4,4,0,metal],[-4,4.8,4.8,0,metal],[-3,4.8,4.8,0,edge]])
+    })
+    fitting(legs[i].shin,3,(id,{metal,edge},put,draft)=>{
+      shape(draft,0,0,0,[[-15,4,4,0,dark],[-11,4.2,4.7,0,metal],[-5,5.2,5.5,0,metal],[-3,5.4,5.5,0,edge],[-1,4,4,0,metal]])
+      put(box,edge,0,-8,5,1.6,9,1)
+    })
+    fitting(legs[i].foot,3,(id,{metal,edge},put,draft)=>{
+      shape(draft,0,0,3,[[-3,4.5,7,0,edge],[0,4.6,7,0,metal],[2,3.9,5,0,metal]])
+    })
+  }
+  fitting(arms[0].elbow,2,(id,{metal,edge,gem},put,draft)=>{
+    const shield=shape(draft,0,-6,3,[[-15,1,1,0,edge],[-5,2,11,0,metal],[7,2,12,0,metal],[9,2,12,0,edge],[12,1,5,0,metal]],8)
+    shield.position.x=-6
+    for(const side of [-1,1]){
+      put(box,edge,-7.8,-5,3+side*9,1,15,1)
+      for(let k=0;k<3;k++)put(box,edge,-8,-9+k*4,3+side*4,1,1,10,0,-side*.55)
+    }
+    put(box,gem,-8.5,-6,3,2,4,4,0,.785)
+    put(box,edge,-8,-6,3,1,20,1.5)
+  })
+  fitting(body,4,(id,{edge,gem},put)=>{
+    put(box,edge,0,31,9,6,6,2,.785)
+    put(box,gem,0,31,10.2,4,4,1,.785)
+  })
+  fitting(axe,0,(id,{edge,metal,gem},put)=>{
+    for(const z of [10,16,21])put(pipe,edge,0,0,z,1.9,2,1.9,0,Math.PI/2)
+    put(pipe,metal,0,0,-11,2.4,5,2.4,0,Math.PI/2)
+    put(box,gem,0,0,-14,3,3,2,.785)
+  })
   const downAxis=new T.Vector3(0,-1,0), along=new T.Vector3(), pole=new T.Vector3()
   const upper=new T.Vector3(),lower=new T.Vector3(),inverse=new T.Quaternion()
   function plant({thigh,shin,foot,side},x,y,z,fall){
@@ -96,6 +221,8 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     foot.rotateY(side*(.1+.32*fall))
   }
   return {chest,blade,pose(p){
+    for(const skin of torso)skin.visible=family(s.eq[1])<=0
+    for(const update of fittings)update()
     sword.visible=weaponType(s.eq)==='sword'
     axeHead.visible=!sword.visible
     if(sword.visible)blade.position.set(0,0,43)

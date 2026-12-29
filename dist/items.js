@@ -13,6 +13,7 @@ function roll(boss,random=rand){
  let o={j,q,n:Math.max(1,Math.round(n)),level:s.lv,stat:[0,1,4,2,5,3][j],min:Math.max(0,q-2)}
  const pick=list=>{const fit=list.map((x,i)=>x[3].includes(j)?i:-1).filter(i=>i>=0);return fit[Math.floor(random()*fit.length)]}
  if(s.skills&&j===0&&q!==5&&random()<.5)o.weapon='sword'
+ if(q===4&&crossing?.queue)o.set=Math.floor(random()*4)
  if(q&&q!==5)o.pre=pick(prefix)
  if(q>=2&&q!==5)o.post=pick(suffix)
  return o
@@ -22,6 +23,7 @@ function enemyReward(enemy){
  return roll(enemy.loot??(enemy.leader?2:enemy.i))
 }
 function title(o){
+ if(family(o)>0)return collections[o.set].names[o.weapon==='sword'?6:o.j]
  if(o.storm)return 'Око завірюхи'
  if(o.q===5)return relics[o.j]
  let base=o.weapon==='sword'?'Меч ловця':names[o.j]
@@ -40,7 +42,27 @@ function mods(o){
 }
 // A muted affix is left out: that is how a card finds what the affix is worth.
 function heard(o,list){return list.filter((_,i)=>i!==o.mute)}
-function pieces(eq){return eq.filter(o=>o?.q===4).length}
+const collections=[
+ {name:'Варта перевалу'},
+ {name:'Гнів Андилара',metal:0x93221e,edge:0xcc8851,gem:0x42cfa7,
+  names:['Сікач Андилара','Багряний панцир','Щит кривавої клятви','Залізні пазурі','Серце горнила','Рогата личина Андилара','Клинок Андилара'],
+  perks:[['atkPct',5,'+5% шкоди'],['power',18,'+18 до сили криту'],['leech',35,'+35 до вампіризму']]},
+ {name:'Ікла Кригохребта',metal:0x32577c,edge:0x94b9d5,gem:0x7cc8de,
+  names:['Льодоруб велета','Панцир мерзлоти','Крижаний бастіон','Крок льодовика','Осколок полюса','Вінець Кригохребта','Лезо мерзлоти'],
+  perks:[['hpPct',6,'+6% здоров’я'],['block',25,'+25 до блокування'],['regen',40,'+40 до відновлення']]},
+ {name:'Чорне крило',metal:0x29243c,edge:0xcb8651,gem:0xe591e4,
+  names:['Дзьоб крука','Оперення ночі','Заслін ворона','Тиха хода','Вороняче око','Крилата маска','Перо ночі'],
+  perks:[['speed',18,'+18 до швидкості'],['crit',24,'+24 до шансу криту'],['haste',38,'+38 до темпу атак']]}
+]
+function family(o){return o?.q===4?(o.set??0):-1}
+function pieces(eq,id=0){return eq.filter(o=>family(o)===id).length}
+function bonuses(id){
+ return collections[id].perks||[['hpPct',rules.set.hpPct,'+'+rules.set.hpPct+'% здоров’я'],['atkPct',rules.set.atkPct,'+'+rules.set.atkPct+'% шкоди'],['haste',rules.set.haste,'швидші удари']]
+}
+function collectionLabel(eq){
+ return collections.map((set,id)=>pieces(eq,id)?set.name+' · '+pieces(eq,id)+'/6':'').filter(Boolean).join(' · ')||'Комплекти · 0/6'
+}
+
 // What one affix gives this hero right now: with the item worn, against the same item without the affix.
 function worth(o,key,plain){
  const k={haste:'rate',evade:'dodge'}[key]||key,worn=s.eq.slice(),bare=s.eq.slice()
@@ -54,7 +76,7 @@ function affixEffect(o,index){
 }
 function details(o){
  let lines=mods(o).map((_,i)=>affixEffect(o,i))
- if(o.q===4)lines.push('Варта перевалу · '+pieces(s.eq)+'/6<br>2 речі +8% здоров’я · 4 речі +8% шкоди · 6 речей пришвидшують атаку')
+ if(o.q===4)lines.push(collections[family(o)].name+' · '+pieces(s.eq,family(o))+'/6<br>'+bonuses(family(o)).map((b,i)=>(i+1)*2+'/6 '+b[2]).join(' · '))
  return '<div class="props">'+lines.join('<br>')+'</div><small style="color:'+(allows(o)?'#9cddba':'#ffa08a')+'">Потрібен рівень '+(o.level||1)+(o.min?' · '+attr[o.stat]+' ≥ '+o.min:'')+'</small>'
 }
 function bag(filter=0){
@@ -65,7 +87,7 @@ function bag(filter=0){
  return '<button class="tile" style="color:'+color+'" '+(o?'onclick="item('+i+','+worn+')"':'disabled')+'>'+gearArt(o,32,i)+'<small>'+(o?tiers[o.q]+(!allows(o)?' · 🔒':''):slots[i])+'</small><br>'+(o?title(o)+' +'+o.n:'Вільно')+'</button>'
  }
  let list=inventoryRows(filter)
- openPanel('Спорядження','<small>'+s.gold+' ◈　·　Варта перевалу '+pieces(s.eq)+'/6</small><div class="grid">'+s.eq.map((o,i)=>tile(o,i,true)).join('')+'</div><b>Рюкзак · '+s.bag.length+'/12</b><p>'+['Усе','Доступне','Рідкісне +','Захищені'].map((t,i)=>'<button class="'+(filter===i?'':'sub')+'" onclick="bag('+i+')">'+t+'</button>').join('')+'</p><div class="grid">'+(list.map(({o,i})=>tile(o,i,false)).join('')||'<small>Немає речей</small>')+'</div>')
+ openPanel('Спорядження','<small>'+s.gold+' ◈　·　'+collectionLabel(s.eq)+'</small><div class="grid">'+s.eq.map((o,i)=>tile(o,i,true)).join('')+'</div><b>Рюкзак · '+s.bag.length+'/12</b><p>'+['Усе','Доступне','Рідкісне +','Захищені'].map((t,i)=>'<button class="'+(filter===i?'':'sub')+'" onclick="bag('+i+')">'+t+'</button>').join('')+'</p><div class="grid">'+(list.map(({o,i})=>tile(o,i,false)).join('')||'<small>Немає речей</small>')+'</div>')
 }
 
 // UX-02. Sorted entries keep their original index for swapping and selling.
@@ -98,7 +120,7 @@ function openInventory(worn=false,filter=inventoryView.filter,restore=false){
  const filters=choices.map((t,i)=>`<button aria-pressed="${filter===i}" onclick="openInventory(false,${i})">${t}</button>`).join('')
  const empty=filter===3?'Захищених речей у рюкзаку немає. Відкрий річ і натисни «Захистити».':s.bag.length?'За цим фільтром речей немає.':'Рюкзак порожній. Після бою відкрий «Здобич», щоб забрати речі.'
  openPanel('Спорядження',`<div class="gear">
-   <div class="row"><small>Золото · ${s.gold}</small><small>Варта перевалу · ${pieces(s.eq)}/6</small></div>
+   <div class="row"><small>Золото · ${s.gold}</small>${setsLink()}</div>
    <div class="gearTabs">${nav}</div>
    ${worn?'':'<div class="gearFilters">'+filters+'</div>'}
    ${worn?equipmentBoard():`
@@ -136,7 +158,7 @@ function equipmentBoard(){
  }
  return `<div class="loadout">
    <div>${slot(5)}${slot(0)}${slot(4)}</div>
-   <div class="heroArt" aria-hidden="true"></div>
+   ${armoredPortrait()}
    <div>${slot(1)}${slot(2)}${slot(3)}</div>
  </div>
  <div class="row"><b>${slots[chosenSlot]}</b><small>У рюкзаку · ${choices.length}</small></div>
@@ -146,4 +168,53 @@ function equipmentBoard(){
 function chooseSlot(j){
  chosenSlot=j
  openInventory(true,inventoryView.filter,true)
+}
+
+function collectionArt(o,size,cell){
+ return `<span aria-hidden="true" class="gearArt art${cell} painted${o.protected?' kept':''}" style="--size:${size}px;--rim:${colors[o.q]};background-position:${100*cell/6}% ${50*(o.set-1)}%"></span>`
+}
+function armoredPortrait(){
+ const id=family(s.eq[1])
+ return `<div class="heroArt${id>0&&pieces(s.eq,id)===6?' dressed suit'+id:''}" aria-hidden="true"></div>`
+}
+function equippedSets(){
+ return collections.map((_,i)=>i).filter(i=>pieces(s.eq,i))
+}
+function setEmblem(id){
+ return gearArt({q:4,j:5,set:id},34)
+}
+function setsLink(){
+ const ids=equippedSets()
+ if(!ids.length)return ''
+ return `<button class="setLink" onclick="inventoryView.scroll=$('panel').scrollTop;showSets(${ids[0]},true)">${setEmblem(ids[0])}${ids.length===1?collectionLabel(s.eq):'Комплекти · '+ids.length} ›</button>`
+}
+let badgeKey=-1
+function syncSets(){
+ let key=crossing.compact?1:0
+ if(key)for(const o of s.eq)key=key*5+family(o)+1
+ if(badgeKey===key)return
+ badgeKey=key
+ const badge=$('setBadge'),ids=equippedSets()
+ badge.hidden=!crossing.compact||!ids.length
+ if(!badge.hidden){
+   badge.innerHTML=setEmblem(ids[0])+'<b>'+(ids.length>1?'×'+ids.length:pieces(s.eq,ids[0])+'/6')+'</b>'
+   badge.title=collectionLabel(s.eq)
+ }
+}
+function showSets(id=equippedSets()[0],back=false){
+ const ids=equippedSets()
+ if(!ids.includes(id))return
+ const set=collections[id],count=pieces(s.eq,id)
+ const tabs=ids.length>1?ids.map(i=>`<button aria-label="${collections[i].name}" aria-pressed="${i===id}" onclick="showSets(${i},${back})">${setEmblem(i)} ${pieces(s.eq,i)}/6</button>`).join(''):''
+ const list=slots.map((slot,j)=>{
+   const o=s.eq[j],on=family(o)===id
+   const name=on?title(o):set.names?.[j]||names[j]
+   const alt=!on&&j===0?' / '+(set.names?.[6]||'Меч ловця'):''
+   return `<div class="setRow ${on?'on':''}">${gearArt(on?o:{j,q:4,set:id},36)}<span>${name}${alt}</span><b aria-label="${on?'Вдягнено':'Бракує'}">${on?'✓':'—'}</b></div>`
+ }).join('')
+ const perks=bonuses(id).map(([, ,label],i)=>{
+   const n=2*(i+1),on=count>=n
+   return `<div class="setRow ${on?'on':''}"><b>${n}/6</b><span>${label}</span><small>${on?'Активно':'Ще '+(n-count)}</small></div>`
+ }).join('')
+ openPanel('Комплекти',`<section class="setBook"><nav>${tabs}</nav><h3>${set.name} · ${count}/6</h3>${list}<h3>Бонуси</h3>${perks}${back?'<button onclick="returnToGear()">‹ Спорядження</button>':''}</section>`)
 }

@@ -77,6 +77,14 @@ for(let i=0;i<3;i++){let max=i?44:145;mobs.push({name:i?'Вовк':'Сивогр
 expand()
 if(west)westernPass()
 if(crossing?.lv)Object.assign(s,previewHero(crossing.lv,0))
+if(crossing?.queue&&crossing.view==='free'&&!crossing.journey){
+ const outfit=new URLSearchParams(location.search).get('outfit'),set=Number(outfit)
+ if(outfit==='mixed'||[1,2,3].includes(set)){
+   s.eq=slots.map((_,j)=>({j,n:8,q:4,set:outfit==='mixed'?1+Math.floor(j/2):set}))
+   hero.hp=calc().hp
+   crossing.paused=false
+ }
+}
 if(world.id)settle()
 for(let u of mobs)fitFoe(u,true)
 if(crossing?.lv){hero.hp=calc().hp;clearRubble()}
@@ -104,6 +112,7 @@ function icon(i,z=24){return '<svg width="'+z+'" height="'+z+'" viewBox="0 0 32 
 function gearArt(o,size,slot){
  if(!o)return icon(slot,24)
  const cell=o.storm?7:o.weapon==='sword'?6:o.j
+ if(family(o)>0)return collectionArt(o,size,cell)
  return '<span aria-hidden="true" class="gearArt art'+cell+(o.protected?' kept':'')+'" style="--size:'+size+'px;--rim:'+colors[o.q]+'"></span>'
 }
 let loot=null
@@ -377,6 +386,7 @@ if(render3d&&crossing?.combat)combatOverlay()
 else if(crossing?.queue)drawGroundDrops(crossing.reserved?.slice()||[],x=>W/2+(x-cx)*Z,y=>H*.53+(y-cam)*Z,mobs.some(u=>!u.dead&&D(u.x-hero.x,u.y-hero.y)<70))
 if(!crossing)for(let i=0;i<90;i++)oval((i*137+time*14)%W,(i*79+time*(18+i%16))%H,1+i%2,.95,'#ffffffaa')
 if(joy?.drag){let l=D(joy.dx,joy.dy),r=Math.min(42/l,1);oval(joy.x,joy.y,49,49,'#10233355');oval(joy.x+joy.dx*r,joy.y+joy.dy*r,22,22,'#fff9')}
+if(crossing?.queue)syncSets()
 let a=calc(),h=$('hud'),v=crossing?.compact?compactVitals(s,hero.hp,a.hp,need(),crossing.queue?fury.value:0):`<div class="row"><b>Буревій · ${s.lv}</b><small>${world.name.toUpperCase()} · ${preview?"ТЕСТ":render3d?"3D":"2D"}</small></div><i><em style="width:${hero.hp/a.hp}%"></em></i><div class="row"><small>♥ ${Math.ceil(hero.hp)} / ${a.hp}</small><small>${s.xp} / ${need()} XP</small><small>◈ ${s.gold}</small></div>`
 if(crossing?.queue)caption('bagCount',s.bag.length+'/12')
 if(h.lastHUD!==v){h.innerHTML=v;h.lastHUD=v}

@@ -115,6 +115,22 @@ for(let p of people){
    gem(n,0x853f22,0,37,11,8,7,6)
    mesh(n,pipe,0x583829,-13,36,-9,6,31,6).rotation.z=.32
    for(let i=0;i<3;i++)mesh(n,pipe,0xe1b873,-15-i*3,52,-9,1,18+i*4,1).rotation.z=.32
+ }else if(crossing?.forest&&p.role==='smith'){
+   gem(n,iron,0,51,-2,13,8,13)
+   gem(n,0x68341f,0,36,11,9,10,6)
+   mesh(n,box,0x763e25,0,22,10,17,22,4)
+   mesh(n,pipe,wood,15,27,9,2,25,2)
+   mesh(n,box,iron,15,40,9,14,8,9)
+ }else if(crossing?.forest&&p.role==='shop'){
+   gem(n,0x664337,0,53,0,15,9,14)
+   gem(n,0xcbb28e,0,49,1,16,4,15)
+   gem(n,0x783b60,0,34,1,16,6,14)
+   gem(n,gold,4,35,14,3,3,2)
+   mesh(n,box,wood,0,28,-13,20,24,10)
+ }else if(crossing?.forest&&left){
+   gem(n,0x25655e,0,48,-3,15,15,14)
+   mesh(n,box,wood,0,25,11,3,25,2).rotation.z=.65
+   gem(n,0xb77b43,10,20,9,8,7,6)
  }else if(left||p.role==="shop")mesh(n,tip,0x225657,0,55,-1,14,15,14)
  else{gem(n,wood,0,38,10,9,8,6);mesh(n,pipe,wood,16,32,4,2,64,2);mesh(n,tip,snow,16,70,4,6,16,6)}
 }
@@ -509,10 +525,10 @@ function pose(dt){
 return dt=>{
 if((west||cave)&&!h&&(Math.abs(cx-u.x)>W/(2*Z)+110||Math.abs(cam-u.y)>H*.55/Z+145)){root.visible=shadow.visible=false;return}
 for(let [j,o] of kit){let item=s.eq[j];o.visible=!!item
- if(item&&o.userData.q!==item.q){
- let tint=[0x939da4,0x438776,0x4d8bc2,0x9866b3,0x709b56,0xe5a44c][item.q]
+ if(item&&o.userData.item!==item){
+ let tint=collections[family(item)]?.metal??[0x939da4,0x438776,0x4d8bc2,0x9866b3,0x709b56,0xe5a44c][item.q]
  if(!mat.has(tint))mat.set(tint,new T.MeshStandardMaterial({color:tint,flatShading:true,metalness:.31,roughness:.48}))
- o.material=mat.get(tint);o.userData.q=item.q}}
+ o.material=mat.get(tint);o.userData.item=item}}
 if(crown)crown.visible=u.crowned
 let fall=u.dead?clamp(((u.delay||3)-u.dead)*1.55,0,1):0
 if(h)fall=u.dead?clamp((1.55-u.dead)/.52,0,1):0

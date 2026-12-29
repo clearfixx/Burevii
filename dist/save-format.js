@@ -16,7 +16,7 @@ function parseBackup(text){
 }
 function validateHero(h,legacy=false){
   const nat=n=>Number.isSafeInteger(n)&&n>=0
-  const item=o=>o&&nat(o.j)&&o.j<6&&nat(o.q)&&o.q<6&&nat(o.n)&&
+  const item=o=>o&&nat(o.j)&&o.j<6&&nat(o.q)&&o.q<6&&nat(o.n)&&(o.set===undefined||o.q===4&&nat(o.set)&&o.set<4)&&
     (o.pre==null||nat(o.pre)&&o.pre<5)&&(o.post==null||nat(o.post)&&o.post<6)
   if((h.v!==2&&!(legacy&&(h.v===1||h.v==null)))||!nat(h.lv)||h.lv<1||h.lv>60||
     ![h.gold,h.xp,h.points,h.k].every(nat)||!Array.isArray(h.a)||h.a.length!==6||!h.a.every(nat)||

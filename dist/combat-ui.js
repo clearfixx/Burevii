@@ -120,7 +120,7 @@ function installCompactHud(bar){
   apply()
   // Reserve actual bounds including safe-area insets, only on layout changes.
   const measure=()=>{
-    crossing.reserved=['hud','mini','drops','gearButton','mapZoom','dropNotice','techniques','hint'].filter(id=>!$(id).hidden).map(id=>{
+    crossing.reserved=['hud','mini','setBadge','drops','gearButton','mapZoom','dropNotice','techniques','hint'].filter(id=>!$(id).hidden).map(id=>{
       const r=$(id).getBoundingClientRect()
       return {x:r.left,y:r.top,w:r.width,h:r.height}
     })
@@ -128,7 +128,7 @@ function installCompactHud(bar){
   crossing.measureHud=measure
   if(typeof ResizeObserver!=='undefined'){
     const observer=new ResizeObserver(measure)
-    for(const id of ['hud','mini','drops','dropNotice','techniques','hint','gearButton','mapZoom'])observer.observe($(id))
+    for(const id of ['hud','mini','setBadge','drops','dropNotice','techniques','hint','gearButton','mapZoom'])observer.observe($(id))
   }
   window.addEventListener('resize',measure)
   measure()
