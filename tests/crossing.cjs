@@ -26,6 +26,50 @@ function run(search) {
     requestAnimationFrame:noop,URLSearchParams,console}
   const state=vm.runInNewContext(source+'\nrender3d(.016);save();({hero,mobs,seed,solids,crossing})',env)
   const land=scene.children.find(o=>o.geometry?.attributes.color)
+  if(state.crossing?.articulated){
+    const edge=scene.getObjectByName('edge')
+    const boots=['boot-L','boot-R'].map(name=>scene.getObjectByName(name))
+    const hero=state.hero
+    const render=vm.runInNewContext('render3d',env)
+    const point=obj=>obj.getWorldPosition(new three.Vector3())
+    for(const mob of state.mobs)mob.dead=1
+    for(const fps of [30,60,120]){
+      const dt=1/fps
+      for(let i=0;i<8;i++){
+        const angle=i*Math.PI/4
+        hero.heading=angle
+        hero.x=0;hero.y=-610
+        for(let j=0;j<fps;j++)render(dt)
+        let planted=0,prev=boots.map(point)
+        for(let j=0;j<fps;j++){
+          hero.x+=Math.sin(angle)*100*dt
+          hero.y+=Math.cos(angle)*80*dt
+          render(dt)
+          const pos=boots.map(point)
+          for(const foot of pos)assert(Number.isFinite(foot.y)&&foot.y>4.53)
+          if(j>fps*.5&&pos.some((p,k)=>p.distanceTo(prev[k])<.1))planted++
+          prev=pos
+        }
+        assert(planted>fps*.26,'stance '+[angle,fps,planted])
+      }
+      hero.x=0;hero.y=-610;hero.heading=0
+      for(let j=0;j<fps;j++)render(dt)
+      const base=point(edge)
+      const poll=()=>edge.parent.localToWorld(new three.Vector3(0,0,26))
+      assert(base.y<poll().y-6,"edge below poll in guard")
+      hero.duration=.22;hero.wind=.09;render(dt)
+      const wind=point(edge)
+      hero.wind=0;hero.swing=.4;render(dt)
+      const contact=point(edge)
+      assert(contact.y<poll().y-5&&contact.z>poll().z,"edge leads the downswing")
+      assert(Math.abs(contact.x)<4&&contact.z-hero.y/.8>46)
+      assert(wind.y>contact.y&&contact.z>base.z)
+      hero.swing=0;hero.dead=2.2;render(dt)
+      assert(point(edge).y>0)
+      hero.dead=0;hero.spawn=.8;render(dt);hero.spawn=0;render(dt)
+      assert(point(edge).distanceTo(base)<.05)
+    }
+  }
   return {reads,writes,location:[state.hero.x,state.hero.y],seed:state.seed,
     layout:JSON.stringify([state.mobs,state.solids]),triangles:land.geometry.attributes.position.count/3,
     planes:scene.children.filter(o=>o.material?.map?.isCanvasTexture).length}
@@ -49,3 +93,8 @@ for(const [view,position] of Object.entries({bank:[0,-610],bridge:[0,-755],ruins
   assert(after.triangles+2<before.triangles)
   console.log(view, before.triangles, after.triangles+2)
 }
+
+const warrior=run('?art=hero&view=bank&zoom=2')
+assert.equal(warrior.planes,1)
+assert.equal(warrior.reads+warrior.writes,0)
+console.log('ART-02 stance, attack, fall and respawn checks passed')
