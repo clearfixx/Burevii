@@ -6,6 +6,11 @@ function installSound(host){
  host.append(button)
  button.id='soundSwitch'
  let context,master,loading,enabled=false,ready=false,distance=0,foot=0,lastHit=-1
+ const channels={}
+ function volume(key){
+   const value=globalThis.bureviiPrefs?.[key]
+   return Number.isFinite(value)?Math.min(1,Math.max(0,value/100)):key==='volume'?.7:1
+ }
  const buffers={},beds={},voices=new Set()
  const calls=new WeakMap()
  let nextCall=0
@@ -25,7 +30,7 @@ function installSound(host){
  function source(key,gain,rate,loop=false,delay=0){
    const node=context.createBufferSource(),level=context.createGain()
    node.buffer=buffers[key];node.loop=loop;node.playbackRate.value=rate
-   level.gain.value=gain;node.connect(level);level.connect(master)
+   level.gain.value=gain;node.connect(level);level.connect(loop?channels.ambience:channels.effects)
    if(!loop){
      voices.add(node)
      node.onended=()=>{voices.delete(node);node.disconnect();level.disconnect()}
@@ -63,7 +68,11 @@ function installSound(host){
      return
    }
    await context.resume()
-   if(!muted()){master.gain.value=Math.min(1,Math.max(0,(globalThis.bureviiPrefs?.volume??70)/100));mix()}
+   if(!muted()){
+     for(const key in channels)channels[key].gain.value=volume(key)
+     master.gain.value=volume('volume')
+     mix()
+   }
  }
  function failure(){
    enabled=false;icon()
@@ -76,6 +85,10 @@ function installSound(host){
      if(!context){
        context=new Audio()
        master=context.createGain();master.connect(context.destination)
+       for(const key of ['ambience','effects']){
+         channels[key]=context.createGain()
+         channels[key].connect(master)
+       }
      }
      await sync()
      if(enabled&&!ready){

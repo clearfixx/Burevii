@@ -4,7 +4,7 @@
  function read(key){
    try{return JSON.parse(localStorage[key]||'null')}catch{return null}
  }
- const prefs=globalThis.bureviiPrefs=read('bur.settings')||{quality:'normal',volume:70,weather:'light'}
+ const prefs=globalThis.bureviiPrefs={quality:'normal',volume:70,weather:'light',ambience:100,effects:100,...read('bur.settings')}
  const runtime=document.getElementById('runtime')
  if(['art','preview','journey','classic'].some(key=>params.has(key))){
    const scripts=[...runtime.content.querySelectorAll('script')]
@@ -93,7 +93,8 @@
    return `<h2>Налаштування</h2>
    ${choices('quality','Графіка',{low:'Ощадна',normal:'Збалансована',high:'Висока'})}
    ${choices('weather','Атмосфера',{light:'День',evening:'Вечір',snow:'Завірюха',storm:'Вечірня завірюха'})}
-   <label>Гучність <output id="percent"></output><input id="volume" type="range" min="0" max="100" step="5"></label>
+   ${Object.entries({volume:'Гучність',ambience:'Оточення',effects:'Ефекти'}).map(([key,label])=>
+     `<label class="mixRow">${label}<output for="${key}"></output><input id="${key}" type="range" min="0" max="100" step="5"></label>`).join('')}
    <p>Динамік у грі вмикає звук. Налаштування застосуються під час входу в гру.</p>`
  }
  function render(){
@@ -101,13 +102,15 @@
    el.innerHTML=`<div class="menuBody ${sub?'sheet':''}">${sub?(page==='heroes'?heroes():settings())+line('Назад','#'):title()}<div role="status"></div></div>`
    const status=el.querySelector('[role=status]')
    if(page==='settings'){
-     const percent=el.querySelector('output')
-     percent.value=prefs.volume+'%'
-     for(const input of el.querySelectorAll('select,input')){
-       if(input.id==='volume')input.value=prefs.volume
+     for(const input of el.querySelectorAll('input')){
+       const percent=input.type==='range'?input.parentElement.querySelector('output'):null
+       if(percent){
+         input.value=prefs[input.id]
+         percent.value=input.value+'%'
+       }
        input.oninput=()=>{
-         prefs[input.name||input.id]=input.id==='volume'?+input.value:input.value
-         percent.value=prefs.volume+'%'
+         prefs[input.name||input.id]=percent?+input.value:input.value
+         if(percent)percent.value=input.value+'%'
          try{localStorage['bur.settings']=JSON.stringify(prefs)}
          catch{status.textContent='Налаштування не вдалося зберегти.'}
        }

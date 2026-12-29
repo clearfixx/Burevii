@@ -75,3 +75,4 @@
 .sheet fieldset :focus-visible+span{outline:2px solid white}
 .sheet .menuLine{max-width:330px;margin-inline:auto}
 @media(max-width:360px){.sheet fieldset .quality{grid-template-columns:1fr}.sheet .slot{padding:8px;font-size:18px}}
+.sheet label.mixRow{margin:6px 0}.sheet .mixRow input{margin:0}
