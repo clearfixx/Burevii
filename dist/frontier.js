@@ -27,7 +27,7 @@ function interact(u){
  if(s.found.includes(u.id))return say('Тут уже порожньо')
  s.found.push(u.id);s.gold+=boxGold(u);save()
  gameSound?.cue('chest');gameSound?.cue('coin',.47)
- return openPanel('Схованка · '+foundHere()+'/'+boxes.filter(b=>b.id).length,'<p>Знайдено <b>'+boxGold(u)+' ◈</b>. Тепер у тебе '+s.gold+' ◈.</p><button onclick="hide()">Забрати й закрити</button>',false)
+ return openPanel('Схованка · '+foundHere()+'/'+boxes.filter(b=>b.id).length,'<p>Знайдено <b>'+boxGold(u)+' '+coinArt()+'</b>. Тепер у тебе '+s.gold+' '+coinArt()+'.</p><button onclick="hide()">Забрати й закрити</button>',false)
  }
  if(u.role==='smith')return smithTalk()
  if(u.role==='shop')return shop()

@@ -7,7 +7,7 @@ function setPreview(before,after){
  const rows=[2,4,6].map((n,i)=>{
    const was=from>=n,next=to>=n
    const status=was===next?(next?'Активно':'Закрито'):next?'Додасться':'Втратиться'
-   return `<div class="row ${next?'gain':was?'loss':''}"><span>${n}/6 · ${effects[i]}</span><span>${status}</span></div>`
+   return `<div class="row ${next?'gain':was?'loss':''}"><span>${n}/6 · ${bonusArt(bonuses(id)[i][0])}${effects[i]}</span><span>${status}</span></div>`
  })
  return `<h3>${set.name} · ${from}/6 → ${to}/6</h3>${rows.join('')}`
  }).join('')
@@ -22,7 +22,7 @@ function gearChanges(before,after){
    if(!delta)return ''
    const unit=percentStat(key)?'%':''
    return `<div class="difference">
-    <span>${statNames[key]||key}</span>
+    <span>${bonusArt(key)}${statNames[key]||key}</span>
     <span>${statNumber(a)}${unit} → ${statNumber(b)}${unit}</span>
     <b class="${delta>0?'gain':'loss'}">${delta>0?'+':'−'}${statNumber(Math.abs(delta))}${unit?' п.п.':''}</b>
    </div>`
@@ -33,10 +33,10 @@ function itemIdentity(o){
  const key=['atk','hp','block','speed','crit','armor'][o.j]
  const lines=[[null,worth(o,key,{...o,n:0})],...mods(o).map(([name,k],i)=>[name,worth(o,k,{...o,mute:i})])]
  const properties=lines.map(([name,{k,text}])=>
-   `<div class="property"><span>${o.storm&&name?name+' · ':''}${statNames[k]}</span><b>${text}${percentStat(k)?'%':''}</b></div>`).join('')
+   `<div class="property"><span>${bonusArt(k)}${o.storm&&name?name+' · ':''}${statNames[k]}</span><b>${text}${percentStat(k)?'%':''}</b></div>`).join('')
  return `<div class="relic tier${o.q}" style="--tone:${colors[o.q]}">
    <div class="itemLead">${gearArt(o,72)}<div>
-   <small>${tiers[o.q]} · ${slots[o.j]}</small>
+   <small>${qualityArt(o.q)}${tiers[o.q]} · ${slots[o.j]}</small>
    <strong>${title(o)} +${o.n}</strong>
    ${o.plus?'<small>Кузня · '+o.plus+'/3</small>':''}
    </div></div>
@@ -81,7 +81,7 @@ function showItemCard(idx,worn){
  const actions=worn?`<button onclick="take(${idx})" ${full?'disabled':''}>Зняти</button>`:
    `<button onclick="act(${idx},0)" ${blocked?'disabled':''}>${current?'Замінити':'Спорядити'}</button>
     ${drop?'<button class="sub" onclick="act(-1,1)" '+(full?'disabled':'')+'>Взяти</button>':''}
-    ${o.protected?'':`<button class="sub" onclick="act(${idx},2)">Продати · ${o.n*3} ◈</button>`}`
+    ${o.protected?'':`<button class="sub" onclick="act(${idx},2)">Продати · ${o.n*3}&nbsp;${coinArt()}</button>`}`
  openPanel(worn?'На герої':drop?'Здобич':'Рюкзак',`<section class="itemCard">
    ${itemIdentity(o)}
    ${protectionButton(idx,worn,o)}
@@ -102,4 +102,42 @@ function compareExample(){
  openPanel('Приклад заміни','<section class="itemCard">'+itemIdentity(sword)+
    compareGear(sword,before,after,'Після заміни')+
    '<p><small>Демонстрація · ці речі не додаються до рюкзака.</small></p></section>')
+}
+
+// Small enamel icons. The labels carry the meaning without colour or SVG.
+function enamel(mark,body){
+ return '<svg aria-hidden="true" class="enamel '+mark+'" width="20" height="20" viewBox="0 0 24 24" stroke-linejoin="round" stroke-linecap="round">'+body+'</svg>'
+}
+function coinArt(){
+ return enamel('crownCoin','<circle cx="12" cy="13" r="10" fill="#8e481d"/><circle cx="12" cy="11" r="9.5" stroke="#ffe293" fill="#dda13f"/><path fill="#f5c764" d="M4 14Q2 3 15 3Z"/><circle cx="12" cy="11" r="7.5" fill="none" stroke="#ad671d"/><path fill="#834619" d="M13 4L6 12H11L10 18L18 9H13Z"/>')
+}
+function bannerArt(title){
+ if(/Рюкзак|рюкзаку|Спорядження/.test(title))return enamel('pack','<g stroke="#38221a" stroke-width="1.2"><path d="M8 6V4Q8 1 12 1Q16 1 16 4V6" fill="none" stroke="#f3ca82" stroke-width="2"/><rect x="1" y="10" width="22" height="11" rx="3" fill="#a76232"/><rect x="4" y="5" width="16" height="18" rx="3" fill="#8e4f29"/><path fill="#df9a55" d="M3 11V7Q3 4 7 4H17Q21 4 21 7V11L12 15Z"/><path fill="#c58042" d="M7 15H17V21H7Z"/><path stroke="#ffdc92" d="M6 7H18M6 9L12 12L18 9" fill="none"/><rect x="10" y="10" width="4" height="6" rx="1" fill="#ffe19b"/></g>')
+ if(/Герой|На герої|Комплекти|Споряджено/.test(title))return bonusArt('armor')
+ if(/Здобич|Схованка|Торгівля/.test(title))return coinArt()
+ return ''
+}
+function qualityArt(q){
+ const stars=Array.from({length:q%3+1},(_,i)=>'<circle cx="'+(12+(i-q%3/2)*5)+'" cy="9" r="1.45" fill="#382637"/>').join('')
+ return enamel('qualitySeal','<path fill="currentColor" d="M6 13L3 23L9 20L12 23L15 20L21 23L18 13Z"/><circle cx="12" cy="9" r="8" fill="currentColor" stroke="#fff2ce"/><path fill="#fff" opacity=".35" d="M5 9Q8 0 17 4L10 6Z"/>'+stars)
+}
+const bonusMarks={
+ hp:['#e64e52','M12 22C10 19 1 14 1 8C1 2 8 0 12 6C16 0 23 2 23 8C23 14 14 20 12 22Z','M4 9Q4 5 8 6'],
+ armor:['#78b7e4','M12 1L22 5L20 15L12 23L4 15L2 5Z','M12 4L6 7L7 14L12 19ZM12 5V18'],
+ block:['#ccb578','M12 2A10 10 0 1 0 12.1 2Z','M4 12H20M12 4V20M9 12L12 9L15 12L12 15Z'],
+ atk:['#ed925a','M2 20L8 14L4 10L6 8L10 11L18 2L23 1L22 7L13 15L16 19L14 21L10 17L5 23Z','M12 13L20 5'],
+ pierce:['#e3c995','M1 21L14 8L10 5L23 1L19 14L16 10L3 23Z','M6 18L19 5'],
+ rate:['#f4c343','M13 1L3 14H11L9 23L22 9H14L19 1Z','M13 5L8 11'],
+ speed:['#66d4d8','M1 5L23 2L16 10L7 12L18 12L12 17L4 18L1 22L4 12Z','M6 8L16 6'],
+ crit:['#ffac51','M12 1L15 7L22 4L18 11L23 15L15 16L12 23L9 16L1 15L6 10L3 3L10 7Z','M10 11L12 9L14 11L12 14Z'],
+ power:['#ff7242','M10 1Q21 8 16 13L21 9Q25 22 12 23Q1 22 3 11L7 15Q4 10 10 1Z','M11 19Q9 17 13 13'],
+ regen:['#6cd88c','M8 2H16V8H22V16H16V22H8V16H2V8H8Z','M11 5V11H5'],
+ leech:['#c55b99','M12 1Q15 7 20 13A8.5 8.5 0 1 1 4 13Z','M8 13Q5 17 10 19'],
+ dodge:['#b6a4f1','M2 22L7 13Q4 2 23 1L19 9L14 10L17 12L11 16L8 16Z','M7 15L18 5']
+}
+function bonusArt(key){
+ const mark=bonusMarks[({hpPct:'hp',atkPct:'atk',haste:'rate',evade:'dodge'})[key]||key]
+ if(!mark)return ''
+ const [tone,shape,shine]=mark
+ return enamel('stat-'+key,`<path fill="${tone}" stroke="#121821" d="${shape}"/><path d="${shine}" stroke="#fff3dc" opacity=".8" stroke-width="1.55" fill="none"/>`)
 }

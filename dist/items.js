@@ -87,7 +87,7 @@ function bag(filter=0){
  return '<button class="tile" style="color:'+color+'" '+(o?'onclick="item('+i+','+worn+')"':'disabled')+'>'+gearArt(o,32,i)+'<small>'+(o?tiers[o.q]+(!allows(o)?' · 🔒':''):slots[i])+'</small><br>'+(o?title(o)+' +'+o.n:'Вільно')+'</button>'
  }
  let list=inventoryRows(filter)
- openPanel('Спорядження','<small>'+s.gold+' ◈　·　'+collectionLabel(s.eq)+'</small><div class="grid">'+s.eq.map((o,i)=>tile(o,i,true)).join('')+'</div><b>Рюкзак · '+s.bag.length+'/12</b><p>'+['Усе','Доступне','Рідкісне +','Захищені'].map((t,i)=>'<button class="'+(filter===i?'':'sub')+'" onclick="bag('+i+')">'+t+'</button>').join('')+'</p><div class="grid">'+(list.map(({o,i})=>tile(o,i,false)).join('')||'<small>Немає речей</small>')+'</div>')
+ openPanel('Спорядження','<small>'+s.gold+' '+coinArt()+'　·　'+collectionLabel(s.eq)+'</small><div class="grid">'+s.eq.map((o,i)=>tile(o,i,true)).join('')+'</div><b>Рюкзак · '+s.bag.length+'/12</b><p>'+['Усе','Доступне','Рідкісне +','Захищені'].map((t,i)=>'<button class="'+(filter===i?'':'sub')+'" onclick="bag('+i+')">'+t+'</button>').join('')+'</p><div class="grid">'+(list.map(({o,i})=>tile(o,i,false)).join('')||'<small>Немає речей</small>')+'</div>')
 }
 
 // UX-02. Sorted entries keep their original index for swapping and selling.
@@ -120,7 +120,7 @@ function openInventory(worn=false,filter=inventoryView.filter,restore=false){
  const filters=choices.map((t,i)=>`<button aria-pressed="${filter===i}" onclick="openInventory(false,${i})">${t}</button>`).join('')
  const empty=filter===3?'Захищених речей у рюкзаку немає. Відкрий річ і натисни «Захистити».':s.bag.length?'За цим фільтром речей немає.':'Рюкзак порожній. Після бою відкрий «Здобич», щоб забрати речі.'
  openPanel('Спорядження',`<div class="gear">
-   <div class="row"><small>Золото · ${s.gold}</small>${setsLink()}</div>
+   <div class="row"><small>${coinArt()}Золото · ${s.gold}</small>${setsLink()}</div>
    <div class="gearTabs">${nav}</div>
    ${worn?'':'<div class="gearFilters">'+filters+'</div>'}
    ${worn?equipmentBoard():`
@@ -212,9 +212,9 @@ function showSets(id=equippedSets()[0],back=false){
    const alt=!on&&j===0?' / '+(set.names?.[6]||'Меч ловця'):''
    return `<div class="setRow ${on?'on':''}">${gearArt(on?o:{j,q:4,set:id},36)}<span>${name}${alt}</span><b aria-label="${on?'Вдягнено':'Бракує'}">${on?'✓':'—'}</b></div>`
  }).join('')
- const perks=bonuses(id).map(([, ,label],i)=>{
+ const perks=bonuses(id).map(([key, ,label],i)=>{
    const n=2*(i+1),on=count>=n
-   return `<div class="setRow ${on?'on':''}"><b>${n}/6</b><span>${label}</span><small>${on?'Активно':'Ще '+(n-count)}</small></div>`
+   return `<div class="setRow ${on?'on':''}"><b>${n}/6</b><span>${bonusArt(key)}${label}</span><small>${on?'Активно':'Ще '+(n-count)}</small></div>`
  }).join('')
  openPanel('Комплекти',`<section class="setBook"><nav>${tabs}</nav><h3>${set.name} · ${count}/6</h3>${list}<h3>Бонуси</h3>${perks}${back?'<button onclick="returnToGear()">‹ Спорядження</button>':''}</section>`)
 }

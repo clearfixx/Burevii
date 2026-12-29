@@ -54,7 +54,7 @@ function renderCharacter(scroll){
  }
  function metric(key,i){
    const before=format(key,current[key]),after=format(key,preview[key])
-   return `<div class="row"><small>${metrics[i]}</small><span>${before}${before===after?'':' → <b>'+after+'</b>'}</span></div>`
+   return `<div class="row"><small>${bonusArt(key)}${metrics[i]}</small><span>${before}${before===after?'':' → <b>'+after+'</b>'}</span></div>`
  }
  const keys=Object.keys(current)
  openPanel('Герой',`<section class="heroSheet">
