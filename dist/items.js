@@ -13,6 +13,7 @@ function roll(boss,random=rand){
  let o={j,q,n:Math.max(1,Math.round(n)),level:s.lv,stat:[0,1,4,2,5,3][j],min:Math.max(0,q-2)}
  const pick=list=>{const fit=list.map((x,i)=>x[3].includes(j)?i:-1).filter(i=>i>=0);return fit[Math.floor(random()*fit.length)]}
  if(s.skills&&j===0&&q!==5&&random()<.5)o.weapon='sword'
+ if(q===4&&crossing?.queue)o.set=Math.floor(random()*4)
  if(q&&q!==5)o.pre=pick(prefix)
  if(q>=2&&q!==5)o.post=pick(suffix)
  return o
@@ -22,6 +23,7 @@ function enemyReward(enemy){
  return roll(enemy.loot??(enemy.leader?2:enemy.i))
 }
 function title(o){
+ if(family(o)>0)return collections[o.set].names[o.weapon==='sword'?6:o.j]
  if(o.storm)return 'Око завірюхи'
  if(o.q===5)return relics[o.j]
  let base=o.weapon==='sword'?'Меч ловця':names[o.j]
@@ -40,7 +42,27 @@ function mods(o){
 }
 // A muted affix is left out: that is how a card finds what the affix is worth.
 function heard(o,list){return list.filter((_,i)=>i!==o.mute)}
-function pieces(eq){return eq.filter(o=>o?.q===4).length}
+const collections=[
+ {name:'Варта перевалу'},
+ {name:'Гнів Андилара',metal:0xb92720,edge:0xffad68,gem:0x42cfa7,
+  names:['Сікач Андилара','Багряний панцир','Щит кривавої клятви','Залізні пазурі','Серце горнила','Рогата личина Андилара','Клинок Андилара'],
+  perks:[['atkPct',5,'+5% шкоди'],['power',18,'+18 до сили криту'],['leech',35,'+35 до вампіризму']]},
+ {name:'Ікла Кригохребта',metal:0x32577c,edge:0xb4ebff,gem:0x57eaff,
+  names:['Льодоруб велета','Панцир мерзлоти','Крижаний бастіон','Крок льодовика','Осколок полюса','Вінець Кригохребта','Лезо мерзлоти'],
+  perks:[['hpPct',6,'+6% здоров’я'],['block',25,'+25 до блокування'],['regen',40,'+40 до відновлення']]},
+ {name:'Чорне крило',metal:0x29243c,edge:0xcb8651,gem:0xe591e4,
+  names:['Дзьоб крука','Оперення ночі','Заслін ворона','Тиха хода','Вороняче око','Крилата маска','Перо ночі'],
+  perks:[['speed',18,'+18 до швидкості'],['crit',24,'+24 до шансу криту'],['haste',38,'+38 до темпу атак']]}
+]
+function family(o){return o?.q===4?(o.set??0):-1}
+function pieces(eq,id=0){return eq.filter(o=>family(o)===id).length}
+function bonuses(id){
+ return collections[id].perks||[['hpPct',rules.set.hpPct,'+'+rules.set.hpPct+'% здоров’я'],['atkPct',rules.set.atkPct,'+'+rules.set.atkPct+'% шкоди'],['haste',rules.set.haste,'швидші удари']]
+}
+function collectionLabel(eq){
+ return collections.map((set,id)=>pieces(eq,id)?set.name+' · '+pieces(eq,id)+'/6':'').filter(Boolean).join(' · ')||'Комплекти · 0/6'
+}
+
 // What one affix gives this hero right now: with the item worn, against the same item without the affix.
 function worth(o,key,plain){
  const k={haste:'rate',evade:'dodge'}[key]||key,worn=s.eq.slice(),bare=s.eq.slice()
@@ -54,7 +76,7 @@ function affixEffect(o,index){
 }
 function details(o){
  let lines=mods(o).map((_,i)=>affixEffect(o,i))
- if(o.q===4)lines.push('Варта перевалу · '+pieces(s.eq)+'/6<br>2 речі +8% здоров’я · 4 речі +8% шкоди · 6 речей пришвидшують атаку')
+ if(o.q===4)lines.push(collections[family(o)].name+' · '+pieces(s.eq,family(o))+'/6<br>'+bonuses(family(o)).map((b,i)=>(i+1)*2+'/6 '+b[2]).join(' · '))
  return '<div class="props">'+lines.join('<br>')+'</div><small style="color:'+(allows(o)?'#9cddba':'#ffa08a')+'">Потрібен рівень '+(o.level||1)+(o.min?' · '+attr[o.stat]+' ≥ '+o.min:'')+'</small>'
 }
 function bag(filter=0){
@@ -65,7 +87,7 @@ function bag(filter=0){
  return '<button class="tile" style="color:'+color+'" '+(o?'onclick="item('+i+','+worn+')"':'disabled')+'>'+gearArt(o,32,i)+'<small>'+(o?tiers[o.q]+(!allows(o)?' · 🔒':''):slots[i])+'</small><br>'+(o?title(o)+' +'+o.n:'Вільно')+'</button>'
  }
  let list=inventoryRows(filter)
- openPanel('Спорядження','<small>'+s.gold+' ◈　·　Варта перевалу '+pieces(s.eq)+'/6</small><div class="grid">'+s.eq.map((o,i)=>tile(o,i,true)).join('')+'</div><b>Рюкзак · '+s.bag.length+'/12</b><p>'+['Усе','Доступне','Рідкісне +','Захищені'].map((t,i)=>'<button class="'+(filter===i?'':'sub')+'" onclick="bag('+i+')">'+t+'</button>').join('')+'</p><div class="grid">'+(list.map(({o,i})=>tile(o,i,false)).join('')||'<small>Немає речей</small>')+'</div>')
+ openPanel('Спорядження','<small>'+s.gold+' ◈　·　'+collectionLabel(s.eq)+'</small><div class="grid">'+s.eq.map((o,i)=>tile(o,i,true)).join('')+'</div><b>Рюкзак · '+s.bag.length+'/12</b><p>'+['Усе','Доступне','Рідкісне +','Захищені'].map((t,i)=>'<button class="'+(filter===i?'':'sub')+'" onclick="bag('+i+')">'+t+'</button>').join('')+'</p><div class="grid">'+(list.map(({o,i})=>tile(o,i,false)).join('')||'<small>Немає речей</small>')+'</div>')
 }
 
 // UX-02. Sorted entries keep their original index for swapping and selling.
@@ -98,7 +120,7 @@ function openInventory(worn=false,filter=inventoryView.filter,restore=false){
  const filters=choices.map((t,i)=>`<button aria-pressed="${filter===i}" onclick="openInventory(false,${i})">${t}</button>`).join('')
  const empty=filter===3?'Захищених речей у рюкзаку немає. Відкрий річ і натисни «Захистити».':s.bag.length?'За цим фільтром речей немає.':'Рюкзак порожній. Після бою відкрий «Здобич», щоб забрати речі.'
  openPanel('Спорядження',`<div class="gear">
-   <div class="row"><small>Золото · ${s.gold}</small><small>Варта перевалу · ${pieces(s.eq)}/6</small></div>
+   <div class="row"><small>Золото · ${s.gold}</small><small>${collectionLabel(s.eq)}</small></div>
    <div class="gearTabs">${nav}</div>
    ${worn?'':'<div class="gearFilters">'+filters+'</div>'}
    ${worn?equipmentBoard():`
@@ -146,4 +168,20 @@ function equipmentBoard(){
 function chooseSlot(j){
  chosenSlot=j
  openInventory(true,inventoryView.filter,true)
+}
+
+// Silhouettes follow the slot order, with a separate blade for swords.
+function collectionArt(o,size,cell){
+ const set=collections[o.set],hex=n=>'#'+n.toString(16).padStart(6,'0')
+ const shapes=[
+ 'M9 54L37 8L42 11L14 58Z M21 8L49 24L57 21Q58 36 40 42L39 29L17 16Z',
+ 'M9 18L21 10Q32 25 43 10L55 18L49 32L47 52L32 59L17 52L15 32Z',
+ 'M8 16L32 6L56 16L52 40L32 60L12 40Z',
+ 'M16 10L44 14L40 39L55 48L55 55H13L18 37Z',
+ 'M32 5L53 26L45 48L32 59L19 48L11 26Z',
+ 'M12 32Q12 10 32 10Q52 10 52 32L48 51L36 58L36 39L47 33L32 35L17 33L28 39L28 58L16 51Z',
+ 'M6 54L20 40L12 30L17 28L24 33L46 8L59 5L56 18L31 40L36 48L34 52L24 45L11 59Z'
+ ]
+ const crest=['','M24 24Q7 24 3 6Q14 16 24 15Z M40 24Q57 24 61 6Q50 16 40 15Z','M16 25L12 8L26 18L32 2L38 18L52 8L48 25Z','M24 27L7 18L15 18L3 5L25 15Z M40 27L57 18L49 18L61 5L39 15Z'][o.set]
+ return `<span aria-hidden="true" class="gearArt art${cell}${o.protected?' kept':''}" style="--size:${size}px;--rim:${colors[o.q]};background-image:none"><svg width="100%" height="100%" viewBox="0 0 64 64" stroke-linejoin="round"><path d="${shapes[cell]}" fill="${hex(set.metal)}" stroke="${hex(set.edge)}" stroke-width="2.5"/><path d="${cell===5||cell===2||cell===1?crest:''}" fill="${hex(set.edge)}" stroke="#231a19"/><path d="M32 18L39 26L32 34L25 26Z" fill="${hex(set.gem)}" stroke="#16141d" stroke-width="2"/></svg></span>`
 }

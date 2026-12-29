@@ -49,10 +49,12 @@ function heroStats(lv,a,eq){
   add(['atk','item','block','speed','crit','armor'][j],o.n)
   for(const [,k,n] of mods(o))add(k,n*affixScale(o))
  })
- const set=pieces(eq)
- if(set>=2)add('hpPct',rules.set.hpPct)
- if(set>=4)add('atkPct',rules.set.atkPct)
- if(set===6)add('haste',rules.set.haste)
+ if(eq.some(o=>o?.q===4)){
+   for(let id=0;id<collections.length;id++){
+     const count=pieces(eq,id)
+     if(count>=2)bonuses(id).forEach(([key,value],i)=>{if(count>=2*(i+1))add(key,value)})
+   }
+ }
  const R=rules,hp=Math.round((R.hp+R.hpLevel*(lv-1)+R.hpItem*g('item')+g('hp'))*(1+(R.vigor*v+g('hpPct'))/100))
  const exact=(R.hp+R.hpLevel*(lv-1)+R.hpItem*g('item')+g('hp'))*(1+(R.vigor*v+g('hpPct'))/100)
  const armor=R.resist*r+g('armor'),evade=R.evade*d+g('evade')

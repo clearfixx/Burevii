@@ -77,6 +77,14 @@ for(let i=0;i<3;i++){let max=i?44:145;mobs.push({name:i?'Вовк':'Сивогр
 expand()
 if(west)westernPass()
 if(crossing?.lv)Object.assign(s,previewHero(crossing.lv,0))
+if(crossing?.queue&&crossing.view==='free'&&!crossing.journey){
+ const set=Number(new URLSearchParams(location.search).get('outfit'))
+ if([1,2,3].includes(set)){
+   s.eq=slots.map((_,j)=>({j,n:8,q:4,set}))
+   hero.hp=calc().hp
+   crossing.paused=false
+ }
+}
 if(world.id)settle()
 for(let u of mobs)fitFoe(u,true)
 if(crossing?.lv){hero.hp=calc().hp;clearRubble()}
@@ -104,6 +112,7 @@ function icon(i,z=24){return '<svg width="'+z+'" height="'+z+'" viewBox="0 0 32 
 function gearArt(o,size,slot){
  if(!o)return icon(slot,24)
  const cell=o.storm?7:o.weapon==='sword'?6:o.j
+ if(family(o)>0)return collectionArt(o,size,cell)
  return '<span aria-hidden="true" class="gearArt art'+cell+(o.protected?' kept':'')+'" style="--size:'+size+'px;--rim:'+colors[o.q]+'"></span>'
 }
 let loot=null

@@ -1,13 +1,16 @@
 // UX-05. Project one slot on a copy so viewing a drop never equips it.
 function setPreview(before,after){
- const from=pieces(before),to=pieces(after)
- const effects=['+'+rules.set.hpPct+'% здоров’я','+'+rules.set.atkPct+'% шкоди','швидші удари']
+ return collections.map((set,id)=>{
+ const from=pieces(before,id),to=pieces(after,id)
+ if(!from&&!to)return ''
+ const effects=bonuses(id).map(b=>b[2])
  const rows=[2,4,6].map((n,i)=>{
    const was=from>=n,next=to>=n
    const status=was===next?(next?'Активно':'Закрито'):next?'Додасться':'Втратиться'
    return `<div class="row ${next?'gain':was?'loss':''}"><span>${n}/6 · ${effects[i]}</span><span>${status}</span></div>`
  })
- return `<h3>Варта перевалу · ${from}/6 → ${to}/6</h3>${rows.join('')}`
+ return `<h3>${set.name} · ${from}/6 → ${to}/6</h3>${rows.join('')}`
+ }).join('')
 }
 
 const statNames={hp:'Здоров’я',atk:'Шкода',pierce:'Пробиття',armor:'Захист',rate:'Атак/с',speed:'Швидкість',crit:'Шанс криту',power:'Сила криту',block:'Блок',regen:'Відновлення/с',leech:'Вампіризм',dodge:'Ухилення'}
@@ -45,7 +48,7 @@ function compareGear(o,before,after,heading,showCurrent=true){
  const equipped=current?gearArt(current,38)+'<div><small>На герої</small><br>'+title(current)+' +'+current.n+'</div>':'Вільна комірка'
  return (showCurrent?'<div class="wornNow">'+equipped+'</div>':'')+
    '<h3>'+heading+'</h3>'+gearChanges(calc(before),calc(after))+
-   (pieces(before)!==pieces(after)||o.q===4?'<div class="setEffect">'+setPreview(before,after)+'</div>':'')
+   (current?.q===4||o.q===4?'<div class="setEffect">'+setPreview(before,after)+'</div>':'')
 }
 // Ownership stays with the item through swaps, storage and forging.
 function protectionButton(idx,worn,o){
