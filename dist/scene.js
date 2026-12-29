@@ -4,7 +4,8 @@ const cave=!!world.halls,day=!cave&&crossing?.day,lit=!cave&&crossing?.light
 if(crossing)crossing.backend=renderer.info?'WebGL':'Canvas'
 const surface=day?paintCrossing():null
 const inStudy=z=>day&&z*.8>(west?-1500:-1140)&&z*.8< -380
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))
+const quality=globalThis.bureviiPrefs?.quality
+renderer.setPixelRatio(Math.min(devicePixelRatio,quality==='low'?1:quality==='high'?2:1.6))
 scene.background=new T.Color(lit?atmosphere.air:0x7faabf)
 if(lit)scene.fog=new T.Fog(atmosphere.air,atmosphere.near,atmosphere.far)
 scene.add(new T.HemisphereLight(lit?atmosphere.sky:day?winter.sky:0xe1f0ff,lit?atmosphere.bounce:day?winter.bounce:0x6785ae,lit?atmosphere.fill:day?1.26:1.49))
