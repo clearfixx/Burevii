@@ -7,6 +7,13 @@ function installSound(host){
  button.id='soundSwitch'
  let context,master,loading,enabled=false,ready=false,distance=0,foot=0,lastHit=-1
  const buffers={},beds={},voices=new Set()
+ const calls=new WeakMap()
+ let nextCall=0
+ const cues={coin:.32,chest:.47,forge:.52,level:.46}
+ function cue(key,delay=0){
+   if(!ready||!enabled||document.hidden||!cues[key]||voices.size>=10)return
+   source(key,cues[key],1,false,delay)
+ }
  function icon(){
    const label=enabled?'Вимкнути звук':'Увімкнути звук'
    button.title=label
@@ -14,7 +21,7 @@ function installSound(host){
    button.setAttribute('aria-pressed',String(enabled))
    button.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3Z"/><path d="'+(enabled?'M16 9q3 3 0 6M19 6q6 6 0 12':'M17 10l5 5m0-5-5 5')+'"/></svg>'
  }
- function source(key,gain,rate,loop=false){
+ function source(key,gain,rate,loop=false,delay=0){
    const node=context.createBufferSource(),level=context.createGain()
    node.buffer=buffers[key];node.loop=loop;node.playbackRate.value=rate
    level.gain.value=gain;node.connect(level);level.connect(master)
@@ -22,7 +29,7 @@ function installSound(host){
      voices.add(node)
      node.onended=()=>{voices.delete(node);node.disconnect();level.disconnect()}
    }
-   node.start()
+   node.start(context.currentTime+delay)
    return level.gain
  }
  function mix(){
@@ -39,7 +46,7 @@ function installSound(host){
    const response=await fetch('audio-bank.json')
    if(!response.ok)throw Error('Audio bank')
    const data=await response.json()
-   await Promise.all(['step','hit','block','wind','fire','cave'].map(async key=>{
+   await Promise.all(Object.keys(data).map(async key=>{
      const bytes=Uint8Array.from(atob(data[key]),ch=>ch.charCodeAt(0))
      buffers[key]=await context.decodeAudioData(bytes.buffer)
    }))
@@ -79,6 +86,18 @@ function installSound(host){
  document.addEventListener('visibilitychange',()=>sync().catch(failure))
  icon()
  return {
+   cue,
+   enemy(foe){
+     if(!ready||!enabled||document.hidden||voices.size>=6||time<nextCall||time<(calls.get(foe)||0))return
+     const key=foe.pack||foe.name==='Іклан'?'wolf':foe.kind==='mage'?'troll':foe.name==='Ведмідь'?'bear':foe.kind
+     if(!['wolf','bear','goblin','troll'].includes(key))return
+     const range=D(foe.x-hero.x,foe.y-hero.y)
+     if(range>155)return
+     const pitch=foe.raiser?.8:foe.leader?.86:foe.thief?1.12:1
+     source(key,.38*(1-range/240),pitch)
+     calls.set(foe,time+7)
+     nextCall=time+2.6
+   },
    move(length){
      if(!ready||!enabled||document.hidden)return
      mix()
@@ -98,6 +117,6 @@ function installSound(host){
      lastHit=time
      source(blocked?'block':'hit',gain*(stacked?.45:1),blocked?1.04:crit?.78:target===hero?.91:1)
    },
-   transition(){distance=0;mix()}
+   transition(){distance=0;nextCall=0;mix()}
  }
 }

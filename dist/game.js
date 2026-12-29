@@ -132,7 +132,7 @@ if(i<0&&crossing?.queue){
   pendingDrops.splice(index,1)
   refreshDrops()
 }
-if(!t&&!allows(i<0?loot:s.bag[i]))return;let o=i<0?loot:s.bag.splice(i,1)[0];if(!t){if(s.eq[o.j])s.bag.push(s.eq[o.j]);s.eq[o.j]=o}if(t===1)s.bag.push(o);if(t===2)s.gold+=o.n*3;hero.hp=Math.min(hero.hp,calc().hp);loot=null;i<0?hide():update()}
+if(!t&&!allows(i<0?loot:s.bag[i]))return;let o=i<0?loot:s.bag.splice(i,1)[0];if(!t){if(s.eq[o.j])s.bag.push(s.eq[o.j]);s.eq[o.j]=o}if(t===1)s.bag.push(o);if(t===2){s.gold+=o.n*3;gameSound?.cue('coin')}hero.hp=Math.min(hero.hp,calc().hp);loot=null;i<0?hide():update()}
 let draft
 function stats(a=s.a.slice()){if(crossing?.queue)return openCharacter();if(hero.dead)return;draft=a;let left=s.points-a.reduce((n,x,i)=>n+x-s.a[i],0);openPanel('Буревій · рівень '+s.lv,`<small>${s.xp}/${need()} XP · Перемог ${s.k} · Загибелей ${s.deaths}</small><p><b>Доступно очок · ${left}</b> · Розподіл незворотний</p>${a.map((x,i)=>`<div class="row stat"><div>${attr[i]} · <b>${x}</b><br><small>${desc[i]}</small></div><button onclick="draft[${i}]++;stats(draft)" ${left?'':'disabled'}>＋</button>${left>=10?`<button class="sub" onclick="draft[${i}]+=10;stats(draft)">＋10</button>`:''}</div>`).join('')}<p><button onclick="commit(${left})" ${left===s.points?'disabled':''}>Підтвердити</button><button class="sub" onclick="stats()">Скасувати</button></p>${compare(calc(),calc(s.eq,a),true)}`)}
 function commit(n){s.points=n;s.a=draft;hide()}
@@ -143,7 +143,7 @@ s.xp+=xp
 let grown=false
 while(s.lv<rules.cap&&s.xp>=need()){s.xp-=need();s.lv++;s.points+=3;grown=true}
 if(s.lv>=rules.cap)s.xp=0
-if(grown){for(let u of mobs)fitFoe(u);clearRubble();if(westernLand&&bookReady())say('Коваль Данило хоче з тобою поговорити')}
+if(grown){gameSound?.cue('level',.14);for(let u of mobs)fitFoe(u);clearRubble();if(westernLand&&bookReady())say('Коваль Данило хоче з тобою поговорити')}
 }
 function miss(a,b){a.swing=.4;a.dir=b.x<a.x?-1:1;a.angle=Math.atan2(b.y-a.y,b.x-a.x)
 fx.push({x:b.x+rand()*24-12,y:b.y-60,t:.8,txt:'Ухилення',col:'#c9e6ff'})}
@@ -191,7 +191,10 @@ if(!m.dead)for(let foe of nearby){
 let calm=(foe.fury||0)<=rules.fury.after
 foe.fury=(foe.fury||0)+dt
 if(calm&&foe.fury>rules.fury.after)say(foe.name+' лютішає!')
-if(!strike(foe,foeWindup(foe),foeInterval(foe),dt))continue
+const preparing=foe.wind
+const landed=strike(foe,foeWindup(foe),foeInterval(foe),dt)
+if(!preparing&&(foe.wind||landed))gameSound?.enemy(foe)
+if(!landed)continue
 if(rand()*100<evasion(a,foe)){miss(foe,hero);continue}
 let blocked=rand()*100<a.block
 hit(foe,hero,Math.round(takenDamage(a,foe,blocked)*rage(foe.fury)),false,blocked);if(hero.dead)break}}

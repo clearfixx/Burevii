@@ -156,6 +156,8 @@ function run(search) {
   if(search.includes('servicesTest')){
     env.verify=assert
     vm.runInNewContext(`
+      const heardCues=[]
+      gameSound={cue:key=>heardCues.push(key)}
       verify($('panel').innerHTML.includes('bust lada'))
       viewOffer('buy',0);acceptOffer()
       verify.equal(s.bag.length,0)
@@ -184,12 +186,18 @@ function run(search) {
       s.eq[0]=s.bag.pop()
       smith();verify($('panel').innerHTML.includes('bust danylo'))
       for(let n=0;n<4;n++){viewOffer('forge',0);acceptOffer()}
+      verify.equal(heardCues.join(','),'coin,forge,forge,forge')
       verify.equal(blade.n,8);verify.equal(blade.plus,3)
       verify.equal(s.gold,44)
       verify($('panel').innerHTML.includes('3/3'))
       s.bag.push(blade);s.eq[0]=null
       viewOffer('sell',0);acceptOffer();acceptOffer()
       verify.equal(s.gold,68)
+      verify.equal(heardCues.join(','),'coin,forge,forge,forge,coin')
+      interact(boxes[1]);hide();interact(boxes[1])
+      verify.equal(heardCues.slice(5).join(','),'chest,coin')
+      gain(need());gain(0)
+      verify.equal(heardCues.slice(7).join(','),'level')
       verify.equal(s.bag.length,0)
       s.storage=Array(36).fill(stock[1]);s.bag=[blade]
       viewOffer('store',0);acceptOffer()

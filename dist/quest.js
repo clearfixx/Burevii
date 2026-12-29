@@ -70,7 +70,7 @@ function returnBook(){
  if(!modal||bookStage()!==3)return
  setBook(4)
  const xp=s.lv<rules.cap?Math.round(need()*book.xp):0
- s.gold+=book.gold;gain(xp);save()
+ s.gold+=book.gold;gameSound?.cue('coin');gain(xp);save()
  talk('Данило','<p>Тримай. Це менше, ніж вона варта, але більше, ніж я відкладав на чорний день. А рецепти… Дай мені час їх перечитати. Щось путнє для тебе з них точно вийде.</p>'+
   '<b>Завдання виконано · +'+book.gold+' золота'+(xp?' · +'+xp+' досвіду':'')+'</b><button onclick="hide()">Бережи її</button>','danylo')
 }
