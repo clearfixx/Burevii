@@ -23,13 +23,13 @@ function journey({lv,difficulty,quality,place,queue,seed,price=1,wear=1,limit=50
   if(CAVE){const d=gates().find(g=>g.to===2);hero.x=d.x;hero.y=d.y+45;passGate(2);hide()}
   hero.hp=calc().hp;hero.spawn=0
   const out={seconds:0,kills:0,items:0,income:0,repair:0,unpaid:0,trips:0,wearTrips:0,bagTrips:0,deaths:0,walk:0,wearGained:0,hits:0,queueMax:0,condition:0,best:0,idle:0,stuck:0}
-  const realHit=hit;hit=(a,b,n,...r)=>{const was=b.dead,w=s.eq.reduce((x,o)=>x+(o.wear||0),0);realHit(a,b,n,...r)
-   if(b===hero&&n>0){out.hits++;out.wearGained+=(s.eq.reduce((x,o)=>x+(o.wear||0),0)-w)/6;if(!was&&hero.dead)out.deaths++}
+  const realHit=hit;hit=(a,b,n,...r)=>{const was=b.dead,w=s.eq.reduce((x,o)=>x+(o.wear||0)+(o.wearCarry||0)/10,0);realHit(a,b,n,...r)
+   if(b===hero&&n>0){out.hits++;out.wearGained+=(s.eq.reduce((x,o)=>x+(o.wear||0)+(o.wearCarry||0)/10,0)-w)/6;if(!was&&hero.dead)out.deaths++}
    else if(b!==hero&&!was&&b.dead&&!b.raised)out.kills++}
   const worn=()=>Math.max(...s.eq.map(o=>o.wear||0))
   const worthOf=o=>quote('sell',o).price
   let to=null,going=false,resting=false,why='',mark=[0,0,0],nudge=0,wait=0,limit=${limit}
-  const bill=()=>s.eq.reduce((x,o)=>x+repairCost(o),0),haul=()=>[...s.bag,...pendingDrops].reduce((x,o)=>x+3*o.n,0)
+  const bill=()=>s.eq.reduce((x,o)=>x+repairCost(o),0),haul=()=>[...s.bag,...pendingDrops].reduce((x,o)=>x+quote('sell',o).price,0)
   // Would the hero survive this enemy with everyone who joins him? Uses the game's own damage numbers.
   function safe(m){
    const v=calc(),crew=m.pack?mobs.filter(o=>o.pack&&!o.dead):m.band?mobs.filter(o=>o.band===m.band&&!o.dead):[m]
@@ -51,7 +51,7 @@ function journey({lv,difficulty,quality,place,queue,seed,price=1,wear=1,limit=50
    for(const o of s.eq.slice().sort((a,b)=>repairCost(a)-repairCost(b))){
     const cost=repairCost(o)
     if(cost>s.gold){short=true;continue}
-    s.gold-=cost;out.repair+=cost;o.wear=0
+    s.gold-=cost;out.repair+=cost;o.wear=0;delete o.wearCarry
    }
    if(short)out.unpaid++
    limit=short?Infinity:${limit}
@@ -118,7 +118,7 @@ module.exports={journey,cases:survey,DIFFICULTY,LEVELS}
 const trials=[]
 for(const lv of LEVELS.slice(1))for(const difficulty of [0,1,2]){
  const base={lv,difficulty,quality:2,place:'pass',queue:true}
- trials.push({...base,label:'ціна ×0,4',price:.4},{...base,label:'знос ÷3',wear:1/3})
+ trials.push({...base,label:'ціна ×0,7',price:.7})
  if(!difficulty)trials.push({...base,label:'черга',limit:1000},{...base,label:'без черги',limit:1000,queue:false})
 }
 if(require.main===module){
@@ -131,4 +131,3 @@ if(require.main===module){
  })
  fs.writeFileSync(arg('out','economy.json'),JSON.stringify({minutes,seeds,rows}))
 }
-
