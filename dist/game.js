@@ -9,18 +9,20 @@ if(crossing?.queue)s.skills={}
 let refunded=0
 const journeyKey=crossing?.journey?'bur.hero.'+crossing.journey:null
 let journeyRaw,journeyFailed=false
-let savedAt=0,saveIssue=''
+let savedAt=0,saveIssue='',copyIssue=false
 function journeyStatus(){
  if(saveIssue)return saveIssue
+ if(copyIssue)return 'Героя збережено, але автокопію не оновлено.'
  if(!savedAt)return 'Збереження ще немає'
  return 'Збережено о '+new Date(savedAt).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit'})
 }
 if(journeyKey)try{
  journeyRaw=localStorage[journeyKey]
  // Keep bur1 untouched. Only the dedicated legacy slot receives future saves.
- const importing=crossing.journey==='legacy'&&journeyRaw==null
- if(importing||journeyRaw!=null){
-   const restored=JSON.parse(importing?localStorage.bur1:journeyRaw)
+ const recovery=journeyRaw==null?localStorage['bur.copy.'+crossing.journey]:null
+ const importing=crossing.journey==='legacy'&&journeyRaw==null&&recovery==null
+ if(importing||journeyRaw!=null||recovery!=null){
+   const restored=JSON.parse(importing?localStorage.bur1:journeyRaw??recovery)
    if(!Array.isArray(restored?.eq)||restored.eq.length!==6||!Array.isArray(restored.bag)||!Array.isArray(restored.a))throw Error()
    if(importing){
      refunded=migrate(restored)
@@ -51,6 +53,11 @@ function save(){
      localStorage[journeyKey]=next
      journeyRaw=next
      savedAt=played
+     // Primary storage always takes priority over the recovery copy.
+     try{
+       localStorage['bur.copy.'+crossing.journey]=next
+       copyIssue=false
+     }catch{copyIssue=true}
      return true
    }catch{
      saveIssue||='Не вдалося зберегти. Перевір вільне місце та доступ до сховища браузера.'

@@ -19,10 +19,10 @@ assert.match(start('','#settings').html,/Гучність/)
 const legacySave={bur1:JSON.stringify({lv:21,eq:Array(6).fill(null),a:[],bag:[],gold:3912})}
 assert.match(start('','',legacySave).html,/journey=legacy.*Продовжити/)
 assert.match(start('','#heroes',legacySave).html,/Спадок · рівень 21/)
-assert.deepEqual(start('?classic=1','',legacySave).loaded,files.map(f=>f+"?v=64"))
+assert.deepEqual(start('?classic=1','',legacySave).loaded,files.map(f=>f+"?v=68"))
 assert.deepEqual(start('?journey=legacy','',{}).loaded,[])
 assert.deepEqual(start('?classic=1','',{...legacySave,'bur.hero.legacy':'broken'}).loaded,[])
-for(const query of ['?journey=2','?art=light','?preview=3'])assert.deepEqual(start(query).loaded,files.map(f=>f+"?v=64"))
+for(const query of ['?journey=2','?art=light','?preview=3'])assert.deepEqual(start(query).loaded,files.map(f=>f+"?v=68"))
 assert.equal(first.html.match(/<use href="#battleAxe"/g).length,2)
 const resume=start('','',store).html
 assert.equal(resume.match(/class="menuLine [^"]+" href="[^"]+"><svg aria-hidden="true"/g).length,3)

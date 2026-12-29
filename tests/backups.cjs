@@ -9,8 +9,8 @@ const note={},confirm={},input={},button={dataset:{export:'legacy'}}
 let shared
 const share={dataset:{export:'legacy',share:'yes'}}
 const navigator={canShare:()=>true,share:async data=>{shared=data.files[0]}}
-const panel={},slot={},cancel={}
-const box={querySelector:key=>({'#restorePanel':panel,'#restoreSlot':slot,'#cancelHero':cancel,'[role=status]':note,'#confirmHero':confirm,'#restoreHero':input})[key],querySelectorAll:()=>[button,share]}
+const panel={},slot={},cancel={},recover={dataset:{copy:'copy.3'}}
+const box={querySelector:key=>({'#restorePanel':panel,'#restoreSlot':slot,'#cancelHero':cancel,'[role=status]':note,'#confirmHero':confirm,'#restoreHero':input})[key],querySelectorAll:q=>q==='[data-copy]'?[recover]:[button,share]}
 const main={querySelector:key=>key==='.backups'?box:{},querySelectorAll:()=>[]}
 const document={body:{append(){}},head:{append(){}},createElement:type=>type==='main'?main:{click(){},remove(){}},getElementById:()=>({})}
 vm.runInNewContext(code,{localStorage:store,document,location:{search:'',hash:'#heroes',reload(){reloaded=true}},
@@ -82,6 +82,28 @@ async function run(){
  confirm.onclick()
  assert(panel.hidden);assert.match(note.textContent,/Немає вільного/)
  assert.equal(store['bur.hero.1'],'taken')
+ assert.equal(JSON.parse(store['bur.copy.3']).gold,3913)
+ store['bur.hero.3']='broken'
+ assert.equal(again('save()'),false)
+ assert.equal(open()('save()'),false)
+ delete store['bur.hero.1']
+ recover.onclick()
+ assert.match(note.textContent,/3913/)
+ confirm.onclick()
+ assert.equal(store['bur.hero.3'],'broken')
+ const recovered=load({store,search:'?journey=1'})
+ assert(recovered('s.gold===3913&&s.skills.axe===3&&s.storage.length===1'))
+ delete store['bur.hero.3']
+ assert(open()('s.gold===3913&&s.lv===21'))
+ assert.equal(JSON.parse(store['bur.hero.3']).gold,3913)
+ const limited=new Proxy({}, {set(obj,key,value){
+   if(key.startsWith('bur.copy.'))throw Error('quota')
+   obj[key]=value;return true
+ }})
+ const limitedGame=load({store:limited,search:'?journey=2'})
+ assert(limitedGame('s.gold=82;save()'))
+ assert.equal(JSON.parse(limited['bur.hero.2']).gold,82)
+ assert.match(limitedGame('journeyStatus()'),/автокопію/)
  console.log('backup controls and restored journey passed')
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

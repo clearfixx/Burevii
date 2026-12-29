@@ -16,7 +16,7 @@
    document.body.append(runtime.content)
    for(const script of scripts){
      const tag=document.createElement('script')
-     tag.async=false;tag.src=script.getAttribute('src')+'?v=64'
+     tag.async=false;tag.src=script.getAttribute('src')+'?v=68'
      tag.onerror=()=>{document.body.textContent='Гру не вдалося завантажити. Онови сторінку.'}
      document.body.append(tag)
    }
@@ -29,7 +29,7 @@
  // Match the journey loader before offering Continue.
  function inspect(n){
    try{
-     const raw=localStorage['bur.hero.'+n]??(n==='legacy'?localStorage.bur1:null)
+     const raw=localStorage['bur.hero.'+n]??localStorage['bur.copy.'+n]??(n==='legacy'?localStorage.bur1:null)
      if(raw==null)return {n}
      const data=JSON.parse(raw)
      if(Array.isArray(data?.eq)&&data.eq.length===6&&Array.isArray(data.bag)&&Array.isArray(data.a))return {n,data}
@@ -103,15 +103,18 @@
    return h
  }
  function backupText(n){
-   const {data}=inspect(n)
+   const data=n.startsWith('copy.')?read('bur.'+n):inspect(n).data
    const text=JSON.stringify({format:'burevii-hero-1',hero:data})
    parseBackup(text)
    return text
  }
+ function vacant(n){
+   return localStorage['bur.hero.'+n]==null&&localStorage['bur.copy.'+n]==null
+ }
  function restoreBackup(n,text){
    const h=parseBackup(text)
    const key='bur.hero.'+n
-   if(![1,2,3].includes(n)||localStorage[key]!=null)throw Error()
+   if(![1,2,3].includes(n)||!vacant(n))throw Error()
    localStorage[key]=JSON.stringify({...h,played:Date.now()})
  }
  function backups(){
@@ -121,10 +124,24 @@
        <button type="button" data-export="${n}">Зберегти у файл</button>
        ${canShare?`<button type="button" data-export="${n}" data-share="yes">Поділитися…</button>`:''}</div>`).join('')
    const free=slots.some(o=>!o.data&&!o.blocked)
+   const copies=[1,2,3,'legacy'].map(n=>{
+     const key='copy.'+n
+     try{
+       const h=JSON.parse(backupText(key)).hero
+       const date=new Date(h.played)
+       const when=Number.isFinite(date.getTime())?date.toLocaleString('uk-UA'):''
+       return `<div class="backupHero"><strong>${n==='legacy'?'Спадок':'Варвар '+n} · Рівень ${h.lv}</strong>
+         <small>${when}</small>
+         ${free?`<button type="button" data-copy="${key}">Відновити копію</button>`:''}
+         <button type="button" data-export="${key}">Зберегти у файл</button></div>`
+     }catch{return ''}
+   }).join('')
    return `<details class="backups"><summary>Резервні копії</summary>
      ${buttons}
      ${canShare&&buttons?'<p>На iPhone натисни «Поділитися…» та вибери «Зберегти у Файли».</p>':''}
      ${free?'<label>Відновити з файлу<input type="file" accept=".json,application/json" id="restoreHero"></label>':'<p>Для відновлення потрібне вільне місце.</p>'}
+     ${copies?`<details class="autoCopies"><summary>Автокопії на пристрої</summary>
+       <p>Очищення даних браузера видалить і ці копії. Для перенесення збережи файл.</p>${copies}</details>`:''}
      <div role="status"></div>
      <div id="restorePanel" hidden>
        <label>Вільне місце<select id="restoreSlot"></select></label>
@@ -173,6 +190,11 @@
    }
    const input=box.querySelector('#restoreHero')
    if(!input)return
+   for(const button of box.querySelectorAll('[data-copy]'))button.onclick=()=>{
+     reset()
+     try{preview(backupText(button.dataset.copy))}
+     catch{note.textContent='Автокопія недоступна.'}
+   }
    input.onchange=async()=>{
      reset()
      const file=input.files[0]
@@ -180,11 +202,16 @@
      input.disabled=true
      try{
        if(file.size>maxBackup){note.textContent='Файл завеликий. Максимальний розмір — 1 МіБ.';return}
-       const text=await file.text(),h=parseBackup(text)
+       preview(await file.text())
+     }catch{note.textContent='Файл пошкоджений або несумісний із цією версією гри.'}
+     finally{input.disabled=false;input.value=''}
+   }
+   function preview(text){
+       const h=parseBackup(text)
        const summary='Варвар · Рівень '+h.lv+' · Золото '+h.gold+' · Рюкзак '+h.bag.length+'/12 · Скриня '+(h.storage?.length||0)+'/36'
        const numerals=['I','II','III']
        function offerSlots(message=''){
-         const free=[1,2,3].filter(i=>localStorage['bur.hero.'+i]==null)
+         const free=[1,2,3].filter(vacant)
          reset()
          if(!free.length){note.textContent='Немає вільного місця. Збереження не змінено.';return}
          note.textContent=message+summary
@@ -196,7 +223,7 @@
          confirm.onclick=()=>{
            const n=Number(slot.value)
            try{
-             if(!free.includes(n)||localStorage['bur.hero.'+n]!=null){
+             if(!free.includes(n)||!vacant(n)){
                offerSlots('Це місце вже зайняте. Вибери інше. ')
                return
              }
@@ -207,8 +234,6 @@
          }
        }
        try{offerSlots()}catch{note.textContent='Сховище браузера недоступне.'}
-     }catch{note.textContent='Файл пошкоджений або несумісний із цією версією гри.'}
-     finally{input.disabled=false;input.value=''}
    }
  }
  function heroes(){
