@@ -18,4 +18,8 @@ assert.equal(start('','#heroes',store).html.match(/class="slot"/g).length,3)
 assert.match(start('','#settings').html,/Гучність/)
 assert.match(start('','',{bur1:'{"lv":4}'}).html,/classic=1/)
 for(const query of ['?journey=2','?art=light','?preview=3','?classic=1'])assert.deepEqual(start(query).loaded,files)
+assert.equal(first.html.match(/<use href="#battleAxe"/g).length,2)
+const resume=start('','',store).html
+assert.equal(resume.match(/class="menuLine [^"]+" href="[^"]+"><svg aria-hidden="true"/g).length,3)
+assert.match(start('','#settings').html,/class="menuLine back"/)
 console.log('launch passed')
