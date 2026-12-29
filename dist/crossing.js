@@ -42,6 +42,41 @@ function prepareCrossing() {
   })
 }
 
+// The native details toggle is asynchronous. Freeze immediately when leaving the page.
+function installJourneyPause(drawer,title){
+  function suspend(){
+    stop()
+    if(modal)return
+    crossing.menuOpen=true
+    drawer.open=true
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)suspend()
+  })
+  window.addEventListener('pagehide',suspend)
+  if(document.hidden)suspend()
+  document.addEventListener('keydown',e=>{
+    if(modal||e.code!=='Escape')return
+    e.preventDefault()
+    e.stopPropagation()
+    if(e.repeat)return
+    if(drawer.open){
+      drawer.open=false
+      title.focus()
+    }else{
+      suspend()
+      title.focus()
+    }
+  },true)
+  // A tap on the battlefield must never double as Resume and an attack.
+  function shield(e){
+    if(!drawer.open||drawer.contains(e.target))return
+    e.preventDefault()
+    e.stopPropagation()
+  }
+  for(const type of ['pointerdown','click'])document.addEventListener(type,shield,true)
+}
+
 function crossingMenu() {
   const {mode,day,view,backend}=crossing
   const bar=document.createElement('nav')
@@ -157,19 +192,24 @@ function crossingMenu() {
       if(drawer.open){
         stop()
         if(crossing.journey){
+          title.textContent='Пауза'
           warning.textContent='Варвар '+['I','II','III'][crossing.journey-1]+' · Рівень '+s.lv+' · Золото '+s.gold
           crossing.refreshSave()
         }
       }
+      if(crossing.journey&&!drawer.open)title.textContent='Меню'
       crossing.menuOpen=drawer.open
       crossing.sample?.(null)
     })
-    document.addEventListener('pointerdown',e=>{
-      if(drawer.open&&!drawer.contains(e.target))drawer.open=false
-    },true)
-    document.addEventListener('keydown',e=>{
-      if(e.code==='Escape'&&drawer.open){drawer.open=false;title.focus()}
-    })
+    if(crossing.journey)installJourneyPause(drawer,title)
+    else{
+      document.addEventListener('pointerdown',e=>{
+        if(drawer.open&&!drawer.contains(e.target))drawer.open=false
+      },true)
+      document.addEventListener('keydown',e=>{
+        if(e.code==='Escape'&&drawer.open){drawer.open=false;title.focus()}
+      })
+    }
   }
   document.body.append(dock)
   const fitHint=()=>{

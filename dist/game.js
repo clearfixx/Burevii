@@ -245,7 +245,7 @@ let blocked=rand()*100<a.block
 hit(foe,hero,Math.round(takenDamage(a,foe,blocked)*rage(foe.fury)),false,blocked);if(hero.dead)break}}
 cam+=(hero.y-cam)*Math.min(1,dt*6);cx+=(hero.x*(west?1:.94)-cx)*Math.min(1,dt*6)}
 function pos(e){return [(e.clientX-W/2)/Z+cx,(e.clientY-H*.53)/Z+cam]}
-cv.onpointerdown=e=>{if(modal||hero.dead)return;if(crossing)crossing.paused=false;cv.setPointerCapture(e.pointerId);let [x,y]=pos(e);joy={x:e.clientX,y:e.clientY,dx:0,dy:0,target:findTarget(x,y),drop:crossing?.queue&&groundHit(e.clientX,e.clientY)};goal=null}
+cv.onpointerdown=e=>{if(crossing?.menuOpen||modal||hero.dead)return;if(crossing)crossing.paused=false;cv.setPointerCapture(e.pointerId);let [x,y]=pos(e);joy={x:e.clientX,y:e.clientY,dx:0,dy:0,target:findTarget(x,y),drop:crossing?.queue&&groundHit(e.clientX,e.clientY)};goal=null}
 cv.onpointermove=e=>{if(joy){let x=e.clientX-joy.x,y=e.clientY-joy.y;if(D(x,y)>6||joy.drag)Object.assign(joy,{dx:x,dy:y,drag:true})}}
 cv.onpointerup=()=>{
  const tap=joy
@@ -256,7 +256,8 @@ cv.onpointerup=()=>{
    dropNotices.length=0;showDropNotice();inspectDrop(index)
  }else walkTo(tap.target)
 };cv.onpointercancel=stop;onblur=stop
-onkeydown=e=>{if(modal){if(e.code==='Escape'&&(!loot||crossing?.queue))hide();return}if(crossing?.queue&&(e.code==='KeyQ'||e.code==='KeyR')){
+onkeydown=e=>{if(crossing?.journey&&crossing.menuOpen)return
+if(modal){if(e.code==='Escape'&&(!loot||crossing?.queue))hide();return}if(crossing?.queue&&(e.code==='KeyQ'||e.code==='KeyR')){
  if(!e.repeat)chooseStrike(e.code==='KeyQ'?'cleave':'whirl')
  return
 }
