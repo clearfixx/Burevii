@@ -35,3 +35,23 @@ body.traverse(o=>{
  if(pigment)assert(pigment.array.every(c=>Number.isFinite(c)&&c>=0))
 })
 console.log('Stationary attack support and vertex colours passed')
+// Change only the weapon, including a return to a cached fitting.
+env.collections=vm.runInNewContext(fs.readFileSync(__dirname+'/../dist/items.js','utf8')+'\ncollections')
+env.weaponType=()=>'axe'
+env.family=o=>o?.set||0
+const edges=new Set()
+for(const set of [1,2,3,1,0]){
+ env.s.eq[0]={set}
+ pose(0,0,0)
+ const blades=[]
+ body.traverseVisible(o=>{
+   if(o.name==='bearded-axe'||o.name==='outfit-'+set+'-0')blades.push(o)
+ })
+ assert.equal(blades.length,1)
+ const points=blades[0].geometry.attributes.position
+ const profile=[]
+ for(let i=0;i<points.count;i++)if(points.getY(i)>=8)profile.push(points.getZ(i))
+ assert(profile.includes(24))
+ edges.add(JSON.stringify([...new Set(profile)].sort()))
+}
+assert.equal(edges.size,4)

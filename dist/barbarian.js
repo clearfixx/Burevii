@@ -58,6 +58,11 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
   const hair=group(head)
   shape(hair,0,0,0,[[6,5.9,5,-1,fur],[9.5,6.1,6.7,-.3,0x4b3026],[12,5.5,6,-1,0x754631],[13.5,3,4,-2.6,0x543326]])
   shape(head,0,0,0,[[-2,2,1.8,5.4,fur],[0,3.6,2.4,5,0x583322],[3,5,3.4,3.9,0x462a21],[5,5,2.8,3.6,fur]])
+  // Swept strands follow the crown, with a darker band at the roots.
+  for(const side of [-1,0,1]){
+    shape(hair,side*2.45,0,0,[[8.9,1.6,5.6,.3,fur],[10.4,2,6.5,-.25,0x623822],
+      [12.6,2,5.6,-1.7,side?0x71442c:0x895337],[14-side*side*.6,1,3.6,-3,0x513024]],8)
+  }
   shape(hair,0,0,0,[[8.6,6.1,6.4,.1,0x51251f],[9.6,6.2,6.5,.1,0x923727]])
   shape(hair,0,0,-6,[[-4,2.4,2,-2,fur],[5,4,3,-1,0x64331e],[10,3,2,0,fur]])
   shape(head,0,0,6,[[4.4,1.3,1,1,shadow],[5.3,1.1,1.4,.9,light],[7.5,.65,.6,0,skin]],7)
@@ -65,6 +70,9 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
   shape(locks,0,0,0,[[-12,1.4,1,-4,fur],[-7,2.8,2,-3,0x583424],[-3,2,2,-2,fur],[0,2.7,2,0,0x71432d]])
   for(const side of [-1,1]){
     shape(head,side*5.3,0,0,[[3,.6,1,0,shadow],[6,1.2,1.5,0,skin],[7,.7,1,0,light]],7)
+    shape(head,side*3.35,0,4.1,[[3.1,1,1,0,shadow],[5,1.95,1.95,.12,light],[6.1,1.65,1.25,0,skin]],8)
+    shape(head,side*2.2,0,5.8,[[-1.2+side*.35,.8,.7,.45,fur],[1.6,2,1.7,.3,0x553425],[3.8,2.4,1.35,0,0x382421]],8)
+    shape(head,side*1.8,0,6.6,[[2.5,.95,.55,0,fur],[3.7,2.15,1.35,0,0x382522],[4.6,1.35,.75,0,0x65402b]],7).rotation.z=side*.16
     mesh(head,box,0x281c19,side*2.3,6,5.85,1.7,.65,.9)
     for(let j=0;j<2;j++)torso.push(shape(chest,side*2.6,0,5.35+j*.69,[[3+j*4,1.9,.8,0,skin],[5+j*4,2.8,1.5,0,0xc57d53],[7+j*4,2.2,1.2,0,skin]],8))
   }
@@ -93,15 +101,53 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
   axe.rotation.z=Math.PI-.83
   const sword=group(axe),axeHead=group(axe)
   sword.name='training-sword'
-  mesh(sword,pipe,leather,0,0,0,1.65,18,1.65).rotation.x=Math.PI/2
+  // Weapon profiles run along local +Z. The axe cutting side is local +Y.
+  function haft(parent,rows,n=10){
+    return shape(parent,0,0,0,rows,n).rotateX(Math.PI/2)
+  }
+  haft(sword,[[-12,1,1,0,bronze],[-10,2.6,2.6,0,bronze],[-8,1.5,1.5,0,fur],
+    [6,1.45,1.45,0,leather],[8,2,2,0,bronze]])
   mesh(sword,box,bronze,0,0,8,3,16,3)
-  mesh(sword,box,0xb8ccd1,0,0,26,2,5,34)
-  mesh(sword,box,steel,1,0,26,.6,1,33)
-  mesh(sword,box,bronze,0,0,-10,4,4,4)
+  haft(sword,[[9,1.45,3.2,0,steel],[12,1.2,3,0,0xb3c6ce],[34,.9,2.5,0,0x8da3b3],
+    [38,.7,2,0,0xc5d2da],[43,.08,.08,0,0xe8ecea]],4)
   sword.visible=false
-  mesh(axeHead,pipe,leather,0,0,8,1.55,44,1.55).rotation.x=Math.PI/2
-  mesh(axeHead,box,steel,0,0,26,5,10,9)
-  shape(axeHead,0,0,26,[[1,3,4,0,steel],[7,2.4,7,-1,steel],[11,1.4,10,-2,0xa4b7bc],[13,.45,10,-2,0xe0ece8]],8)
+  haft(axeHead,[[-14,1.8,1.8,0,steel],[-12,2,2,0,bronze],[-11,1.6,1.6,0,fur],
+    [-7,1.55,1.55,0,leather],[5,1.55,1.55,0,leather],[6,1.6,1.6,0,bronze],
+    [7,1.4,1.4,0,0x764228],[20,1.7,1.7,0,0x9c6035],[22,2,2,0,steel],[31,1.6,1.6,0,steel]])
+  shape(axeHead,0,0,26,[[-6,2,2.6,0,0x9cacb5],[-5,2.6,3.3,0,steel],
+    [-2,2.2,3.1,0,0x344554],[1,3,4.6,0,steel],[5,2.2,4.6,0,0x465969]],8)
+  // Curved beard and bevel, centred on the existing trail contact at (0,13,24).
+  const profiles=[
+    [[12,7,9],[16,7,11.5],[21,4,12.8],[24,2,13],[29,3,12.6],[34,.6,11.4],[36,-1,10]],
+    [[9,5,8],[14,6,11],[18,3,12],[24,1,13],[30,1,12.6],[35,-2,11],[38,-4,9]],
+    [[14,8,11],[19,5,12],[24,2,13],[30,3,12],[35,6,11],[41,8,10]],
+    [[7,10,11],[13,9,12],[19,6,12.5],[24,2,13],[30,3,12],[35,5,9]]
+  ]
+  function forgeEdge(parent,sections,baseTint,bevel){
+    const cheeks=[],pigment=[],faces=[]
+    sections.forEach(([z,base,edge],i)=>{
+      const width=i===0||i===sections.length-1?.55:1.95
+      const ring=[[-width,base,baseTint],[width,base,baseTint],[1.25,edge-2.6,bevel],
+        [.18,edge,0xe1e7df],[-.18,edge,0xe1e7df],[-1.25,edge-2.6,bevel]]
+      ring.forEach(([x,y,tint],j)=>{
+        cheeks.push(x,y,z);pigment.push(...new T.Color(tint).toArray())
+        if(i){
+          const a=(i-1)*6+j,b=(i-1)*6+(j+1)%6
+          faces.push(a,b,b+6,a,b+6,a+6)
+        }
+      })
+    })
+    const last=cheeks.length/3-6
+    for(let i=1;i<5;i++)faces.push(0,i+1,i,last,last+i,last+i+1)
+    const steelHead=new T.BufferGeometry()
+    steelHead.setAttribute('position',new T.Float32BufferAttribute(cheeks,3))
+    steelHead.setAttribute('color',new T.Float32BufferAttribute(pigment,3))
+    steelHead.setIndex(faces);steelHead.computeVertexNormals()
+    const cuttingEdge=new T.Mesh(steelHead,matte)
+    cuttingEdge.name='bearded-axe';parent.add(cuttingEdge)
+    return cuttingEdge
+  }
+  const plainEdge=forgeEdge(axeHead,profiles[0],0x344554,0x758997)
   kit.push([0,mesh(axeHead,box,bronze,0,4,26,6,2,9)])
   // Bake each attachment into one vertex-coloured mesh per moving joint.
   const fittings=[]
@@ -174,7 +220,9 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     for(let k=0;k<3;k++)shape(draft,0,2+k*3,0,[[0,11+k,8.8,0,edge],[.55,11+k,8.9,0,metal],[2.6,10.7+k,8.3,0,dark]],14)
     const mantle=[0,0x593728,0xb8b4a4,0x342f3e][id]
     for(const side of [-1,1])for(let j=0;j<5;j++){
-      shape(draft,side*(5+j*2),20-j*.6,2,[[0,3,6,0,dark],[2,4,6,0,mantle],[4+(j%2),2,4,0,mantle]],7)
+      const length=id===3?6+j*1.4:id===2?5+j%3:3
+      shape(draft,side*(5+j*2),20-j*.6,0,[[-length,1.25,2.4,-7,dark],[0,3,7,-2,metal],
+        [2,4,7,0,mantle],[4+(j%2),2,4,0,id===2?0xe0d5bb:mantle,.55]],8)
     }
     for(const side of [-1,1]){
       put(box,edge,side*4.5,14,10,10,1.4,1,side*.45)
@@ -183,9 +231,12 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     put(box,edge,0,12,11,3.8,3.8,1,.785)
     put(box,gem,0,12,11.6,2.4,2.4,1,.785)
   })
-  fitting(body,1,(id,{metal,edge},put,draft)=>{
-    shape(draft,0,0,0,[[20,13,9,0,edge],[21,13,9,0,mail],[26,12,9,0,dark],[29,11,8,0,metal]],12)
-    for(const side of [-1,1])put(box,metal,side*10,24,4,5,11,7,side*.16)
+  fitting(waist,1,(id,{metal,edge},put,draft)=>{
+    shape(draft,0,0,0,[[22,12,8.6,0,edge],[22.8,12,8.6,0,mail],[26,11.6,8.5,0,dark],[30,10.6,8,0,metal]],12)
+    for(const side of [-1,1]){
+      const hem=id===3?17+side*2:id===2?21:19
+      shape(draft,side*9,0,3,[[hem,1.7,2,0,edge],[hem+1,3,3.6,0,metal],[26,3.8,4,0,metal],[30,2,3,0,dark]],8)
+    }
   })
   for(const [i,{arm,elbow}] of arms.entries()){
     const side=i?1:-1
@@ -196,7 +247,8 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
         shape(draft,side*1.1,k*2.7-6,0,[[0,r,r,0,edge],[.58,r,r,0,metal],[2.7,r-.9,r-1,0,metal],[4,r-3,r-3,0,dark]],12)
         put(box,edge,side*2,k*2.7-4.6,r-.45,1,1,1,.78)
       }
-      if(id!==1)for(let k=0;k<2;k++)put(spike,id===2?edge:metal,side*(5+k*2),4-k*2,-2,2,10,2,-side*(id===2?.45:1.1))
+      if(id===2)for(let k=0;k<2;k++)put(spike,edge,side*(5+k*2),4-k*2,-2,2,10,2,-side*.45)
+      if(id===3)for(let k=0;k<3;k++)put(spike,k===0?edge:metal,side*(5+k),3-k*2,-5,2.2,14-k,2,-side*.68,-1.05)
     })
     fitting(elbow,1,(id,{metal,edge},put,draft)=>{
       shape(draft,0,0,0,[[-10,3.7,4,0,edge],[-8,4,4,0,metal],[-4,4.8,4.8,0,metal],[-3,4.8,4.8,0,edge]])
@@ -223,7 +275,9 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     put(box,edge,0,31,9,6,6,2,.785)
     put(box,gem,0,31,10.2,4,4,1,.785)
   })
-  fitting(axe,0,(id,{edge,metal,gem},put)=>{
+  fitting(axeHead,0,(id,{edge,metal,gem},put,draft)=>{
+    forgeEdge(draft,profiles[id],metal,edge)
+    for(const side of [-1,1])put(box,gem,side*2.55,2,26,1,3,3,0,.785)
     for(const z of [10,16,21])put(pipe,edge,0,0,z,1.9,2,1.9,0,Math.PI/2)
     put(pipe,metal,0,0,-11,2.4,5,2.4,0,Math.PI/2)
     put(box,gem,0,0,-14,3,3,2,.785)
@@ -245,6 +299,7 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     foot.rotateY(side*(.1+.32*fall))
   }
   return {chest,blade,pose(p){
+    plainEdge.visible=family(s.eq[0])<=0
     hair.visible=family(s.eq[5])<=0
     for(const skin of torso)skin.visible=family(s.eq[1])<=0
     for(const update of fittings)update()
