@@ -186,9 +186,14 @@ function goIn(to){
  settle()
  for(const u of mobs)fitFoe(u,true)
  restoreDown()
+ if(outside.render3d?.renderer?.info){
+   try{render3d=createScene(outside.render3d.renderer)}
+   catch(e){console.warn(e)}
+ }
  ;[hero.x,hero.y]=world.home
 }
 function comeOut(){
+ render3d?.dispose?.()
  const o=outside;outside=null
  ;({world,west,mobs,render3d}=o)
  ;[people,tents,boxes,solids].forEach((l,i)=>l.splice(0,l.length,...o.lists[i]))
