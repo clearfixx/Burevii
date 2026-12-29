@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const read=f=>fs.readFileSync(__dirname+'/../dist/'+f,'utf8')
 const files=[...read('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1])
 function start(search='',hash='',localStorage={}){
- const loaded=[],events={},main={querySelector:()=>({}),querySelectorAll:()=>[]}
+ const loaded=[],events={},main={querySelector:key=>key==='.backups'?null:({}),querySelectorAll:()=>[]}
  const content={querySelectorAll:()=>files.map(file=>({remove(){},getAttribute:()=>file}))}
  const document={getElementById:()=>({content}),body:{append(node){if(node.src)loaded.push(node.src)}},
    head:{append(){}},createElement:type=>type==='main'?main:{}}

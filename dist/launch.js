@@ -23,7 +23,7 @@
    return
  }
  const link=document.createElement('link')
- link.rel='stylesheet';link.href='title.css';document.head.append(link)
+ link.rel='stylesheet';link.href='title.css?v=65';document.head.append(link)
  const el=document.createElement('main')
  el.id='titleScreen';document.body.append(el)
  // Match the journey loader before offering Continue.
@@ -76,6 +76,91 @@
    ${line('Налаштування','#settings')}
    </nav>`
  }
+ const maxBackup=1024*1024
+ function parseBackup(text){
+   if(text.length>maxBackup)throw Error()
+   const file=JSON.parse(text,(key,value)=>{
+     if(['__proto__','prototype','constructor'].includes(key)||/[<>"`&]/.test(key)||
+       (typeof value==='string'&&/[<>"`&]/.test(value))||
+       (typeof value==='number'&&!Number.isFinite(value)))throw Error()
+     return value
+   })
+   const h=file.hero
+   const nat=n=>Number.isSafeInteger(n)&&n>=0
+   const item=o=>o&&nat(o.j)&&o.j<6&&nat(o.q)&&o.q<6&&nat(o.n)&&
+     (o.pre==null||nat(o.pre)&&o.pre<5)&&(o.post==null||nat(o.post)&&o.post<6)
+   if(file.format!=='burevii-hero-1'||h.v!==2||!nat(h.lv)||h.lv<1||h.lv>60||
+     ![h.gold,h.xp,h.points,h.k].every(nat)||!Array.isArray(h.a)||h.a.length!==6||!h.a.every(nat)||
+     !Array.isArray(h.eq)||h.eq.length!==6||!h.eq.every((o,j)=>o===null||item(o)&&o.j===j)||
+     !Array.isArray(h.bag)||h.bag.length>12||!h.bag.every(item))throw Error()
+   for(const list of [h.storage,h.pendingDrops])if(list!=null&&(!Array.isArray(list)||!list.every(item)))throw Error()
+   for(const record of [h.skills,h.hunt,h.quests,h.down])if(record!=null&&(typeof record!=='object'||Array.isArray(record)))throw Error()
+   if(h.found!=null&&!Array.isArray(h.found))throw Error()
+   h.skills??={}
+   for(const [id,n] of Object.entries(h.skills))if(!['axe','sword','parry','stamina','recovery'].includes(id)||!nat(n)||n<1||n>100)throw Error()
+   return h
+ }
+ function backupText(n){
+   const {data}=inspect(n)
+   const text=JSON.stringify({format:'burevii-hero-1',hero:data})
+   parseBackup(text)
+   return text
+ }
+ function restoreBackup(n,text){
+   const h=parseBackup(text)
+   const key='bur.hero.'+n
+   if(![1,2,3].includes(n)||localStorage[key]!=null)throw Error()
+   localStorage[key]=JSON.stringify({...h,played:Date.now()})
+ }
+ function backups(){
+   const buttons=slots.filter(o=>o.data).map(({n,data})=>
+     `<button type="button" data-export="${n}">Зберегти у файл · ${n==='legacy'?'Спадок':n} · Рів. ${level(data)}</button>`).join('')
+   const free=slots.some(o=>!o.data&&!o.blocked)
+   return `<details class="backups"><summary>Резервні копії</summary>
+     ${buttons}
+     ${free?'<label>Відновити з файлу<input type="file" accept=".json,application/json" id="restoreHero"></label>':'<p>Для відновлення потрібне вільне місце.</p>'}
+     <div role="status"></div><button type="button" hidden id="confirmHero"></button>
+   </details>`
+ }
+ function bindBackups(){
+   const box=el.querySelector('.backups')
+   if(!box)return
+   const note=box.querySelector('[role=status]'),confirm=box.querySelector('#confirmHero')
+   for(const button of box.querySelectorAll('[data-export]'))button.onclick=()=>{
+     try{
+       const n=button.dataset.export
+       const url=URL.createObjectURL(new Blob([backupText(n)],{type:'application/json'}))
+       const link=document.createElement('a')
+       link.download='Burevii-'+n+'-'+Date.now()+'.json'
+       link.href=url
+       document.body.append(link);link.click();link.remove()
+       setTimeout(()=>URL.revokeObjectURL(url),60000)
+     }catch{note.textContent='Не вдалося створити копію. Спочатку відкрий героя й збережи подорож.'}
+   }
+   const input=box.querySelector('#restoreHero')
+   if(!input)return
+   input.onchange=async()=>{
+     confirm.hidden=true
+     const file=input.files[0]
+     if(!file)return
+     input.disabled=true
+     try{
+       if(file.size>maxBackup)throw Error()
+       const text=await file.text(),h=parseBackup(text)
+       const n=[1,2,3].find(i=>localStorage['bur.hero.'+i]==null)
+       if(!n){note.textContent='Немає вільного місця.';return}
+       note.textContent='Варвар · Рівень '+h.lv+' · Золото '+h.gold
+       confirm.textContent='Відновити в місце '+['I','II','III'][n-1]
+       confirm.hidden=false
+       confirm.onclick=()=>{
+         confirm.hidden=true
+         try{restoreBackup(n,text);location.reload()}
+         catch{note.textContent='Місце вже зайняте або запис недоступний.'}
+       }
+     }catch{note.textContent='Файл пошкоджений або несумісний із цією версією гри.'}
+     finally{input.disabled=false;input.value=''}
+   }
+ }
  function heroes(){
    const rows=slots.map(({n,data,blocked})=>{
      const numeral=['I','II','III'][n-1]||'IV'
@@ -87,7 +172,7 @@
        <span>${recent?'<em>Остання подорож</em>':''}${data?(n==='legacy'?'Спадок':'Варвар')+' · рівень '+level(data):'Новий Варвар'}<small>${stats}</small></span>
        <span>${numeral}</span></a>`
    }).join('')
-   return `<h2>Вибір героя</h2>${rows}
+   return `<h2>Вибір героя</h2>${rows}${backups()}
 
     <p>Прогрес зберігається в цьому браузері. Кожна подорож починається в таборі.</p>`
  }
@@ -122,6 +207,7 @@
      }
    }
    if(page==='heroes'){
+     bindBackups()
      for(const a of el.querySelectorAll('a.slot'))a.onclick=e=>{
        try{
          const current=inspect(new URL(a.href).searchParams.get('journey'))

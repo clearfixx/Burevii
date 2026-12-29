@@ -76,3 +76,9 @@
 .sheet .menuLine{max-width:330px;margin-inline:auto}
 @media(max-width:360px){.sheet fieldset .quality{grid-template-columns:1fr}.sheet .slot{padding:8px;font-size:18px}}
 .sheet label.mixRow{margin:6px 0}.sheet .mixRow input{margin:0}
+.backups{margin-top:14px;border-block:1px solid #90745166;padding:4px;color:#efd5a7}
+.backups summary,.backups button{padding:12px 6px;cursor:pointer;min-height:44px}
+.backups button{width:100%;margin:4px 0;background:var(--grain),#26343c;color:#ffeac4;font:700 18px Pass,Georgia,serif;border:1px solid #896a46}
+.backups button[hidden]{display:none}
+.backups [role=status]{font:14px/1.4 system-ui}
+.backups input[type=file]{max-width:100%;padding:8px 0}
