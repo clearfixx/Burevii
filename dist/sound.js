@@ -9,9 +9,10 @@ function installSound(host){
  const buffers={},beds={},voices=new Set()
  const calls=new WeakMap()
  let nextCall=0
+ const muted=()=>!enabled||document.hidden||!!(crossing?.journey&&crossing.menuOpen)
  const cues={coin:.32,chest:.47,forge:.52,level:.46}
  function cue(key,delay=0){
-   if(!ready||!enabled||document.hidden||!cues[key]||voices.size>=10)return
+   if(!ready||muted()||!cues[key]||voices.size>=10)return
    source(key,cues[key],1,false,delay)
  }
  function icon(){
@@ -55,14 +56,14 @@ function installSound(host){
  }
  async function sync(){
    if(!context)return
-   if(!enabled||document.hidden){
+   if(muted()){
      master.gain.value=0
      for(const v of voices)v.stop()
      await context.suspend()
      return
    }
    await context.resume()
-   if(enabled&&!document.hidden){master.gain.value=Math.min(1,Math.max(0,(globalThis.bureviiPrefs?.volume??70)/100));mix()}
+   if(!muted()){master.gain.value=Math.min(1,Math.max(0,(globalThis.bureviiPrefs?.volume??70)/100));mix()}
  }
  function failure(){
    enabled=false;icon()
@@ -83,12 +84,13 @@ function installSound(host){
      }
    }catch{failure()}
  }
- document.addEventListener('visibilitychange',()=>sync().catch(failure))
+ const refresh=()=>sync().catch(failure)
+ document.addEventListener('visibilitychange',refresh)
  icon()
  return {
-   cue,
+   cue,refresh,
    enemy(foe){
-     if(!ready||!enabled||document.hidden||voices.size>=6||time<nextCall||time<(calls.get(foe)||0))return
+     if(!ready||muted()||voices.size>=6||time<nextCall||time<(calls.get(foe)||0))return
      const key=foe.pack||foe.name==='Іклан'?'wolf':foe.kind==='mage'?'troll':foe.name==='Ведмідь'?'bear':foe.kind
      if(!['wolf','bear','goblin','troll'].includes(key))return
      const range=D(foe.x-hero.x,foe.y-hero.y)
@@ -99,7 +101,7 @@ function installSound(host){
      nextCall=time+2.6
    },
    move(length){
-     if(!ready||!enabled||document.hidden)return
+     if(!ready||muted())return
      mix()
      if(!hero.walk||hero.dead||length>25)return
      distance+=length
@@ -109,7 +111,7 @@ function installSound(host){
      source('step',hard?.13:.21,(hard?1.33:.94)+(foot++%2)*.07)
    },
    strike(target,crit,blocked){
-     if(!ready||!enabled||document.hidden||voices.size>=8)return
+     if(!ready||muted()||voices.size>=8)return
      const d=D(hero.x-target.x,hero.y-target.y)
      if(d>300)return
      const gain=(crit?.65:blocked?.45:.42)*(1-d/360)

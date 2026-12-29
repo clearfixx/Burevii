@@ -3,12 +3,12 @@ const fs=require('node:fs'),vm=require('node:vm')
 const read=name=>fs.readFileSync(__dirname+'/../dist/'+name,'utf8')
 const clips=JSON.parse(read('audio-bank.json'))
 const button={setAttribute(k,v){this[k]=v}},events={},sources=[]
-let fetched=0,active=false
+let fetched=0,active=false,master
 class AudioContext {
  currentTime=0
  resume(){active=true}
  suspend(){active=false}
- createGain(){return {gain:{setTargetAtTime(v){this.value=v}},connect(){},disconnect(){}}}
+ createGain(){const level={gain:{setTargetAtTime(v){this.value=v}},connect(){},disconnect(){}}; master??=level.gain; return level}
  decodeAudioData(bytes){
    const key=Object.keys(clips).find(k=>Buffer.from(bytes).toString('base64')===clips[k])
    assert(key&&bytes.byteLength>2000)
@@ -54,7 +54,23 @@ async function test(){
  for(const key of ['chest','coin','forge','level']){
    sound.cue(key);assert.equal(sources.at(-1).buffer,key)
  }
+ env.crossing.journey='1'
+ env.crossing.menuOpen=true
+ await sound.refresh()
+ assert(!active);assert.equal(master.value,0)
+ env.document.hidden=true;await events.visibilitychange()
+ env.document.hidden=false;await events.visibilitychange()
+ assert(!active)
+ sound.strike(env.hero,true,false);sound.cue('coin');sound.enemy({...wolf})
+ assert.equal(sources.length,14)
+ env.bureviiPrefs={volume:35}
+ env.crossing.menuOpen=false
+ await sound.refresh()
+ assert(active);assert.equal(master.value,.35)
  await button.onclick();sound.cue('coin');assert.equal(sources.length,14)
+ env.crossing.menuOpen=true;await sound.refresh()
+ env.crossing.menuOpen=false;await sound.refresh()
+ assert(!active);assert.equal(fetched,1)
  console.log('sound passed')
 }
 test().catch(e=>{console.error(e);process.exitCode=1})
