@@ -7,8 +7,10 @@ const relics=['Зуб Сивогрива','Кіраса першої варти'
 // boss: 0 — ordinary enemy, 1 — boss, 2 — Сивогрив with his own table.
 function roll(boss,random=rand){
  if(s.k===1)return {j:0,n:8+[0,2,4][s.difficulty||0],...(s.difficulty?{level:s.lv,ilvl:s.lv+[0,3,7][s.difficulty]}:{}),q:1,pre:1,...(s.skills&&weaponType(s.eq)==='sword'?{weapon:'sword'}:{})}
- const tier=s.difficulty||0,ilvl=s.lv+[0,3,7][tier]
- const r=random()/(1+.22*tier),j=Math.floor(random()*6)
+ const tier=s.difficulty||0,ilvl=s.lv+challengeRules().levels
+ // Odds adjustment preserves the low end of every loot table, including bosses.
+ const sample=random(),boost=boss?1+.2*tier:challengeRules().quality
+ const r=sample/(boost-(boost-1)*sample),j=Math.floor(random()*6)
  let q=boss===2?(r<.01?5:r<.06?4:r<.20?3:r<.55?2:r<.90?1:0):boss?(r<.12?5:r<.44?4:r<.67?3:2):r<.002?5:r<.017?4:r<.04?3:r<.15?2:r<.46?1:0
  const n=itemPower(ilvl)*rules.item.quality[q]*(1+rules.item.spread*(random()+random()-1))
  let o={j,q,...(tier?{ilvl}:{}),n:Math.max(1,Math.round(n)),level:s.lv,stat:[0,1,4,2,5,3][j],min:Math.max(0,q-2)}
@@ -20,7 +22,7 @@ function roll(boss,random=rand){
  return o
 }
 function enemyReward(enemy){
- if(enemy.crowned)return {j:4,ilvl:s.lv+[0,3,7][s.difficulty||0],n:Math.round(itemPower(s.lv+[0,3,7][s.difficulty||0])*rules.item.quality[5]),q:5,storm:true,level:s.lv}
+ if(enemy.crowned)return {j:4,ilvl:s.lv+challengeRules().levels,n:Math.round(itemPower(s.lv+challengeRules().levels)*rules.item.quality[5]),q:5,storm:true,level:s.lv}
  return roll(enemy.loot??(enemy.leader?2:enemy.i))
 }
 function title(o){

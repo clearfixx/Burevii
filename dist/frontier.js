@@ -46,8 +46,16 @@ let offer=null
 function serviceSource(mode){
  return mode==='buy'?stock:mode==='forge'?s.eq:mode==='takeOut'?s.storage:s.bag
 }
+// Resale value uses the original drop, never the currently selected difficulty.
+function resale(o){
+ const extra=Math.max(0,(o.ilvl||0)-(o.level||1))
+ const base=3*Math.min(o.n,10)+Math.max(0,o.n-10)*.95
+ const premium=Math.max(0,gearLevel(o)-1)*o.q*.12
+ const fresh=Math.round((base+premium)*(1+extra*.058))
+ return Math.max(1,fresh-Math.min(repairCost(o),Math.round(fresh*(o.wear||0)/150)))
+}
 function quote(mode,o){
- const price=mode==='forge'?2*o.n:mode==='buy'?20:mode==='sell'?3*o.n:0
+ const price=mode==='forge'?2*o.n:mode==='buy'?20:mode==='sell'?resale(o):0
  let reason=''
  if(mode==='sell'&&!inCamp())reason='Лише в таборі'
  else if(mode==='sell'&&o.protected)reason='Під захистом'
@@ -301,7 +309,7 @@ function conditionBar(o,compact=false){
  return compact?bar:'<div class="condition">Річ · рівень '+gearLevel(o)+'<br>Міцність '+left+'/100 · сила '+Math.round(condition(o)*100)+'%'+bar+'</div>'
 }
 function repairCost(o){
- return Math.ceil((o.wear||0)*(12+gearLevel(o)*2)*(1+o.q*.55)/100)
+ return Math.ceil((o.wear||0)*(15+gearLevel(o)*3.3)*(1+o.q*.55)/100)
 }
 function damagedGear(){
  return [...s.eq,...s.bag].filter(o=>o?.wear>0)
@@ -323,20 +331,20 @@ function mend(index,price,id=repairQuote?.id){
  const gear=index===-1?all:[all[index]].filter(Boolean)
  const cost=gear.reduce((sum,o)=>sum+repairCost(o),0)
  if(!cost||cost!==price||cost>s.gold)return
- const previous=gear.map(o=>o.wear)
+ const previous=gear.map(o=>[o.wear,o.wearCarry])
  s.gold-=cost
- for(const o of gear)o.wear=0
+ for(const o of gear){o.wear=0;delete o.wearCarry}
  if(save()===false){
    s.gold+=cost
-   gear.forEach((o,i)=>o.wear=previous[i])
+   gear.forEach((o,i)=>{o.wear=previous[i][0];if(previous[i][1]!=null)o.wearCarry=previous[i][1]})
    return repairScreen('<p>Ремонт скасовано. '+saveIssue+'</p>')
  }
  gameSound?.cue('forge');repairScreen('<p>Полагоджено · '+gear.length+'</p>')
 }
 function difficultyScreen(){
  const current=s.difficulty||0
- openPanel('Складність','<p>Змінити складність можна в Таборі Вільних.</p>'+['Мандрівник','Ветеран','Буревій'].map((name,i)=>
- `<button class="sub" onclick="chooseDifficulty(${i})" ${!inCamp()||current===i?'disabled':''}>${current===i?'✓ ':''}${name}<br><small>Здоров’я ворогів ×${[1,1.45,2.15][i]} · шкода ×${[1,1.22,1.55][i]}<br>Рівень здобичі +${[0,3,7][i]}</small></button>`).join(''))
+ openPanel('Складність','<p>Змінити складність можна в Таборі Вільних.</p>'+challenge.map(({name,hp,attack,levels},i)=>
+ `<button class="sub" onclick="chooseDifficulty(${i})" ${!inCamp()||current===i?'disabled':''}>${current===i?'✓ ':''}${name}<br><small>Здоров’я ворогів ×${hp} · шкода ×${attack}<br>Рівень здобичі +${levels}</small></button>`).join(''))
 }
 function chooseDifficulty(n){
  if(!inCamp()||hero.dead||![0,1,2].includes(n))return
