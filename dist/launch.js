@@ -26,10 +26,33 @@
  const old=read('bur1')
  const latest=slots.filter(o=>Array.isArray(o.data?.eq)).sort((a,b)=>b.data.played-a.data.played)[0]
  const level=o=>Number(o.lv)||1
- const line=(label,href,main=false)=>`<a class="menuLine ${main?'primary':''}" href="${href}">${label}</a>`
+ const symbols={
+   sword:'M4 20l5-5m-4-4 8 8m-5-5L18 3l4-1-1 5-11 9M3 19l2 2',
+   hero:'M4 15V10a8 8 0 0 1 16 0v5l-2 6-4-2v-5l5-3-7 1-7-1 5 3v5l-4 2Z M12 2v7',
+   settings:'M10 2h4l1 3 3 1 3 1-2 4v2l2 4-3 1-3 1-1 3h-4l-1-3-3-1-3-1 2-4v-2L3 7l3-1 3-1Z M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+   back:'M21 12H3l8-8M3 12l8 8'
+ }
+ const line=(label,href,main=false)=>{
+   const icon=href==='#heroes'?'hero':href==='#settings'?'settings':href==='#'?'back':'sword'
+   return `<a class="menuLine ${main?'primary':icon}" href="${href}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${symbols[icon]}"/></svg>${label}</a>`
+ }
  function title(){
    const go=latest?'?journey='+latest.n:old?'?classic=1':'#heroes'
-   return `<div class="brand"><div class="crest" aria-hidden="true"><svg width="62" height="46" viewBox="0 0 76 54" fill="currentColor"><path d="M38 1 45 13 38 24 31 13Z"/><path id="axeEmblem" d="M15 6 22 1 25 6 22 10 59 48 55 52 18 14 9 25 0 12 10 13Z"/><use href="#axeEmblem" transform="translate(76 0) scale(-1 1)"/></svg></div>
+   return `<div class="brand"><div class="crest" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" width="100" height="75">
+<defs>
+ <linearGradient id="bronze" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffebaf"/><stop offset=".62" stop-color="#d6a965"/><stop offset="1" stop-color="#996438"/></linearGradient>
+ <g id="battleAxe" transform="translate(33 16) rotate(-40)" stroke="#241b18" stroke-width="1.8" stroke-linejoin="round">
+  <path fill="url(#bronze)" d="M-4-10H4L3 68 5 77 0 82-5 77-3 68Z"/>
+  <path fill="#624331" d="M-4 48H4V72H-4Z"/>
+  <path stroke="#ecc88a" stroke-width="2.7" d="M-4 48 4 51M-4 54 4 57M-4 60 4 63M-4 66 4 69"/>
+  <path fill="url(#bronze)" d="M12-6V7H-3Q-12 9-12 24C-25 16-30 3-26-13Q-17-6-4-6Z"/>
+  <path fill="#fff0bf" stroke="none" d="M-25-10Q-27 10-13 22Q-22 6-20-7Z"/>
+  <path fill="#513123" d="M-10 1-4-3 2 1-4 5Z"/>
+ </g>
+</defs>
+<use href="#battleAxe"/><use href="#battleAxe" transform="translate(120 0) scale(-1 1)"/>
+<path d="M60 2 66 15 60 27 54 15Z" fill="#f0ca83"/>
+</svg></div>
    <h1>БУРЕВІЙ</h1><div class="realm">КРИЖАНИЙ ПЕРЕВАЛ</div></div>
    <nav>
    ${latest?'<div class="resumeName">Варвар · '+['I','II','III'][latest.n-1]+' · рівень '+level(latest.data)+'</div>':''}
@@ -56,7 +79,7 @@
  }
  function render(){
    const page=location.hash.slice(1),sub=['heroes','settings'].includes(page)
-   el.innerHTML=`<div class="menuBody ${sub?'sheet':''}">${sub?(page==='heroes'?heroes():settings())+line('← Назад','#'):title()}<div role="status"></div></div>`
+   el.innerHTML=`<div class="menuBody ${sub?'sheet':''}">${sub?(page==='heroes'?heroes():settings())+line('Назад','#'):title()}<div role="status"></div></div>`
    const status=el.querySelector('[role=status]')
    if(page==='settings'){
      const percent=el.querySelector('output')
