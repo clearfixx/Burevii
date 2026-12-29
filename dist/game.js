@@ -54,6 +54,7 @@ let loot=null
 // UX-01. Pending items belong to the disposable crossing session only.
 const pendingDrops=[]
 function refreshDrops(){
+  dropTargets.length=0
   const button=$('drops')
   button.hidden=!pendingDrops.length
   $('dropCount').textContent='Здобич · '+pendingDrops.length
@@ -62,6 +63,7 @@ function collectDrop(enemy){
   const reward=enemyReward(enemy)
   if(!reward)return
   pendingDrops.push(reward)
+  markDrop(reward,enemy)
   refreshDrops()
   if(!stillAir)$('pouch').animate?.([
     {transform:'rotate(0)'},{transform:'translateY(-5px) rotate(-16deg)'},
@@ -104,7 +106,9 @@ function inspectDrop(index){
   if(loot)item(-1)
 }
 function packDrops(){
-  s.bag.push(...pendingDrops.splice(0,Math.max(0,12-s.bag.length)))
+  const taken=pendingDrops.splice(0,Math.max(0,12-s.bag.length))
+  for(const o of taken)groundDrops.delete(o)
+  s.bag.push(...taken)
   refreshDrops()
   pendingDrops.length?reviewDrops():hide()
 }
@@ -123,6 +127,7 @@ if(i<0&&crossing?.queue){
   const index=pendingDrops.indexOf(loot)
   if(index<0||(!t&&!allows(loot)))return
   if(s.bag.length>=12&&(t===1||(!t&&s.eq[loot.j])))return
+  groundDrops.delete(loot)
   pendingDrops.splice(index,1)
   refreshDrops()
 }
@@ -189,9 +194,17 @@ let blocked=rand()*100<a.block
 hit(foe,hero,Math.round(takenDamage(a,foe,blocked)*rage(foe.fury)),false,blocked);if(hero.dead)break}}
 cam+=(hero.y-cam)*Math.min(1,dt*6);cx+=(hero.x*(west?1:.94)-cx)*Math.min(1,dt*6)}
 function pos(e){return [(e.clientX-W/2)/Z+cx,(e.clientY-H*.53)/Z+cam]}
-cv.onpointerdown=e=>{if(modal||hero.dead)return;if(crossing)crossing.paused=false;cv.setPointerCapture(e.pointerId);let [x,y]=pos(e);joy={x:e.clientX,y:e.clientY,dx:0,dy:0,target:findTarget(x,y)};goal=null}
+cv.onpointerdown=e=>{if(modal||hero.dead)return;if(crossing)crossing.paused=false;cv.setPointerCapture(e.pointerId);let [x,y]=pos(e);joy={x:e.clientX,y:e.clientY,dx:0,dy:0,target:findTarget(x,y),drop:crossing?.queue&&groundHit(e.clientX,e.clientY)};goal=null}
 cv.onpointermove=e=>{if(joy){let x=e.clientX-joy.x,y=e.clientY-joy.y;if(D(x,y)>6||joy.drag)Object.assign(joy,{dx:x,dy:y,drag:true})}}
-cv.onpointerup=()=>{if(joy&&!joy.drag)walkTo(joy.target);joy=null};cv.onpointercancel=stop;onblur=stop
+cv.onpointerup=()=>{
+ const tap=joy
+ joy=null
+ if(!tap||tap.drag||modal||hero.dead)return
+ const index=tap.drop?pendingDrops.indexOf(tap.drop):-1
+ if(index>=0&&dropTargets.some(b=>b.item===tap.drop)&&!mobs.includes(tap.target)){
+   dropNotices.length=0;showDropNotice();inspectDrop(index)
+ }else walkTo(tap.target)
+};cv.onpointercancel=stop;onblur=stop
 onkeydown=e=>{if(modal){if(e.code==='Escape'&&(!loot||crossing?.queue))hide();return}if(crossing?.queue&&(e.code==='KeyQ'||e.code==='KeyR')){
  if(!e.repeat)chooseStrike(e.code==='KeyQ'?'cleave':'whirl')
  return
@@ -294,6 +307,7 @@ for(let u of [...mobs,hero].sort((a,b)=>a.y-b.y))actor(u)
 }drawStrike();landmarks();drawCamp();if(west)storyMarker(c);if(!crossing?.combat||!render3d)for(let f of fx)label(f.txt,f.x,f.y-64*(.8-f.t),17,f.col)
 c.restore()
 if(render3d&&crossing?.combat)combatOverlay()
+else if(crossing?.queue)drawGroundDrops(crossing.reserved?.slice()||[],x=>W/2+(x-cx)*Z,y=>H*.53+(y-cam)*Z,mobs.some(u=>!u.dead&&D(u.x-hero.x,u.y-hero.y)<70))
 if(!crossing)for(let i=0;i<90;i++)oval((i*137+time*14)%W,(i*79+time*(18+i%16))%H,1+i%2,.95,'#ffffffaa')
 if(joy?.drag){let l=D(joy.dx,joy.dy),r=Math.min(42/l,1);oval(joy.x,joy.y,49,49,'#10233355');oval(joy.x+joy.dx*r,joy.y+joy.dy*r,22,22,'#fff9')}
 let a=calc(),h=$('hud'),v=crossing?.compact?compactVitals(s,hero.hp,a.hp,need(),crossing.queue?fury.value:0):`<div class="row"><b>Буревій · ${s.lv}</b><small>${world.name.toUpperCase()} · ${preview?"ТЕСТ":render3d?"3D":"2D"}</small></div><i><em style="width:${hero.hp/a.hp}%"></em></i><div class="row"><small>♥ ${Math.ceil(hero.hp)} / ${a.hp}</small><small>${s.xp} / ${need()} XP</small><small>◈ ${s.gold}</small></div>`
@@ -323,6 +337,14 @@ requestAnimationFrame(loop)
 if(crossing?.queue&&crossing.view==='free'){
  const sheet=new URLSearchParams(location.search).get('sheet')
  if(['hero','gear','smith','shop','vault','compare'].includes(sheet))draw(.016)
+ if(sheet==='loot'){
+   const samples=[{j:0,q:3,n:9},{j:4,q:5,n:12,storm:true},{j:3,q:1,n:5}]
+   samples.forEach((o,i)=>{
+     pendingDrops.push(o)
+     markDrop(o,{x:hero.x+[-90,83,0][i],y:hero.y+[-168,-152,142][i]})
+   })
+   refreshDrops();crossing.paused=false
+ }
  if(sheet==='compare')compareExample()
  if(sheet==='smith'&&new URLSearchParams(location.search).get('demo')==='forge'){s.gold=80;s.eq[0]={j:0,q:2,n:6,plus:1};s.eq[1]={j:1,q:1,n:5}}
  if(sheet==='smith')smith()
