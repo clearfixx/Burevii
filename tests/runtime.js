@@ -12,6 +12,7 @@ function load({store={},random=Math.random,search='',now=1e12,open=false,dev=fal
   const env={Math:math,Date:{now:()=>clock.now},document:{getElementById:id=>elements[id]??=el(),createElement:el},location:{search,pathname:'/',assign(to){env.left=to},reload(){env.reloads=(env.reloads||0)+1}},URLSearchParams,localStorage:store,
     innerWidth:393,innerHeight:852,devicePixelRatio:1,performance,requestAnimationFrame:noop,console:{...console,warn:noop},createScene(){throw Error('2D')}}
   vm.createContext(env);vm.runInContext(open?source.replace('open:false','open:true'):source,env)
+  if(dev)Object.assign(env,{fetch:async f=>({ok:true,text:async()=>read(f)})}),env.document.scripts=[...read('index.html').matchAll(/<script (?:data-dev )?src="([^"]+)"/g)].map(m=>({getAttribute:()=>m[1].split('?')[0]}))
   if(dev)for(const f of tools)vm.runInContext(read(f),env)
   return Object.assign(code=>vm.runInContext(code,env),{store,elements,env,clock})
 }

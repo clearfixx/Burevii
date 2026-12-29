@@ -54,4 +54,4 @@ if(require.main===module){
 console.log('experience for the three goblins on 12 quick visits, 11 s each',JSON.stringify(farm()));
  console.log('regeneration and life steal against their limits',FPS.map(f=>f+': '+recovery(f).map(x=>x.toFixed(2)).join(' ')).join(' | '))
 }
-module.exports={fresh,pace,outcomes,corners,through,chances,recovery,farm,FPS,WEST}
+module.exports={start,fresh,pace,outcomes,corners,through,chances,recovery,farm,FPS,WEST}

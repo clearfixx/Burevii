@@ -6,7 +6,7 @@
  const messages={
   dead:'Герой лежить. Зачекай на повернення в табір.',blocked:'Копію героя не вдалося прочитати. Створи її знову.',
   storage:'Не вдалося зберегти. Зміну скасовано.',range:'Значення поза дозволеними межами.',unknown:'Немає такого варіанта.',
-  empty:'Нічого не вибрано.',item:'Така річ неможлива.'
+  empty:'Нічого не вибрано.',arena:'Не вдалося завантажити код гри для симуляції.',shelf:'Збережені білди пошкоджено. Їх можна лише очистити.',stopped:'Симуляцію зупинено.',item:'Така річ неможлива.'
  }
  const fail=(code,field)=>{throw Object.assign(Error(messages[code]||code),{code,field})}
  const whole=(n,a,b,field)=>Number.isInteger(n)&&n>=a&&n<=b?n:fail('range',field)
@@ -175,6 +175,8 @@
   if(b===hero&&s.workshop.god&&n>=hero.hp)hero.hp=n+1
   return strikeHome(a,b,n,...rest)
  }
+ // For the other developer files, not for an interface.
+ Object.defineProperty(api,'parts',{value:{command,fail,whole,own}})
  globalThis.workshop=api
  if(!journeyFailed)save()
  say('Майстерня · тестова копія героя')
