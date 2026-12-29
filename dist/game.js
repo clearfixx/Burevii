@@ -193,7 +193,7 @@ if(grown){gameSound?.cue('level',.14);for(let u of mobs)fitFoe(u);clearRubble();
 function miss(a,b){a.swing=.4;a.dir=b.x<a.x?-1:1;a.angle=Math.atan2(b.y-a.y,b.x-a.x)
 fx.push({x:b.x+rand()*24-12,y:b.y-60,t:.8,txt:'Ухилення',col:'#c9e6ff'})}
 function hit(a,b,n,crit=false,blocked=false){a.swing=.4;a.dir=b.x<a.x?-1:1;a.angle=Math.atan2(b.y-a.y,b.x-a.x);b.heavyHit=crit;b.flash=.15;impact=.075;b.hp=Math.max(0,b.hp-n)
-gameSound?.strike(b,crit,blocked)
+gameSound?.strike(b,crit,blocked,a)
 if(crossing?.queue&&b===hero){
  if(!b.hp){fury.value=0;fury.queued=null}
  else if(n>0)fury.value=Math.min(100,fury.value+5)

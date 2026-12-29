@@ -27,13 +27,27 @@ function installSound(host){
    button.setAttribute('aria-pressed',String(enabled))
    button.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3Z"/><path d="'+(enabled?'M16 9q3 3 0 6M19 6q6 6 0 12':'M17 10l5 5m0-5-5 5')+'"/></svg>'
  }
- function source(key,gain,rate,loop=false,delay=0){
+ // Both renderers project positive world X to the right. Keep nearby impacts
+ // audible in both ears and avoid a hard flip when a foe crosses the hero.
+ function direction(actor){
+   if(!actor)return 0
+   const x=actor.x-hero.x,y=actor.y-hero.y
+   return .72*x/Math.max(48,D(x,y))
+ }
+ function source(key,gain,rate,loop=false,delay=0,pan=0){
    const node=context.createBufferSource(),level=context.createGain()
    node.buffer=buffers[key];node.loop=loop;node.playbackRate.value=rate
-   level.gain.value=gain;node.connect(level);level.connect(loop?channels.ambience:channels.effects)
+   const panner=pan?context.createStereoPanner?.():null
+   if(panner){
+     panner.pan.value=pan
+     node.connect(panner)
+     panner.connect(level)
+   }else node.connect(level)
+   level.gain.value=gain
+   level.connect(loop?channels.ambience:channels.effects)
    if(!loop){
      voices.add(node)
-     node.onended=()=>{voices.delete(node);node.disconnect();level.disconnect()}
+     node.onended=()=>{voices.delete(node);node.disconnect();panner?.disconnect();level.disconnect()}
    }
    node.start(context.currentTime+delay)
    return level.gain
@@ -109,7 +123,7 @@ function installSound(host){
      const range=D(foe.x-hero.x,foe.y-hero.y)
      if(range>155)return
      const pitch=foe.raiser?.8:foe.leader?.86:foe.thief?1.12:1
-     source(key,.38*(1-range/240),pitch)
+     source(key,.38*(1-range/240),pitch,false,0,direction(foe))
      calls.set(foe,time+7)
      nextCall=time+2.6
    },
@@ -123,14 +137,14 @@ function installSound(host){
      const hard=world.halls||Math.abs(hero.y+755)<40
      source('step',hard?.13:.21,(hard?1.33:.94)+(foot++%2)*.07)
    },
-   strike(target,crit,blocked){
+   strike(target,crit,blocked,attacker){
      if(!ready||muted()||voices.size>=8)return
      const d=D(hero.x-target.x,hero.y-target.y)
      if(d>300)return
      const gain=(crit?.65:blocked?.45:.42)*(1-d/360)
      const stacked=time-lastHit<.055
      lastHit=time
-     source(blocked?'block':'hit',gain*(stacked?.45:1),blocked?1.04:crit?.78:target===hero?.91:1)
+     source(blocked?'block':'hit',gain*(stacked?.45:1),blocked?1.04:crit?.78:target===hero?.91:1,false,0,direction(target===hero?attacker:target))
    },
    transition(){distance=0;nextCall=0;mix()}
  }
