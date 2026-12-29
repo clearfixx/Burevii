@@ -36,7 +36,7 @@ function effective(x){
 }
 const itemPower=lv=>rules.item.base+rules.item.level*lv
 // Affix values are written for item level 30.
-const affixScale=o=>itemPower(o.level||1)/itemPower(30)
+const affixScale=o=>itemPower(o.ilvl||o.level||1)/itemPower(30)
 const mitigation=lv=>rules.mitigation[0]+rules.mitigation[1]*lv
 const absorbed=(armor,lv)=>Math.min(rules.armorCap,share(armor,mitigation(lv)))
 const evasion=(a,foe)=>rules.dodge*share(a.raw.evade,mitigation(foe.lv))
@@ -46,8 +46,8 @@ function heroStats(lv,a,eq){
  const add=(k,n)=>b[k]=(b[k]||0)+n,g=k=>b[k]||0
  eq.forEach((o,j)=>{
   if(!o)return
-  add(['atk','item','block','speed','crit','armor'][j],o.n)
-  for(const [,k,n] of mods(o))add(k,n*affixScale(o))
+  add(['atk','item','block','speed','crit','armor'][j],o.n*condition(o))
+  for(const [,k,n] of mods(o))add(k,n*affixScale(o)*condition(o))
  })
  if(eq.some(o=>o?.q===4)){
    for(let id=0;id<collections.length;id++){
@@ -108,6 +108,7 @@ function experience(lv){
 function fitFoe(u,full=false){
  const part=full||!u.max?1:u.hp/u.max
  Object.assign(u,foeStats(foeKeys[u.name],s.lv))
+ if(s.difficulty){u.max=Math.round(u.max*[1,1.45,2.15][s.difficulty]);u.atk*=[1,1.22,1.55][s.difficulty]}
  if(u.rest)u.delay=u.rest
  if(u.might){u.max=Math.round(u.max*u.might);u.atk*=u.might}
  if(!u.dead)u.hp=u.max*part
@@ -122,4 +123,12 @@ function migrate(save){
  save.xp=Math.min(save.xp,experience(save.lv)-1)
  save.v=2
  return spent
+}
+
+// Wear is missing durability in whole points. Legacy items begin intact.
+function condition(o){return 1-(o.wear||0)*.0075}
+function wearGear(damage){
+ const loss=Math.min(4,Math.ceil(damage/25))
+ for(const o of s.eq)if(o)o.wear=Math.min(100,(o.wear||0)+loss)
+ hero.hp=Math.min(hero.hp,calc().hp)
 }

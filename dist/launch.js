@@ -20,7 +20,7 @@
    document.body.append(runtime.content)
    for(const script of scripts){
      const tag=document.createElement('script')
-     tag.async=false;tag.src=script.getAttribute('src')+'?v=73'
+     tag.async=false;tag.src=script.getAttribute('src')+'?v=74'
      tag.onerror=()=>{document.body.textContent='Гру не вдалося завантажити. Онови сторінку.'}
      document.body.append(tag)
    }
@@ -186,7 +186,7 @@
    }
    function preview(text){
        const h=parseBackup(text)
-       const summary='Варвар · Рівень '+h.lv+' · Золото '+h.gold+' · Рюкзак '+h.bag.length+'/12 · Скриня '+(h.storage?.length||0)+'/36'
+       const summary='Варвар · Рівень '+h.lv+' · Золото '+h.gold+' · Рюкзак '+h.bag.length+'/36 · Скриня '+(h.storage?.length||0)+'/36'
        const numerals=['I','II','III']
        function offerSlots(message=''){
          const free=[1,2,3].filter(vacant)

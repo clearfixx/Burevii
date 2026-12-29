@@ -16,12 +16,13 @@ function parseBackup(text){
 }
 function validateHero(h,legacy=false){
   const nat=n=>Number.isSafeInteger(n)&&n>=0
-  const item=o=>o&&nat(o.j)&&o.j<6&&nat(o.q)&&o.q<6&&nat(o.n)&&(o.set===undefined||o.q===4&&nat(o.set)&&o.set<4)&&
+  const item=o=>o&&(o.level==null||nat(o.level)&&o.level<=100)&&(o.wear==null||nat(o.wear)&&o.wear<=100)&&(o.ilvl==null||nat(o.ilvl)&&o.ilvl>0&&o.ilvl<=100)&&nat(o.j)&&o.j<6&&nat(o.q)&&o.q<6&&nat(o.n)&&(o.set===undefined||o.q===4&&nat(o.set)&&o.set<4)&&
     (o.pre==null||nat(o.pre)&&o.pre<5)&&(o.post==null||nat(o.post)&&o.post<6)
+  if(h.difficulty!=null&&(!nat(h.difficulty)||h.difficulty>2))throw Error()
   if((h.v!==2&&!(legacy&&(h.v===1||h.v==null)))||!nat(h.lv)||h.lv<1||h.lv>60||
     ![h.gold,h.xp,h.points,h.k].every(nat)||!Array.isArray(h.a)||h.a.length!==6||!h.a.every(nat)||
     !Array.isArray(h.eq)||h.eq.length!==6||!h.eq.every((o,j)=>o===null||item(o)&&o.j===j)||
-    !Array.isArray(h.bag)||h.bag.length>12||!h.bag.every(item))throw Error()
+    !Array.isArray(h.bag)||h.bag.length>36||!h.bag.every(item))throw Error()
   for(const list of [h.storage,h.pendingDrops])if(list!=null&&(!Array.isArray(list)||!list.every(item)))throw Error()
   for(const record of [h.skills,h.hunt,h.quests,h.down])if(record!=null&&(typeof record!=='object'||Array.isArray(record)))throw Error()
   if(h.found!=null&&!Array.isArray(h.found))throw Error()

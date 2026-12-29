@@ -1,6 +1,6 @@
 const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path')
 const read=f=>fs.readFileSync(path.join(__dirname,'../dist',f),'utf8')
-const source=[...read('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1])
+const source=[...read('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0])
   .filter(f=>f!=='three.min.js'&&f!=='scene.js').map(read).join('\n')
 const seeded=n=>()=>(n=n*16807%2147483647)/2147483647
 function load({store={},random=Math.random,search='',now=1e12,open=false}={}){

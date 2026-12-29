@@ -47,6 +47,7 @@ const worlds=[
 // The dungeon door on the pass exists where Codex's sealed gate stands.
 if(west)worlds[0].gates.push({x:sealedGate[0],y:sealedGate[1]+30,line:true,to:2,when:()=>!!west&&dungeonOpen(),name:'Вхід у підземелля'})
 if(west)worlds[0].river.crossings.push([west.bridge,40])
+if(west?.ford)worlds[0].river.crossings.push([west.ford,40])
 const river={half:35,bank:37}
 // ?preview=2&lv=15 — a disposable hero in a location that has no scene yet. The real save is never read or written.
 const preview=crossing?null:(q=>worlds[q.get('preview')-1]?{place:q.get('preview')-1,lv:Math.min(rules.cap,Math.max(1,Math.round(+q.get('lv'))||15))}:null)(new URLSearchParams(globalThis.location?.search||''))
@@ -123,7 +124,7 @@ function passGate(to){
  s.arrival={from:world.id,hp:hero.hp};s.place=to;save()
  globalThis.location.reload()
 }
-function drawGates(){for(const g of gates())label('◇ '+g.name,g.x,g.y-30,12,'#ffe098')}
+function drawGates(){for(const g of gates())label('➤ '+g.name,g.x,g.y-30,12,'#ffe098')}
 function worldHint(){
  const spot=(world.spots||[]).find(([,x,y,r])=>D(hero.x-x,hero.y-y)<r)
  return spot?spot[0]:hero.y>campLine()?'Стоянка · торкнись скрині чи брами':alertPack?'Зграя переслідує тебе':world.name

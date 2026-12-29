@@ -40,7 +40,7 @@ function itemIdentity(o){
    <strong>${title(o)} +${o.n}</strong>
    ${o.plus?'<small>Кузня · '+o.plus+'/3</small>':''}
    </div></div>
-   ${properties}
+   ${conditionBar(o)}${properties}
  </div>`
 }
 function compareGear(o,before,after,heading,showCurrent=true){
@@ -70,7 +70,7 @@ function toggleProtection(idx,worn){
 function showItemCard(idx,worn){
  const drop=idx<0,o=worn?s.eq[idx]:drop?loot:s.bag[idx]
  if(!o)return
- const current=s.eq[o.j],after=s.eq.slice(),full=s.bag.length>=12
+ const current=s.eq[o.j],after=s.eq.slice(),full=s.bag.length>=36
  after[o.j]=worn?null:o
  const requirements=[['Рівень',s.lv,o.level||1]]
  if(o.min)requirements.push([attr[o.stat],s.a[o.stat],o.min])
@@ -81,13 +81,13 @@ function showItemCard(idx,worn){
  const actions=worn?`<button onclick="take(${idx})" ${full?'disabled':''}>Зняти</button>`:
    `<button onclick="act(${idx},0)" ${blocked?'disabled':''}>${current?'Замінити':'Спорядити'}</button>
     ${drop?'<button class="sub" onclick="act(-1,1)" '+(full?'disabled':'')+'>Взяти</button>':''}
-    ${o.protected?'':`<button class="sub" onclick="act(${idx},2)">Продати · ${o.n*3}&nbsp;${coinArt()}</button>`}`
+    `
  openPanel(worn?'На герої':drop?'Здобич':'Рюкзак',`<section class="itemCard">
    ${itemIdentity(o)}
    ${protectionButton(idx,worn,o)}
    <div class="requirements">${checks}</div>
    ${compareGear(o,s.eq,after,worn?'Після зняття':current?'Після заміни':'Після спорядження',!worn)}
-   ${full?'<p>Рюкзак повний · 12/12</p>':''}
+   ${full?'<p>Рюкзак повний · 36/36</p>':''}
    <div class="itemActions">${actions}</div>
    <div class="row"><button class="sub" onclick="${back}">← Назад</button>
    ${worn||o.protected?'':`<details><summary>Викинути</summary><button class="sub danger" onclick="act(${idx},3)">Так, викинути</button></details>`}</div>

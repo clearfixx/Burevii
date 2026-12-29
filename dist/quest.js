@@ -8,7 +8,7 @@ function setBook(stage){(s.quests??={}).book=stage;save()}
 const dungeonOpen=()=>s.lv>=book.level&&bookStage()>=2
 const bookReady=()=>s.lv>=book.level&&!bookStage()
 const talk=(who,html,face='')=>openPanel(who,html,true,face)
-const block=(name,text)=>'<div class="questBlock"><strong>◆ '+name+'</strong>'+text+'</div>'
+const block=(name,text)=>'<div class="questBlock"><strong>⚑ '+name+'</strong>'+text+'</div>'
 
 // The rubble that seals the entrance. Codex's gate frame stays, only the pile goes.
 const rubble=[[sealedGate[0],sealedGate[1]+27,23],[sealedGate[0],sealedGate[1]-9,47]]
@@ -89,12 +89,12 @@ function bookEntry(){
 }
 function questMarks(){
  if(west){
-  if(D(hero.x-trapper.x,hero.y-trapper.y)<190)label((bookStage()===1?'! ':'◇ ')+trapper.name,trapper.x,trapper.y-55,13,'#ffe198')
-  if(bookReady()||bookStage()===3)label(bookStage()?'◆':'!',-79,237-72,17,'#ffdc81')
+  if(D(hero.x-trapper.x,hero.y-trapper.y)<190)label((bookStage()===1?'! ':'➤ ')+trapper.name,trapper.x,trapper.y-55,13,'#ffe198')
+  if(bookReady()||bookStage()===3)label(bookStage()?'✓':'!',-79,237-72,17,'#ffdc81')
  }
  if(tomeHere()){
   if(!render3d){c.fillStyle='#7a3f24';c.fillRect(tome.x-13,tome.y-9,26,18);c.fillStyle='#f0dcae';c.fillRect(tome.x-10,tome.y-6,20,12)}
-  label('◆ Книга коваля',tome.x,tome.y-32,12,'#ffdc81')
+  label('⚑ Книга коваля',tome.x,tome.y-32,12,'#ffdc81')
  }
  for(const m of mobs)if(m.raiser&&!m.dead&&m.chant>0&&D(hero.x-m.x,hero.y-m.y)<420)
   label('✦ Воскресіння · '+Math.ceil(rules.raise-m.chant)+' с',m.x,m.y-104,13,'#d7a6ff')

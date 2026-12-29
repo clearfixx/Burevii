@@ -177,10 +177,13 @@ function drawGroundDrops(used,X,Y,busy){
        ray.addColorStop(0,color+'00');ray.addColorStop(1,color+'aa')
        c.fillStyle=ray;c.fillRect(x-3,top,6,y-top)
      }
-     const r=rare?7:5,h=y-7-bounce
-     c.beginPath();c.moveTo(x,h-r);c.lineTo(x+r,h);c.lineTo(x,h+r);c.lineTo(x-r,h);c.closePath()
-     c.fillStyle=color;c.fill();c.strokeStyle='#151b24';c.lineWidth=2;c.stroke()
-     if(item.q>=3){c.fillStyle='#30253d';c.fillRect(x-2,h-2,4,4)}
+     const h=y-9-bounce
+     c.save();c.translate(x,h);c.lineWidth=1.6;c.strokeStyle='#111825'
+     c.beginPath();c.moveTo(-3,-4);c.lineTo(-5,-8);c.lineTo(5,-8);c.lineTo(3,-4)
+     c.bezierCurveTo(13,8,4,8,0,8);c.bezierCurveTo(-4,8,-13,8,-3,-4)
+     c.fillStyle=color;c.fill();c.stroke()
+     c.fillStyle='#57351f';c.fillRect(-5,-4,10,2)
+     c.fillStyle='#fff3c9';c.fillRect(-3,0,2,4);c.restore()
    }
    if(busy||dropTargets.length>=3)continue
    const w=Math.min(204,W-12,Math.ceil(c.measureText(p.name).width)+32)

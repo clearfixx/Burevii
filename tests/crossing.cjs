@@ -7,7 +7,7 @@ const path = require('node:path')
 const three = require('../dist/three.min.js')
 const read = file => fs.readFileSync(path.join(__dirname,'../dist',file),'utf8')
 const source = [...read('index.html').matchAll(/<script src="([^"]+)"/g)]
-  .map(m=>m[1]).filter(s=>s!=='three.min.js').map(read).join('\n')
+  .map(m=>m[1].split('?')[0]).filter(s=>s!=='three.min.js').map(read).join('\n')
 function run(search) {
   let scene, reads=0, writes=0
   class Renderer {
@@ -26,6 +26,11 @@ function run(search) {
     location:{search},localStorage:storage,innerWidth:393,innerHeight:852,devicePixelRatio:3,
     requestAnimationFrame:noop,URLSearchParams,console,performance}
   const state=vm.runInNewContext(source+'\nrender3d(.016);save();({hero,mobs,seed,solids,crossing})',env)
+  if(search.includes("march=1")){
+    assert(scene);assert.equal(state.crossing.backend,"WebGL")
+    vm.runInNewContext("hero.x=cx=-1960;hero.y=cam=-755;render3d(.016);draw(.016)",env)
+    assert(scene.getObjectByName("edge"));return
+  }
   if(search.includes('outfit=')){
     for(const set of [1,2,3,1,0]){
       vm.runInNewContext('s.eq.forEach(o=>o.set='+set+');render3d(.016)',env)
@@ -124,7 +129,7 @@ function run(search) {
       verify(!keptItem.protected);verify.equal(inventoryRows(3).length,0)
       viewOffer('sell',1);keptItem.protected=true;acceptOffer()
       verify.equal(s.gold,9);verify.equal(s.bag[1],keptItem)
-      inspectGear(1,false);toggleProtection(1,false);act(1,2)
+      inspectGear(1,false);toggleProtection(1,false);act(1,2);verify.equal(s.gold,9);viewOffer("sell",1);acceptOffer()
       verify.equal(s.gold,39);verify.equal(s.bag.length,1)
     `,env)
     return
@@ -190,7 +195,7 @@ function run(search) {
       verify.equal(s.gold,80)
       vault();viewOffer('store',0);acceptOffer()
       verify.equal(s.storage[0],blade)
-      s.bag=Array(12).fill(stock[1])
+      s.bag=Array(36).fill(stock[1])
       viewOffer('takeOut',0);acceptOffer()
       verify.equal(s.storage.length,1)
       s.bag=[]
@@ -557,7 +562,7 @@ function run(search) {
       for(const u of mobs)u.dead=999
       const questTest=()=>{
         const gold=s.gold,bag=s.bag
-        s.bag=Array(12).fill({j:0,q:0,n:3})
+        s.bag=Array(36).fill({j:0,q:0,n:3})
         const travel=(expected)=>{
           followStory()
           for(let i=0;!modal&&i<1000;i++)tick(1/60)
@@ -576,7 +581,7 @@ function run(search) {
         finishEmbers();finishEmbers()
         verify.equal(s.gold,gold+50)
         verify.equal(storyTarget(),null)
-        verify.equal(s.bag.length,12)
+        verify.equal(s.bag.length,36)
         hide()
         embers='new'
         hero.x=-747;hero.y=-446
@@ -714,16 +719,16 @@ function run(search) {
       check(modal)
       inspectDrop(0);hide()
       check.equal(pendingDrops.length,3)
-      s.bag=Array(11).fill(pendingDrops[0])
+      s.bag=Array(35).fill(pendingDrops[0])
       packDrops()
       check.equal(groundDrops.size,2)
-      check.equal(s.bag.length,12)
+      check.equal(s.bag.length,36)
       check.equal(pendingDrops.length,2)
       inspectDrop(0);act(-1,1)
       check.equal(pendingDrops.length,2)
       const price=loot.n*3, beforeGold=s.gold
       act(-1,2);act(-1,2)
-      check.equal(s.gold,beforeGold+price)
+      check.equal(s.gold,beforeGold);check.equal(pendingDrops.length,2);act(-1,3)
       const setTest=Array.from({length:6},(_,j)=>({j,n:4,q:4}))
       for(const n of [2,4,6]){
         check(setPreview(setTest.slice(0,n-1),setTest.slice(0,n)).includes('Додасться'))
@@ -761,10 +766,10 @@ function run(search) {
       check.equal(s.eq[0],upgrade)
       check.equal(chosenSlot,0)
       check(equipmentBoard().includes("inspectGear(0,true)"))
-      s.bag=Array(12).fill(oldWeapon)
+      s.bag=Array(36).fill(oldWeapon)
       hide()
       check.equal(pendingDrops.length,1)
-      check.equal(s.bag.length,12)
+      check.equal(s.bag.length,36)
       check.equal(modal,false)
       const snapshot=JSON.stringify(s)
       s.eq[1]=setTest[1]
@@ -969,3 +974,4 @@ run('?world=west&art=light&view=free&ux=hud&sheet=gear&demo=protect')
 run('?world=west&art=light&view=free&ux=hud&sheet=loot')
 
 run('?art=light&world=west&ux=hud&view=free&zoom=2&outfit=1')
+run('?art=light&world=west&ux=hud&view=free&march=1')

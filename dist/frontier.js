@@ -49,15 +49,16 @@ function serviceSource(mode){
 function quote(mode,o){
  const price=mode==='forge'?2*o.n:mode==='buy'?20:mode==='sell'?3*o.n:0
  let reason=''
- if(mode==='sell'&&o.protected)reason='Під захистом'
+ if(mode==='sell'&&!inCamp())reason='Лише в таборі'
+ else if(mode==='sell'&&o.protected)reason='Під захистом'
  else if(mode==='forge'&&o.plus>=3)reason='Досягнуто межі'
- else if((mode==='buy'||mode==='takeOut')&&s.bag.length>=12)reason='Рюкзак повний'
+ else if((mode==='buy'||mode==='takeOut')&&s.bag.length>=36)reason='Рюкзак повний'
  else if(mode==='store'&&s.storage.length>=36)reason='Сховище повне'
  else if(mode!=='sell'&&s.gold<price)reason='Бракує '+(price-s.gold)+' зол.'
  return {price,reason}
 }
 function coins(n){
- return '<span class="coinSum"><i aria-hidden="true">✦</i>'+n+'<span class="coinUnit"> зол.</span></span>'
+ return '<span class="coinSum">'+coinArt()+n+'<span class="coinUnit"> зол.</span></span>'
 }
 function temper(o){
  const level=o.plus||0
@@ -66,14 +67,14 @@ function temper(o){
 function servicePanel(mode,content){
  const [name,portrait]=services[mode]
  const vault=!portrait,forge=mode==='forge'
- const status='<div class="purse">'+coins(s.gold)+'<small>Рюкзак '+s.bag.length+'/12</small>'+
+ const status='<div class="purse">'+coins(s.gold)+'<small>Рюкзак '+s.bag.length+'/36</small>'+
    (vault?'<small>Скриня '+s.storage.length+'/36</small>':'')+'</div>'
  const heading=vault?'':forge?'Кузня':'Крамниця'
  openPanel(name,'<section class="service '+mode+'"><header><strong>'+heading+'</strong>'+status+'</header>'+content+'</section>',true,portrait)
 }
 function merchandise(o,detail){
  return '<div class="wares" style="--tier:'+colors[o.q]+'">'+gearArt(o,48)+
-  '<div>'+title(o)+' +'+o.n+'<small>'+detail+'</small></div></div>'
+  '<div>'+title(o)+' +'+o.n+conditionBar(o,true)+'<small>'+detail+'</small></div></div>'
 }
 const merchantGroups=['Усе','Зброя','Захист','Аксесуари']
 function merchantGroup(o){return o.j===0?1:o.j===4?3:2}
@@ -82,7 +83,7 @@ function browseService(mode,notice='',scroll=0,group=0){
  if(mode==='store'||mode==='takeOut')return showVault(vaultPage,notice)
  const forge=mode==='forge'
  const tabs=['buy','sell']
- const nav=forge?'<p class="forgeLine">Обери споряджену річ. Кожну можна підсилити тричі.</p>':
+ const nav=forge?'<button onclick="repairScreen()">Ремонт спорядження ›</button><p class="forgeLine">Обери споряджену річ. Кожну можна підсилити тричі.</p>':
   '<div class="gearTabs">'+tabs.map(key=>'<button aria-pressed="'+(mode===key)+'" onclick="browseService(\''+key+'\')">'+services[key][2]+'</button>').join('')+'</div>'
  const source=serviceSource(mode)
  const filters=forge||!source.length?'':'<div class="tradeFilters">'+merchantGroups.map((label,k)=>
@@ -115,7 +116,7 @@ function vaultGrid(mode,rows,moved){
     style="--quality:${colors[o.q]}" onclick="viewOffer('${mode}',${i})">
     ${gearArt(o,38)}<small>+${o.n}</small></button>`
  })
- return '<div class="satchel vaultGrid">'+cells.join('')+'<div aria-hidden="true"></div>'.repeat(12-cells.length)+'</div>'
+ return '<div class="satchel vaultGrid">'+cells.join('')+'<div aria-hidden="true"></div>'.repeat(Math.max(0,12-cells.length))+'</div>'
 }
 function showVault(page=0,notice='',moved=null){
  offer=null
@@ -128,7 +129,7 @@ function showVault(page=0,notice='',moved=null){
  const hint=notice||(!s.bag.length&&!stored.length?'Тут можна зберігати знайдені речі.':'Обери річ, щоб переглянути й перемістити її.')
  openPanel('Особиста скриня',`<section class="vaultBoard">
    <div role="status">${hint}</div>
-   ${heading('Рюкзак',s.bag.length,12)}
+   ${heading('Рюкзак',s.bag.length,36)}
    ${vaultGrid('store',vaultRows(s.bag),moved)}
    ${heading('Сховище',stored.length,36)}
    <nav aria-label="Сторінки сховища">${tabs}</nav>
@@ -177,14 +178,15 @@ function acceptOffer(){
 function landmarks(){
  drawGates()
  questMarks()
- if(west&&D(hero.x-digger.x,hero.y-digger.y)<140)label('◇ '+digger.name,digger.x,digger.y-54,11,'#ffdf9f')
+ if(west&&D(hero.x-digger.x,hero.y-digger.y)<140)label('⚒ '+digger.name,digger.x,digger.y-54,11,'#ffdf9f')
  for(let b of boxes){
  if(b.id&&D(hero.x-b.x,hero.y-b.y)>115)continue
- label(b.id?s.found.includes(b.id)?'Відкрито':'◇ Схованка':b.name,b.x,b.y-30,12,'#ffe098')
+ label(b.id?s.found.includes(b.id)?'Відкрито':'⚿ Схованка':b.name,b.x,b.y-30,12,'#ffe098')
  }
 }
 function locationHint(){
  if(world.id)return worldHint()
+ if(west?.ford&&hero.x< -1010)return hero.y< -805?'Кам’яні зуби':hero.y> -705?'Соснова коса':'Вовчий брід'
  if(west&&hero.y< -1100&&hero.x< -354)return 'Хребет Вітрів'
  if(west&&D(hero.x-digger.x,hero.y-digger.y)<120)return dungeonOpen()?'Вхід у підземелля':'Завал · торкнись старого'
  if(west&&D(hero.x-ashes[0],hero.y-ashes[1])<108)return 'Згарище · Незгасла пам’ять'
@@ -197,13 +199,25 @@ function locationHint(){
  return ''
 }
 // Walk around camp props and use the bridge when crossing the stream.
-function blocked(x,y){
- return x<worldLeft(y)||x>354||y<worldTop(x)||y>365||!inHalls(x,y)||wet(x,y)||solids.some(([a,b,r])=>D(x-a,y-b)<r+3)
+function blocked(x,y,near=solids){
+ return x<worldLeft(y)||x>354||y<worldTop(x)||y>365||!inHalls(x,y)||wet(x,y)||near.some(([a,b,r])=>(x-a)**2+(y-b)**2<(r+3)**2)
 }
 function walkTo(dest){
  if(!dest)return
+ // Local bins keep long map taps from scanning every tree at every step.
+ const bins=new Map(),cell=(x,y)=>Math.floor(x/96)*100+Math.floor(y/96)
+ for(const obstacle of solids){
+   const [x,y,r]=obstacle
+   for(let a=Math.floor((x-r-3)/96);a<=Math.floor((x+r+3)/96);a++)
+    for(let b=Math.floor((y-r-3)/96);b<=Math.floor((y+r+3)/96);b++){
+      const k=a*100+b
+      if(!bins.has(k))bins.set(k,[])
+      bins.get(k).push(obstacle)
+    }
+ }
+ const empty=[],closed=(x,y)=>blocked(x,y,bins.get(cell(x,y))||empty)
  let q=[{x:hero.x,y:hero.y}],seen=new Set(),end=null,best=Infinity
- for(let i=0;i<q.length&&i<7000;i++){
+ for(let i=0;i<q.length&&i<(west?.ford?16000:7000);i++){
  let u=q[i],d=D(u.x-dest.x,u.y-dest.y)
  if(d<best){best=d;end=u}
  if(d<(dest.line?45:16))break
@@ -211,9 +225,50 @@ function walkTo(dest){
  let x=u.x+dx,y=u.y+dy,key=Math.round(x)*3000+Math.round(y)
  if(seen.has(key))continue
  seen.add(key)
- if(!blocked(x,y)&&(!i||!blocked(x-dx/2,y-dy/2)))q.push({x,y,prev:u})
+ if(!closed(x,y)&&(!i||!closed(x-dx/2,y-dy/2)))q.push({x,y,prev:u})
  }}
  let target=dest
  while(end?.prev){if(!end.prev.prev||!end.nextPoint||end.x-end.prev.x!==end.nextPoint.x-end.x||end.y-end.prev.y!==end.nextPoint.y-end.y)target={x:end.x,y:end.y,next:target};end.prev.nextPoint=end;end=end.prev}
  goal=target
+}
+
+function inCamp(){return !world.id&&Math.abs(hero.x)<=195&&hero.y>=55&&hero.y<=330}
+function gearLevel(o){return o.ilvl||o.level||1}
+function conditionBar(o,compact=false){
+ const left=100-(o.wear||0)
+ const bar='<i class="wearTrack" style="--left:'+left+'%;--ink:'+(left<25?'#df6550':left<60?'#e6b65d':'#7db998')+'"></i>'
+ return compact?bar:'<div class="condition">Річ · рівень '+gearLevel(o)+'<br>Міцність '+left+'/100 · сила '+Math.round(condition(o)*100)+'%'+bar+'</div>'
+}
+function repairCost(o){
+ return Math.ceil((o.wear||0)*(12+gearLevel(o)*2)*(1+o.q*.55)/100)
+}
+function damagedGear(){
+ return [...s.eq,...s.bag].filter(o=>o?.wear>0)
+}
+function repairScreen(note=''){
+ if(!inCamp()||hero.dead)return
+ const gear=damagedGear(),total=gear.reduce((sum,o)=>sum+repairCost(o),0)
+ const button=(i,n,label)=>`<button class="sub" onclick="mend(${i},${n})" ${s.gold<n?'disabled':''}>${label} · ${coins(n)}</button>`
+ const rows=gear.map((o,i)=>'<section>'+merchandise(o,(s.eq.includes(o)?'На герої':'Рюкзак')+' · '+(100-o.wear)+'/100')+button(i,repairCost(o),'Полагодити')+'</section>').join('')
+ servicePanel('forge','<button onclick="smith()">‹ Кузня</button><h3>Ремонт</h3>'+note+(total?button(-1,total,'Усе')+rows:'Усі речі справні.'))
+}
+function mend(index,price){
+ if(!modal||!inCamp()||hero.dead)return
+ const all=damagedGear(),gear=index===-1?all:[all[index]].filter(Boolean)
+ const cost=gear.reduce((sum,o)=>sum+repairCost(o),0)
+ if(!cost||cost!==price||cost>s.gold)return
+ s.gold-=cost
+ for(const o of gear)o.wear=0
+ save();gameSound?.cue('forge');repairScreen('<p>Полагоджено · '+gear.length+'</p>')
+}
+function difficultyScreen(){
+ const current=s.difficulty||0
+ openPanel('Складність','<p>Змінити складність можна в Таборі Вільних.</p>'+['Мандрівник','Ветеран','Буревій'].map((name,i)=>
+ `<button class="sub" onclick="chooseDifficulty(${i})" ${!inCamp()||current===i?'disabled':''}>${current===i?'✓ ':''}${name}<br><small>Здоров’я ворогів ×${[1,1.45,2.15][i]} · шкода ×${[1,1.22,1.55][i]}<br>Рівень здобичі +${[0,3,7][i]}</small></button>`).join(''))
+}
+function chooseDifficulty(n){
+ if(!inCamp()||hero.dead||![0,1,2].includes(n))return
+ s.difficulty=n
+ for(const u of mobs)fitFoe(u)
+ hide()
 }

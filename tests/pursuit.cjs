@@ -1,7 +1,7 @@
 // CORE-02. Run with node tests/pursuit.cjs. Drives the real tick() without GPU or DOM.
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path')
 const read=f=>fs.readFileSync(path.join(__dirname,'../dist',f),'utf8')
-const source=[...read('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1])
+const source=[...read('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0])
   .filter(f=>f!=='three.min.js'&&f!=='scene.js').map(read).join('\n')
 function load(search='',random=()=>.99){
   const noop=()=>{},saved=[]

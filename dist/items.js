@@ -6,11 +6,12 @@ const suffix=[['сокола','crit',30,[0,4]],['припливу','regen',12,[1
 const relics=['Зуб Сивогрива','Кіраса першої варти','Брама зими','Слід хуртовини','Серце Тиші','Корона інею']
 // boss: 0 — ordinary enemy, 1 — boss, 2 — Сивогрив with his own table.
 function roll(boss,random=rand){
- if(s.k===1)return {j:0,n:8,q:1,pre:1,...(s.skills&&weaponType(s.eq)==='sword'?{weapon:'sword'}:{})}
- const r=random(),j=Math.floor(random()*6)
+ if(s.k===1)return {j:0,n:8+[0,2,4][s.difficulty||0],...(s.difficulty?{level:s.lv,ilvl:s.lv+[0,3,7][s.difficulty]}:{}),q:1,pre:1,...(s.skills&&weaponType(s.eq)==='sword'?{weapon:'sword'}:{})}
+ const tier=s.difficulty||0,ilvl=s.lv+[0,3,7][tier]
+ const r=random()/(1+.22*tier),j=Math.floor(random()*6)
  let q=boss===2?(r<.01?5:r<.06?4:r<.20?3:r<.55?2:r<.90?1:0):boss?(r<.12?5:r<.44?4:r<.67?3:2):r<.002?5:r<.017?4:r<.04?3:r<.15?2:r<.46?1:0
- const n=itemPower(s.lv)*rules.item.quality[q]*(1+rules.item.spread*(random()+random()-1))
- let o={j,q,n:Math.max(1,Math.round(n)),level:s.lv,stat:[0,1,4,2,5,3][j],min:Math.max(0,q-2)}
+ const n=itemPower(ilvl)*rules.item.quality[q]*(1+rules.item.spread*(random()+random()-1))
+ let o={j,q,...(tier?{ilvl}:{}),n:Math.max(1,Math.round(n)),level:s.lv,stat:[0,1,4,2,5,3][j],min:Math.max(0,q-2)}
  const pick=list=>{const fit=list.map((x,i)=>x[3].includes(j)?i:-1).filter(i=>i>=0);return fit[Math.floor(random()*fit.length)]}
  if(s.skills&&j===0&&q!==5&&random()<.5)o.weapon='sword'
  if(q===4&&crossing?.queue)o.set=Math.floor(random()*4)
@@ -19,7 +20,7 @@ function roll(boss,random=rand){
  return o
 }
 function enemyReward(enemy){
- if(enemy.crowned)return {j:4,n:Math.round(itemPower(s.lv)*rules.item.quality[5]),q:5,storm:true,level:s.lv}
+ if(enemy.crowned)return {j:4,ilvl:s.lv+[0,3,7][s.difficulty||0],n:Math.round(itemPower(s.lv+[0,3,7][s.difficulty||0])*rules.item.quality[5]),q:5,storm:true,level:s.lv}
  return roll(enemy.loot??(enemy.leader?2:enemy.i))
 }
 function title(o){
@@ -87,7 +88,7 @@ function bag(filter=0){
  return '<button class="tile" style="color:'+color+'" '+(o?'onclick="item('+i+','+worn+')"':'disabled')+'>'+gearArt(o,32,i)+'<small>'+(o?tiers[o.q]+(!allows(o)?' · 🔒':''):slots[i])+'</small><br>'+(o?title(o)+' +'+o.n:'Вільно')+'</button>'
  }
  let list=inventoryRows(filter)
- openPanel('Спорядження','<small>'+s.gold+' '+coinArt()+'　·　'+collectionLabel(s.eq)+'</small><div class="grid">'+s.eq.map((o,i)=>tile(o,i,true)).join('')+'</div><b>Рюкзак · '+s.bag.length+'/12</b><p>'+['Усе','Доступне','Рідкісне +','Захищені'].map((t,i)=>'<button class="'+(filter===i?'':'sub')+'" onclick="bag('+i+')">'+t+'</button>').join('')+'</p><div class="grid">'+(list.map(({o,i})=>tile(o,i,false)).join('')||'<small>Немає речей</small>')+'</div>')
+ openPanel('Спорядження','<small>'+s.gold+' '+coinArt()+'　·　'+collectionLabel(s.eq)+'</small><div class="grid">'+s.eq.map((o,i)=>tile(o,i,true)).join('')+'</div><b>Рюкзак · '+s.bag.length+'/36</b><p>'+['Усе','Доступне','Рідкісне +','Захищені'].map((t,i)=>'<button class="'+(filter===i?'':'sub')+'" onclick="bag('+i+')">'+t+'</button>').join('')+'</p><div class="grid">'+(list.map(({o,i})=>tile(o,i,false)).join('')||'<small>Немає речей</small>')+'</div>')
 }
 
 // UX-02. Sorted entries keep their original index for swapping and selling.
@@ -101,7 +102,7 @@ function openInventory(worn=false,filter=inventoryView.filter,restore=false){
  if(hero.dead)return
  Object.assign(inventoryView,{worn,filter})
  const rows=worn?[]:inventoryRows(filter)
- const tabs=['Рюкзак '+s.bag.length+'/12','На герої '+s.eq.filter(Boolean).length+'/6']
+ const tabs=['Рюкзак '+s.bag.length+'/36','На герої '+s.eq.filter(Boolean).length+'/6']
  const choices=['Усе','Доступне','Рідкісне +','Захищені']
  function row({o,i}){
    const slot=slots[worn?i:o.j],tone=o?colors[o.q]:'#76909c'
@@ -113,9 +114,9 @@ function openInventory(worn=false,filter=inventoryView.filter,restore=false){
  function cell({o,i}){
    const label=(o.protected?'Під захистом · ':'')+tiers[o.q]+' · '+title(o)+' +'+o.n
    return `<button aria-label="${label}" title="${label}" style="--quality:${colors[o.q]}" onclick="inspectGear(${i})">
-    ${gearArt(o,32)}<small>+${o.n}</small></button>`
+    ${gearArt(o,32)}${conditionBar(o,true)}<small>+${o.n}</small></button>`
  }
- const grid=()=>'<div class="satchel">'+rows.map(cell).join('')+'<div aria-hidden="true"></div>'.repeat(Math.max(0,12-rows.length))+'</div>'
+ const grid=()=>'<div class="satchel">'+rows.map(cell).join('')+'<div aria-hidden="true"></div>'.repeat(Math.max(0,36-rows.length))+'</div>'
  const nav=tabs.map((t,i)=>`<button aria-pressed="${Boolean(i)===worn}" onclick="openInventory(${Boolean(i)})">${t}</button>`).join('')
  const filters=choices.map((t,i)=>`<button aria-pressed="${filter===i}" onclick="openInventory(false,${i})">${t}</button>`).join('')
  const empty=filter===3?'Захищених речей у рюкзаку немає. Відкрий річ і натисни «Захистити».':s.bag.length?'За цим фільтром речей немає.':'Рюкзак порожній. Після бою відкрий «Здобич», щоб забрати речі.'
@@ -124,7 +125,7 @@ function openInventory(worn=false,filter=inventoryView.filter,restore=false){
    <div class="gearTabs">${nav}</div>
    ${worn?'':'<div class="gearFilters">'+filters+'</div>'}
    ${worn?equipmentBoard():`
-   <div class="row"><small>${rows.length} з 12 · за якістю</small><button class="switchView" onclick="inventoryView.list=!inventoryView.list;openInventory()">${inventoryView.list?'Сітка':'Список'}</button></div>
+   <div class="row"><small>${rows.length} з 36 · за якістю</small><button class="switchView" onclick="inventoryView.list=!inventoryView.list;openInventory()">${inventoryView.list?'Сітка':'Список'}</button></div>
    ${inventoryView.list?rows.map(row).join(''):grid()}
    ${rows.length?'':'<p>'+empty+'</p>'}`}
    ${pendingDrops.length?'<button class="sub" onclick="reviewDrops()">Здобич · '+pendingDrops.length+'</button>':''}
@@ -149,7 +150,7 @@ function equipmentBoard(){
    const o=s.eq[j]
    const count=s.bag.filter(it=>it.j===j).length
    return `<button class="socket" aria-pressed="${chosenSlot===j}" style="--ink:${o?colors[o.q]:'#95adb5'}" onclick="chooseSlot(${j})">
-     ${gearArt(o,36,j)}<span>${slots[j]}</span><small>${o?'+'+o.n:'Вільно'}</small>${count?'<sup>'+count+'</sup>':''}
+     ${gearArt(o,36,j)}${o?conditionBar(o,true):''}<span>${slots[j]}</span><small>${o?'+'+o.n:'Вільно'}</small>${count?'<sup>'+count+'</sup>':''}
    </button>`
  }
  function card(o,i,equipped){

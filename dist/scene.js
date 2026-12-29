@@ -629,8 +629,9 @@ return drawPass
 }
 function software(T){
 let el=$('scene'),g=el.getContext('2d'),map=document.createElement('canvas'),d=1
-const origin=west?1370:700
-map.width=west?3105:2100;map.height=3600
+const origin=west?360-west.left:700
+const bakeScale=west?.ford?1:1.5
+map.width=(origin+700)*bakeScale;map.height=2400*bakeScale
 function paint(ctx,obj,dx,dy){
 let tris=[],sun=new T.Vector3(-.36,.72,.59),normal=new T.Vector3(),edge=new T.Vector3(),col=new T.Color()
 if(crossing?.light)sun.set(...atmosphere.towardSun).normalize()
@@ -662,7 +663,7 @@ if(crossing){
 }
 col.multiplyScalar(light);col.r+=warmth*.54;col.g+=warmth*.15;col.b*=1-.46*warmth
 let color=col.getStyle()
-tris.push([obj.userData.waterFaces?.has(i)?-7000:Math.max(Math.abs(a.x),Math.abs(b.x),Math.abs(f.x))>(west?1400:1000)?-9000:Math.max(a.x,b.x,f.x)-Math.min(a.x,b.x,f.x)>400?-8000:(obj.userData.bakeOrder?.get(i)||0)+.8*(a.y+b.y+f.y)+.6*(a.z+b.z+f.z),color,a.x,a.z*.8-a.y*.6,b.x,b.z*.8-b.y*.6,f.x,f.z*.8-f.y*.6])
+tris.push([obj.userData.waterFaces?.has(i)?-7000:Math.max(Math.abs(a.x),Math.abs(b.x),Math.abs(f.x))>(west?origin+30:1000)?-9000:Math.max(a.x,b.x,f.x)-Math.min(a.x,b.x,f.x)>400?-8000:(obj.userData.bakeOrder?.get(i)||0)+.8*(a.y+b.y+f.y)+.6*(a.z+b.z+f.z),color,a.x,a.z*.8-a.y*.6,b.x,b.z*.8-b.y*.6,f.x,f.z*.8-f.y*.6])
 }})
 ctx.save();ctx.translate(dx,dy);ctx.lineWidth=.55;if(crossing?.articulated)ctx.lineJoin="round"
 // The software renderer bakes the painted plane between the foundation and props.
@@ -677,7 +678,7 @@ for(let [depth,color,...pts] of tris.sort((a,b)=>a[0]-b[0])){
 let ready=false
 return {setPixelRatio(v){d=v},setSize(w,h){el.width=w*d;el.height=h*d;g.setTransform(d,0,0,d,0,0)},render(scene){
 scene.updateMatrixWorld(true);let staticMesh=scene.children.find(o=>o.geometry?.attributes.color)
-if(!ready){let m=map.getContext('2d');m.scale(1.5,1.5);paint(m,staticMesh,origin,1620)
+if(!ready){let m=map.getContext('2d');m.scale(bakeScale,bakeScale);paint(m,staticMesh,origin,1620)
 for(let [x,y,r] of [...solids,...people.map(p=>[p.x,p.y,13])]){
  m.fillStyle=crossing?.light?'#27396315':'#2437552e';m.beginPath();m.ellipse(origin+x+r*.61,1620+y-r*.24,r*1.18,r*.55,-.35,0,7);m.fill()
 }

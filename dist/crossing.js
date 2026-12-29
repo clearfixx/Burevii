@@ -166,6 +166,10 @@ function crossingMenu() {
       drawer.open=false
       drawer.querySelector('summary').focus()
     })
+    action('Складність','M3 3L21 21M21 3L3 21M3 14L10 21M14 21L21 14',()=>{
+      bar.closest('details').open=false
+      difficultyScreen()
+    })
     action('Зберегти','M6 2H18V22L12 17 6 22Z M9 8H15M12 5V11',()=>{
       save()
     })
@@ -253,7 +257,7 @@ function paintCrossing(){
   const canvas=document.createElement('canvas')
   canvas.width=west?2048:1024;canvas.height=1024
   const ctx=canvas.getContext('2d')
-  const left=west?-1305:-435,top=west?-1540:-1160,width=west?1740:870,height=west?1180:800
+  const left=west?.ford?-3105:west?-1305:-435,top=west?-1540:-1160,width=west?.ford?3540:west?1740:870,height=west?1180:800
   ctx.scale(canvas.width/width,1024/height);ctx.translate(-left,-top)
   let seed=9137
   const rand=()=> (seed=seed*16807%2147483647)/2147483647
@@ -298,6 +302,7 @@ function paintCrossing(){
   path(0,-390,0,-709,34,39);path(0,-802,10,-1140,-31,38)
   path(0,-836,-180,-914,-12,29);path(-125,-608,18,-579,0,27)
   if(west){
+    if(west.ford)for(const trail of [west.march,west.spur])for(let i=1;i<trail.length;i++)path(...trail[i-1],...trail[i],0,24)
     for(let i=1;i<west.trail.length;i++)path(...west.trail[i-1],...west.trail[i],0,28)
     path(-740,-890,-943,-958,9,19)
     for(let i=0;i<140;i++)stroke(-400-rand()*850,-400-rand()*740,45+rand()*60,12,winter.shade,.13)
