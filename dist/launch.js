@@ -21,7 +21,7 @@
    for(const script of scripts){
      if(script.dataset?.dev!=null&&params.get('lab')!=='1')continue // developer tools only for the test copy
      const tag=document.createElement('script')
-     tag.async=false;tag.src=script.getAttribute('src')+'?v=81'
+     tag.async=false;tag.src=script.getAttribute('src')+'?v=83'
      tag.onerror=()=>{document.body.textContent='Гру не вдалося завантажити. Онови сторінку.'}
      document.body.append(tag)
    }
