@@ -18,7 +18,7 @@ class AudioContext {
    return {playbackRate:{},connect(level){this.level=level},start(){sources.push(this)},stop(){this.onended?.()},disconnect(){}}
  }
 }
-const env={AudioContext,atob,D:Math.hypot,hero:{x:0,y:158,walk:true},world:{id:0},crossing:{mode:'light'},time:2,
+const env={river:{half:35},AudioContext,atob,D:Math.hypot,hero:{x:0,y:158,walk:true},world:{id:0},crossing:{mode:'light'},time:2,
  document:{createElement:()=>button,addEventListener(k,v){events[k]=v}},
  fetch:async()=>{fetched++;return {ok:true,json:async()=>clips}},say:assert.fail}
 const sound=vm.runInNewContext(read('sound.js')+'\ninstallSound({append(){}})',env)
@@ -108,6 +108,26 @@ async function test(){
  assert(Math.abs(sources.at(-1).level.pan.value-.18)<1e-6)
  sound.cue('coin')
  assert.equal(sources.at(-1).level.pan,undefined)
+ env.hero.walk=true
+ const step=(x,y,key)=>{
+   Object.assign(env.hero,{x,y})
+   const before=sources.length
+   sound.move(22)
+   assert.equal(sources.length,before+1)
+   assert.equal(sources.at(-1).buffer,key)
+   sources.at(-1).stop()
+ }
+ step(0,0,'stone')
+ env.world={id:1,river:{y:-400,crossings:[[-70,42],[262,46]]}}
+ sound.transition()
+ step(-70,-360,'step')
+ step(-70,-361,'wood')
+ step(262,-400,'wood')
+ step(308,-438,'wood')
+ step(309,-438,'step')
+ step(262,-440,'step')
+ env.world={id:0,river:{y:-755,crossings:[[0,40]]}}
+ step(0,-755,'wood')
  const count=sources.length
  await button.onclick();sound.cue('coin');assert.equal(sources.length,count)
  env.crossing.menuOpen=true;await sound.refresh()
