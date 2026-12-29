@@ -64,6 +64,7 @@ function combatOverlay(){
     c.strokeText(f.txt,b.x+b.w/2,b.y+10)
     c.fillText(f.txt,b.x+b.w/2,b.y+10)
   }
+  if(crossing.queue)drawGroundDrops(used,X,Y,!!focus||!!hero.wind||!!joy?.drag)
   c.restore()
 }
 
@@ -131,4 +132,72 @@ function installCompactHud(bar){
   }
   window.addEventListener('resize',measure)
   measure()
+}
+
+// Drop coordinates are display-only. The queue remains the sole inventory source.
+const groundDrops=new Map(),dropTargets=[]
+function markDrop(o,at){
+ groundDrops.set(o,{x:at.x,y:at.y,place:world.id,start:time,name:title(o)+' +'+o.n})
+}
+function groundHit(x,y){
+ return dropTargets.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)?.item
+}
+function drawGroundDrops(used,X,Y,busy){
+ dropTargets.length=0
+ if(!groundDrops.size||hero.dead)return
+ const visible=[]
+ for(const [item,p] of groundDrops){
+   if(p.place!==world.id)continue
+   const x=X(p.x),y=Y(p.y)
+   if(x<8||x>W-8||y<22||y>H-8)continue
+   const distance=D(hero.x-p.x,hero.y-p.y)
+   if(crossing.mode==='snow'&&!world.halls&&distance>165)continue
+   visible.push({item,p,x,y,distance})
+ }
+ if(!visible.length)return
+ visible.sort((a,b)=>b.item.q-a.item.q||a.distance-b.distance)
+ for(const u of [hero,...mobs,...people]){
+   if(u.dead)continue
+   const w=(u.raiser||u.kind==='troll'||u.kind==='bear'?82:56)*Z
+   used.push({x:X(u.x)-w/2,y:Y(u.y)-w,w,h:w*1.3})
+ }
+ if(joy?.drag)used.push({x:joy.x-56,y:joy.y-56,w:112,h:112})
+ c.save()
+ c.globalAlpha=1;c.font='600 13px Georgia,serif';c.textAlign='center';c.textBaseline='middle'
+ for(const {item,p,x,y} of visible.slice(0,12)){
+   const color=colors[item.q],age=time-p.start,rare=item.q>=2
+   const bounce=stillAir?0:Math.sin(Math.PI*clamp(age/.45,0,1))*12
+   const lift=rare&&!stillAir?1-clamp(age/1.35,0,1):0
+   const top=y-16-bounce-lift*35
+   if(!used.some(b=>x+9>b.x&&x-9<b.x+b.w&&y+5>b.y&&top<b.y+b.h)){
+     used.push({x:x-9,y:top,w:18,h:y+5-top})
+     c.fillStyle='#131824aa';c.beginPath();c.ellipse(x,y,9,3,0,0,7);c.fill()
+     if(lift){
+       const ray=c.createLinearGradient(x,top,x,y)
+       ray.addColorStop(0,color+'00');ray.addColorStop(1,color+'aa')
+       c.fillStyle=ray;c.fillRect(x-3,top,6,y-top)
+     }
+     const r=rare?7:5,h=y-7-bounce
+     c.beginPath();c.moveTo(x,h-r);c.lineTo(x+r,h);c.lineTo(x,h+r);c.lineTo(x-r,h);c.closePath()
+     c.fillStyle=color;c.fill();c.strokeStyle='#151b24';c.lineWidth=2;c.stroke()
+     if(item.q>=3){c.fillStyle='#30253d';c.fillRect(x-2,h-2,4,4)}
+   }
+   if(busy||dropTargets.length>=3)continue
+   const w=Math.min(204,W-12,Math.ceil(c.measureText(p.name).width)+32)
+   let b=combatSlot(used,x,y-22,w,34,W,H)
+   if(b&&y-b.y>115){used.pop();b=null}
+   if(!b&&y+46<H){
+     const below={x:clamp(x-w/2,4,W-w-4),y:y+10,w,h:36}
+     if(!used.some(a=>below.x<a.x+a.w+3&&below.x+w+3>a.x&&below.y<a.y+a.h+3&&below.y+39>a.y)){
+       used.push(below);b=below
+     }
+   }
+   if(!b)continue
+   const mid=b.x+w/2
+   c.beginPath();c.roundRect(b.x,b.y,w,b.h,5);c.fillStyle='#101923ed';c.fill()
+   c.fillStyle=color;c.fillRect(b.x+3,b.y+6,2,b.h-12)
+   c.fillText(p.name,mid+1,b.y+16,w-17)
+   dropTargets.push({...b,item})
+ }
+ c.restore()
 }

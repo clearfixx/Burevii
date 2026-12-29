@@ -18,7 +18,7 @@ function run(search) {
     render(world){scene=world}
   }
   const noop=()=>{}
-  const ctx=new Proxy({measureText:t=>({width:t.length*7}),createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop})
+  const ctx=new Proxy({createLinearGradient:()=>({addColorStop:noop}),measureText:t=>({width:t.length*7}),createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop})
   const canvas=()=>({style:{setProperty(k,v){this[k]=v}},getContext:()=>ctx,width:220,height:220})
   const storage={get bur1(){reads++;return ''}, set bur1(value){writes++}}
   const elements={}
@@ -27,6 +27,30 @@ function run(search) {
     requestAnimationFrame:noop,URLSearchParams,console,performance}
   const state=vm.runInNewContext(source+'\nrender3d(.016);save();({hero,mobs,seed,solids,crossing})',env)
   const initialLocation=[state.hero.x,state.hero.y]
+  if(search.includes('sheet=loot')){
+    env.verify=assert
+    vm.runInNewContext(`
+      cx=hero.x;cam=hero.y
+      draw(.016)
+      verify.equal(groundDrops.size,3)
+      verify.equal(dropTargets.length,3)
+      const star=dropTargets[0]
+      verify(star.item.storm)
+      const touch={clientX:star.x+star.w/2,clientY:star.y+16,pointerId:1}
+      cv.setPointerCapture=()=>{}
+      cv.onpointerdown(touch);cv.onpointermove({...touch,clientX:touch.clientX+18});cv.onpointerup()
+      verify(!modal)
+      cv.onpointerdown(touch);cv.onpointerup()
+      verify.equal(loot,star.item)
+      act(-1,1);verify.equal(groundDrops.size,2)
+      verify(!groundDrops.has(star.item))
+      const savedPlace=world
+      world=worlds[2];combatOverlay();verify.equal(dropTargets.length,0);world=savedPlace
+      drawGroundDrops([],x=>x,y=>y,true);verify.equal(dropTargets.length,0)
+      packDrops();verify.equal(groundDrops.size,0);verify.equal(s.bag.length,3)
+    `,env)
+    return
+  }
   if(search.includes('sheet=compare')){
     const html=elements.panel.innerHTML
     for(const label of ['tier3','art6','art0','Втратиться','2/6 → 1/6'])assert(html.includes(label),label)
@@ -627,6 +651,7 @@ function run(search) {
       const packTest=mobs.filter(o=>o.pack)
       for(const enemy of packTest)hit(hero,enemy,enemy.hp)
       check.equal(pendingDrops.length,3)
+      check.equal(groundDrops.size,3)
       check.equal(modal,false)
       check.equal(keys.KeyD,1)
       check.equal($('dropCount').textContent,'Здобич · 3')
@@ -645,6 +670,7 @@ function run(search) {
       check.equal(pendingDrops.length,3)
       s.bag=Array(11).fill(pendingDrops[0])
       packDrops()
+      check.equal(groundDrops.size,2)
       check.equal(s.bag.length,12)
       check.equal(pendingDrops.length,2)
       inspectDrop(0);act(-1,1)
@@ -894,3 +920,4 @@ run('?world=west&art=light&view=free&ux=hud&sheet=smith&demo=forge')
 run('?world=west&art=light&view=free&ux=hud&sheet=compare')
 
 run('?world=west&art=light&view=free&ux=hud&sheet=gear&demo=protect')
+run('?world=west&art=light&view=free&ux=hud&sheet=loot')
