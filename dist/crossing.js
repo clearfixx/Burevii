@@ -112,13 +112,32 @@ function crossingMenu() {
   if(crossing.combat)installCompactHud(bar)
   if(crossing.journey){
     bar.replaceChildren()
-    const back=document.createElement('button')
-    back.textContent='Зберегти й вийти'
-    back.onclick=()=>{
-      if(save())location.assign(location.pathname)
-      else back.textContent='Не вдалося зберегти. Перевір сховище'
+    bar.setAttribute('aria-label','Пауза')
+    bar.className='journeyPause'
+    const status=document.createElement('div')
+    status.setAttribute('role','status')
+    crossing.refreshSave=()=>{
+      status.textContent=journeyStatus()
+      status.className=saveIssue?'saveError':''
     }
-    bar.append(back)
+    const action=(label,path,run)=>{
+      const button=document.createElement('button')
+      button.innerHTML=`<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="${path}"/></svg>${label}`
+      button.onclick=run
+      bar.append(button)
+    }
+    action('Продовжити','M6 3L20 12 6 21Z',()=>{
+      const drawer=bar.closest('details')
+      drawer.open=false
+      drawer.querySelector('summary').focus()
+    })
+    action('Зберегти','M6 2H18V22L12 17 6 22Z M9 8H15M12 5V11',()=>{
+      save()
+    })
+    action('Зберегти й вийти','M12 3H4V21H12 M9 12H22M16 6L22 12 16 18',()=>{
+      if(save())location.assign(location.pathname)
+    })
+    bar.append(status)
   }else link('Вийти',location.pathname)
   document.querySelector('footer').style.display='none'
   let dock=bar
@@ -135,7 +154,13 @@ function crossingMenu() {
     bar.prepend(warning)
     dock.append(drawer,zoom)
     drawer.addEventListener('toggle',()=>{
-      if(drawer.open)stop()
+      if(drawer.open){
+        stop()
+        if(crossing.journey){
+          warning.textContent='Варвар '+['I','II','III'][crossing.journey-1]+' · Рівень '+s.lv+' · Золото '+s.gold
+          crossing.refreshSave()
+        }
+      }
       crossing.menuOpen=drawer.open
       crossing.sample?.(null)
     })

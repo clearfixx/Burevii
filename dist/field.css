@@ -64,3 +64,11 @@ html.compact,#fieldMenu,#techniques{
 
 #soundSwitch{display:inline-grid;place-items:center;min-height:44px;min-width:44px;flex:0 0 44px;padding:0}
 #soundSwitch[aria-pressed=true]{color:#f6cd83;border-color:#c9a16c}
+
+#fieldMenu nav.journeyPause{width:min(90vw,350px);padding:16px;background:var(--hide);border-block:2px solid #967349}
+#fieldMenu .journeyPause small{font:700 17px Georgia,serif;margin:2px 0 12px}
+#fieldMenu .journeyPause button{display:grid;grid-template-columns:26px 1fr 26px;align-items:center;width:100%;margin:6px 0;min-height:46px;font:700 17px Georgia,serif;background:linear-gradient(100deg,#19232cbd,#30404cc7,#19232cbd);color:#f6e4c6}
+#fieldMenu .journeyPause button:first-of-type{background:linear-gradient(100deg,#481f1de0,#80372be0,#481f1de0);border-color:#aa7b50}
+#fieldMenu .journeyPause svg{color:#ebc28b;justify-self:center}
+#fieldMenu .journeyPause [role=status]{margin-top:12px;color:#c9d5cf;font:13px/1.4 system-ui}
+#fieldMenu .journeyPause .saveError[role=status]{color:#ffb59d}
