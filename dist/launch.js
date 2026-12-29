@@ -23,7 +23,7 @@
    return
  }
  const link=document.createElement('link')
- link.rel='stylesheet';link.href='title.css?v=66';document.head.append(link)
+ link.rel='stylesheet';link.href='title.css?v=67';document.head.append(link)
  const el=document.createElement('main')
  el.id='titleScreen';document.body.append(el)
  // Match the journey loader before offering Continue.
@@ -96,6 +96,8 @@
    for(const list of [h.storage,h.pendingDrops])if(list!=null&&(!Array.isArray(list)||!list.every(item)))throw Error()
    for(const record of [h.skills,h.hunt,h.quests,h.down])if(record!=null&&(typeof record!=='object'||Array.isArray(record)))throw Error()
    if(h.found!=null&&!Array.isArray(h.found))throw Error()
+   if(h.storage?.length>36||Object.values(h.down||{}).some(t=>!Number.isFinite(t)||t<0))throw Error()
+   if(h.quests?.book!==undefined&&(!nat(h.quests.book)||h.quests.book>4))throw Error()
    h.skills??={}
    for(const [id,n] of Object.entries(h.skills))if(!['axe','sword','parry','stamina','recovery'].includes(id)||!nat(n)||n<1||n>100)throw Error()
    return h
@@ -123,15 +125,28 @@
      ${buttons}
      ${canShare&&buttons?'<p>На iPhone натисни «Поділитися…» та вибери «Зберегти у Файли».</p>':''}
      ${free?'<label>Відновити з файлу<input type="file" accept=".json,application/json" id="restoreHero"></label>':'<p>Для відновлення потрібне вільне місце.</p>'}
-     <div role="status"></div><button type="button" hidden id="confirmHero"></button>
+     <div role="status"></div>
+     <div id="restorePanel" hidden>
+       <label>Вільне місце<select id="restoreSlot"></select></label>
+       <button type="button" id="confirmHero" hidden></button>
+       <button type="button" id="cancelHero">Скасувати</button>
+     </div>
    </details>`
  }
  function bindBackups(){
    const box=el.querySelector('.backups')
    if(!box)return
    const note=box.querySelector('[role=status]'),confirm=box.querySelector('#confirmHero')
-   for(const button of box.querySelectorAll('[data-export]'))button.onclick=async()=>{
+   const panel=box.querySelector('#restorePanel'),slot=box.querySelector('#restoreSlot')
+   function reset(){
+     panel.hidden=confirm.hidden=true
+     confirm.onclick=null
+     slot.onchange=null
      note.textContent=''
+   }
+   box.querySelector('#cancelHero').onclick=reset
+   for(const button of box.querySelectorAll('[data-export]'))button.onclick=async()=>{
+     reset()
      try{
        const n=button.dataset.export
        const text=backupText(n)
@@ -159,23 +174,39 @@
    const input=box.querySelector('#restoreHero')
    if(!input)return
    input.onchange=async()=>{
-     confirm.hidden=true
+     reset()
      const file=input.files[0]
      if(!file)return
      input.disabled=true
      try{
-       if(file.size>maxBackup)throw Error()
+       if(file.size>maxBackup){note.textContent='Файл завеликий. Максимальний розмір — 1 МіБ.';return}
        const text=await file.text(),h=parseBackup(text)
-       const n=[1,2,3].find(i=>localStorage['bur.hero.'+i]==null)
-       if(!n){note.textContent='Немає вільного місця.';return}
-       note.textContent='Варвар · Рівень '+h.lv+' · Золото '+h.gold+' · Рюкзак '+h.bag.length+'/12 · Скриня '+(h.storage?.length||0)+'/36'
-       confirm.textContent='Відновити в місце '+['I','II','III'][n-1]
-       confirm.hidden=false
-       confirm.onclick=()=>{
-         confirm.hidden=true
-         try{restoreBackup(n,text);location.reload()}
-         catch{note.textContent='Місце вже зайняте або запис недоступний.'}
+       const summary='Варвар · Рівень '+h.lv+' · Золото '+h.gold+' · Рюкзак '+h.bag.length+'/12 · Скриня '+(h.storage?.length||0)+'/36'
+       const numerals=['I','II','III']
+       function offerSlots(message=''){
+         const free=[1,2,3].filter(i=>localStorage['bur.hero.'+i]==null)
+         reset()
+         if(!free.length){note.textContent='Немає вільного місця. Збереження не змінено.';return}
+         note.textContent=message+summary
+         slot.innerHTML=free.map(i=>`<option value="${i}">Місце ${numerals[i-1]}</option>`).join('')
+         slot.value=String(free[0])
+         slot.onchange=()=>{confirm.textContent='Відновити на місце '+numerals[Number(slot.value)-1]}
+         slot.onchange()
+         panel.hidden=confirm.hidden=false
+         confirm.onclick=()=>{
+           const n=Number(slot.value)
+           try{
+             if(!free.includes(n)||localStorage['bur.hero.'+n]!=null){
+               offerSlots('Це місце вже зайняте. Вибери інше. ')
+               return
+             }
+             restoreBackup(n,text)
+             reset()
+             location.reload()
+           }catch{note.textContent='Запис недоступний. Перевір вільний простір у браузері.'}
+         }
        }
+       try{offerSlots()}catch{note.textContent='Сховище браузера недоступне.'}
      }catch{note.textContent='Файл пошкоджений або несумісний із цією версією гри.'}
      finally{input.disabled=false;input.value=''}
    }
