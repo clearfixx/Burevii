@@ -1,6 +1,15 @@
 // ART-01. Only explicit comparison URLs enter the disposable test world.
 const crossing = (() => {
   const query = new URLSearchParams(globalThis.location?.search || '')
+  const journey=query.get('journey')
+  const campaign=/^[123]$/.test(journey)&&!query.has('art')&&!query.has('preview')
+  if(campaign){
+    const weather=globalThis.bureviiPrefs?.weather
+    return {journey,west:true,day:true,light:true,pass:true,forest:true,articulated:true,sectors:true,
+      queue:true,combat:true,compact:true,zoom:1,paused:false,view:'journey',start:[0,218],
+      hut:[-139,-650],fire:[-65,-590],backend:'2D',tempest:weather==='storm',
+      mode:weather==='storm'||weather==='snow'?'snow':weather==='evening'?'evening':'light'}
+  }
   const mode = query.get('art')
   if (!['day', 'base', 'hero', 'forest', 'pass', 'light', 'evening', 'snow'].includes(mode)) return null
   const views = {bank:[0,-610], bridge:[0,-755], ruins:[-131,-855],grove:[83,-852],hut:[-132,-558]}
@@ -101,7 +110,16 @@ function crossingMenu() {
   }
   bar.append(zoom)
   if(crossing.combat)installCompactHud(bar)
-  link('Вийти',location.pathname)
+  if(crossing.journey){
+    bar.replaceChildren()
+    const back=document.createElement('button')
+    back.textContent='Зберегти й вийти'
+    back.onclick=()=>{
+      if(save())location.assign(location.pathname)
+      else back.textContent='Не вдалося зберегти. Перевір сховище'
+    }
+    bar.append(back)
+  }else link('Вийти',location.pathname)
   document.querySelector('footer').style.display='none'
   let dock=bar
   if(crossing.queue){
@@ -109,11 +127,11 @@ function crossingMenu() {
     dock.id='fieldMenu'
     const drawer=document.createElement('details')
     const title=document.createElement('summary')
-    title.textContent='Перевал · тест'
+    title.textContent=crossing.journey?'Меню':'Перевал · тест'
     drawer.append(title,bar)
     bar.style.cssText=''
     const warning=document.createElement('small')
-    warning.textContent='Перехід за посиланням скине прогрес.'
+    warning.textContent=crossing.journey?'Варвар · слот '+crossing.journey:'Перехід за посиланням скине прогрес.'
     bar.prepend(warning)
     dock.append(drawer,zoom)
     drawer.addEventListener('toggle',()=>{

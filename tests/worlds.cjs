@@ -134,3 +134,30 @@ for(const search of ['?preview=1',IN]){
   game("hide();hero.x=0;hero.y=0;interact(boxes[1])");assert.match(game.elements.panel.innerHTML,/· 1\/3/)
 }
 console.log('locations passed')
+// New hero slots use the expanded world without turning on disposable preview options.
+{
+ const store={bur1:old()},original=store.bur1
+ const open=n=>load({store,search:'?journey='+n+'&lv=55&sheet=gear&demo=protect'})
+ const a=open(1)
+ assert.equal(a('s.lv'),1)
+ assert.equal(a('s.bag.length'),0)
+ assert(a('west&&crossing.queue&&!crossing.paused'))
+ a("s.lv=10;s.gold=73;s.skills.axe=2;s.bag.push({j:0,q:1,n:3,protected:true});hunt.won=true;embers='return';setBook(2);pendingDrops.push({j:0,q:3,n:8});save()")
+ const b=open(2)
+ assert.equal(b('s.gold'),0)
+ const resumed=open(1)
+ assert.equal(resumed('s.gold'),73)
+ assert(resumed("s.skills.axe===2&&s.bag[0].protected&&hunt.won&&embers==='return'&&dungeonOpen()"))
+ assert.equal(resumed('pendingDrops.length'),1)
+ assert.equal(resumed('hero.y'),218)
+ resumed('packDrops();save()')
+ assert.equal(open(1)('pendingDrops.length'),0)
+ assert.equal(a('save()'),false)
+ assert.equal(store.bur1,original)
+ const copy=JSON.stringify(store)
+ load({store,search:'?journey=1&art=light&world=west&view=free&ux=hud'})('s.gold=0;save()')
+ assert.equal(JSON.stringify(store),copy)
+ store['bur.hero.3']='corrupt'
+ assert.equal(open(3)('save()'),false)
+ assert.equal(store['bur.hero.3'],'corrupt')
+}

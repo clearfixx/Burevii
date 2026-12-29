@@ -62,7 +62,7 @@ function installSound(host){
      return
    }
    await context.resume()
-   if(enabled&&!document.hidden){master.gain.value=.72;mix()}
+   if(enabled&&!document.hidden){master.gain.value=Math.min(1,Math.max(0,(globalThis.bureviiPrefs?.volume??70)/100));mix()}
  }
  function failure(){
    enabled=false;icon()

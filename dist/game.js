@@ -7,6 +7,18 @@ const slots=['Зброя','Броня','Щит','Взуття','Аксесуар
 let s={a:[0,0,0,0,0,0],eq:Array(6).fill(null),bag:[],lv:1,xp:0,points:0,gold:0,k:0,deaths:0,boss:0,v:2}
 if(crossing?.queue)s.skills={}
 let refunded=0
+const journeyKey=crossing?.journey?'bur.hero.'+crossing.journey:null
+let journeyRaw,journeyFailed=false
+if(journeyKey)try{
+ journeyRaw=localStorage[journeyKey]
+ if(journeyRaw!=null){
+   const restored=JSON.parse(journeyRaw)
+   if(!Array.isArray(restored?.eq)||restored.eq.length!==6||!Array.isArray(restored.bag)||!Array.isArray(restored.a))throw Error()
+   s=restored
+   Object.assign(hunt,s.hunt)
+   embers=s.embers||'new'
+ }
+}catch{journeyFailed=true}
 if(!crossing)try{
  const raw=localStorage[saveKey],kept=JSON.parse(raw||'null'),old=preview&&!kept?.arrival?previewHero():kept
  if(old){
@@ -15,7 +27,18 @@ if(!crossing)try{
   refunded=migrate(old);s=old
  }
 }catch{}
-function save(){if(crossing)return;try{localStorage[saveKey]=JSON.stringify(s)}catch{}}
+function save(){
+ if(journeyKey){
+   try{
+     if(journeyFailed||localStorage[journeyKey]!==journeyRaw)throw Error()
+     const next=JSON.stringify({...s,hunt,embers,pendingDrops,played:Date.now()})
+     localStorage[journeyKey]=next
+     journeyRaw=next
+     return true
+   }catch{say('Не вдалося зберегти прогрес');return false}
+ }
+ if(!crossing)try{localStorage[saveKey]=JSON.stringify(s)}catch{}
+}
 function calc(eq=s.eq,a=s.a){return trained(heroStats(s.lv,a,eq),eq)}
 enterWorld()
 let hero={x:0,y:80,hp:calc().hp,cd:0,spawn:1,dir:1},mobs=[['Іклан',-57,-82,61,9,2,7],['Вартовий криги',55,-1050,950,68,19,15]].map(([name,x,y,max,atk,armor,delay],i)=>({name,x,y,max,hp:max,atk,armor,delay,i,cd:0,dir:-1}))
@@ -27,7 +50,8 @@ if(world.id)settle()
 for(let u of mobs)fitFoe(u,true)
 if(crossing?.lv){hero.hp=calc().hp;clearRubble()}
 if(crossing)prepareCrossing()
-else{placeHero();restoreDown()}
+if(journeyKey){restoreDown();clearRubble()}
+else if(!crossing){placeHero();restoreDown()}
 function say(t){msg=t;until=time+3}
 function stop(){goal=joy=null;keys={};vx=vy=0}
 function go(i){if(hero.dead||modal)return;goal=mobs[i];joy=null}
@@ -52,8 +76,13 @@ function gearArt(o,size,slot){
  return '<span aria-hidden="true" class="gearArt art'+cell+(o.protected?' kept':'')+'" style="--size:'+size+'px;--rim:'+colors[o.q]+'"></span>'
 }
 let loot=null
-// UX-01. Pending items belong to the disposable crossing session only.
-const pendingDrops=[]
+const pendingDrops=journeyKey&&Array.isArray(s.pendingDrops)?s.pendingDrops:[]
+if(journeyKey){
+ if(pendingDrops.length)refreshDrops()
+ save()
+ globalThis.addEventListener?.('pagehide',save)
+ document.addEventListener?.('visibilitychange',()=>{if(document.hidden)save()})
+}
 function refreshDrops(){
   dropTargets.length=0
   const button=$('drops')
@@ -65,6 +94,7 @@ function collectDrop(enemy){
   if(!reward)return
   pendingDrops.push(reward)
   markDrop(reward,enemy)
+  if(journeyKey)save()
   refreshDrops()
   if(!stillAir)$('pouch').animate?.([
     {transform:'rotate(0)'},{transform:'translateY(-5px) rotate(-16deg)'},
@@ -97,7 +127,7 @@ function reviewDrops(){
   loot=null
   const count=Math.min(12-s.bag.length,pendingDrops.length)
   openPanel('Здобич · '+pendingDrops.length,
-    '<small>Рюкзак '+s.bag.length+'/12 · До виходу з тестової локації</small><p>'+
+    '<small>Рюкзак '+s.bag.length+'/12 · '+(journeyKey?'Зберігається з героєм':'До виходу з тестової локації')+'</small><p>'+
     '<button onclick="packDrops()" '+(count?'':'disabled')+'>'+(count?'Взяти · '+count:'Рюкзак повний')+'</button>'+
     '<button class="sub" onclick="bag()">Рюкзак</button></p>'+
     pendingDrops.map((o,i)=>'<button class="sub" style="width:100%;text-align:left;color:'+colors[o.q]+'" onclick="inspectDrop('+i+')">'+gearArt(o,34)+' '+title(o)+' +'+o.n+'</button>').join(''))
