@@ -181,6 +181,7 @@ function packDrops(){
   for(const o of taken)groundDrops.delete(o)
   s.bag.push(...taken)
   refreshDrops()
+  save()
   pendingDrops.length?reviewDrops():hide()
 }
 
@@ -203,7 +204,7 @@ if(i<0&&crossing?.queue){
   pendingDrops.splice(index,1)
   refreshDrops()
 }
-if(!t&&!allows(i<0?loot:s.bag[i]))return;let o=i<0?loot:s.bag.splice(i,1)[0];if(!t){if(s.eq[o.j])s.bag.push(s.eq[o.j]);s.eq[o.j]=o}if(t===1)s.bag.push(o);hero.hp=Math.min(hero.hp,calc().hp);loot=null;if(i<0&&t===3&&crossing?.queue&&pendingDrops.length)return reviewDrops();i<0?hide():update()}
+if(!t&&!allows(i<0?loot:s.bag[i]))return;let o=i<0?loot:s.bag.splice(i,1)[0];if(!t){if(s.eq[o.j])s.bag.push(s.eq[o.j]);s.eq[o.j]=o}if(t===1)s.bag.push(o);hero.hp=Math.min(hero.hp,calc().hp);loot=null;if(i<0&&t===3&&crossing?.queue&&pendingDrops.length){save();return reviewDrops()}i<0?hide():update()}
 let draft
 function stats(a=s.a.slice()){if(crossing?.queue)return openCharacter();if(hero.dead)return;draft=a;let left=s.points-a.reduce((n,x,i)=>n+x-s.a[i],0);openPanel('Буревій · рівень '+s.lv,`<small>${s.xp}/${need()} XP · Перемог ${s.k} · Загибелей ${s.deaths}</small><p><b>Доступно очок · ${left}</b> · Розподіл незворотний</p>${a.map((x,i)=>`<div class="row stat"><div>${attr[i]} · <b>${x}</b><br><small>${desc[i]}</small></div><button onclick="draft[${i}]++;stats(draft)" ${left?'':'disabled'}>＋</button>${left>=10?`<button class="sub" onclick="draft[${i}]+=10;stats(draft)">＋10</button>`:''}</div>`).join('')}<p><button onclick="commit(${left})" ${left===s.points?'disabled':''}>Підтвердити</button><button class="sub" onclick="stats()">Скасувати</button></p>${compare(calc(),calc(s.eq,a),true)}`)}
 function commit(n){s.points=n;s.a=draft;hide()}
