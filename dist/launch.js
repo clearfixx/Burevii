@@ -6,13 +6,17 @@
  }
  const prefs=globalThis.bureviiPrefs={quality:'normal',volume:70,weather:'light',ambience:100,effects:100,...read('bur.settings')}
  const runtime=document.getElementById('runtime')
+ if(!params.has('art')&&!params.has('preview')&&(params.get('journey')==='legacy'||(!params.has('journey')&&params.get('classic')==='1'))&&!inspect('legacy').data){
+   document.body.innerHTML='<p>Попереднє збереження недоступне в цьому браузері.</p><a style="color:inherit" href="./#heroes">Вибір героя</a>'
+   return
+ }
  if(['art','preview','journey','classic'].some(key=>params.has(key))){
    const scripts=[...runtime.content.querySelectorAll('script')]
    for(const script of scripts)script.remove()
    document.body.append(runtime.content)
    for(const script of scripts){
      const tag=document.createElement('script')
-     tag.async=false;tag.src=script.getAttribute('src')
+     tag.async=false;tag.src=script.getAttribute('src')+'?v=64'
      tag.onerror=()=>{document.body.textContent='Гру не вдалося завантажити. Онови сторінку.'}
      document.body.append(tag)
    }
@@ -25,7 +29,7 @@
  // Match the journey loader before offering Continue.
  function inspect(n){
    try{
-     const raw=localStorage['bur.hero.'+n]
+     const raw=localStorage['bur.hero.'+n]??(n==='legacy'?localStorage.bur1:null)
      if(raw==null)return {n}
      const data=JSON.parse(raw)
      if(Array.isArray(data?.eq)&&data.eq.length===6&&Array.isArray(data.bag)&&Array.isArray(data.a))return {n,data}
@@ -33,7 +37,8 @@
    return {n,blocked:true}
  }
  const slots=[1,2,3].map(inspect)
- const old=read('bur1')
+ const legacy=inspect('legacy')
+ if(legacy.data||legacy.blocked)slots.push(legacy)
  const latest=slots.filter(o=>Array.isArray(o.data?.eq)).sort((a,b)=>(Number(b.data.played)||0)-(Number(a.data.played)||0))[0]
  const level=o=>Number(o.lv)||1
  const symbols={
@@ -47,7 +52,7 @@
    return `<a class="menuLine ${main?'primary':icon}" href="${href}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${symbols[icon]}"/></svg>${label}</a>`
  }
  function title(){
-   const go=latest?'?journey='+latest.n:old?'?classic=1':'#heroes'
+   const go=latest?'?journey='+latest.n:'#heroes'
    return `<div class="brand"><div class="crest" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" width="100" height="75">
 <defs>
  <linearGradient id="bronze" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffebaf"/><stop offset=".62" stop-color="#d6a965"/><stop offset="1" stop-color="#996438"/></linearGradient>
@@ -65,25 +70,25 @@
 </svg></div>
    <h1>БУРЕВІЙ</h1><div class="realm">КРИЖАНИЙ ПЕРЕВАЛ</div></div>
    <nav>
-   ${latest?'<div class="resumeName">Варвар · '+['I','II','III'][latest.n-1]+' · рівень '+level(latest.data)+'</div>':''}
-   ${line(latest||old?'Продовжити':'Почати гру',go,true)}
-   ${latest||old?line('Вибір героя','#heroes'):''}
+   ${latest?'<div class="resumeName">Варвар · '+(['I','II','III'][latest.n-1]||'Спадок')+' · рівень '+level(latest.data)+'</div>':''}
+   ${line(latest?'Продовжити':'Почати гру',go,true)}
+   ${latest?line('Вибір героя','#heroes'):''}
    ${line('Налаштування','#settings')}
    </nav>`
  }
  function heroes(){
    const rows=slots.map(({n,data,blocked})=>{
-     const numeral=['I','II','III'][n-1]
+     const numeral=['I','II','III'][n-1]||'IV'
      if(blocked)return `<div class="slot locked"><span class="vacant">!</span><span>Недоступно<small>Не вдалося прочитати збереження</small></span><span>${numeral}</span></div>`
      const recent=n===latest?.n
      const stats=data?`Золото · ${Number(data.gold)||0} &nbsp; Перемоги · ${Number(data.k)||0}`:'Вільне місце'
      return `<a href="?journey=${n}" class="slot" data-recent="${recent}">
        <span class="${data?'warrior':'vacant'}">${data?'':'＋'}</span>
-       <span>${recent?'<em>Остання подорож</em>':''}${data?'Варвар · рівень '+level(data):'Новий Варвар'}<small>${stats}</small></span>
+       <span>${recent?'<em>Остання подорож</em>':''}${data?(n==='legacy'?'Спадок':'Варвар')+' · рівень '+level(data):'Новий Варвар'}<small>${stats}</small></span>
        <span>${numeral}</span></a>`
    }).join('')
    return `<h2>Вибір героя</h2>${rows}
-    ${old?line('Варвар · попередня версія','?classic=1'):''}
+
     <p>Прогрес зберігається в цьому браузері. Кожна подорож починається в таборі.</p>`
  }
  function settings(){
@@ -119,7 +124,7 @@
    if(page==='heroes'){
      for(const a of el.querySelectorAll('a.slot'))a.onclick=e=>{
        try{
-         const current=inspect(Number(new URL(a.href).searchParams.get('journey')))
+         const current=inspect(new URL(a.href).searchParams.get('journey'))
          if(current.blocked)throw Error()
          localStorage['bur.settings']=JSON.stringify(prefs)
        }catch{e.preventDefault();status.textContent='Слот недоступний. Перевір сховище браузера.'}

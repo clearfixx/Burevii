@@ -17,9 +17,15 @@ function journeyStatus(){
 }
 if(journeyKey)try{
  journeyRaw=localStorage[journeyKey]
- if(journeyRaw!=null){
-   const restored=JSON.parse(journeyRaw)
+ // Keep bur1 untouched. Only the dedicated legacy slot receives future saves.
+ const importing=crossing.journey==='legacy'&&journeyRaw==null
+ if(importing||journeyRaw!=null){
+   const restored=JSON.parse(importing?localStorage.bur1:journeyRaw)
    if(!Array.isArray(restored?.eq)||restored.eq.length!==6||!Array.isArray(restored.bag)||!Array.isArray(restored.a))throw Error()
+   if(importing){
+     refunded=migrate(restored)
+     restored.skills??={}
+   }
    s=restored
    Object.assign(hunt,s.hunt)
    embers=s.embers||'new'

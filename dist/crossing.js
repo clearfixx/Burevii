@@ -1,8 +1,8 @@
 // ART-01. Only explicit comparison URLs enter the disposable test world.
 const crossing = (() => {
   const query = new URLSearchParams(globalThis.location?.search || '')
-  const journey=query.get('journey')
-  const campaign=/^[123]$/.test(journey)&&!query.has('art')&&!query.has('preview')
+  const journey=query.get('journey')??(query.get('classic')==='1'?'legacy':null)
+  const campaign=/^(?:[123]|legacy)$/.test(journey)&&!query.has('art')&&!query.has('preview')
   if(campaign){
     const weather=globalThis.bureviiPrefs?.weather
     return {journey,west:true,day:true,light:true,pass:true,forest:true,articulated:true,sectors:true,
@@ -219,7 +219,7 @@ function crossingMenu() {
         stop()
         if(crossing.journey){
           title.textContent='Пауза'
-          warning.textContent='Варвар '+['I','II','III'][crossing.journey-1]+' · Рівень '+s.lv+' · Золото '+s.gold
+          warning.textContent='Варвар '+(['I','II','III'][crossing.journey-1]||'· Спадок')+' · Рівень '+s.lv+' · Золото '+s.gold
           crossing.refreshSave()
         }
       }

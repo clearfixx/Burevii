@@ -165,3 +165,21 @@ console.log('locations passed')
  assert.match(open(3)('journeyStatus()'),/заблоковано/)
  assert.equal(store['bur.hero.3'],'corrupt')
 }
+{
+ const original=old({lv:21,xp:517,gold:3912,points:60,bag:[{j:0,n:8,q:1}],storage:[{j:2,n:5,q:1}]})
+ const store={bur1:original,'bur.hero.1':old({gold:8})}
+ const game=load({store,search:'?classic=1'})
+ game('draw(0)')
+ assert.match(game.elements.hud.innerHTML,/class="portrait"/)
+ assert.match(game.elements.hud.innerHTML,/3912/)
+ assert(game("crossing.compact&&crossing.queue&&crossing.combat&&west&&s.skills&&choices()>0"))
+ assert(game("s.lv===21&&s.xp===517&&s.gold===3912&&s.points===60&&s.bag.length===1&&s.storage.length===1"))
+ assert(game('s.gold++;save()'))
+ const resumed=load({store,search:'?journey=legacy'})
+ assert.equal(resumed('s.gold'),3913)
+ assert(resumed('s.gold++;save()'))
+ assert.equal(store.bur1,original)
+ assert.equal(JSON.parse(store['bur.hero.1']).gold,8)
+ assert.equal(game('save()'),false)
+ console.log('legacy journey passed')
+}
