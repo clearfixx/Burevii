@@ -55,8 +55,14 @@ function installSound(host){
  function mix(){
    if(!ready)return
    const cave=!!world.halls,storm=crossing?.mode==='snow'
-   const near=world.id===0?Math.max(0,1-D(hero.x,hero.y-158)/185):0
-   const target={wind:cave?0:storm?.37:.16,fire:near*near*.82,cave:cave?.69:0}
+   let near=0
+   if(world.id===0&&!cave){
+     let distance=D(hero.x,hero.y-158)
+     if(crossing?.fire)distance=Math.min(distance,D(hero.x-crossing.fire[0],hero.y-crossing.fire[1]))
+     near=Math.max(0,1-distance/185)
+   }
+   const water=!cave&&world.river?Math.max(0,1-Math.abs(hero.y-world.river.y)/195):0
+   const target={wind:cave?0:storm?.37:.16,river:water*water*(storm?.22:.36),fire:near*near*.82,cave:cave?.69:0}
    for(const k in beds)if(beds[k].last!==target[k]){
      beds[k].gain.setTargetAtTime(target[k],context.currentTime,.19)
      beds[k].last=target[k]
@@ -70,7 +76,7 @@ function installSound(host){
      const bytes=Uint8Array.from(atob(data[key]),ch=>ch.charCodeAt(0))
      buffers[key]=await context.decodeAudioData(bytes.buffer)
    }))
-   for(const k of ['wind','fire','cave'])beds[k]={gain:source(k,0,1,true)}
+   for(const k of ['wind','fire','cave','river'])beds[k]={gain:source(k,0,1,true)}
    ready=true;mix()
  }
  async function sync(){
@@ -134,7 +140,7 @@ function installSound(host){
      distance+=length
      if(distance<22)return
      distance%=22
-     const hard=world.halls||Math.abs(hero.y+755)<40
+     const hard=world.halls||(world.river&&Math.abs(hero.y-world.river.y)<40)
      source('step',hard?.13:.21,(hard?1.33:.94)+(foot++%2)*.07)
    },
    strike(target,crit,blocked,attacker){
