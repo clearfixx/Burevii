@@ -236,7 +236,7 @@ function chant(dt){
   const u=fallen.sort((a,b)=>a.dead-b.dead)[0]
   Object.assign(u,{dead:0,hp:u.max,raised:true,spawn:.8,fury:0,wind:0,cd:.6,reward:0,state:'idle'})
   standClear(u)
-  if(s.down)delete s.down[downKey(u)]
+  // His respawn mark stays: leaving and returning must not turn a raised goblin into a fresh one.
   fx.push({x:u.x,y:u.y-60,t:.8,txt:'Повстань!',col:'#d7a6ff'})
  }
 }
