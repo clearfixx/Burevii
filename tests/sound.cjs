@@ -128,6 +128,11 @@ async function test(){
  step(262,-440,'step')
  env.world={id:0,river:{y:-755,crossings:[[0,40]]}}
  step(0,-755,'wood')
+ for(const key of ['cleave','whirl']){
+   sound.cue(key)
+   assert.equal(sources.at(-1).buffer,key)
+   sources.at(-1).stop()
+ }
  const count=sources.length
  await button.onclick();sound.cue('coin');assert.equal(sources.length,count)
  env.crossing.menuOpen=true;await sound.refresh()

@@ -13,6 +13,7 @@ function chooseStrike(id){
 function barbarianStrike(target,a){
  const id=fury.queued,move=techniques[id]
  if(move){
+   gameSound?.cue(id)
    fury.value-=move.cost
    fury.queued=null
    fury.pulse={x:hero.x,y:hero.y,t:time,angle:Math.atan2(target.y-hero.y,target.x-hero.x),circle:id==='whirl'}
