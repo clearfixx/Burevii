@@ -100,9 +100,21 @@ function inventoryRows(filter){
    .filter(({o})=>!filter||(filter===1?allows(o):filter===3?o.protected:o.q>=2))
    .sort((a,b)=>b.o.q-a.o.q||b.o.n-a.o.n)
 }
+function gearStatus(o){
+ const left=100-(o.wear||0)
+ return 'Рівень '+gearLevel(o)+' · Міцність '+left+'/100'
+}
+function gearSummary(o){
+ return '<span class="gearStatus">'+gearStatus(o)+conditionBar(o,true)+'</span>'
+}
+function inventorySwitch(list){
+ const mark=list?'<path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/>':'<path d="M2 4h4v3H2zm6 0h14v3H8zM2 11h4v3H2zm6 0h14v3H8zM2 18h4v3H2zm6 0h14v3H8z"/>'
+ return enamel('viewMark','<g fill="currentColor">'+mark+'</g>')+(list?'Сітка':'Список')
+}
 function openInventory(worn=false,filter=inventoryView.filter,restore=false){
  if(hero.dead)return
  Object.assign(inventoryView,{worn,filter})
+ if(!restore)inventoryView.scroll=0
  const rows=worn?[]:inventoryRows(filter)
  const tabs=['Рюкзак '+s.bag.length+'/36','На герої '+s.eq.filter(Boolean).length+'/6']
  const choices=['Усе','Доступне','Рідкісне +','Захищені']
@@ -111,14 +123,14 @@ function openInventory(worn=false,filter=inventoryView.filter,restore=false){
    const name=o?title(o)+' +'+o.n:'Вільно'
    const note=o?(o.protected?'Під захистом · ':'')+tiers[o.q]+' · '+slot+(!allows(o)?' · Недоступно':''):slot
    return `<button class="gearRow" style="--quality:${tone}" ${o?'onclick="inspectGear('+i+')"':'disabled'}>
-     ${gearArt(o,38,i)}<span><small>${note}</small><br>${name}</span>${o?'›':''}</button>`
+     ${gearArt(o,38,i)}<span><small>${note}</small><br>${name}${gearSummary(o)}</span>${o?'›':''}</button>`
  }
  function cell({o,i}){
-   const label=(o.protected?'Під захистом · ':'')+tiers[o.q]+' · '+title(o)+' +'+o.n
+   const label=(o.protected?'Під захистом · ':'')+tiers[o.q]+' · '+title(o)+' +'+o.n+' · '+gearStatus(o)
    return `<button aria-label="${label}" title="${label}" style="--quality:${colors[o.q]}" onclick="inspectGear(${i})">
     ${gearArt(o,32)}${conditionBar(o,true)}<small>+${o.n}</small></button>`
  }
- const grid=()=>'<div class="satchel">'+rows.map(cell).join('')+'<div aria-hidden="true"></div>'.repeat(Math.max(0,36-rows.length))+'</div>'
+ const grid=()=>'<div class="satchel">'+rows.map(cell).join('')+'<div aria-hidden="true"></div>'.repeat(filter?0:Math.max(0,36-s.bag.length))+'</div>'
  const nav=tabs.map((t,i)=>`<button aria-pressed="${Boolean(i)===worn}" onclick="openInventory(${Boolean(i)})">${t}</button>`).join('')
  const filters=choices.map((t,i)=>`<button aria-pressed="${filter===i}" onclick="openInventory(false,${i})">${t}</button>`).join('')
  const empty=filter===3?'Захищених речей у рюкзаку немає. Відкрий річ і натисни «Захистити».':s.bag.length?'За цим фільтром речей немає.':'Рюкзак порожній. Після бою відкрий «Здобич», щоб забрати речі.'
@@ -127,9 +139,9 @@ function openInventory(worn=false,filter=inventoryView.filter,restore=false){
    <div class="gearTabs">${nav}</div>
    ${worn?'':'<div class="gearFilters">'+filters+'</div>'}
    ${worn?equipmentBoard():`
-   <div class="row"><small>${rows.length} з 36 · за якістю</small><button class="switchView" onclick="inventoryView.list=!inventoryView.list;openInventory()">${inventoryView.list?'Сітка':'Список'}</button></div>
-   ${inventoryView.list?rows.map(row).join(''):grid()}
-   ${rows.length?'':'<p>'+empty+'</p>'}`}
+   <div class="row"><small>${filter?'Знайдено '+rows.length+' із '+s.bag.length:'Вільно '+(36-s.bag.length)+' з 36'}</small><button class="switchView" onclick="inventoryView.list=!inventoryView.list;openInventory()">${inventorySwitch(inventoryView.list)}</button></div>
+   ${rows.length?'':'<p class="bagEmpty">'+empty+'</p>'}
+   ${inventoryView.list?rows.map(row).join(''):grid()}`}
    ${pendingDrops.length?'<button class="sub" onclick="reviewDrops()">Здобич · '+pendingDrops.length+'</button>':''}
  </div>`)
  if(restore)$('panel').scrollTop=inventoryView.scroll
@@ -157,7 +169,7 @@ function equipmentBoard(){
  }
  function card(o,i,equipped){
    return `<button class="gearRow" style="--quality:${colors[o.q]}" onclick="inspectGear(${i},${equipped})">
-     ${gearArt(o,38)}<span><small>${equipped?'Споряджено':allows(o)?'Можна спорядити':'Не виконано вимоги'} · ${tiers[o.q]}</small><br>${title(o)} +${o.n}</span>›</button>`
+     ${gearArt(o,38)}<span><small>${equipped?'Споряджено':allows(o)?'Можна спорядити':'Не виконано вимоги'} · ${tiers[o.q]}</small><br>${title(o)} +${o.n}${gearSummary(o)}</span>›</button>`
  }
  return `<div class="loadout">
    <div>${slot(5)}${slot(0)}${slot(4)}</div>
@@ -169,6 +181,7 @@ function equipmentBoard(){
  ${choices.map(({o,i})=>card(o,i,false)).join('')||'<p>У рюкзаку немає речей для цієї комірки.</p>'}`
 }
 function chooseSlot(j){
+ inventoryView.scroll=$('panel').scrollTop
  chosenSlot=j
  openInventory(true,inventoryView.filter,true)
 }
