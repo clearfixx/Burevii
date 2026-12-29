@@ -39,7 +39,7 @@ function lakeRumor(){
 function claimHunt(){
  if(!west||!hunt.won||hunt.paid)return
  hunt.paid=true
- s.gold+=60
+ s.gold+=60;gameSound?.cue('coin')
  hide()
  say('Корона на льоду · +60 золотих')
 }

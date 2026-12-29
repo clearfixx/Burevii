@@ -42,6 +42,19 @@ async function test(){
  await button.onclick();assert(!active)
  sound.strike(env.hero,true,false);assert.equal(sources.length,6)
  await button.onclick();assert.equal(fetched,1);assert.equal(sources.length,6)
+ const wolf={pack:true,x:0,y:-95},bear={kind:'bear',x:0,y:-95}
+ sound.enemy(wolf);sound.enemy(bear)
+ assert.equal(sources.length,7);assert.equal(sources.at(-1).buffer,'wolf')
+ env.time+=3;sound.enemy(wolf);sound.enemy(bear)
+ assert.equal(sources.length,8);assert.equal(sources.at(-1).buffer,'bear')
+ env.time+=3;sound.enemy({...bear,kind:'mage'})
+ assert.equal(sources.at(-1).buffer,'troll')
+ env.time+=3;sound.enemy({...bear,kind:'goblin'})
+ assert.equal(sources.at(-1).buffer,'goblin')
+ for(const key of ['chest','coin','forge','level']){
+   sound.cue(key);assert.equal(sources.at(-1).buffer,key)
+ }
+ await button.onclick();sound.cue('coin');assert.equal(sources.length,14)
  console.log('sound passed')
 }
 test().catch(e=>{console.error(e);process.exitCode=1})

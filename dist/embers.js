@@ -66,6 +66,6 @@ function storyInteract(u){
 function finishEmbers(){
  if(!west||!modal||embers!=='return'||hero.dead||D(hearth.x-hero.x,hearth.y-hero.y)>=57)return
  embers='done'
- s.gold+=50
+ s.gold+=50;gameSound?.cue('coin')
  openPanel('Незгасла пам’ять','<p>Привид насвистує кілька нот. Вітер підхоплює мелодію, і постать зникає. На камені біля порога лишився гаманець.</p><b>Завдання виконано · +50 золота</b><p><button onclick="hide()">Далі</button></p>')
 }

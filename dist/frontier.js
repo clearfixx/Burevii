@@ -21,11 +21,12 @@ function interact(u){
  if(u.role==='hunter')return hunterTalk()
  if(u.tome)return takeTome()
  if(u.story)return storyInteract(u)
- if(u.id===0)return vault()
+ if(u.id===0){gameSound?.cue('chest');return vault()}
  if(u.id){
  stop()
  if(s.found.includes(u.id))return say('Тут уже порожньо')
  s.found.push(u.id);s.gold+=boxGold(u);save()
+ gameSound?.cue('chest');gameSound?.cue('coin',.47)
  return openPanel('Схованка · '+foundHere()+'/'+boxes.filter(b=>b.id).length,'<p>Знайдено <b>'+boxGold(u)+' ◈</b>. Тепер у тебе '+s.gold+' ◈.</p><button onclick="hide()">Забрати й закрити</button>',false)
  }
  if(u.role==='smith')return smithTalk()
@@ -166,6 +167,8 @@ function acceptOffer(){
  else if(mode==='forge'){s.gold-=price;o.plus=(o.plus||0)+1;o.n++}
  else (mode==='store'?s.storage:s.bag).push(source.splice(i,1)[0])
  save()
+ if(mode==='forge')gameSound?.cue('forge')
+ else if(mode==='sell'||mode==='buy')gameSound?.cue('coin')
  const done={buy:'Куплено',sell:'Продано',forge:'Підсилено',store:'У скрині',takeOut:'У рюкзаку'}
  const notice=done[mode]+' · '+title(o)+' +'+o.n
  if(mode==='store'||mode==='takeOut')return showVault(vaultPage,notice,o)
