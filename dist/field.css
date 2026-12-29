@@ -61,3 +61,6 @@ html.compact,#fieldMenu,#techniques{
 .fieldKey{flex-wrap:wrap;justify-content:center;gap:4px 12px;font:14px Georgia,serif;margin:10px 0}
 .fieldNote{padding:8px 0;border-top:1px solid var(--rule);line-height:1.35}
 @media(orientation:landscape) and (max-height:510px){.fieldChart canvas{min-width:min(100%,380px)}}
+
+#soundSwitch{display:inline-grid;place-items:center;min-height:44px;min-width:44px;flex:0 0 44px;padding:0}
+#soundSwitch[aria-pressed=true]{color:#f6cd83;border-color:#c9a16c}

@@ -178,6 +178,7 @@ function passInside(to){
  cx=hero.x*(west?1:.94);cam=hero.y
  ;[atlasY,atlasScale]=atlasView();terrainCache=null
  $('scene').hidden=!render3d
+ gameSound?.transition()
  save();say(world.name)
 }
 function goIn(to){
