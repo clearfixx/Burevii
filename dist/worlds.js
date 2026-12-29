@@ -174,7 +174,7 @@ function stayInside(u,x0,y0){
 function passInside(to){
  hide();stop()
  if(outside)comeOut();else goIn(to)
- vx=vy=0;fx=[];prints=[];hero.wind=0;alertPack=false
+ vx=vy=0;fx=[];fury.pulse=null;prints=[];hero.wind=0;alertPack=false
  cx=hero.x*(west?1:.94);cam=hero.y
  ;[atlasY,atlasScale]=atlasView();terrainCache=null
  $('scene').hidden=!render3d
