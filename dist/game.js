@@ -14,7 +14,7 @@ if(crossing)prepareCrossing()
 function say(t){msg=t;until=time+3}
 function stop(){goal=joy=null;keys={};vx=vy=0}
 function go(i){if(hero.dead||modal)return;goal=mobs[i];joy=null}
-function openPanel(title,html,close=true){stop();modal=true;$('veil').hidden=false;$('panel').innerHTML='<div class="row"><h2>'+title+'</h2>'+(close?'<button class="sub" onclick="hide()">✕</button>':'')+'</div>'+html;$('panel').scrollTop=0}
+function openPanel(title,html,close=true){crossing?.sample?.(null);stop();modal=true;$('veil').hidden=false;$('panel').innerHTML='<div class="row"><h2>'+title+'</h2>'+(close?'<button class="sub" onclick="hide()">✕</button>':'')+'</div>'+html;$('panel').scrollTop=0}
 function hide(){modal=false;$('veil').hidden=true;save()}
 const icons=['M6 26L23 3L28 2L27 8L8 27M4 17L16 27','M3 8L11 3Q16 12 21 3L29 8L25 14L23 12V28H9V12L7 14Z','M4 6L16 2L28 6V17L16 30L4 17Z M16 3V28','M6 4H18V17L27 22V27H6Z','M16 3L27 14L16 29L5 14Z M5 14H27','M4 25V14Q16 -6 28 14V25L20 28V19H24V15H8V19H12V28Z']
 function icon(i,z=24){return '<svg width="'+z+'" height="'+z+'" viewBox="0 0 32 32"><path d="'+icons[i]+'" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>'}
@@ -163,5 +163,5 @@ caption('statBtn','Герой'+(s.points?' +'+s.points:''))
 caption('bagBtn','Рюкзак '+s.bag.length+'/12')
 caption('hunt','◇ Маршрут')}
 if(crossing&&document.querySelector)crossingMenu()
-function loop(t){let dt=Math.min(.05,(t-last)/1000);last=t;if(!modal){if(impact>0){impact-=dt;dt*=.31}if(!crossing?.paused)tick(dt);draw(dt)}requestAnimationFrame(loop)}
+function loop(t){let dt=Math.min(.05,(t-last)/1000);last=t;if(!modal){if(impact>0){impact-=dt;dt*=.31}if(!crossing?.paused)tick(dt);draw(dt);if(!modal)crossing?.sample?.(t)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop)

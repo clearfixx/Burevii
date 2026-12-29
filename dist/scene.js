@@ -488,6 +488,7 @@ Object.assign(camera,{left:-W/2/Z,right:W/2/Z,top:H*.53/Z,bottom:-H*.47/Z});came
 camera.position.set(cx,800,cam/.8+600);camera.lookAt(cx,0,cam/.8)
 fire.intensity=(lit?atmosphere.fire:1)*(10800+1300*Math.sin(time*9)+600*Math.sin(time*22));actors.forEach(f=>f(dt));flames.forEach((o,i)=>o.scale.y=27+Math.sin(time*11+i)*11)
 renderer.render(scene,camera)
+if(crossing?.perf)crossing.calls=renderer.info?.render?.calls
 }}
 function software(T){
 let el=$('scene'),g=el.getContext('2d'),map=document.createElement('canvas'),d=1

@@ -168,3 +168,27 @@ function flakes(reduced){
 }
 flakes(false)
 flakes(true)
+const probe=vm.runInNewContext(read('crossing.js')+'\nframeProbe',{URLSearchParams})
+const reports=[]
+const sample=probe(data=>reports.push(data))
+sample(0)
+for(let i=1;i<=120;i++)sample(i*20)
+assert.equal(reports[0].fps,50)
+assert.equal(reports[0].p95,20)
+sample(2410)
+sample(null)
+assert.equal(reports[1],null)
+sample(10000)
+for(let i=1;i<=120;i++)sample(10000+i*10+Math.max(0,i-113)*20)
+assert.equal(reports[2].p95,30)
+assert.equal(reports[2].fps,90)
+
+// A reward opens inside tick. Never restart the probe on that same frame.
+const loopEnv={last:0,modal:false,impact:0,requestAnimationFrame(){},draw(){},
+  crossing:{paused:false,sample},tick(){loopEnv.modal=true;sample(null)}}
+const runFrame=vm.runInNewContext(read('game.js').slice(read('game.js').indexOf('function loop(t)'))+'\nloop',loopEnv)
+runFrame(15000)
+loopEnv.modal=false
+loopEnv.tick=()=>{}
+for(let i=0;i<=120;i++)runFrame(18000+i*20)
+assert.equal(reports.at(-1).fps,50)
