@@ -144,3 +144,28 @@ html.compact,#fieldMenu,#techniques{
 #panel .gear .gearStatus{display:block;margin-top:5px;color:#d1c7b7;font:12px/1.4 system-ui}
 #panel .gearStatus .wearTrack{margin:4px 0 0;height:3px}
 #panel .gear .bagEmpty{margin:4px 0 12px;font:16px/1.4 Georgia,serif;color:#dccdb6}
+
+/* Hero ledger */
+#panel .heroSheet .sheetTabs{display:grid;grid-template-columns:1.25fr .92fr 1fr;gap:2px}
+#panel .heroSheet .sheetTabs button{min-width:0;overflow-wrap:anywhere;font:700 clamp(12px,3.4vw,15px)/1.15 Georgia,serif;padding:6px 1px}
+#panel .heroSheet .sheetTabs [aria-current]{background:var(--grain),linear-gradient(105deg,#efdbb7,#b8956b);clip-path:polygon(1% 3%,48% 0,100% 4%,97% 97%,65% 94%,0 100%)}
+#panel .heroSheet .champion{grid-template-columns:40% minmax(0,1fr);background:radial-gradient(ellipse at 20% 53%,#64768a55,transparent 62%),linear-gradient(90deg,transparent,#0c121960);padding-block:6px}
+#panel .heroSheet .metric{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;font-variant-numeric:tabular-nums}
+#panel .metric>span{margin-left:auto;text-align:right}
+#panel .metric b,#panel .rankBenefit b{color:#a1e2b8}
+#panel .heroSheet .pointHeader{flex-wrap:wrap;background:var(--grain),linear-gradient(100deg,#682c2c,#562729 45%,transparent);font:700 16px Georgia,serif}
+#panel .pointHeader button{font:14px Georgia,serif;padding:4px 7px}
+#panel .statLine{padding:8px 2px}
+#panel .statLine.edited{background:linear-gradient(95deg,#40766247,transparent)}
+#panel .statLine>div,#panel .trainingRow>div{min-width:0;overflow-wrap:anywhere}
+#panel .statLine small{margin-top:4px;font-size:12px}
+#panel .statLine button{margin:0;padding:0;font:bold 20px Georgia,serif;border:1px solid #93734e}
+#panel .heroSheet .statLine button:disabled,#panel .heroSheet .pointHeader button:disabled{opacity:.47}
+#panel .heroSheet .pointActions .row button{min-width:0;flex:1;margin:0;padding:4px;font:700 15px Georgia,serif}
+#panel .trainingPool{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:8px 0 12px}
+#panel .trainingPool span{display:flex;align-items:center;justify-content:space-between;gap:4px;background:var(--grain),linear-gradient(105deg,#5b2929,#352126);padding:8px;font:600 15px Georgia,serif}
+#panel .trainingPool b{font-size:20px}
+#panel .trainingRow{padding:12px 4px;background:linear-gradient(110deg,#0b131b66,transparent)}
+#panel .trainingRow button{margin:0;padding:6px 10px;font:700 16px Georgia,serif}
+#panel .rankBenefit{display:block;margin-top:5px;font-size:14px;font-variant-numeric:tabular-nums}
+#panel .weaponHint{color:#efb485;margin-top:4px}
