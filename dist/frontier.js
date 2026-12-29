@@ -162,12 +162,20 @@ function acceptOffer(){
  const {mode,i,o,price,scroll,group}=offer,source=serviceSource(mode)
  const current=quote(mode,o)
  if(source[i]!==o||current.price!==price||current.reason)return cancelOffer()
+ const gold=s.gold,plus=o.plus,power=o.n
  offer=null
  if(mode==='buy'){s.gold-=price;s.bag.push({...o})}
  else if(mode==='sell'){s.gold+=price;s.bag.splice(i,1)}
  else if(mode==='forge'){s.gold-=price;o.plus=(o.plus||0)+1;o.n++}
  else (mode==='store'?s.storage:s.bag).push(source.splice(i,1)[0])
- save()
+ if(save()===false){
+   s.gold=gold
+   if(mode==='buy')s.bag.pop()
+   else if(mode==='sell')s.bag.splice(i,0,o)
+   else if(mode==='forge'){o.n=power;if(plus===undefined)delete o.plus;else o.plus=plus}
+   else source.splice(i,0,(mode==='store'?s.storage:s.bag).pop())
+   return browseService(mode,'Дію скасовано. '+saveIssue,scroll,group)
+ }
  if(mode==='forge')gameSound?.cue('forge')
  else if(mode==='sell'||mode==='buy')gameSound?.cue('coin')
  const done={buy:'Куплено',sell:'Продано',forge:'Підсилено',store:'У скрині',takeOut:'У рюкзаку'}
@@ -216,19 +224,72 @@ function walkTo(dest){
     }
  }
  const empty=[],closed=(x,y)=>blocked(x,y,bins.get(cell(x,y))||empty)
- let q=[{x:hero.x,y:hero.y}],seen=new Set(),end=null,best=Infinity
- for(let i=0;i<q.length&&i<(west?.ford?16000:7000);i++){
- let u=q[i],d=D(u.x-dest.x,u.y-dest.y)
- if(d<best){best=d;end=u}
- if(d<(dest.line?45:16))break
- for(let dx of [-16,0,16])for(let dy of [-16,0,16]){
- let x=u.x+dx,y=u.y+dy,key=Math.round(x)*3000+Math.round(y)
- if(seen.has(key))continue
- seen.add(key)
- if(!closed(x,y)&&(!i||!closed(x-dx/2,y-dy/2)))q.push({x,y,prev:u})
- }}
- let target=dest
- while(end?.prev){if(!end.prev.prev||!end.nextPoint||end.x-end.prev.x!==end.nextPoint.x-end.x||end.y-end.prev.y!==end.nextPoint.y-end.y)target={x:end.x,y:end.y,next:target};end.prev.nextPoint=end;end=end.prev}
+ // Weighted A* prioritises progress toward distant map taps. A blocked
+ // diagonal may still be reachable from another side of the same cell.
+ const heap=[],costs=new Map(),key=(x,y)=>Math.round(x)*3000+Math.round(y)
+ function push(node){
+   let i=heap.length
+   while(i){
+     const parent=(i-1)>>1
+     if(heap[parent].score<=node.score)break
+     heap[i]=heap[parent];i=parent
+   }
+   heap[i]=node
+ }
+ function pop(){
+   const first=heap[0],last=heap.pop()
+   if(heap.length){
+     let i=0
+     while(2*i+1<heap.length){
+       let child=2*i+1
+       if(child+1<heap.length&&heap[child+1].score<heap[child].score)child++
+       if(heap[child].score>=last.score)break
+       heap[i]=heap[child];i=child
+     }
+     heap[i]=last
+   }
+   return first
+ }
+ const start={x:hero.x,y:hero.y,cost:0,score:0}
+ costs.set(key(start.x,start.y),0);push(start)
+ let end=start,best=Infinity
+ const radius=dest.line?45:16
+ for(let i=0;heap.length&&i<(west?.ford?16000:7000);){
+   const u=pop()
+   if(costs.get(key(u.x,u.y))!==u.cost)continue
+   i++
+   const d=D(u.x-dest.x,u.y-dest.y)
+   if(d<best){best=d;end=u}
+   if(d<radius)break
+   for(const dx of [-16,0,16])for(const dy of [-16,0,16]){
+     if(!dx&&!dy)continue
+     const x=u.x+dx,y=u.y+dy,k=key(x,y),cost=u.cost+(dx&&dy?22.627:16)
+     if(costs.get(k)<=cost||closed(x,y)||(u.prev&&closed(x-dx/2,y-dy/2)))continue
+     costs.set(k,cost)
+     push({x,y,cost,score:cost+1.35*D(x-dest.x,y-dest.y),prev:u})
+   }
+ }
+ // Stop on the nearest reachable cell instead of steering into a wall.
+ let target=best<radius&&(dest.line||dest.max||!closed(dest.x,dest.y))?dest:null
+ // Skip grid zigzags only when the whole shortcut stays walkable.
+ function clear(a,b){
+   const steps=Math.ceil(D(b.x-a.x,b.y-a.y)/5)
+   for(let i=1;i<steps;i++){
+     if(closed(a.x+(b.x-a.x)*i/steps,a.y+(b.y-a.y)*i/steps))return false
+   }
+   return true
+ }
+ while(end.prev){
+   let from=end.prev
+   for(let skip=1;from.prev;skip*=2){
+     let probe=from
+     for(let j=1;j<=skip&&probe.prev;j++)probe=probe.prev
+     if(!clear(probe,end))break
+     from=probe
+   }
+   target={x:end.x,y:end.y,next:target}
+   end=from
+ }
  goal=target
 }
 
@@ -245,21 +306,32 @@ function repairCost(o){
 function damagedGear(){
  return [...s.eq,...s.bag].filter(o=>o?.wear>0)
 }
+let repairQuote=null,repairSerial=0
 function repairScreen(note=''){
  if(!inCamp()||hero.dead)return
  const gear=damagedGear(),total=gear.reduce((sum,o)=>sum+repairCost(o),0)
- const button=(i,n,label)=>`<button class="sub" onclick="mend(${i},${n})" ${s.gold<n?'disabled':''}>${label} · ${coins(n)}</button>`
+ const token=repairQuote={gear,wear:gear.map(o=>o.wear),id:++repairSerial}
+ const button=(i,n,label)=>`<button class="sub" onclick="mend(${i},${n},${token.id})" ${s.gold<n?'disabled':''}>${label} · ${coins(n)}</button>`
  const rows=gear.map((o,i)=>'<section>'+merchandise(o,(s.eq.includes(o)?'На герої':'Рюкзак')+' · '+(100-o.wear)+'/100')+button(i,repairCost(o),'Полагодити')+'</section>').join('')
  servicePanel('forge','<button onclick="smith()">‹ Кузня</button><h3>Ремонт</h3>'+note+(total?button(-1,total,'Усе')+rows:'Усі речі справні.'))
 }
-function mend(index,price){
+function mend(index,price,id=repairQuote?.id){
  if(!modal||!inCamp()||hero.dead)return
- const all=damagedGear(),gear=index===-1?all:[all[index]].filter(Boolean)
+ if(!repairQuote||id!==repairQuote.id)return
+ const all=damagedGear()
+ if(all.length!==repairQuote.gear.length||all.some((o,i)=>o!==repairQuote.gear[i]||o.wear!==repairQuote.wear[i]))return repairScreen()
+ const gear=index===-1?all:[all[index]].filter(Boolean)
  const cost=gear.reduce((sum,o)=>sum+repairCost(o),0)
  if(!cost||cost!==price||cost>s.gold)return
+ const previous=gear.map(o=>o.wear)
  s.gold-=cost
  for(const o of gear)o.wear=0
- save();gameSound?.cue('forge');repairScreen('<p>Полагоджено · '+gear.length+'</p>')
+ if(save()===false){
+   s.gold+=cost
+   gear.forEach((o,i)=>o.wear=previous[i])
+   return repairScreen('<p>Ремонт скасовано. '+saveIssue+'</p>')
+ }
+ gameSound?.cue('forge');repairScreen('<p>Полагоджено · '+gear.length+'</p>')
 }
 function difficultyScreen(){
  const current=s.difficulty||0
@@ -268,7 +340,12 @@ function difficultyScreen(){
 }
 function chooseDifficulty(n){
  if(!inCamp()||hero.dead||![0,1,2].includes(n))return
+ const previous=s.difficulty
  s.difficulty=n
+ if(hide()===false){
+   if(previous===undefined)delete s.difficulty
+   else s.difficulty=previous
+   return openPanel('Складність','<p>Зміну скасовано. '+saveIssue+'</p>')
+ }
  for(const u of mobs)fitFoe(u)
- hide()
 }
