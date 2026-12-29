@@ -151,7 +151,7 @@ if(crossing?.queue&&b===hero){
  if(!b.hp){fury.value=0;fury.queued=null}
  else if(n>0)fury.value=Math.min(100,fury.value+5)
 }
-fx.push({x:b.x+rand()*24-12,y:b.y-60,t:.8,txt:(crit?'✦ ':blocked?'Блок ':'')+'−'+n,col:b===hero?'#ff9683':'#ffe397'})
+fx.push({x:b.x+rand()*24-12,y:b.y-60,t:.8,contact:meleeContact(a,b,crit,blocked),txt:(blocked?'Блок ':crit?'✦ ':'')+'−'+n,col:blocked?'#99e6ff':crit?'#ffc059':b===hero?'#ff9683':'#ffe397'})
 if(!b.hp){b.wind=0;b.dead=b===hero?3:b.delay;if(!crossing?.queue||b===hero)stop();else if(goal===b)goal=null;if(b===hero){s.deaths++;a.hp=a.max;for(let o of mobs)o.wind=0;alertPack=false;save()}else if(b.raised){save()}else{if(b.crowned)hunt.won=true;s.k++;s.boss+=b.leader?1:b.i;gain(foeReward(foeKeys[b.name],s.lv));markDown(b);save();if(crossing?.queue)collectDrop(b);else b.reward=.85}}}
 function tick(dt){time+=dt;if(crossing?.queue)advanceDrops();let a=calc();fx=fx.filter(f=>(f.t-=dt)>0)
 for(let u of [hero,...mobs]){for(let k of ['flash','swing','spawn'])u[k]=Math.max(0,(u[k]||0)-dt*(k==='swing'&&u.pace||1))
@@ -292,7 +292,6 @@ if(h&&u.trail?.length>1){
  c.restore()
 }
 if(!h&&u.swing>.14){let f=(.4-u.swing)/.26;c.beginPath();c.arc(u.x,u.y-19,48,u.angle-1.6+f*2,u.angle+.1+f*2);c.lineWidth=4;c.strokeStyle=h?'#fff4b6':'#ff542a';c.stroke()}
-if(u.flash){for(let i=0;i<9;i++){let r=10+(.15-u.flash)*160;line('#fff7bf',3,u.x+r*Math.cos(i*7),u.y-20+r*Math.sin(i*7),u.x+1.38*r*Math.cos(i*7),u.y-20+1.38*r*Math.sin(i*7))}}
 if(crossing?.combat)continue
 c.fillStyle='#142735';c.fillRect(u.x-31,y,62,7);c.fillStyle=h?'#4edda2':'#ff614c';c.fillRect(u.x-29,y+2,58*u.hp/(u.max||calc().hp),3)
 label(h?Math.ceil(u.hp):u.name+' · '+Math.ceil(u.hp),u.x,y-5,12)
