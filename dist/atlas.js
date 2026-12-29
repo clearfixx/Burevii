@@ -84,18 +84,29 @@ function fieldEntries(){
    ['Полювання','Здолай Вінець Бурі на озері Тиша під час вечірньої завірюхи.',{x:195,y:-478}]
  return [['Незгасла пам’ять',50,...memory],['Корона на льоду',60,...crown],...(own?[own]:[])]
 }
+function journalMark(kind){
+ const paths={
+  map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17 M15 5v17',
+  book:'M12 6Q7 2 2 4v15q5-2 10 2 5-4 10-2V4q-5-2-10 2v15 M5 8l4 1 M15 9l4-1 M5 12l4 1',
+  pin:'M12 22Q4 13 4 10a8 8 0 1 1 16 0q0 3-8 12z M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  ash:'M11 2Q13 8 6 11L5 8C-2 24 23 27 20 12l-3-5-1 5Q16 6 11 2z M10 21q-2-4 3-7l2 6',
+  crown:'M4 16L2 6l6 5 4-8 4 8 6-5-2 10z M5 20h14 M12 13v-1',
+  done:'M3 12l6 6L21 5'
+ }
+ return enamel('journalMark','<path fill="none" stroke="currentColor" stroke-width="1.8" d="'+paths[kind]+'"/>')
+}
 function fieldTabs(book){
  if(!westernLand)return ''
- return '<nav class="fieldTabs"><button class="sub" aria-pressed="'+!book+'" onclick="showMap(-1,true)">Карта</button><button class="sub" aria-pressed="'+book+'" onclick="fieldJournal(true)">Журнал</button></nav>'
+ return '<nav class="fieldTabs"><button class="sub" aria-pressed="'+!book+'" onclick="showMap(-1,true)">' + journalMark('map') + 'Карта</button><button class="sub" aria-pressed="'+book+'" onclick="fieldJournal(true)">' + journalMark('book') + 'Журнал</button></nav>'
 }
 function fieldJournal(swap=false){
  if(!westernLand||hero.dead||(modal&&!swap))return
  const pages=fieldEntries().map(([name,gold,state,line,target],i)=>({i,done:!target,html:
    `<section class="fieldPage${target?'':' finished'}">
-      <span class="seal" aria-hidden="true">${target?'!':'✓'}</span>
+      <span class="seal" aria-hidden="true">${journalMark(!target?'done':name==='Незгасла пам’ять'?'ash':name==='Корона на льоду'?'crown':'book')}</span>
       <div><small>${state}</small><h3>${name}</h3><p>${line}</p>
       <div class="reward"><b>${coinArt()}${target?'':'Отримано '}${gold}</b>
-      ${target?`<button class="sub" onclick="showMap(${i},true)">На карті ↗</button>`:''}</div></div>
+      ${target?`<button class="sub" onclick="showMap(${i},true)">${journalMark('pin')}На карті</button>`:''}</div></div>
     </section>`}))
  const chapter=done=>pages.filter(p=>p.done===done).map(p=>p.html).join('')
  const history=chapter(true),active=chapter(false)
@@ -105,7 +116,7 @@ function fieldJournal(swap=false){
 function showMap(index=-1,swap=false){
  if((modal&&!swap)||hero.dead)return
  const entry=fieldEntries()[index],focus=entry?.[4]
- const caption=focus?'<b>'+entry[0]+'</b> · '+entry[3]+'<button id="fieldGo">Вирушити до цілі</button>':'Торкнися карти, щоб вирушити до вибраного місця.'
+ const caption=focus?'<b>'+entry[0]+'</b> · '+entry[3]+'<button id="fieldGo">'+journalMark('pin')+'Вирушити до цілі</button>':'Торкнися карти, щоб вирушити до вибраного місця.'
  openPanel(world.name,fieldTabs(false)+'<div class="fieldChart"><canvas id="atlas" width="'+(west||world.frame?880:490)+'" height="980" style="width:min(100%,'+(west||world.frame?51:29)+'dvh);height:auto;cursor:crosshair"></canvas></div>'+
    '<div class="fieldKey"><span style="color:#67e6fa">● Герой</span><span style="color:#ff9680">● Ворог</span><span style="color:#8df2b5">● Мешканець</span>'+(west?'<span style="color:#ffdc78">⚑ Ціль</span>':'')+'</div>'+
    '<div class="fieldNote">'+caption+'</div><small>Схованки · '+foundHere()+'/'+boxes.filter(b=>b.id).length+'</small>')
