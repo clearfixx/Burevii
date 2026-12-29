@@ -89,3 +89,22 @@ html.compact,#fieldMenu,#techniques{
 #panel .satchel .wearTrack{position:absolute;bottom:1px;left:4%;width:92%;margin:0;z-index:2}
 #panel .socket .wearTrack{width:75%;margin:2px auto}
 #panel .tradeActions{position:static;transform:none;width:100%;pointer-events:auto;display:block}
+
+/* Quest ribbons and field notes */
+#panel .fieldTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+#panel .fieldTabs button{padding:6px 2px;border:0;font-size:clamp(15px,4.4vw,18px)}
+#panel .chronicle{min-width:0;padding:0 4px;border:0;background:linear-gradient(90deg,#0a121975,transparent 85%)}
+#panel .fieldPage{position:relative;grid-template-columns:36px minmax(0,1fr);gap:9px;padding:12px 6px 12px 3px;border:0}
+.fieldPage:after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,#be9a65aa 18%,#be9a6555 88%,transparent)}
+#panel .fieldPage .seal{height:52px;padding-top:8px;line-height:1;background:var(--grain),linear-gradient(95deg,#4e2224,#8c4239,#522528);border-top:2px solid #b79060}
+#panel .seal svg.journalMark{margin:0;width:24px;height:24px}
+#panel .fieldPage small{color:#ceab75;letter-spacing:.06em}
+#panel .fieldPage h3{margin:2px 0;color:#ffdfaa;font-size:clamp(19px,5.5vw,23px)}
+#panel .fieldPage p{margin:6px 0 8px}
+#panel .fieldPage.finished .seal{background:var(--grain),#324c44;color:#b9e2bd}
+#panel .finished h3,#panel .finished small{color:#b6cabb}
+#panel .reward b{white-space:normal;font:700 16px Georgia,serif}
+#panel .reward button{max-width:100%;background:var(--grain),linear-gradient(110deg,#553424,#785036,#4e3023);border-color:#b18a56}
+#panel .chronicle summary{color:#dfc498}
+#panel .fieldNote{overflow-wrap:anywhere}
+#panel .fieldNote #fieldGo{display:block;width:100%;margin:10px 0 0}
