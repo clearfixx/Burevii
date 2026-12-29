@@ -9,6 +9,12 @@ if(crossing?.queue)s.skills={}
 let refunded=0
 const journeyKey=crossing?.journey?'bur.hero.'+crossing.journey:null
 let journeyRaw,journeyFailed=false
+let savedAt=0,saveIssue=''
+function journeyStatus(){
+ if(saveIssue)return saveIssue
+ if(!savedAt)return 'Збереження ще немає'
+ return 'Збережено о '+new Date(savedAt).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit'})
+}
 if(journeyKey)try{
  journeyRaw=localStorage[journeyKey]
  if(journeyRaw!=null){
@@ -30,12 +36,21 @@ if(!crossing)try{
 function save(){
  if(journeyKey){
    try{
-     if(journeyFailed||localStorage[journeyKey]!==journeyRaw)throw Error()
-     const next=JSON.stringify({...s,hunt,embers,pendingDrops,played:Date.now()})
+     saveIssue=''
+     if(journeyFailed)saveIssue='Не вдалося прочитати подорож. Запис заблоковано.'
+     else if(localStorage[journeyKey]!==journeyRaw)saveIssue='Збереження змінилося в іншій вкладці. Ця вкладка не може його перезаписати.'
+     if(saveIssue)throw Error()
+     const played=Date.now()
+     const next=JSON.stringify({...s,hunt,embers,pendingDrops,played})
      localStorage[journeyKey]=next
      journeyRaw=next
+     savedAt=played
      return true
-   }catch{say('Не вдалося зберегти прогрес');return false}
+   }catch{
+     saveIssue||='Не вдалося зберегти. Перевір вільне місце та доступ до сховища браузера.'
+     say('Не вдалося зберегти прогрес')
+     return false
+   }finally{crossing.refreshSave?.()}
  }
  if(!crossing)try{localStorage[saveKey]=JSON.stringify(s)}catch{}
 }
