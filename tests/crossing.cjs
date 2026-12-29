@@ -64,6 +64,34 @@ function run(search) {
     }
     return
   }
+  if(search.includes('demo=protect')){
+    env.verify=assert
+    vm.runInNewContext(`
+      const keptItem=s.bag[0],duplicate=s.bag[1]
+      verify.equal(inventoryRows(3).length,1)
+      inspectGear(0,false)
+      verify(!$('panel').innerHTML.includes('Продати'))
+      verify(!$('panel').innerHTML.includes('Викинути'))
+      act(0,2);act(0,3);viewOffer('sell',0);acceptOffer()
+      verify.equal(s.bag[0],keptItem);verify.equal(s.gold,0)
+      viewOffer('sell',1);acceptOffer()
+      verify.equal(s.gold,27);verify(!s.bag.includes(duplicate))
+      act(0,0);verify.equal(s.eq[0],keptItem)
+      viewOffer('forge',0);acceptOffer()
+      verify.equal(keptItem.n,10);verify(keptItem.protected)
+      take(0);viewOffer('store',1);acceptOffer()
+      verify.equal(s.storage[0],keptItem)
+      viewOffer('takeOut',0);acceptOffer()
+      verify.equal(s.bag[1],keptItem)
+      inspectGear(1,false);toggleProtection(1,false)
+      verify(!keptItem.protected);verify.equal(inventoryRows(3).length,0)
+      viewOffer('sell',1);keptItem.protected=true;acceptOffer()
+      verify.equal(s.gold,9);verify.equal(s.bag[1],keptItem)
+      inspectGear(1,false);toggleProtection(1,false);act(1,2)
+      verify.equal(s.gold,39);verify.equal(s.bag.length,1)
+    `,env)
+    return
+  }
   if(search.includes('demo=vault')){
     env.verify=assert
     vm.runInNewContext(`
@@ -864,3 +892,5 @@ run('?world=west&art=light&view=free&ux=hud&sheet=shop&servicesTest')
 run('?world=west&art=light&view=free&ux=hud&sheet=shop&demo=trade')
 run('?world=west&art=light&view=free&ux=hud&sheet=smith&demo=forge')
 run('?world=west&art=light&view=free&ux=hud&sheet=compare')
+
+run('?world=west&art=light&view=free&ux=hud&sheet=gear&demo=protect')
