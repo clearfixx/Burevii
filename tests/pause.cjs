@@ -41,12 +41,19 @@ assert.equal(stopped,3)
  const label={querySelector:key=>key==='input'?slider:key==='output'?percent:alert}
  const storage={'bur.settings':'{"weather":"storm","quality":"low","volume":70}'}
  const prefs={volume:70,weather:'light'}
- vm.runInNewContext(src.slice(src.indexOf("    const volume=document.createElement('label')"),src.indexOf('    bar.append(volume,status)')),{
+ const row=vm.runInNewContext(src.slice(src.indexOf('    const prefs=globalThis.bureviiPrefs'),src.indexOf('    const balance='))+'volumeRow',{
    document:{createElement:()=>label},localStorage:storage,bureviiPrefs:prefs
  })
+ row('volume','Гучність')
  slider.value='0';slider.oninput();slider.onchange()
  assert.equal(percent.value,'0%')
  assert.deepEqual(JSON.parse(storage['bur.settings']),{weather:'storm',quality:'low',volume:0})
+ row('ambience','Оточення')
+ assert.equal(slider.value,100)
+ slider.value='15';slider.oninput();slider.onchange()
+ assert.equal(JSON.parse(storage['bur.settings']).ambience,15)
+ assert.equal(JSON.parse(storage['bur.settings']).volume,0)
+ row('volume','Гучність')
  storage["bur.settings"]="{"
  slider.value="55";slider.oninput();slider.onchange()
  assert.equal(prefs.volume,55);assert.match(alert.textContent,/лише/)
