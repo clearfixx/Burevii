@@ -448,6 +448,7 @@ function run(search) {
       verify(!hunt.paid)
       hide()
       s.lv=8;s.a=[10,11,0,0,0,0];s.eq=[0,1,2,3,4,5].map(j=>({j,n:9,q:1,level:8}));for(const u of mobs)fitFoe(u,true);hero.hp=calc().hp
+      for(const u of mobs)if(u!==lake)u.dead=1e6 // only the lake fight is under test
       walkTo(lake)
       for(let i=0;i<2400&&!lake.dead;i++)tick(1/60)
       verify(lake.dead>0,'lake fight failed '+[hero.x,hero.y,hero.hp,lake.hp,s.deaths])

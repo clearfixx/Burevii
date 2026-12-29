@@ -141,6 +141,7 @@ function westernPatrol(dt){
      else if(!blocked(nx,u.y))u.x=nx
      else if(!blocked(u.x,ny))u.y=ny
    }
+   keepApart(u,ox,oy)
    if(blocksStep(u,ox,oy,hero,u)){u.x=ox;u.y=oy}
    const moved=D(u.x-ox,(u.y-oy)/.8)
    u.walk=moved>.001
