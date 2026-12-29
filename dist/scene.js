@@ -328,7 +328,7 @@ if(crossing){
  }
 }
 function model(u){
-let blade,rig,crown,bearPose
+let blade,rig,crown,bearPose,wolfPose
 const kit=[]
 let h=u===hero,b=u.i,w=!h&&!b,root=group(scene),body=group(root),legs=[],arms=[]
 let shadow=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x143355,transparent:true,opacity:.29,depthWrite:false}));scene.add(shadow);shadow.rotation.x=-Math.PI/2
@@ -394,6 +394,8 @@ if(cave&&!h){
      leg.position.y=(i%2?-lift*(paw?0:1):31)+walk*(Math.max(0,Math.cos(p))*5-30*(1-Math.cos(leg.rotation.x)))
    }
  }
+}else if(u.pack){
+ wolfPose=winterWolf(T,root,body,u,group,gem,tip,mesh)
 }else if(w){
 if(u.kind==='boar'){gem(body,wood,0,26,0,21,19,28);for(let i of [-1,1])mesh(body,tip,snow,12*i,30,31,5,23,5).rotation.z=-i*.35}
 
@@ -581,6 +583,10 @@ if(h){
  }
  return
 }
+if(wolfPose){
+ wolfPose(dt,time,fall,prep,slash,flinch)
+ return
+}
 if(bearPose){
  shadow.scale.set(32*scale,26*scale,1)
  bearPose(fall,prep,slash,flinch)
@@ -746,4 +752,99 @@ function winterTent(T,tent,mesh,box,pipe,wood,variant){
  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  mesh(tent,geo,0xffffff,0,0,0,1,1,1)
+}
+
+// VIS-02. Sections run from tail to nose. Paint the dorsal stripe, flanks
+// and bib into the same geometry so coat markings need no extra draw calls.
+function winterWolf(T,root,body,u,group,gem,tip,mesh){
+ root.name='winter-wolf'
+ const pale=u.leader, dark=0x242731, cream=pale?0xe9e3d5:0xc2b6a0
+ const guard=pale?0x66778b:0x353a46, flank=pale?0xa7b5bc:0x726860
+ const coat=new T.MeshStandardMaterial({vertexColors:true,roughness:1})
+ function pelt(parent,sections){
+  const vertices=[],colors=[],faces=[]
+  for(let j=0;j<sections.length;j++){
+   const [z,y,w,r,top,side,under]=sections[j]
+   for(let i=0;i<10;i++){
+    const angle=(i+.5)*Math.PI/5,h=Math.sin(angle)
+    vertices.push(w*Math.cos(angle),y+r*h,z+(i===1||i===3?-w*.12:0))
+    const col=new T.Color(h>.7?top:h<-.6?under:side)
+    col.multiplyScalar(1+.065*Math.sin(j*3+i*7)).toArray(colors,colors.length)
+    if(j){
+     const a=(j-1)*10+i,b=(j-1)*10+(i+1)%10
+     faces.push(a,b,b+10,a,b+10,a+10)
+    }
+   }
+  }
+  const end=(sections.length-1)*10
+  for(let i=1;i<9;i++)faces.push(0,i+1,i,end,end+i,end+i+1)
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  geo.setIndex(faces);geo.computeVertexNormals()
+  parent.add(new T.Mesh(geo,coat))
+ }
+ pelt(body,[[-23,23,3,5,guard,flank,flank],[-16,23,10,10,guard,flank,flank],
+  [-6,24,8,8,pale?0x58697b:dark,flank,cream],[5,23,10,11,guard,flank,cream],
+  [13,26,12,pale?16:14,pale?0xa7b5bc:guard,flank,cream],[18,30,10,12,pale?cream:guard,flank,cream],
+  [24,31,6,7,guard,flank,cream]])
+ const skull=group(body,0,33,22),brush=group(body,0,25,-19)
+ pelt(brush,[[-27,-16,1,1,dark,dark,dark],[-19,-13,4,5,guard,flank,cream],
+  [-9,-5,5,6,guard,flank,flank],[1,0,3,4,guard,flank,flank]])
+ pelt(skull,[[-5,0,6,7,guard,flank,cream],[2,0,10,9,guard,flank,cream],
+  [8,-1,8,7,guard,flank,cream],[11,-3,5,4,flank,cream,cream],[19,-4,4,3,flank,cream,cream]])
+ gem(skull,dark,0,-3,19,4,2.8,3)
+ const jaw=group(skull,0,-6,7)
+ gem(jaw,cream,0,-1,5,4,2,7)
+ const limbs=[]
+ for(const side of [-1,1]){
+  const ear=mesh(skull,tip,guard,side*6,10,1,4.6,14,4)
+  ear.rotation.z=-side*.23;ear.rotation.x=-.22
+  gem(skull,0xf4b351,side*5.6,1,9,1.6,1.1,1.3)
+  mesh(skull,tip,cream,side*8,-2,1,4,12,4).rotation.x=-2.22
+  for(const front of [false,true]){
+   const upper=gem(root,flank,0,0,0,front?3.9:5,1,front?4.5:6)
+   const lower=gem(root,guard,0,0,0,2.6,1,2.8)
+   const foot=gem(root,cream,0,0,0,3,2.4,4.5)
+   foot.name='wolf-paw'
+   limbs.push({side,front,upper,lower,foot})
+  }
+ }
+ function segment(part,x,y,z,toY,toZ){
+  const dy=y-toY,dz=z-toZ
+  part.position.set(x,(y+toY)/2,(z+toZ)/2)
+  part.rotation.x=Math.atan2(dz,dy)
+  part.scale.y=Math.hypot(dy,dz)*.59
+ }
+ let amount=0,phase=0
+ return (dt,time,fall,prep,bite,hit)=>{
+  const walking=u.walk&&!u.dead&&!u.spawn
+  amount+=((walking?1:0)-amount)*(1-Math.exp(-dt*21))
+  if(amount<.001||u.dead||u.spawn)amount=0
+  if(walking)phase=(u.stride||0)/(2*Math.PI)
+  const cycle=Math.sin(phase*2*Math.PI)*amount
+  const breath=Math.sin(time*2.5+u.x*.01)*(1-amount)*(1-fall)
+  const lift=cycle*cycle*1.3+breath*.38-2*prep
+  const reach=bite*7-prep*3-hit*2
+  body.position.set(0,lift,reach)
+  body.rotation.set(.12*bite-.09*prep,.045*cycle,.05*cycle)
+  skull.rotation.set(.09*prep-.14*bite+.035*breath,.06*breath,0)
+  jaw.rotation.x=.34*prep+.12*bite
+  brush.rotation.set(.18*amount+.07*breath,.18*cycle+.1*breath,0)
+  root.rotation.z=fall*1.52
+  root.position.y+=fall*9*root.scale.x
+  for(const {side,front,upper,lower,foot} of limbs){
+   const t=(phase+(front===(side>0)?0:.5))%1
+   // Constant backward speed on the ground, eased return through the air.
+   const swing=Math.max(0,2*t-1),rise=Math.sin(Math.PI*swing)*amount
+   const offset=(t<.5?.25-t:-.25+.5*swing*swing*(3-2*swing))*amount*(pale?49:50)
+   const x=side*6.3,z=front?13:-14
+   const pawZ=z+side*1.6+offset+(front?bite*8:0),pawY=2.4+rise*5
+   const jointZ=z+side*.8+offset*.44+(front?-4:5)+reach*.5
+   const jointY=14+lift*.5+rise*3
+   segment(upper,x,24+lift,z+reach,jointY,jointZ)
+   segment(lower,x,jointY,jointZ,pawY,pawZ)
+   foot.position.set(x,pawY,pawZ+1)
+  }
+ }
 }
