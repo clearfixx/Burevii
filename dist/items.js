@@ -65,14 +65,14 @@ function bag(filter=0){
  return '<button class="tile" style="color:'+color+'" '+(o?'onclick="item('+i+','+worn+')"':'disabled')+'>'+gearArt(o,32,i)+'<small>'+(o?tiers[o.q]+(!allows(o)?' · 🔒':''):slots[i])+'</small><br>'+(o?title(o)+' +'+o.n:'Вільно')+'</button>'
  }
  let list=inventoryRows(filter)
- openPanel('Спорядження','<small>'+s.gold+' ◈　·　Варта перевалу '+pieces(s.eq)+'/6</small><div class="grid">'+s.eq.map((o,i)=>tile(o,i,true)).join('')+'</div><b>Рюкзак · '+s.bag.length+'/12</b><p>'+['Усе','Доступне','Рідкісне +'].map((t,i)=>'<button class="'+(filter===i?'':'sub')+'" onclick="bag('+i+')">'+t+'</button>').join('')+'</p><div class="grid">'+(list.map(({o,i})=>tile(o,i,false)).join('')||'<small>Немає речей</small>')+'</div>')
+ openPanel('Спорядження','<small>'+s.gold+' ◈　·　Варта перевалу '+pieces(s.eq)+'/6</small><div class="grid">'+s.eq.map((o,i)=>tile(o,i,true)).join('')+'</div><b>Рюкзак · '+s.bag.length+'/12</b><p>'+['Усе','Доступне','Рідкісне +','Захищені'].map((t,i)=>'<button class="'+(filter===i?'':'sub')+'" onclick="bag('+i+')">'+t+'</button>').join('')+'</p><div class="grid">'+(list.map(({o,i})=>tile(o,i,false)).join('')||'<small>Немає речей</small>')+'</div>')
 }
 
 // UX-02. Sorted entries keep their original index for swapping and selling.
 const inventoryView={list:false,worn:false,filter:0,scroll:0}
 function inventoryRows(filter){
  return s.bag.map((o,i)=>({o,i}))
-   .filter(({o})=>!filter||(filter===1?allows(o):o.q>=2))
+   .filter(({o})=>!filter||(filter===1?allows(o):filter===3?o.protected:o.q>=2))
    .sort((a,b)=>b.o.q-a.o.q||b.o.n-a.o.n)
 }
 function openInventory(worn=false,filter=inventoryView.filter,restore=false){
@@ -80,23 +80,23 @@ function openInventory(worn=false,filter=inventoryView.filter,restore=false){
  Object.assign(inventoryView,{worn,filter})
  const rows=worn?[]:inventoryRows(filter)
  const tabs=['Рюкзак '+s.bag.length+'/12','На герої '+s.eq.filter(Boolean).length+'/6']
- const choices=['Усе','Доступне','Рідкісне +']
+ const choices=['Усе','Доступне','Рідкісне +','Захищені']
  function row({o,i}){
    const slot=slots[worn?i:o.j],tone=o?colors[o.q]:'#76909c'
    const name=o?title(o)+' +'+o.n:'Вільно'
-   const note=o?tiers[o.q]+' · '+slot+(!allows(o)?' · Недоступно':''):slot
+   const note=o?(o.protected?'Під захистом · ':'')+tiers[o.q]+' · '+slot+(!allows(o)?' · Недоступно':''):slot
    return `<button class="gearRow" style="--quality:${tone}" ${o?'onclick="inspectGear('+i+')"':'disabled'}>
      ${gearArt(o,38,i)}<span><small>${note}</small><br>${name}</span>${o?'›':''}</button>`
  }
  function cell({o,i}){
-   const label=tiers[o.q]+' · '+title(o)+' +'+o.n
+   const label=(o.protected?'Під захистом · ':'')+tiers[o.q]+' · '+title(o)+' +'+o.n
    return `<button aria-label="${label}" title="${label}" style="--quality:${colors[o.q]}" onclick="inspectGear(${i})">
     ${gearArt(o,32)}<small>+${o.n}</small></button>`
  }
  const grid=()=>'<div class="satchel">'+rows.map(cell).join('')+'<div aria-hidden="true"></div>'.repeat(Math.max(0,12-rows.length))+'</div>'
  const nav=tabs.map((t,i)=>`<button aria-pressed="${Boolean(i)===worn}" onclick="openInventory(${Boolean(i)})">${t}</button>`).join('')
  const filters=choices.map((t,i)=>`<button aria-pressed="${filter===i}" onclick="openInventory(false,${i})">${t}</button>`).join('')
- const empty=s.bag.length?'За цим фільтром речей немає.':'Рюкзак порожній. Після бою відкрий «Здобич», щоб забрати речі.'
+ const empty=filter===3?'Захищених речей у рюкзаку немає. Відкрий річ і натисни «Захистити».':s.bag.length?'За цим фільтром речей немає.':'Рюкзак порожній. Після бою відкрий «Здобич», щоб забрати речі.'
  openPanel('Спорядження',`<div class="gear">
    <div class="row"><small>Золото · ${s.gold}</small><small>Варта перевалу · ${pieces(s.eq)}/6</small></div>
    <div class="gearTabs">${nav}</div>

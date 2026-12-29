@@ -47,6 +47,23 @@ function compareGear(o,before,after,heading,showCurrent=true){
    '<h3>'+heading+'</h3>'+gearChanges(calc(before),calc(after))+
    (pieces(before)!==pieces(after)||o.q===4?'<div class="setEffect">'+setPreview(before,after)+'</div>':'')
 }
+// Ownership stays with the item through swaps, storage and forging.
+function protectionButton(idx,worn,o){
+ if(idx<0)return ''
+ return `<button class="sub protectItem" aria-pressed="${!!o.protected}" onclick="toggleProtection(${idx},${worn})">
+   <span class="lockMark" aria-hidden="true"></span>${o.protected?'Зняти захист':'Захистити від продажу й викидання'}
+ </button>`
+}
+function toggleProtection(idx,worn){
+ const o=(worn?s.eq:s.bag)[idx]
+ if(!modal||!o||idx<0)return
+ if(o.protected)delete o.protected
+ else o.protected=true
+ save()
+ const panel=$('panel'),scroll=panel.scrollTop
+ item(idx,worn)
+ panel.scrollTop=scroll
+}
 function showItemCard(idx,worn){
  const drop=idx<0,o=worn?s.eq[idx]:drop?loot:s.bag[idx]
  if(!o)return
@@ -61,15 +78,16 @@ function showItemCard(idx,worn){
  const actions=worn?`<button onclick="take(${idx})" ${full?'disabled':''}>Зняти</button>`:
    `<button onclick="act(${idx},0)" ${blocked?'disabled':''}>${current?'Замінити':'Спорядити'}</button>
     ${drop?'<button class="sub" onclick="act(-1,1)" '+(full?'disabled':'')+'>Взяти</button>':''}
-    <button class="sub" onclick="act(${idx},2)">Продати · ${o.n*3} ◈</button>`
+    ${o.protected?'':`<button class="sub" onclick="act(${idx},2)">Продати · ${o.n*3} ◈</button>`}`
  openPanel(worn?'На герої':drop?'Здобич':'Рюкзак',`<section class="itemCard">
    ${itemIdentity(o)}
+   ${protectionButton(idx,worn,o)}
    <div class="requirements">${checks}</div>
    ${compareGear(o,s.eq,after,worn?'Після зняття':current?'Після заміни':'Після спорядження',!worn)}
    ${full?'<p>Рюкзак повний · 12/12</p>':''}
    <div class="itemActions">${actions}</div>
    <div class="row"><button class="sub" onclick="${back}">← Назад</button>
-   ${worn?'':`<details><summary>Викинути</summary><button class="sub danger" onclick="act(${idx},3)">Так, викинути</button></details>`}</div>
+   ${worn||o.protected?'':`<details><summary>Викинути</summary><button class="sub danger" onclick="act(${idx},3)">Так, викинути</button></details>`}</div>
  </section>`)
 }
 // Read-only example with two set pieces. Never seed the player's equipment.

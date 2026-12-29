@@ -48,7 +48,8 @@ function serviceSource(mode){
 function quote(mode,o){
  const price=mode==='forge'?2*o.n:mode==='buy'?20:mode==='sell'?3*o.n:0
  let reason=''
- if(mode==='forge'&&o.plus>=3)reason='Досягнуто межі'
+ if(mode==='sell'&&o.protected)reason='Під захистом'
+ else if(mode==='forge'&&o.plus>=3)reason='Досягнуто межі'
  else if((mode==='buy'||mode==='takeOut')&&s.bag.length>=12)reason='Рюкзак повний'
  else if(mode==='store'&&s.storage.length>=36)reason='Сховище повне'
  else if(mode!=='sell'&&s.gold<price)reason='Бракує '+(price-s.gold)+' зол.'
@@ -108,7 +109,7 @@ function vaultRows(source){
 function vaultGrid(mode,rows,moved){
  const action=services[mode][2]
  const cells=rows.map(({o,i})=>{
-   const label=action+' · '+tiers[o.q]+' · '+title(o)+' +'+o.n
+   const label=(o.protected?'Під захистом · ':'')+action+' · '+tiers[o.q]+' · '+title(o)+' +'+o.n
    return `<button class="sub${o===moved?' arrived':''}" aria-label="${label}" title="${label}"
     style="--quality:${colors[o.q]}" onclick="viewOffer('${mode}',${i})">
     ${gearArt(o,38)}<small>+${o.n}</small></button>`
@@ -143,7 +144,7 @@ function viewOffer(mode,i,group=0){
  const after=s.eq.slice(),forge=mode==='forge'
  after[o.j]=forge?{...o,n:o.n+1}:o
  const comparison=forge&&o.plus>=3?'':compareGear(o,s.eq,after,forge?'Після підсилення':'Якщо спорядити',!forge)
- const warning=mode==='sell'?'<p>Після продажу повернути річ не можна.</p>':''
+ const warning=mode==='sell'&&o.protected?'<p>Щоб продати річ, зніми захист у рюкзаку.</p>':mode==='sell'?'<p>Після продажу повернути річ не можна.</p>':''
  const label=services[mode][2]+(price&&!(forge&&o.plus>=3)?' за '+coins(price):'')
  const balance=price&&!reason?'<div class="settle">Залишиться '+coins(s.gold+(mode==='sell'?price:-price))+'</div>':''
  servicePanel(mode,'<div class="offer">'+itemIdentity(o)+
