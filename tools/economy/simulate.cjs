@@ -8,11 +8,12 @@ const minutes=+arg('minutes',40),seeds=+arg('seeds',5),[part,parts]=arg('part','
 const LEVELS=[1,10,21,40,60],DIFFICULTY=['Мандрівник','Ветеран','Буревій']
 // What-if switches live only here: price multiplies repairs, wear thins every loss, limit is the wear that sends the hero home.
 // visit and read are the seconds spent per stop at the smith and per rare or better item; cap is the queue that sends the hero home.
-function journey({lv,difficulty,quality,place,queue,seed,price=1,wear=1,limit=50,visit=0,read=0,cap=Infinity}){
+// profile is a loot profile of dist/loot.js; coins is gold from every victory: that many times (8 + level / 5), more for a heavier enemy and a higher difficulty. A what-if: the game has no such gold.
+function journey({lv,difficulty,quality,place,queue,seed,price=1,wear=1,limit=50,visit=0,read=0,cap=Infinity,profile='development',coins=0}){
  const base={a:[0,0,0,0,0,0],eq:Array(6).fill(null),bag:[],storage:[],lv,xp:0,points:0,gold:0,k:9,deaths:0,boss:0,v:2,skills:{},found:[],quests:{book:lv>=10?4:0},difficulty,place:0}
  const g=load({store:{'bur.hero.1':JSON.stringify(base)},search:'?journey=1',random:seeded(seed*7919+13)})
  return JSON.parse(g(`(()=>{
-  const LV=${lv},Q=${quality},CAVE=${place==='caves'},QUEUE=${queue},LIMIT=${minutes*60},DT=1/30
+  const LV=${lv},Q=${quality},CAVE=${place==='caves'},QUEUE=${queue},DIFF=${difficulty},LIMIT=${minutes*60},DT=1/30
   // Points: a third each to might, vigour and resistance-like growth, the same spread as the preview hero.
   const spread=previewHero(LV,0);s.a=spread.a;s.points=0
   s.skills=LV>1?{axe:Math.ceil((LV-1)/2),stamina:Math.max(1,Math.floor((LV-1)/2))}:{}
@@ -20,15 +21,17 @@ function journey({lv,difficulty,quality,place,queue,seed,price=1,wear=1,limit=50
   if(${price}!==1){const cost=repairCost;repairCost=o=>Math.ceil(cost(o)*${price})}
   if(${wear}!==1){const wearOut=wearGear;let part=0;wearGear=n=>{part+=${wear};if(part>=1){part--;wearOut(n)}}}
   gain=n=>{out.xp+=n}
+  lootSettings.profile='${profile}'
   const take=collectDrop;collectDrop=enemy=>{const n=pendingDrops.length;take(enemy);for(const o of pendingDrops.slice(n))out.loot[o.q]++}
   hide();if(crossing)crossing.paused=false
   for(const m of mobs)fitFoe(m,true)
   if(CAVE){const d=gates().find(g=>g.to===2);hero.x=d.x;hero.y=d.y+45;passGate(2);hide()}
   hero.hp=calc().hp;hero.spawn=0
-  const out={seconds:0,kills:0,items:0,income:0,repair:0,unpaid:0,trips:0,wearTrips:0,bagTrips:0,deaths:0,walk:0,wearGained:0,hits:0,queueMax:0,condition:0,best:0,idle:0,stuck:0,xp:0,loot:[0,0,0,0,0,0],sold:0,paid:0,capTrips:0,menu:0}
+  const out={seconds:0,kills:0,items:0,income:0,repair:0,unpaid:0,trips:0,wearTrips:0,bagTrips:0,deaths:0,walk:0,wearGained:0,hits:0,queueMax:0,condition:0,best:0,idle:0,stuck:0,xp:0,loot:[0,0,0,0,0,0],sold:0,paid:0,capTrips:0,menu:0,coins:0,ranks:{}}
   const realHit=hit;hit=(a,b,n,...r)=>{const was=b.dead,w=s.eq.reduce((x,o)=>x+(o.wear||0)+(o.wearCarry||0)/10,0);realHit(a,b,n,...r)
    if(b===hero&&n>0){out.hits++;out.wearGained+=(s.eq.reduce((x,o)=>x+(o.wear||0)+(o.wearCarry||0)/10,0)-w)/6;if(!was&&hero.dead)out.deaths++}
-   else if(b!==hero&&!was&&b.dead&&!b.raised)out.kills++}
+   else if(b!==hero&&!was&&b.dead&&!b.raised){out.kills++;out.ranks[lootRank(b)]=(out.ranks[lootRank(b)]||0)+1
+    if(${coins}){const g=Math.max(1,Math.round(${coins}*(8+s.lv/5)*Math.sqrt(rules.foes[foeKeys[b.name]][4])*[1,1.25,1.6][DIFF]));s.gold+=g;out.coins+=g}}}
   const worn=()=>Math.max(...s.eq.map(o=>o.wear||0))
   const worthOf=o=>quote('sell',o).price
   let to=null,going=false,resting=false,why='',mark=[0,0,0],nudge=0,wait=0,limit=${limit}
@@ -139,8 +142,16 @@ for(const lv of [10,30,60])for(const limit of [50,1000])for(const cap of [1,12,2
  if(limit===50&&cap===1e6)continue // the same as the first table
  compare.push({label:'межа',lv,difficulty:0,quality:2,place:'pass',queue:true,...PACE['звичайний'],limit,cap})
 }
+// Fourth survey, CORE-05.6: loot profiles. The proposal comes with coins; the last rows show it without them and with cheap repairs instead.
+const profiles=[],human=PACE['звичайний']
+for(const profile of ['development','release','proposal'])for(const difficulty of [0,1,2]){
+ const base={difficulty,queue:true,...human,profile,coins:profile==='proposal'?1:0}
+ for(const lv of [1,5,10,15,20,30,40,50,60])for(const place of lv<10?['pass']:['pass','caves'])profiles.push({label:'профіль',lv,quality:lv<10?1:2,place,...base})
+ for(const lv of [40,50,60])profiles.push({label:'комплект',lv,quality:4,place:'pass',...base})
+}
+for(const lv of [10,20,30,40,60])for(const [label,price] of [['без монет',1],['ремонт ×0,4',.4]])profiles.push({label,lv,difficulty:0,quality:2,place:'pass',queue:true,...human,profile:'proposal',price})
 if(require.main===module){
- const cases=process.argv.includes('--compare')?compare:process.argv.includes('--trials')?trials:module.exports.cases
+ const cases=process.argv.includes('--profiles')?profiles:process.argv.includes('--compare')?compare:process.argv.includes('--trials')?trials:module.exports.cases
  const rows=[]
  cases.forEach((c,i)=>{
   if(i%parts!==part)return

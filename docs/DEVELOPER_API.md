@@ -88,7 +88,7 @@ workshop.giveSet(id, {to, seed, weapon, …опис})
 |---|---|
 | `setGod(true/false)` | Безсмертя. Шкода, знос і лікування справжні, але останнє очко здоров'я лишається. |
 | `setLoot({amount, minQuality, profile})` | Будь-які з трьох полів. `amount` 0…20, можна дробове: 1,5 — одна річ і ще одна з шансом 50 %. `minQuality` 0…5. |
-| `setProfile('development' або 'release')` | Те саме, що `setLoot({profile})`; у відповіді `command` буде `setLoot`. |
+| `setProfile('development', 'release' або 'proposal')` | Те саме, що `setLoot({profile})`; у відповіді `command` буде `setLoot`. |
 
 Налаштування зберігаються в копії й переживають перезавантаження.
 

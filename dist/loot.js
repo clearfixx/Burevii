@@ -8,6 +8,11 @@ const lootProfiles={
  release:{name:'Release',
   chance:{ordinary:.15,strong:.30,elite:.60,miniboss:1,boss:1},count:{boss:[2,3]},
   quality:[50,30,15,4,.8,.2],
+  luck:{ordinary:1,strong:1.15,elite:1.4,miniboss:2,boss:3}},
+ // What the simulations of CORE-05.6 suggest instead: docs/ECONOMY_BALANCE.md. Also only an experiment.
+ proposal:{name:'Пропозиція',
+  chance:{ordinary:.15,strong:.25,elite:.45,miniboss:1,boss:1},count:{boss:[2,3]},
+  quality:[52,32,14,1.6,.35,.05],
   luck:{ordinary:1,strong:1.15,elite:1.4,miniboss:2,boss:3}}
 }
 // The workshop changes these on a copy of the hero. A new page always starts from here.
