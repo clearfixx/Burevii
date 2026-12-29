@@ -1,0 +1,34 @@
+// Shared by the title screen, journey loader and backup importer.
+const maxBackup=1024*1024
+function decodeHeroData(text){
+  return JSON.parse(text,(key,value)=>{
+    if(['__proto__','prototype','constructor'].includes(key)||/[<>"`&]/.test(key)||
+      (typeof value==='string'&&/[<>"`&]/.test(value))||
+      (typeof value==='number'&&!Number.isFinite(value)))throw Error()
+    return value
+  })
+}
+function parseBackup(text){
+  if(text.length>maxBackup)throw Error()
+  const file=decodeHeroData(text)
+  if(file.format!=='burevii-hero-1')throw Error()
+  return validateHero(file.hero)
+}
+function validateHero(h,legacy=false){
+  const nat=n=>Number.isSafeInteger(n)&&n>=0
+  const item=o=>o&&nat(o.j)&&o.j<6&&nat(o.q)&&o.q<6&&nat(o.n)&&
+    (o.pre==null||nat(o.pre)&&o.pre<5)&&(o.post==null||nat(o.post)&&o.post<6)
+  if((h.v!==2&&!(legacy&&(h.v===1||h.v==null)))||!nat(h.lv)||h.lv<1||h.lv>60||
+    ![h.gold,h.xp,h.points,h.k].every(nat)||!Array.isArray(h.a)||h.a.length!==6||!h.a.every(nat)||
+    !Array.isArray(h.eq)||h.eq.length!==6||!h.eq.every((o,j)=>o===null||item(o)&&o.j===j)||
+    !Array.isArray(h.bag)||h.bag.length>12||!h.bag.every(item))throw Error()
+  for(const list of [h.storage,h.pendingDrops])if(list!=null&&(!Array.isArray(list)||!list.every(item)))throw Error()
+  for(const record of [h.skills,h.hunt,h.quests,h.down])if(record!=null&&(typeof record!=='object'||Array.isArray(record)))throw Error()
+  if(h.found!=null&&!Array.isArray(h.found))throw Error()
+  if(h.storage?.length>36||Object.values(h.down||{}).some(t=>!Number.isFinite(t)||t<0))throw Error()
+  if(h.quests?.book!==undefined&&(!nat(h.quests.book)||h.quests.book>4))throw Error()
+  if(h.played!=null&&!nat(h.played))throw Error()
+  h.skills??={}
+  for(const [id,n] of Object.entries(h.skills))if(!['axe','sword','parry','stamina','recovery'].includes(id)||!nat(n)||n<1||n>100)throw Error()
+  return h
+}

@@ -22,8 +22,7 @@ if(journeyKey)try{
  const recovery=journeyRaw==null?localStorage['bur.copy.'+crossing.journey]:null
  const importing=crossing.journey==='legacy'&&journeyRaw==null&&recovery==null
  if(importing||journeyRaw!=null||recovery!=null){
-   const restored=JSON.parse(importing?localStorage.bur1:journeyRaw??recovery)
-   if(!Array.isArray(restored?.eq)||restored.eq.length!==6||!Array.isArray(restored.bag)||!Array.isArray(restored.a))throw Error()
+   const restored=validateHero(decodeHeroData(importing?localStorage.bur1:journeyRaw??recovery),importing)
    if(importing){
      refunded=migrate(restored)
      restored.skills??={}
@@ -49,7 +48,11 @@ function save(){
      else if(localStorage[journeyKey]!==journeyRaw)saveIssue='Збереження змінилося в іншій вкладці. Ця вкладка не може його перезаписати.'
      if(saveIssue)throw Error()
      const played=Date.now()
-     const next=JSON.stringify({...s,hunt,embers,pendingDrops,played})
+     const snapshot={...s,hunt,embers,pendingDrops,played}
+     saveIssue='Некоректні дані героя. Попередні збереження залишено без змін.'
+     validateHero(snapshot)
+     saveIssue=''
+     const next=JSON.stringify(snapshot)
      localStorage[journeyKey]=next
      journeyRaw=next
      savedAt=played

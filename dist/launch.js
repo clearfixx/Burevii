@@ -6,9 +6,13 @@
  }
  const prefs=globalThis.bureviiPrefs={quality:'normal',volume:70,weather:'light',ambience:100,effects:100,...read('bur.settings')}
  const runtime=document.getElementById('runtime')
- if(!params.has('art')&&!params.has('preview')&&(params.get('journey')==='legacy'||(!params.has('journey')&&params.get('classic')==='1'))&&!inspect('legacy').data){
-   document.body.innerHTML='<p>Попереднє збереження недоступне в цьому браузері.</p><a style="color:inherit" href="./#heroes">Вибір героя</a>'
-   return
+ const requested=params.get('journey')??(params.get('classic')==='1'?'legacy':null)
+ if(!params.has('art')&&!params.has('preview')&&requested!=null){
+   const slot=inspect(requested)
+   if(!/^(?:[123]|legacy)$/.test(requested)||slot.blocked||(requested==='legacy'&&!slot.data)){
+     document.body.innerHTML='<p>Подорож недоступна. Перевір резервні копії у виборі героя.</p><a style="color:inherit" href="./#heroes">Вибір героя</a>'
+     return
+   }
  }
  if(['art','preview','journey','classic'].some(key=>params.has(key))){
    const scripts=[...runtime.content.querySelectorAll('script')]
@@ -16,7 +20,7 @@
    document.body.append(runtime.content)
    for(const script of scripts){
      const tag=document.createElement('script')
-     tag.async=false;tag.src=script.getAttribute('src')+'?v=68'
+     tag.async=false;tag.src=script.getAttribute('src')+'?v=69'
      tag.onerror=()=>{document.body.textContent='Гру не вдалося завантажити. Онови сторінку.'}
      document.body.append(tag)
    }
@@ -29,10 +33,10 @@
  // Match the journey loader before offering Continue.
  function inspect(n){
    try{
-     const raw=localStorage['bur.hero.'+n]??localStorage['bur.copy.'+n]??(n==='legacy'?localStorage.bur1:null)
+     const saved=localStorage['bur.hero.'+n]??localStorage['bur.copy.'+n]
+     const raw=saved??(n==='legacy'?localStorage.bur1:null)
      if(raw==null)return {n}
-     const data=JSON.parse(raw)
-     if(Array.isArray(data?.eq)&&data.eq.length===6&&Array.isArray(data.bag)&&Array.isArray(data.a))return {n,data}
+     return {n,data:validateHero(decodeHeroData(raw),saved==null)}
    }catch{}
    return {n,blocked:true}
  }
@@ -75,32 +79,6 @@
    ${latest?line('Вибір героя','#heroes'):''}
    ${line('Налаштування','#settings')}
    </nav>`
- }
- const maxBackup=1024*1024
- function parseBackup(text){
-   if(text.length>maxBackup)throw Error()
-   const file=JSON.parse(text,(key,value)=>{
-     if(['__proto__','prototype','constructor'].includes(key)||/[<>"`&]/.test(key)||
-       (typeof value==='string'&&/[<>"`&]/.test(value))||
-       (typeof value==='number'&&!Number.isFinite(value)))throw Error()
-     return value
-   })
-   const h=file.hero
-   const nat=n=>Number.isSafeInteger(n)&&n>=0
-   const item=o=>o&&nat(o.j)&&o.j<6&&nat(o.q)&&o.q<6&&nat(o.n)&&
-     (o.pre==null||nat(o.pre)&&o.pre<5)&&(o.post==null||nat(o.post)&&o.post<6)
-   if(file.format!=='burevii-hero-1'||h.v!==2||!nat(h.lv)||h.lv<1||h.lv>60||
-     ![h.gold,h.xp,h.points,h.k].every(nat)||!Array.isArray(h.a)||h.a.length!==6||!h.a.every(nat)||
-     !Array.isArray(h.eq)||h.eq.length!==6||!h.eq.every((o,j)=>o===null||item(o)&&o.j===j)||
-     !Array.isArray(h.bag)||h.bag.length>12||!h.bag.every(item))throw Error()
-   for(const list of [h.storage,h.pendingDrops])if(list!=null&&(!Array.isArray(list)||!list.every(item)))throw Error()
-   for(const record of [h.skills,h.hunt,h.quests,h.down])if(record!=null&&(typeof record!=='object'||Array.isArray(record)))throw Error()
-   if(h.found!=null&&!Array.isArray(h.found))throw Error()
-   if(h.storage?.length>36||Object.values(h.down||{}).some(t=>!Number.isFinite(t)||t<0))throw Error()
-   if(h.quests?.book!==undefined&&(!nat(h.quests.book)||h.quests.book>4))throw Error()
-   h.skills??={}
-   for(const [id,n] of Object.entries(h.skills))if(!['axe','sword','parry','stamina','recovery'].includes(id)||!nat(n)||n<1||n>100)throw Error()
-   return h
  }
  function backupText(n){
    const data=n.startsWith('copy.')?read('bur.'+n):inspect(n).data
@@ -239,7 +217,7 @@
  function heroes(){
    const rows=slots.map(({n,data,blocked})=>{
      const numeral=['I','II','III'][n-1]||'IV'
-     if(blocked)return `<div class="slot locked"><span class="vacant">!</span><span>Недоступно<small>Не вдалося прочитати збереження</small></span><span>${numeral}</span></div>`
+     if(blocked)return `<div class="slot locked"><span class="vacant">!</span><span>Недоступно<small>Перевір резервні копії нижче</small></span><span>${numeral}</span></div>`
      const recent=n===latest?.n
      const stats=data?`Золото · ${Number(data.gold)||0} &nbsp; Перемоги · ${Number(data.k)||0}`:'Вільне місце'
      return `<a href="?journey=${n}" class="slot" data-recent="${recent}">

@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm')
-const code=fs.readFileSync(__dirname+'/../dist/launch.js','utf8')
+const code=['save-format.js','launch.js'].map(f=>fs.readFileSync(__dirname+'/../dist/'+f,'utf8')).join('\n')
 const original={lv:21,gold:3912,xp:517,points:60,k:18,v:2,a:Array(6).fill(0),eq:Array(6).fill(null),
  bag:[{j:0,n:12,q:3,protected:true}],storage:[{j:3,n:11,q:2}],pendingDrops:[{j:1,q:1,n:7}],
  skills:{axe:3},quests:{book:2},hunt:{won:true},down:{'0:1':1234}}
@@ -83,6 +83,13 @@ async function run(){
  assert(panel.hidden);assert.match(note.textContent,/Немає вільного/)
  assert.equal(store['bur.hero.1'],'taken')
  assert.equal(JSON.parse(store['bur.copy.3']).gold,3913)
+ const healthy=store['bur.copy.3']
+ assert.equal(again('s.gold=NaN;save()'),false)
+ assert.equal(store['bur.hero.3'],healthy)
+ assert.equal(store['bur.copy.3'],healthy)
+ store['bur.hero.3']=JSON.stringify({...original,bag:[{j:9,q:1,n:4}]})
+ assert.equal(open()('save()'),false)
+ assert.equal(store['bur.copy.3'],healthy)
  store['bur.hero.3']='broken'
  assert.equal(again('save()'),false)
  assert.equal(open()('save()'),false)
