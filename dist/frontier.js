@@ -200,7 +200,7 @@ function locationHint(){
 }
 // Walk around camp props and use the bridge when crossing the stream.
 function blocked(x,y,near=solids){
- return x<worldLeft(y)||x>354||y<worldTop(x)||y>365||!inHalls(x,y)||wet(x,y)||near.some(([a,b,r])=>(x-a)**2+(y-b)**2<(r+3)**2)
+ return x<worldLeft(y)||x>worldRight(0)||y<worldTop(x)||y>365||!inHalls(x,y)||wet(x,y)||near.some(([a,b,r])=>(x-a)**2+(y-b)**2<(r+3)**2)
 }
 function walkTo(dest){
  if(!dest)return
@@ -217,7 +217,7 @@ function walkTo(dest){
  }
  const empty=[],closed=(x,y)=>blocked(x,y,bins.get(cell(x,y))||empty)
  let q=[{x:hero.x,y:hero.y}],seen=new Set(),end=null,best=Infinity
- for(let i=0;i<q.length&&i<(west?.ford?16000:7000);i++){
+ for(let i=0;i<q.length&&i<(west?.ford?16000:world.frame?9000:7000);i++){
  let u=q[i],d=D(u.x-dest.x,u.y-dest.y)
  if(d<best){best=d;end=u}
  if(d<(dest.line?45:16))break

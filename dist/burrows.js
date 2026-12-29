@@ -38,6 +38,31 @@ function caveBody(u,body,legs,arms,{group,mesh,gem,box,pipe,tip}){
  if(u.thief)gem(body,0x995630,0,35,-12,14,16,10)
 }
 
+// Landmarks of the wider caves. Every prop with a footprint matches its circle in world.solids.
+function buildProp(land,kind,x,z,r,{mesh,gem,box,pipe,tip,rand}){
+ if(kind==='pond'){
+   mesh(land,pipe,0x3b4a55,x,.4,z,r*1.02,1.2,r*1.27)
+   mesh(land,pipe,0x2f8f9b,x,1,z,r*.93,1.4,r*1.16)
+   mesh(land,pipe,0x57b7b4,x-8,1.8,z-10,r*.5,.6,r*.6)
+   for(let i=0;i<15;i++){
+     const a=i*.42+rand()*.2,h=9+rand()*17,px=x+Math.cos(a)*r*.98,pz=z+Math.sin(a)*r*1.22
+     mesh(land,pipe,0xd9cdb8,px,h/2,pz,2.4,h,2.4)
+     mesh(land,tip,i%3?0x8f5fc4:0x49c6b4,px,h+3,pz,8+rand()*5,8,8+rand()*5)
+   }
+ }else if(kind==='rib'){
+   // The spine lies between the two rows, so each rib leans inwards.
+   const side=x<680?1:-1
+   mesh(land,pipe,0xd8c9a6,x,20,z,6,42,6).rotation.z=side*.12
+   mesh(land,pipe,0xe2d5b4,x+side*13,55,z,5,38,5).rotation.z=-side*.62
+   mesh(land,tip,0xe9dec2,x+side*36,76,z,4.5,34,4.5).rotation.z=-side*1.15
+   gem(land,0xb9a988,x,4,z,13,8,14)
+ }else{
+   mesh(land,box,0x5b3f2e,x,17,z,36,20,30);mesh(land,box,0x8b8a96,x,28,z,39,4,33)
+   for(const i of [-1,1])for(const j of [-1,1])mesh(land,pipe,0x34313a,x+i*12,6,z+j*14,6,5,6).rotation.x=Math.PI/2
+   for(let i=0;i<5;i++)gem(land,i%2?0x59c3d6:0x6b7488,x-12+i*6,33,z-5+rand()*10,7,7,7)
+ }
+}
+
 function buildBurrows({T,renderer,scene,camera,sun,model,group,mesh,gem,stone,box,pipe,tip}){
  if(!renderer.info)throw Error('Using the flat cave map without WebGL')
  scene.background=new T.Color(0x100f19)
@@ -48,7 +73,8 @@ function buildBurrows({T,renderer,scene,camera,sun,model,group,mesh,gem,stone,bo
  let seed=723
  const rand=()=>((seed=seed*16807%2147483647)/2147483647)
  const choose=list=>list[Math.floor(rand()*list.length)]
- const torches=[[-87,180],[42,52],[-43,-140],[116,-318],[-146,-318],[-317,-615],[-211,-888],[316,-212],[205,-68],[40,-610],[-65,-875],[270,-1142]]
+ const torches=[[-87,180],[42,52],[-43,-140],[116,-318],[-146,-318],[-317,-615],[-211,-888],[316,-212],[205,-68],[40,-610],[-65,-875],[270,-1142],
+   [-400,-420],[-800,-275],[-470,-285],[-680,-690],[-785,-820],[-485,-1110],[-410,-895],[410,-420],[515,-245],[845,-245],[845,-585],[708,-700],[555,-1085],[825,-855],[440,-990],[650,-150],[555,115],[440,-50],[-150,-120],[-285,25]]
  const wall=[0x39384a,0x464555,0x504956,0x393d50,0x454050]
  const floor=[0x716675,0x746d75,0x726974,0x686474]
  // Subdivide at every room boundary. Internal edges never generate walls.
@@ -76,11 +102,13 @@ function buildBurrows({T,renderer,scene,camera,sun,model,group,mesh,gem,stone,bo
    edge(a,b,x-a,0,0,-1);edge(a,y,x-a,0,0,1)
    edge(a,b,0,y-b,-1,0);edge(x,b,0,y-b,1,0)
  }
- for(let i=0;i<2300;i++){
-   const x=rand()*700-350,y=rand()*1500-1165
+ const [left,,right]=world.frame
+ for(let i=0;i<2300*(right-left)/700;i++){
+   const x=left+rand()*(right-left),y=rand()*1500-1165
    if(inHalls(x,y,10))gem(land,choose(floor),x,.03,y/.8,9+rand()*21,.22,5+rand()*12).rotation.y=rand()*.7
  }
- for(const [x,y,r] of world.solids){
+ for(const [x,y,r,kind] of world.solids){
+   if(kind){buildProp(land,kind,x,y/.8,r,{mesh,gem,box,pipe,tip,rand});continue}
    for(let i=0;i<4;i++)mesh(land,pipe,choose(wall),x,7+i*14,y/.8,r*(i===0?1.25:1),13,r).rotation.y=i*.26
    mesh(land,box,0x897661,x,58,y/.8,r*2.4,6,r*2.4)
  }
@@ -102,6 +130,10 @@ function buildBurrows({T,renderer,scene,camera,sun,model,group,mesh,gem,stone,bo
  mesh(land,box,0x62402b,-265,15,-862/.8,66,5,33)
  mesh(land,box,0x423341,150,30,-1152/.8,53,66,14)
  for(let i=0;i<13;i++)mesh(land,box,i%2?0x71363b:0x693539,150,.31,-1400+i*21,72+rand()*6,.15,21)
+ // Rails of the old mine and planks at the kennels: flat, without a footprint.
+ for(let i=0;i<9;i++)mesh(land,box,0x5a4030,565+i*30,.6,-1050/.8,7,1.2,44)
+ for(const i of [-1,1])mesh(land,box,0x8d8792,685,1.6,-1050/.8+i*14,250,1.6,3)
+ for(let i=0;i<7;i++)mesh(land,box,0x6b4a33,-745+i*13,.5,-880/.8,10,1,38+rand()*14)
  const volume=group(scene,tome.x,20,tome.y/.8)
  volume.name='recipe-book';volume.rotation.y=-.24
  mesh(volume,box,0x80271c,0,0,0,29,6,21)
@@ -116,10 +148,16 @@ function buildBurrows({T,renderer,scene,camera,sun,model,group,mesh,gem,stone,bo
    lids.push([b,lid])
  }
  // Bake torch tint into instances; only two moving lights per frame.
- for(const shape of [box,pipe,stone,tip]){
-   const parts=land.children.filter(m=>m.geometry===shape)
-   if(!parts.length)continue
-   const batch=new T.InstancedMesh(shape,new T.MeshStandardMaterial({flatShading:true,roughness:1}),parts.length)
+ // One batch per shape and region: regions off the screen are culled whole.
+ const regions=new Map(),stonework=new T.MeshStandardMaterial({flatShading:true,roughness:1})
+ for(const m of land.children){
+   const key=[m.geometry.uuid,Math.floor(m.position.x/360),Math.floor(m.position.z/480)].join()
+   if(!regions.has(key))regions.set(key,[])
+   regions.get(key).push(m)
+ }
+ for(const parts of regions.values()){
+   const shape=parts[0].geometry
+   const batch=new T.InstancedMesh(shape,stonework,parts.length)
    parts.forEach((part,i)=>{
      part.updateMatrix();batch.setMatrixAt(i,part.matrix)
      const p=part.position,col=part.material.color.clone()
