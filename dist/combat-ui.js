@@ -71,13 +71,20 @@ function combatOverlay(){
 function compactVitals(state,hp,max,xpGoal){
   const percent=(n,total)=>Math.max(0,Math.min(100,100*n/total))
   const life=percent(hp,max)
-  return `<div class="rank" aria-label="Рівень ${state.lv}">${state.lv}</div>
+  return `<div class="portrait" style="--life:${life}%;--tone:${life<=25?'#ff6653':'#da413c'}">
+    <div class="face" role="img" aria-label="Варвар"></div>
+    <div class="level" aria-label="Рівень ${state.lv}">${state.lv}</div>
+    </div>
     <div class="vitals">
-      <div class="life" aria-label="Здоров’я" style="--life:${life}%;--tone:${life<=25?'#ab413a':'#257868'}">
-        <span>♥ ${Math.ceil(hp)} / ${max}</span>
+      <div class="vrow"><strong aria-label="Здоров’я">♥ ${Math.ceil(hp)} / ${max}</strong>
+        <span class="money" aria-label="Золото ${state.gold}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <defs><linearGradient id="mint" x2=".65" y2="1"><stop stop-color="#fff3ae"/><stop offset=".46" stop-color="#ffc455"/><stop offset="1" stop-color="#be731e"/></linearGradient></defs>
+        <circle cx="12" cy="13" r="10.5" fill="#79421d"/><circle cx="12" cy="11" r="10" fill="url(#mint)" stroke="#ffd47d"/>
+        <circle cx="12" cy="11" r="7.4" fill="none" stroke="#a75b16"/>
+        <path fill="#87430f" d="m13 4-6 8h4l-1 6 7-9h-5z"/></svg>${state.gold}</span>
       </div>
-      <div class="progress"><span>${state.xp} / ${xpGoal} XP</span><span aria-label="Золото ${state.gold}">◈ ${state.gold}</span></div>
       <div class="experience" style="--earned:${percent(state.xp,xpGoal)}%"></div>
+      <div class="progress">${state.xp} / ${xpGoal} XP</div>
     </div>`
 }
 
@@ -110,14 +117,14 @@ function installCompactHud(bar){
   apply()
   // Reserve actual bounds including safe-area insets, only on layout changes.
   const measure=()=>{
-    crossing.reserved=['hud','mini'].map(id=>{
+    crossing.reserved=['hud','mini','drops'].filter(id=>!$(id).hidden).map(id=>{
       const r=$(id).getBoundingClientRect()
       return {x:r.left,y:r.top,w:r.width,h:r.height}
     })
   }
   if(typeof ResizeObserver!=='undefined'){
     const observer=new ResizeObserver(measure)
-    observer.observe($('hud'));observer.observe($('mini'))
+    observer.observe($('hud'));observer.observe($('mini'));observer.observe($('drops'))
   }
   window.addEventListener('resize',measure)
   measure()
