@@ -937,7 +937,7 @@ const hudEnv={
 const ui=vm.runInNewContext(read('combat-ui.js')+'\n;({installCompactHud,compactVitals})',hudEnv)
 ui.installCompactHud(menu)
 assert.equal(compact,true)
-assert.equal(hudEnv.crossing.reserved.length,8)
+assert.equal(hudEnv.crossing.reserved.length,9)
 toggle.onclick()
 assert.equal(compact,false)
 toggle.onclick()

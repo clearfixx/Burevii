@@ -60,7 +60,7 @@ function renderCharacter(scroll){
  openPanel('Герой',`<section class="heroSheet">
    ${sheetTabs(0)}
    <div class="champion">
-    <div class="heroArt" aria-hidden="true"></div>
+    ${armoredPortrait()}
     <div><h3>Варвар</h3><small>Рівень ${s.lv} · ${s.xp} / ${need()} XP</small>
     <i><em style="width:${100*s.xp/need()}%"></em></i>
     ${[0,1,3,5,6].map(i=>metric(keys[i],i)).join('')}

@@ -44,10 +44,10 @@ function mods(o){
 function heard(o,list){return list.filter((_,i)=>i!==o.mute)}
 const collections=[
  {name:'Варта перевалу'},
- {name:'Гнів Андилара',metal:0xb92720,edge:0xffad68,gem:0x42cfa7,
+ {name:'Гнів Андилара',metal:0x93221e,edge:0xcc8851,gem:0x42cfa7,
   names:['Сікач Андилара','Багряний панцир','Щит кривавої клятви','Залізні пазурі','Серце горнила','Рогата личина Андилара','Клинок Андилара'],
   perks:[['atkPct',5,'+5% шкоди'],['power',18,'+18 до сили криту'],['leech',35,'+35 до вампіризму']]},
- {name:'Ікла Кригохребта',metal:0x32577c,edge:0xb4ebff,gem:0x57eaff,
+ {name:'Ікла Кригохребта',metal:0x32577c,edge:0x94b9d5,gem:0x7cc8de,
   names:['Льодоруб велета','Панцир мерзлоти','Крижаний бастіон','Крок льодовика','Осколок полюса','Вінець Кригохребта','Лезо мерзлоти'],
   perks:[['hpPct',6,'+6% здоров’я'],['block',25,'+25 до блокування'],['regen',40,'+40 до відновлення']]},
  {name:'Чорне крило',metal:0x29243c,edge:0xcb8651,gem:0xe591e4,
@@ -120,7 +120,7 @@ function openInventory(worn=false,filter=inventoryView.filter,restore=false){
  const filters=choices.map((t,i)=>`<button aria-pressed="${filter===i}" onclick="openInventory(false,${i})">${t}</button>`).join('')
  const empty=filter===3?'Захищених речей у рюкзаку немає. Відкрий річ і натисни «Захистити».':s.bag.length?'За цим фільтром речей немає.':'Рюкзак порожній. Після бою відкрий «Здобич», щоб забрати речі.'
  openPanel('Спорядження',`<div class="gear">
-   <div class="row"><small>Золото · ${s.gold}</small><small>${collectionLabel(s.eq)}</small></div>
+   <div class="row"><small>Золото · ${s.gold}</small>${setsLink()}</div>
    <div class="gearTabs">${nav}</div>
    ${worn?'':'<div class="gearFilters">'+filters+'</div>'}
    ${worn?equipmentBoard():`
@@ -158,7 +158,7 @@ function equipmentBoard(){
  }
  return `<div class="loadout">
    <div>${slot(5)}${slot(0)}${slot(4)}</div>
-   <div class="heroArt" aria-hidden="true"></div>
+   ${armoredPortrait()}
    <div>${slot(1)}${slot(2)}${slot(3)}</div>
  </div>
  <div class="row"><b>${slots[chosenSlot]}</b><small>У рюкзаку · ${choices.length}</small></div>
@@ -170,18 +170,51 @@ function chooseSlot(j){
  openInventory(true,inventoryView.filter,true)
 }
 
-// Silhouettes follow the slot order, with a separate blade for swords.
 function collectionArt(o,size,cell){
- const set=collections[o.set],hex=n=>'#'+n.toString(16).padStart(6,'0')
- const shapes=[
- 'M9 54L37 8L42 11L14 58Z M21 8L49 24L57 21Q58 36 40 42L39 29L17 16Z',
- 'M9 18L21 10Q32 25 43 10L55 18L49 32L47 52L32 59L17 52L15 32Z',
- 'M8 16L32 6L56 16L52 40L32 60L12 40Z',
- 'M16 10L44 14L40 39L55 48L55 55H13L18 37Z',
- 'M32 5L53 26L45 48L32 59L19 48L11 26Z',
- 'M12 32Q12 10 32 10Q52 10 52 32L48 51L36 58L36 39L47 33L32 35L17 33L28 39L28 58L16 51Z',
- 'M6 54L20 40L12 30L17 28L24 33L46 8L59 5L56 18L31 40L36 48L34 52L24 45L11 59Z'
- ]
- const crest=['','M24 24Q7 24 3 6Q14 16 24 15Z M40 24Q57 24 61 6Q50 16 40 15Z','M16 25L12 8L26 18L32 2L38 18L52 8L48 25Z','M24 27L7 18L15 18L3 5L25 15Z M40 27L57 18L49 18L61 5L39 15Z'][o.set]
- return `<span aria-hidden="true" class="gearArt art${cell}${o.protected?' kept':''}" style="--size:${size}px;--rim:${colors[o.q]};background-image:none"><svg width="100%" height="100%" viewBox="0 0 64 64" stroke-linejoin="round"><path d="${shapes[cell]}" fill="${hex(set.metal)}" stroke="${hex(set.edge)}" stroke-width="2.5"/><path d="${cell===5||cell===2||cell===1?crest:''}" fill="${hex(set.edge)}" stroke="#231a19"/><path d="M32 18L39 26L32 34L25 26Z" fill="${hex(set.gem)}" stroke="#16141d" stroke-width="2"/></svg></span>`
+ return `<span aria-hidden="true" class="gearArt art${cell} painted${o.protected?' kept':''}" style="--size:${size}px;--rim:${colors[o.q]};background-position:${100*cell/6}% ${50*(o.set-1)}%"></span>`
+}
+function armoredPortrait(){
+ const id=family(s.eq[1])
+ return `<div class="heroArt${id>0&&pieces(s.eq,id)===6?' dressed suit'+id:''}" aria-hidden="true"></div>`
+}
+function equippedSets(){
+ return collections.map((_,i)=>i).filter(i=>pieces(s.eq,i))
+}
+function setEmblem(id){
+ return gearArt({q:4,j:5,set:id},34)
+}
+function setsLink(){
+ const ids=equippedSets()
+ if(!ids.length)return ''
+ return `<button class="setLink" onclick="inventoryView.scroll=$('panel').scrollTop;showSets(${ids[0]},true)">${setEmblem(ids[0])}${ids.length===1?collectionLabel(s.eq):'Комплекти · '+ids.length} ›</button>`
+}
+let badgeKey=-1
+function syncSets(){
+ let key=crossing.compact?1:0
+ if(key)for(const o of s.eq)key=key*5+family(o)+1
+ if(badgeKey===key)return
+ badgeKey=key
+ const badge=$('setBadge'),ids=equippedSets()
+ badge.hidden=!crossing.compact||!ids.length
+ if(!badge.hidden){
+   badge.innerHTML=setEmblem(ids[0])+'<b>'+(ids.length>1?'×'+ids.length:pieces(s.eq,ids[0])+'/6')+'</b>'
+   badge.title=collectionLabel(s.eq)
+ }
+}
+function showSets(id=equippedSets()[0],back=false){
+ const ids=equippedSets()
+ if(!ids.includes(id))return
+ const set=collections[id],count=pieces(s.eq,id)
+ const tabs=ids.length>1?ids.map(i=>`<button aria-label="${collections[i].name}" aria-pressed="${i===id}" onclick="showSets(${i},${back})">${setEmblem(i)} ${pieces(s.eq,i)}/6</button>`).join(''):''
+ const list=slots.map((slot,j)=>{
+   const o=s.eq[j],on=family(o)===id
+   const name=on?title(o):set.names?.[j]||names[j]
+   const alt=!on&&j===0?' / '+(set.names?.[6]||'Меч ловця'):''
+   return `<div class="setRow ${on?'on':''}">${gearArt(on?o:{j,q:4,set:id},36)}<span>${name}${alt}</span><b aria-label="${on?'Вдягнено':'Бракує'}">${on?'✓':'—'}</b></div>`
+ }).join('')
+ const perks=bonuses(id).map(([, ,label],i)=>{
+   const n=2*(i+1),on=count>=n
+   return `<div class="setRow ${on?'on':''}"><b>${n}/6</b><span>${label}</span><small>${on?'Активно':'Ще '+(n-count)}</small></div>`
+ }).join('')
+ openPanel('Комплекти',`<section class="setBook"><nav>${tabs}</nav><h3>${set.name} · ${count}/6</h3>${list}<h3>Бонуси</h3>${perks}${back?'<button onclick="returnToGear()">‹ Спорядження</button>':''}</section>`)
 }

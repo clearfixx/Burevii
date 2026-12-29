@@ -78,9 +78,9 @@ expand()
 if(west)westernPass()
 if(crossing?.lv)Object.assign(s,previewHero(crossing.lv,0))
 if(crossing?.queue&&crossing.view==='free'&&!crossing.journey){
- const set=Number(new URLSearchParams(location.search).get('outfit'))
- if([1,2,3].includes(set)){
-   s.eq=slots.map((_,j)=>({j,n:8,q:4,set}))
+ const outfit=new URLSearchParams(location.search).get('outfit'),set=Number(outfit)
+ if(outfit==='mixed'||[1,2,3].includes(set)){
+   s.eq=slots.map((_,j)=>({j,n:8,q:4,set:outfit==='mixed'?1+Math.floor(j/2):set}))
    hero.hp=calc().hp
    crossing.paused=false
  }
@@ -386,6 +386,7 @@ if(render3d&&crossing?.combat)combatOverlay()
 else if(crossing?.queue)drawGroundDrops(crossing.reserved?.slice()||[],x=>W/2+(x-cx)*Z,y=>H*.53+(y-cam)*Z,mobs.some(u=>!u.dead&&D(u.x-hero.x,u.y-hero.y)<70))
 if(!crossing)for(let i=0;i<90;i++)oval((i*137+time*14)%W,(i*79+time*(18+i%16))%H,1+i%2,.95,'#ffffffaa')
 if(joy?.drag){let l=D(joy.dx,joy.dy),r=Math.min(42/l,1);oval(joy.x,joy.y,49,49,'#10233355');oval(joy.x+joy.dx*r,joy.y+joy.dy*r,22,22,'#fff9')}
+if(crossing?.queue)syncSets()
 let a=calc(),h=$('hud'),v=crossing?.compact?compactVitals(s,hero.hp,a.hp,need(),crossing.queue?fury.value:0):`<div class="row"><b>Буревій · ${s.lv}</b><small>${world.name.toUpperCase()} · ${preview?"ТЕСТ":render3d?"3D":"2D"}</small></div><i><em style="width:${hero.hp/a.hp}%"></em></i><div class="row"><small>♥ ${Math.ceil(hero.hp)} / ${a.hp}</small><small>${s.xp} / ${need()} XP</small><small>◈ ${s.gold}</small></div>`
 if(crossing?.queue)caption('bagCount',s.bag.length+'/12')
 if(h.lastHUD!==v){h.innerHTML=v;h.lastHUD=v}
