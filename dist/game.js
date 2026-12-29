@@ -130,18 +130,17 @@ function refreshDrops(){
   $('dropCount').textContent='Здобич · '+pendingDrops.length
 }
 function collectDrop(enemy){
-  const reward=enemyReward(enemy)
-  if(!reward)return
-  pendingDrops.push(reward)
-  markDrop(reward,enemy)
+  const found=lootFrom(enemy).filter(Boolean)
+  if(!found.length)return
+  found.forEach((o,i)=>{pendingDrops.push(o);markDrop(o,i?{x:enemy.x+[0,28,-28][i%3],y:enemy.y+9*(i>>1)}:enemy)})
   if(journeyKey)save()
   refreshDrops()
   if(!stillAir)$('pouch').animate?.([
     {transform:'rotate(0)'},{transform:'translateY(-5px) rotate(-16deg)'},
     {transform:'rotate(12deg)'},{transform:'rotate(-6deg)'},{transform:'rotate(0)'}
   ],{duration:560,easing:'ease-out'})
-  dropNotices.push(reward)
-  if(dropNotices.length===1)showDropNotice()
+  dropNotices.push(...found)
+  if(dropNotices.length===found.length)showDropNotice()
 }
 const dropNotices=[]
 let noticeUntil=0
