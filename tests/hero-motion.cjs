@@ -1,0 +1,37 @@
+const assert=require('node:assert/strict'),T=require('../dist/three.min.js')
+function group(parent,x=0,y=0,z=0){
+ const part=new T.Group();parent.add(part);part.position.set(x,y,z);return part
+}
+function mesh(parent,geometry,color,x,y,z,w,h,d){
+ const part=new T.Mesh(geometry,new T.MeshStandardMaterial({color}))
+ parent.add(part);part.position.set(x,y,z);part.scale.set(w,h,d);return part
+}
+const fs=require('node:fs'),vm=require('node:vm')
+const env={s:{eq:[]},family:()=>-1,weaponType:()=>'axe'}
+const make=vm.runInNewContext(fs.readFileSync(__dirname+'/../dist/barbarian.js','utf8')+'\nmakeBarbarian',env)
+const body=new T.Group(),kit=[]
+const rig=make(T,body,group,mesh,new T.BoxGeometry(),new T.CylinderGeometry(1,1,1,8),kit)
+const pose=(back,strike,follow)=>rig.pose({
+ phase:0,gait:0,forward:1,lateral:0,walk:0,shift:2*back-2.4*strike,
+ dip:3*back+3.6*strike+1.5*follow,down:0,breath:0,back,strike,follow,
+ armBack:back,reach:strike,crouch:0,recoil:0
+})
+pose(0,0,0)
+const boots=['boot-L','boot-R'].map(name=>body.getObjectByName(name))
+const world=o=>o.getWorldPosition(new T.Vector3())
+const stance=boots.map(world)
+for(const weapon of ['axe','sword']){
+ env.weaponType=()=>weapon
+ for(let i=0;i<=60;i++){
+  const t=i/60,back=Math.max(0,1-2*t),strike=1-Math.abs(1-2*t)
+  pose(back,strike,t>.5?Math.sin((2*t-1)*Math.PI)*strike:0)
+  boots.forEach((boot,j)=>assert(world(boot).distanceTo(stance[j])<.001))
+  if(i===0)assert(body.position.z<0)
+  if(i===30)assert(body.position.z>0)
+ }
+}
+body.traverse(o=>{
+ const pigment=o.geometry?.attributes.color
+ if(pigment)assert(pigment.array.every(c=>Number.isFinite(c)&&c>=0))
+})
+console.log('Stationary attack support and vertex colours passed')
