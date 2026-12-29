@@ -5,10 +5,10 @@ if(crossing)crossing.backend=renderer.info?'WebGL':'Canvas'
 const surface=day?paintCrossing():null
 const inStudy=z=>day&&z*.8> -1140&&z*.8< -380
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))
-scene.background=new T.Color(lit?noon.air:0x7faabf)
-if(lit)scene.fog=new T.Fog(noon.air,noon.near,noon.far)
-scene.add(new T.HemisphereLight(lit?noon.sky:day?winter.sky:0xe1f0ff,lit?noon.bounce:day?winter.bounce:0x6785ae,lit?1.48:day?1.26:1.49))
-let sun=new T.DirectionalLight(lit?noon.sun:day?winter.sun:0xffe1b0,lit?2.18:day?2.06:2.25)
+scene.background=new T.Color(lit?atmosphere.air:0x7faabf)
+if(lit)scene.fog=new T.Fog(atmosphere.air,atmosphere.near,atmosphere.far)
+scene.add(new T.HemisphereLight(lit?atmosphere.sky:day?winter.sky:0xe1f0ff,lit?atmosphere.bounce:day?winter.bounce:0x6785ae,lit?atmosphere.fill:day?1.26:1.49))
+let sun=new T.DirectionalLight(lit?atmosphere.sun:day?winter.sun:0xffe1b0,lit?atmosphere.direct:day?2.06:2.25)
 sun.position.set(-360,620,270);scene.add(sun)
 const stone=new T.DodecahedronGeometry(1),box=new T.BoxGeometry(1,1,1),tip=new T.ConeGeometry(1,1,7),pipe=new T.CylinderGeometry(1,1,1,8),mat=new Map()
 function group(p,x=0,y=0,z=0){let g=new T.Group();p.add(g);g.position.set(x,y,z);return g}
@@ -248,7 +248,7 @@ if(renderer.shadowMap){
  sun.position.set(-700,970,170);sun.target.position.set(0,0,-500);scene.add(sun.target)
  if(lit){
   sun.target.position.set(0,0,-840)
-  sun.position.copy(sun.target.position).add(new T.Vector3(...noon.towardSun))
+  sun.position.copy(sun.target.position).add(new T.Vector3(...atmosphere.towardSun))
  }
  Object.assign(sun.shadow.camera,{left:-1220,right:1220,top:1280,bottom:-1280,near:1,far:3200})
  sun.shadow.camera.updateProjectionMatrix();sun.shadow.mapSize.set(2048,2048)
@@ -486,7 +486,7 @@ return dt=>{
 if(oldW!==W||oldH!==H||oldZ!==Z){oldW=W;oldH=H;oldZ=Z;renderer.setSize(W,H,false)
 Object.assign(camera,{left:-W/2/Z,right:W/2/Z,top:H*.53/Z,bottom:-H*.47/Z});camera.updateProjectionMatrix()}
 camera.position.set(cx,800,cam/.8+600);camera.lookAt(cx,0,cam/.8)
-fire.intensity=10800+1300*Math.sin(time*9)+600*Math.sin(time*22);actors.forEach(f=>f(dt));flames.forEach((o,i)=>o.scale.y=27+Math.sin(time*11+i)*11)
+fire.intensity=(lit?atmosphere.fire:1)*(10800+1300*Math.sin(time*9)+600*Math.sin(time*22));actors.forEach(f=>f(dt));flames.forEach((o,i)=>o.scale.y=27+Math.sin(time*11+i)*11)
 renderer.render(scene,camera)
 }}
 function software(T){
@@ -494,7 +494,7 @@ let el=$('scene'),g=el.getContext('2d'),map=document.createElement('canvas'),d=1
 map.width=2100;map.height=3600
 function paint(ctx,obj,dx,dy){
 let tris=[],sun=new T.Vector3(-.36,.72,.59),normal=new T.Vector3(),edge=new T.Vector3(),col=new T.Color()
-if(crossing?.light)sun.set(...noon.towardSun).normalize()
+if(crossing?.light)sun.set(...atmosphere.towardSun).normalize()
 obj.traverseVisible(o=>{
 if(!o.isMesh||!o.scale.x)return
 let geo=o.geometry,p=geo.attributes.position,k=geo.attributes.color,idx=geo.index

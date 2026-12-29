@@ -1,12 +1,35 @@
 // ART-04A. Orthographic camera is 1000 units from the player's ground plane.
 // Keep the first 130 map units of the northern approach clear.
-const noon = Object.freeze({
+const daylight = Object.freeze({
+  fill:1.48, direct:2.18, shadows:.32, fire:1,
   sun:0xffdda6, sky:0xd2e4ff, bounce:0x9184ae, air:0xc2d6e4,
   near:1098, far:1630, towardSun:[-870,930,510]
 })
 
+const atmosphere = Object.freeze(crossing?.mode==='evening' ? {
+  sun:0xff9753, sky:0x9eaff4, bounce:0x836594, air:0x958aa8,
+  near:1085, far:1530, towardSun:[-970,530,340],
+  fill:1.04, direct:1.36, shadows:.44, fire:1.8
+} : crossing?.mode==='snow' ? {
+  sun:0xe0edff, sky:0xd1deef, bounce:0x9cabc2, air:0xc9d8e6,
+  near:1060, far:1260, towardSun:[-720,1040,460],
+  fill:1.84, direct:.77, shadows:.15, fire:1.15
+} : daylight)
+
 function daylightGround(wash,fire){
   // Fixed in map space: the pools of light must not follow the camera.
+  if(crossing.mode==='evening'){
+    wash(-185,-690,370,112,'#f79759',.54,-.35)
+    wash(176,-851,355,141,'#705182',.45,-.35)
+    for(const x of [-160,-100])wash(x,-612,38,23,'#ff9839',.89,0)
+    wash(...fire,91,68,'#ff973e',.85)
+    return
+  }
+  if(crossing.mode==='snow'){
+    wash(164,-772,319,159,'#95abc5',.27,-.34)
+    wash(...fire,62,47,'#ffbd64',.48)
+    return
+  }
   wash(-96,-603,296,123,'#ffdfad',.33,-.41)
   wash(209,-617,205,105,'#7384ac',.21,-.41)
   wash(-187,-942,238,112,'#ffebc5',.30,-.41)
@@ -25,7 +48,7 @@ function bakeDayShadows(surface,vertices){
   const g=mask.getContext('2d')
   g.scale(mask.width/width,mask.height/height)
   g.translate(-left,-top)
-  const [x,y,z]=noon.towardSun
+  const [x,y,z]=atmosphere.towardSun
   const sx=x/y,sz=z/y
   g.fillStyle=g.strokeStyle='#344b80'
   g.lineWidth=1.45;g.lineJoin='round'
@@ -41,7 +64,7 @@ function bakeDayShadows(surface,vertices){
   }
   const c=canvas.getContext('2d')
   c.save();c.setTransform(1,0,0,1,0,0)
-  c.globalAlpha=.32
+  c.globalAlpha=atmosphere.shadows
   c.drawImage(mask,0,0,canvas.width,canvas.height)
   c.restore()
   mask.width=mask.height=1
@@ -50,15 +73,84 @@ function bakeDayShadows(surface,vertices){
 // Approximate depth falloff on the cached background only. Dynamic actors,
 // nameplates and combat effects retain their full foreground contrast.
 function canvasAir(ctx,x,y,w,h){
+  if(crossing.mode!=='light'){
+    ctx.save()
+    ctx.fillStyle=crossing.mode==='evening'?'#28205188':'#acbfd633'
+    ctx.fillRect(x-w/2,y-h*.53,w,h)
+    ctx.restore()
+  }
+  const rgb=atmosphere.air
   const reach=h*.53
-  const start=(noon.near-1000)/.75
+  const start=(atmosphere.near-1000)/.75
   if(reach<=start)return
   const tint=ctx.createLinearGradient(0,y-start,0,y-reach)
   for(let i=0;i<=8;i++){
     const depth=1000+.75*(start+(reach-start)*i/8)
-    const u=Math.min(1,Math.max(0,(depth-noon.near)/(noon.far-noon.near)))
-    tint.addColorStop(i/8,'rgba(194,214,228,'+(u*u*(3-2*u))+')')
+    const u=Math.min(1,Math.max(0,(depth-atmosphere.near)/(atmosphere.far-atmosphere.near)))
+    tint.addColorStop(i/8,'rgba('+(rgb>>16)+','+((rgb>>8)&255)+','+(rgb&255)+','+(u*u*(3-2*u))+')')
   }
   ctx.save();ctx.fillStyle=tint
   ctx.fillRect(x-w/2,y-reach,w,reach-start);ctx.restore()
+}
+
+// Draw on the existing effects canvas, below targeting and health labels.
+// Independent of the loot RNG and the paused combat clock.
+const stillAir=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+function drawAir(ctx,seconds){
+  const dusk=crossing.mode==='evening'
+  if(!dusk&&crossing.mode!=='snow')return
+  ctx.save()
+  if(dusk){
+    ctx.globalCompositeOperation='screen'
+    for(const [x,y,r] of [[-160,-622,38],[-100,-622,38],[-65,-602,76]]){
+      const glow=ctx.createRadialGradient(x,y,1,x,y,r)
+      glow.addColorStop(0,'#ffb44cb0')
+      glow.addColorStop(.38,'#fa712247')
+      glow.addColorStop(1,'#eb561500')
+      ctx.fillStyle=glow
+      ctx.fillRect(x-r,y-r,2*r,2*r)
+    }
+  }else{
+    const t=stillAir?0:seconds
+    const gust=.5+.32*Math.sin(1.7*t)+.18*Math.sin(3.1*t)
+    const wind=156*t-50*Math.cos(1.7*t)-16*Math.cos(3.1*t)
+    const w=W/Z,h=H/Z,left=cx-w/2,top=cam-h*.53
+    // Keep melee range open even when the camera is zoomed in.
+    const fog=ctx.createRadialGradient(cx,cam-16,44,cx,cam-16,265)
+    for(const [at,alpha] of [[0,.04],[.22,.16],[.6,.49],[1,.83]])
+      fog.addColorStop(at,'rgba(200,218,231,'+alpha+')')
+    ctx.fillStyle=fog
+    ctx.fillRect(left,top,w,h)
+    // Windblown sheets cut diagonally across the field.
+    const offset=90*Math.sin(.93*t)+52*Math.cos(1.6*t)
+    const bands=ctx.createLinearGradient(cx,cam+(offset-300)/Z,cx-160/Z,cam+(offset+300)/Z)
+    for(const [at,a] of [[0,0],[.19,.29],[.34,0],[.57,.05],[.76,.34],[1,0]])
+      bands.addColorStop(at,'rgba(237,248,255,'+a+')')
+    ctx.globalAlpha=.5+.5*gust
+    ctx.fillStyle=bands
+    ctx.fillRect(left,top,w,h)
+    const width=W+40,height=H+40
+    const count=Math.min(720,Math.ceil(W*H/800))
+    ctx.strokeStyle='#fff'
+    ctx.lineCap='round'
+    for(let layer=0;layer<3;layer++){
+      const scale=.65+layer*.57
+      const length=(1.6+layer*1.7)*(1+gust)/Z
+      ctx.lineWidth=(1.25+layer*.75)/Z
+      ctx.globalAlpha=.59+layer*.14
+      ctx.beginPath()
+      for(let i=0;i<Math.ceil(count*(1-layer*.28));i++){
+        const phase=i*7.137+layer*43
+        const wave=Math.sin(phase+t*2.4)
+        const dx=width*Math.sin(phase*43.8)*531+wind*scale+17*wave-cx*Z
+        const dy=height*Math.cos(phase*17.1)*323+t*(51+layer*32)+9*Math.cos(phase+t*3)-cam*Z
+        const x=left+(((dx%width)+width)%width-20)/Z
+        const y=top+(((dy%height)+height)%height-20)/Z
+        ctx.moveTo(x,y)
+        ctx.lineTo(x+length,y+length*(.73-.45*gust+.19*wave))
+      }
+      ctx.stroke()
+    }
+  }
+  ctx.restore()
 }
