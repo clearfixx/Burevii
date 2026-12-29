@@ -74,7 +74,29 @@ async function test(){
  env.bureviiPrefs={volume:70}
  await sound.refresh()
  assert(sources.every(node=>node.level.target.gain.value===1))
- await button.onclick();sound.cue('coin');assert.equal(sources.length,14)
+ // Without StereoPanner the old graph is retained even for off-axis hits.
+ const left={x:-80,y:-95},right={x:80,y:-95}
+ sound.strike(left,false,false,env.hero)
+ assert.equal(sources.at(-1).level.target.gain.value,1)
+ AudioContext.prototype.createStereoPanner=()=>({
+   pan:{},connect(level){this.target=level},disconnect(){this.disposed=true}
+ })
+ sound.strike(env.hero,false,true,left)
+ const incoming=sources.at(-1)
+ assert.equal(incoming.level.pan.value,-.72)
+ incoming.stop()
+ assert(incoming.level.disposed)
+ sound.strike(right,true,false,env.hero)
+ assert.equal(sources.at(-1).level.pan.value,.72)
+ env.time+=8
+ sound.enemy({...left,pack:true})
+ assert.equal(sources.at(-1).level.pan.value,-.72)
+ sound.strike({x:12,y:-95},false,false,env.hero)
+ assert(Math.abs(sources.at(-1).level.pan.value-.18)<1e-6)
+ sound.cue('coin')
+ assert.equal(sources.at(-1).level.pan,undefined)
+ const count=sources.length
+ await button.onclick();sound.cue('coin');assert.equal(sources.length,count)
  env.crossing.menuOpen=true;await sound.refresh()
  env.crossing.menuOpen=false;await sound.refresh()
  assert(!active);assert.equal(fetched,1)
