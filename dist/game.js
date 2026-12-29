@@ -254,16 +254,16 @@ if(u.swing){c.strokeStyle=b?'#ff785a':'#fff3af';c.lineWidth=4;c.beginPath();c.ar
 if(!u.dead){let y=b?-111:h?-75:-60;oval(0,y,0,0,'white');c.fillStyle='#1d2d39';c.fillRect(-31,y,62,7);c.fillStyle=h?'#52deb6':'#ed6551';c.fillRect(-29,y+2,58*u.hp/(u.max||calc().hp),3);label(h?Math.ceil(u.hp):u.name+' · '+Math.ceil(u.hp),0,y-5,12,b?'#ffb593':'white')}
 c.restore()}
 let render3d,impact=0,vx=0,vy=0
-try{if(world.plan)throw 'Location '+(world.id+1)+' has no scene yet';render3d=createScene()}catch(e){console.warn(e);$('scene').hidden=true}
+try{if(world.plan&&!world.halls)throw 'Location '+(world.id+1)+' has no scene yet';render3d=createScene()}catch(e){console.warn(e);$('scene').hidden=true}
 function draw(dt){atlas($("radar"))
 if(render3d){
 render3d(dt);c.clearRect(0,0,W,H);c.save();c.translate(W/2,H*.53);c.scale(Z,Z);c.translate(-cx,-cam)
 if(west)haunting(c,performance.now()/1000)
-if(crossing?.light)drawAir(c,performance.now()/1000)
-if(crossing?.pass&&Math.abs(cam-riverY)<H/Z*.55+35)riverGlints(c,performance.now()/1000)
-tracks();if(goal){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.ellipse(goal.x,goal.y,16,12,0,0,7);c.stroke()}
+if(!world.halls&&crossing?.light)drawAir(c,performance.now()/1000)
+if(!world.halls&&crossing?.pass&&Math.abs(cam-riverY)<H/Z*.55+35)riverGlints(c,performance.now()/1000)
+if(!world.halls)tracks();if(goal){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.ellipse(goal.x,goal.y,16,12,0,0,7);c.stroke()}
 for(let u of [hero,...mobs]){
-let h=u===hero,y=u.y-(h?68:u.kind==='bear'?82:u.i?94:53);if(!h&&crossing?.mode==="snow"&&!u.wind&&u!==goal&&D(u.x-hero.x,u.y-hero.y)>165)continue
+let h=u===hero,y=u.y-(h?68:u.raiser||u.kind==='troll'?78:u.kind==='bear'?82:u.i?94:53);if(!world.halls&&!h&&crossing?.mode==="snow"&&!u.wind&&u!==goal&&D(u.x-hero.x,u.y-hero.y)>165)continue
 if(h&&mobs.some(m=>!m.dead&&D(m.x-u.x,m.y-u.y)<88))y=u.y+32
 if(u.dead){if(!h&&!crossing?.combat)label('↻ '+Math.ceil(u.dead)+' с',u.x,u.y);continue}
 if(u.wind&&!h){c.beginPath();c.ellipse(u.x,u.y,70,70,0,0,Math.PI*2);c.fillStyle='#b233192c';c.fill();c.strokeStyle='#da432a';c.lineWidth=3;c.beginPath();c.arc(u.x,u.y,70,-1.57,6.283*(1-u.wind/u.duration)-1.57);c.stroke()}
@@ -287,7 +287,7 @@ c.fillStyle='#6493a4';c.fillRect(0,0,W,H);c.save();c.translate(W/2,H*.53);c.scal
 for(let [x,y,f,r] of trees)if(Math.abs(y-cam)<H/Z*.7+150)f(x,y,f===pine?.6+r*.66:12+r*24)
 for(let x of [-110,110]){rock(x,-345,25);line('#473638',5,x,-345,x,-417);poly('#a54336',x,-415,x+28,-408,x+20,-397,x+26,-389,x,-392)}
 }
-tracks();if(goal){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.ellipse(goal.x,goal.y,19,9,0,0,7);c.stroke()}
+if(!world.halls)tracks();if(goal){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.ellipse(goal.x,goal.y,19,9,0,0,7);c.stroke()}
 for(let u of [...mobs,hero].sort((a,b)=>a.y-b.y))actor(u)
 }drawStrike();landmarks();drawCamp();if(west)storyMarker(c);if(!crossing?.combat||!render3d)for(let f of fx)label(f.txt,f.x,f.y-64*(.8-f.t),17,f.col)
 c.restore()

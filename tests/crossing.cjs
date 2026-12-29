@@ -46,6 +46,24 @@ function run(search) {
     `,env)
     return
   }
+  if(search.includes('caveTest')){
+    const pass=scene
+    const game=code=>vm.runInNewContext(code,env)
+    if(!search.includes('preview'))game('setBook(2);passInside(2);render3d(.016)')
+    assert(scene.getObjectByName('recipe-book').visible)
+    assert(scene.getObjectByName('mage'))
+    assert.equal(scene.children.filter(o=>o.isInstancedMesh).length,4)
+    game('cx=150;cam=-1115;draw(.016);setBook(3);render3d(.016)')
+    assert(!scene.getObjectByName('recipe-book').visible)
+    scene.updateMatrixWorld(true)
+    scene.traverse(o=>assert(o.matrix.elements.every(Number.isFinite)))
+    if(!search.includes('preview')){
+      game('passInside(0);render3d(.016)')
+      assert.equal(scene,pass)
+      assert.equal(game('bookStage()'),3)
+    }
+    return
+  }
   if(search.includes('demo=vault')){
     env.verify=assert
     vm.runInNewContext(`
@@ -839,6 +857,8 @@ run('?art=light&world=west&view=ridge&ux=hud&patrolTest')
 run('?art=light&world=west&view=free&ux=hud&furyTest')
 run('?art=light&world=west&view=free&ux=hud&skillTest')
 for(const sheet of ['hero','gear'])run('?world=west&art=light&view=free&ux=hud&sheet='+sheet)
+run('?world=west&art=light&view=free&ux=hud&lv=10&caveTest')
+run('?preview=3&lv=10&caveTest')
 run('?world=west&art=light&view=free&ux=hud&sheet=vault&demo=vault')
 run('?world=west&art=light&view=free&ux=hud&sheet=shop&servicesTest')
 run('?world=west&art=light&view=free&ux=hud&sheet=shop&demo=trade')

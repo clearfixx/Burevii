@@ -1,6 +1,6 @@
-function createScene(){
-const T=THREE,renderer=document.createElement('canvas').getContext('webgl2')?new T.WebGLRenderer({canvas:$('scene'),antialias:true}):software(T),scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,3000)
-const day=crossing?.day,lit=crossing?.light
+function createScene(shared){
+const T=THREE,renderer=shared||(document.createElement('canvas').getContext('webgl2')?new T.WebGLRenderer({canvas:$('scene'),antialias:true}):software(T)),scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,3000)
+const cave=!!world.halls,day=!cave&&crossing?.day,lit=!cave&&crossing?.light
 if(crossing)crossing.backend=renderer.info?'WebGL':'Canvas'
 const surface=day?paintCrossing():null
 const inStudy=z=>day&&z*.8>(west?-1500:-1140)&&z*.8< -380
@@ -15,6 +15,7 @@ function group(p,x=0,y=0,z=0){let g=new T.Group();p.add(g);g.position.set(x,y,z)
 function mesh(p,shape,color,x,y,z,w,h,d){if(!mat.has(color))mat.set(color,new T.MeshStandardMaterial({color,flatShading:true}));let o=new T.Mesh(shape,mat.get(color));p.add(o);o.position.set(x,y,z);o.scale.set(w,h,d);return o}
 function gem(p,k,...v){return mesh(p,stone,k,...v)}
 const snow=0xe2f3fa,iron=0x233149,ice=0x57e8fc,gold=0xffb439,red=0xbf3b22
+if(cave)return buildBurrows({T,renderer,scene,camera,sun,model,group,mesh,gem,stone,box,pipe,tip})
 let land=group(scene)
 mesh(land,box,0x689db2,0,-28,0,4000,10,4000)
 mesh(land,box,0xb4d1e3,0,-12,-510,870,24,2130)
@@ -105,7 +106,12 @@ for(let p of people){
  mesh(n,pipe,wood,0,19,0,13,4,12);mesh(n,pipe,gold,0,34,0,12,5,12)
  gem(n,left?0x843427:iron,0,44,0,12,13,12);gem(n,0xdf9a70,0,43,6,9,9,8)
  for(let i of [-1,1])gem(n,iron,i*4,45,13,1.4,1.6,1)
- if(left||p.role==="shop")mesh(n,tip,0x225657,0,55,-1,14,15,14)
+ if(p.role==='hunter'){
+   gem(n,0x304237,0,48,-2,14,14,13)
+   gem(n,0x853f22,0,37,11,8,7,6)
+   mesh(n,pipe,0x583829,-13,36,-9,6,31,6).rotation.z=.32
+   for(let i=0;i<3;i++)mesh(n,pipe,0xe1b873,-15-i*3,52,-9,1,18+i*4,1).rotation.z=.32
+ }else if(left||p.role==="shop")mesh(n,tip,0x225657,0,55,-1,14,15,14)
  else{gem(n,wood,0,38,10,9,8,6);mesh(n,pipe,wood,16,32,4,2,64,2);mesh(n,tip,snow,16,70,4,6,16,6)}
 }
 // Broken roof, log walls and boarded windows
@@ -299,7 +305,9 @@ const kit=[]
 let h=u===hero,b=u.i,w=!h&&!b,root=group(scene),body=group(root),legs=[],arms=[]
 let shadow=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x143355,transparent:true,opacity:.29,depthWrite:false}));scene.add(shadow);shadow.rotation.x=-Math.PI/2
 let coat=h?0x1a5667:b?0x40567c:0x70413b
-if(u.kind==='spirit'){
+if(cave&&!h){
+   caveBody(u,body,legs,arms,{group,mesh,gem,box,pipe,tip})
+}else if(u.kind==='spirit'){
  if(u.lake){
    crown=group(body)
    for(let i=-2;i<=2;i++){
@@ -366,7 +374,7 @@ gem(body,0x59323a,0,26,25,10,9,11);gem(body,iron,0,29,34,6,5,5)
 for(let i of [-1,1]){mesh(body,tip,iron,i*10,42,16,6,17,6);gem(body,gold,i*8,32,25,3,2,2);mesh(body,tip,snow,i*6,20,31,2,10,2).rotation.x=3.14
 for(let z of [-12,12]){let l=group(body,i*8,15,z);legs.push(l);mesh(l,box,iron,0,-6,0,7,15,8)}}
 mesh(body,tip,coat,0,24,-24,6,27,6).rotation.x=-1.2
-}else if(h&&crossing?.articulated){
+}else if(h&&(cave||crossing?.articulated)){
  rig=makeBarbarian(T,body,group,mesh,box,pipe,kit)
  blade=rig.blade
 }else if(h){
@@ -487,7 +495,7 @@ function pose(dt){
   .08,-.15-.36*strike-.64*down)
 }
 return dt=>{
-if(west&&!h&&(Math.abs(cx-u.x)>W/(2*Z)+110||Math.abs(cam-u.y)>H*.55/Z+145)){root.visible=shadow.visible=false;return}
+if((west||cave)&&!h&&(Math.abs(cx-u.x)>W/(2*Z)+110||Math.abs(cam-u.y)>H*.55/Z+145)){root.visible=shadow.visible=false;return}
 for(let [j,o] of kit){let item=s.eq[j];o.visible=!!item
  if(item&&o.userData.q!==item.q){
  let tint=[0x939da4,0x438776,0x4d8bc2,0x9866b3,0x709b56,0xe5a44c][item.q]
@@ -497,7 +505,7 @@ if(crown)crown.visible=u.crowned
 let fall=u.dead?clamp(((u.delay||3)-u.dead)*1.55,0,1):0
 if(h)fall=u.dead?clamp((1.55-u.dead)/.52,0,1):0
 root.visible=shadow.visible=fall<1;if(!root.visible)return
-let scale=(b?1.48:u.leader?1.42:1)*(1-fall**4)*(1-(u.spawn||0)*.6)
+let scale=(cave&&!h?(u.kind==="goblin"?.81:1.29):1)*(b?1.48:u.leader?1.42:1)*(1-fall**4)*(1-(u.spawn||0)*.6)
 root.scale.setScalar(scale);shadow.scale.set(24*scale,19*scale,1)
 let target=h?mobs.find(m=>!m.dead&&D(m.x-u.x,m.y-u.y)<75):hero
 let theta=(u.pack||u.western)&&u.walk?u.heading:target&&D(target.x-u.x,target.y-u.y)<90?Math.atan2(target.x-u.x,(target.y-u.y)/.8):u.heading||0
@@ -512,6 +520,12 @@ if(u.western){
  if(u.dead||u.spawn>.74||patrolWeight<.001)patrolWeight=0
 }
 let prep=u.wind?1-u.wind/u.duration:0,slash=(u.swing||0)/.4,step=u.western?Math.sin(u.stride||0)*patrolWeight:!h&&u.walk&&!fall?u.pack?Math.sin(u.stride||0)*u.gait:Math.sin(phase+=dt*15):0
+if(cave&&!h){
+ const moved=D(u.x-lastX,(u.y-lastY)/.8)
+ lastX=u.x;lastY=u.y
+ if(moved<25&&!fall)gait+=moved*.094
+ step=moved>.001&&moved<25&&!fall?Math.sin(gait):0
+}
 // Reach contact at the damage tick, then settle back into guard.
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)}
 const cut=smooth((prep-.65)/.35)
@@ -522,7 +536,7 @@ let push=slash*13-prep*7-flinch*(b?3:6)
 root.position.set(u.x,3,u.y/.8);shadow.position.set(u.x,3.3,u.y/.8);root.rotation.y=turn
 if(h){
  if(rig){
-  const deck=smooth((61-Math.abs(u.y+755))/14)*smooth((59-Math.abs(u.x))/14)
+  const deck=cave?0:smooth((61-Math.abs(u.y+755))/14)*smooth((59-Math.abs(u.x))/14)
   root.position.y=.55+9*deck
   shadow.position.y=root.position.y+.12
   shadow.scale.set(19*scale,14*scale,1)
@@ -571,7 +585,7 @@ if(lit&&renderer.info){
   if(part.isMesh)part.receiveShadow=true
  })
 }
-return dt=>{
+const drawPass=dt=>{
 if(oldW!==W||oldH!==H||oldZ!==Z){oldW=W;oldH=H;oldZ=Z;renderer.setSize(W,H,false)
 Object.assign(camera,{left:-W/2/Z,right:W/2/Z,top:H*.53/Z,bottom:-H*.47/Z});camera.updateProjectionMatrix()}
 camera.position.set(cx,800,cam/.8+600);camera.lookAt(cx,0,cam/.8)
@@ -581,7 +595,10 @@ heap?.()
 stream?.update(cx,cam,W/Z,H/Z)
 renderer.render(scene,camera)
 if(crossing?.perf)crossing.calls=renderer.info?.render?.calls
-}}
+}
+drawPass.renderer=renderer
+return drawPass
+}
 function software(T){
 let el=$('scene'),g=el.getContext('2d'),map=document.createElement('canvas'),d=1
 const origin=west?1370:700
