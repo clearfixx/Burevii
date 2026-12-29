@@ -15,7 +15,7 @@ function installSound(host){
  const calls=new WeakMap()
  let nextCall=0
  const muted=()=>!enabled||document.hidden||!!(crossing?.journey&&crossing.menuOpen)
- const cues={coin:.32,chest:.47,forge:.52,level:.46}
+ const cues={coin:.32,chest:.47,forge:.52,level:.46,cleave:.32,whirl:.42}
  function cue(key,delay=0){
    if(!ready||muted()||!cues[key]||voices.size>=10)return
    source(key,cues[key],1,false,delay)

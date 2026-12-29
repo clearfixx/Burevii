@@ -276,6 +276,8 @@ function run(search) {
       }
       chooseStrike('cleave')
       verify.equal(fury.queued,null)
+      const swings=[]
+      gameSound={cue(key){if(techniques[key])swings.push(key)},strike(){},move(){},enemy(){},transition(){}}
       const statsForHit={...calc(),crit:0}
       barbarianStrike(one,statsForHit);barbarianStrike(one,statsForHit)
       verify.equal(fury.value,30)
@@ -284,6 +286,7 @@ function run(search) {
       chooseStrike('cleave')
       verify.equal(fury.queued,null)
       chooseStrike('cleave')
+      verify.equal(swings.length,0)
       const before=one.hp
       barbarianStrike(one,statsForHit)
       verify(Math.abs(before-one.hp-2.3*strikeDamage(statsForHit,one,false))<=1)
@@ -298,6 +301,8 @@ function run(search) {
       onkeydown({code:'KeyR'})
       verify.equal(fury.queued,'whirl')
       for(let i=0;i<60&&!one.dead;i++)tick(1/60)
+      verify.equal(swings.join(','),'cleave,whirl')
+      gameSound=undefined
       verify(one.dead&&two.dead)
       verify.equal(pendingDrops.length,2)
       verify.equal(fury.value,55)
