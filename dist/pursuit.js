@@ -72,6 +72,12 @@ function pursue(dt){
  }
  alertPack=pack.some(o=>!o.dead&&(o.state==='fight'||o.state==='chase'))
 }
+// An overlap after spawning must still allow either actor to walk away.
+function blocksStep(actor,x,y,other,foe){
+ const radius=foe.kind==='bear'?46:foe.i?43:foe.kind==='troll'?38:32
+ const d=D(actor.x-other.x,actor.y-other.y)
+ return d<radius&&d<D(x-other.x,y-other.y)
+}
 function move(u,spot,dt){
  const follow=u.state==='fight'||u.state==='chase'
  let dx=(follow?hero.x:spot[0])-u.x,dy=(follow?hero.y:spot[1])-u.y
@@ -101,6 +107,7 @@ function move(u,spot,dt){
   u.x=clamp(u.x,-354,354)
   u.y=north?clamp(u.y,-1180,water-river.bank):clamp(u.y,water+river.bank,pursuit.camp)
   }
+  if(blocksStep(u,x0,y0,hero,u)){u.x=x0;u.y=y0;u.walk=false;u.gait=0;return}
   const travel=D(u.x-x0,(u.y-y0)/.8)
   u.heading=Math.atan2(dx,dy/.8);u.dir=Math.sign(dx)||u.dir
   u.stride=(u.stride||mobs.indexOf(u)*2)+travel*(u.leader||u.i?.09:.125)

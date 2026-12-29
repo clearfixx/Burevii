@@ -42,12 +42,27 @@ const services={
  forge:['Данило','danylo','Підсилити'],
  store:['Особиста скриня','','Покласти'],takeOut:['Особиста скриня','','Забрати']
 }
-let offer=null
+let offer=null,saleRows=new Map(),salePage=0
+function sellFromRow(i,page){
+ if(page!==salePage)return
+ const row=saleRows.get(i)
+ if(!modal||hero.dead||!row||row.item!==s.bag[i]||!quickLoss(row.item))return
+ offer={mode:'sell',i,o:row.item,price:row.price,group:row.group,scroll:$('panel').scrollTop}
+ acceptOffer()
+}
 function serviceSource(mode){
  return mode==='buy'?stock:mode==='forge'?s.eq:mode==='takeOut'?s.storage:s.bag
 }
+// Resale value uses the original drop, never the currently selected difficulty.
+function resale(o){
+ const extra=Math.max(0,(o.ilvl||0)-(o.level||1))
+ const base=3*Math.min(o.n,10)+Math.max(0,o.n-10)*.95
+ const premium=Math.max(0,gearLevel(o)-1)*o.q*.12
+ const fresh=Math.round((base+premium)*(1+extra*.058))
+ return Math.max(1,fresh-Math.min(repairCost(o),Math.round(fresh*(o.wear||0)/150)))
+}
 function quote(mode,o){
- const price=mode==='forge'?2*o.n:mode==='buy'?20:mode==='sell'?3*o.n:0
+ const price=mode==='forge'?2*o.n:mode==='buy'?20:mode==='sell'?resale(o):0
  let reason=''
  if(mode==='sell'&&!inCamp())reason='Лише в таборі'
  else if(mode==='sell'&&o.protected)reason='Під захистом'
@@ -65,6 +80,7 @@ function temper(o){
  return '<span class="temper">'+[1,2,3].map(k=>'<i aria-hidden="true" class="'+(k<=level?'hot':'')+'"></i>').join('')+' '+level+'/3</span>'
 }
 function servicePanel(mode,content){
+ saleRows.clear()
  const [name,portrait]=services[mode]
  const vault=!portrait,forge=mode==='forge'
  const status='<div class="purse">'+coins(s.gold)+'<small>Рюкзак '+s.bag.length+'/36</small>'+
@@ -83,8 +99,10 @@ function browseService(mode,notice='',scroll=0,group=0){
  if(mode==='store'||mode==='takeOut')return showVault(vaultPage,notice)
  const forge=mode==='forge'
  const tabs=['buy','sell']
- const nav=forge?'<button onclick="repairScreen()">Ремонт спорядження ›</button><p class="forgeLine">Обери споряджену річ. Кожну можна підсилити тричі.</p>':
+ const nav=forge?'<button onclick="repairScreen()">'+bonusArt('armor')+'Ремонт спорядження</button><p class="forgeLine">Обери споряджену річ. Кожну можна підсилити тричі.</p>':
   '<div class="gearTabs">'+tabs.map(key=>'<button aria-pressed="'+(mode===key)+'" onclick="browseService(\''+key+'\')">'+services[key][2]+'</button>').join('')+'</div>'
+ const quick=new Map(),page=++salePage
+ const hint=mode==='sell'?'<p class="saleHint">Лише рюкзак. Торкнися речі для огляду або «Продати» для швидкого продажу.</p>':''
  const source=serviceSource(mode)
  const filters=forge||!source.length?'':'<div class="tradeFilters">'+merchantGroups.map((label,k)=>
    `<button class="sub" aria-pressed="${group===k}" onclick="browseService('${mode}','',0,${k})">${label}</button>`).join('')+'</div>'
@@ -93,12 +111,18 @@ function browseService(mode,notice='',scroll=0,group=0){
    const {price,reason}=quote(mode,o)
    const info=forge?temper(o):tiers[o.q]+' · '+slots[o.j]
    const action=price?coins((mode==='sell'?'+':'')+price):services[mode][2]
+   if(mode==='sell'&&!reason&&quickLoss(o)){
+     quick.set(i,{item:o,price,group})
+     return `<div class="saleLine"><button class="stockRow sub" onclick="viewOffer('sell',${i},${group})">${merchandise(o,info)}</button>
+       <button class="sub sellNow" onclick="sellFromRow(${i},${page})">Продати<span>${action}</span></button></div>`
+   }
    return `<button class="stockRow sub" onclick="viewOffer('${mode}',${i},${group})">${merchandise(o,info)}
      <span>${forge&&o.plus>=3?'Межа':action}<small>${reason||(forge?'На ковадло':'Перегляд ›')}</small></span></button>`
  }).join('')
  const empty=forge?'Спочатку споряди річ із рюкзака.':source.length?'У цій категорії немає речей.':'Рюкзак порожній.'
  const feedback=notice?'<div class="receipt" role="status">'+notice+'</div>':''
- servicePanel(mode,nav+filters+feedback+(rows||'<p>'+empty+'</p>'))
+ servicePanel(mode,nav+hint+filters+feedback+(rows||'<p>'+empty+'</p>'))
+ saleRows=quick
  $('panel').scrollTop=scroll
 }
 function shop(){browseService('buy')}
@@ -146,7 +170,7 @@ function viewOffer(mode,i,group=0){
  const after=s.eq.slice(),forge=mode==='forge'
  after[o.j]=forge?{...o,n:o.n+1}:o
  const comparison=forge&&o.plus>=3?'':compareGear(o,s.eq,after,forge?'Після підсилення':'Якщо спорядити',!forge)
- const warning=mode==='sell'&&o.protected?'<p>Щоб продати річ, зніми захист у рюкзаку.</p>':mode==='sell'?'<p>Після продажу повернути річ не можна.</p>':''
+ const warning=mode==='sell'&&o.protected?'<p>Щоб продати річ, зніми захист у рюкзаку.</p>':mode==='sell'&&!quickLoss(o)?'<p>Після продажу повернути річ не можна.</p>':''
  const label=services[mode][2]+(price&&!(forge&&o.plus>=3)?' за '+coins(price):'')
  const balance=price&&!reason?'<div class="settle">Залишиться '+coins(s.gold+(mode==='sell'?price:-price))+'</div>':''
  servicePanel(mode,'<div class="offer">'+itemIdentity(o)+
@@ -162,12 +186,20 @@ function acceptOffer(){
  const {mode,i,o,price,scroll,group}=offer,source=serviceSource(mode)
  const current=quote(mode,o)
  if(source[i]!==o||current.price!==price||current.reason)return cancelOffer()
+ const gold=s.gold,plus=o.plus,power=o.n
  offer=null
  if(mode==='buy'){s.gold-=price;s.bag.push({...o})}
  else if(mode==='sell'){s.gold+=price;s.bag.splice(i,1)}
  else if(mode==='forge'){s.gold-=price;o.plus=(o.plus||0)+1;o.n++}
  else (mode==='store'?s.storage:s.bag).push(source.splice(i,1)[0])
- save()
+ if(save()===false){
+   s.gold=gold
+   if(mode==='buy')s.bag.pop()
+   else if(mode==='sell')s.bag.splice(i,0,o)
+   else if(mode==='forge'){o.n=power;if(plus===undefined)delete o.plus;else o.plus=plus}
+   else source.splice(i,0,(mode==='store'?s.storage:s.bag).pop())
+   return browseService(mode,'Дію скасовано. '+saveIssue,scroll,group)
+ }
  if(mode==='forge')gameSound?.cue('forge')
  else if(mode==='sell'||mode==='buy')gameSound?.cue('coin')
  const done={buy:'Куплено',sell:'Продано',forge:'Підсилено',store:'У скрині',takeOut:'У рюкзаку'}
@@ -216,19 +248,72 @@ function walkTo(dest){
     }
  }
  const empty=[],closed=(x,y)=>blocked(x,y,bins.get(cell(x,y))||empty)
- let q=[{x:hero.x,y:hero.y}],seen=new Set(),end=null,best=Infinity
- for(let i=0;i<q.length&&i<(west?.ford?16000:world.frame?9000:7000);i++){
- let u=q[i],d=D(u.x-dest.x,u.y-dest.y)
- if(d<best){best=d;end=u}
- if(d<(dest.line?45:16))break
- for(let dx of [-16,0,16])for(let dy of [-16,0,16]){
- let x=u.x+dx,y=u.y+dy,key=Math.round(x)*3000+Math.round(y)
- if(seen.has(key))continue
- seen.add(key)
- if(!closed(x,y)&&(!i||!closed(x-dx/2,y-dy/2)))q.push({x,y,prev:u})
- }}
- let target=dest
- while(end?.prev){if(!end.prev.prev||!end.nextPoint||end.x-end.prev.x!==end.nextPoint.x-end.x||end.y-end.prev.y!==end.nextPoint.y-end.y)target={x:end.x,y:end.y,next:target};end.prev.nextPoint=end;end=end.prev}
+ // Weighted A* prioritises progress toward distant map taps. A blocked
+ // diagonal may still be reachable from another side of the same cell.
+ const heap=[],costs=new Map(),key=(x,y)=>Math.round(x)*3000+Math.round(y)
+ function push(node){
+   let i=heap.length
+   while(i){
+     const parent=(i-1)>>1
+     if(heap[parent].score<=node.score)break
+     heap[i]=heap[parent];i=parent
+   }
+   heap[i]=node
+ }
+ function pop(){
+   const first=heap[0],last=heap.pop()
+   if(heap.length){
+     let i=0
+     while(2*i+1<heap.length){
+       let child=2*i+1
+       if(child+1<heap.length&&heap[child+1].score<heap[child].score)child++
+       if(heap[child].score>=last.score)break
+       heap[i]=heap[child];i=child
+     }
+     heap[i]=last
+   }
+   return first
+ }
+ const start={x:hero.x,y:hero.y,cost:0,score:0}
+ costs.set(key(start.x,start.y),0);push(start)
+ let end=start,best=Infinity
+ const radius=dest.line?45:16
+ for(let i=0;heap.length&&i<(west?.ford?16000:world.frame?9000:7000);){
+   const u=pop()
+   if(costs.get(key(u.x,u.y))!==u.cost)continue
+   i++
+   const d=D(u.x-dest.x,u.y-dest.y)
+   if(d<best){best=d;end=u}
+   if(d<radius)break
+   for(const dx of [-16,0,16])for(const dy of [-16,0,16]){
+     if(!dx&&!dy)continue
+     const x=u.x+dx,y=u.y+dy,k=key(x,y),cost=u.cost+(dx&&dy?22.627:16)
+     if(costs.get(k)<=cost||closed(x,y)||(u.prev&&closed(x-dx/2,y-dy/2)))continue
+     costs.set(k,cost)
+     push({x,y,cost,score:cost+1.35*D(x-dest.x,y-dest.y),prev:u})
+   }
+ }
+ // Stop on the nearest reachable cell instead of steering into a wall.
+ let target=best<radius&&(dest.line||dest.max||!closed(dest.x,dest.y))?dest:null
+ // Skip grid zigzags only when the whole shortcut stays walkable.
+ function clear(a,b){
+   const steps=Math.ceil(D(b.x-a.x,b.y-a.y)/5)
+   for(let i=1;i<steps;i++){
+     if(closed(a.x+(b.x-a.x)*i/steps,a.y+(b.y-a.y)*i/steps))return false
+   }
+   return true
+ }
+ while(end.prev){
+   let from=end.prev
+   for(let skip=1;from.prev;skip*=2){
+     let probe=from
+     for(let j=1;j<=skip&&probe.prev;j++)probe=probe.prev
+     if(!clear(probe,end))break
+     from=probe
+   }
+   target={x:end.x,y:end.y,next:target}
+   end=from
+ }
  goal=target
 }
 
@@ -240,35 +325,51 @@ function conditionBar(o,compact=false){
  return compact?bar:'<div class="condition">Річ · рівень '+gearLevel(o)+'<br>Міцність '+left+'/100 · сила '+Math.round(condition(o)*100)+'%'+bar+'</div>'
 }
 function repairCost(o){
- return Math.ceil((o.wear||0)*(12+gearLevel(o)*2)*(1+o.q*.55)/100)
+ return Math.ceil((o.wear||0)*(15+gearLevel(o)*3.3)*(1+o.q*.55)/100)
 }
 function damagedGear(){
  return [...s.eq,...s.bag].filter(o=>o?.wear>0)
 }
+let repairQuote=null,repairSerial=0
 function repairScreen(note=''){
  if(!inCamp()||hero.dead)return
  const gear=damagedGear(),total=gear.reduce((sum,o)=>sum+repairCost(o),0)
- const button=(i,n,label)=>`<button class="sub" onclick="mend(${i},${n})" ${s.gold<n?'disabled':''}>${label} · ${coins(n)}</button>`
- const rows=gear.map((o,i)=>'<section>'+merchandise(o,(s.eq.includes(o)?'На герої':'Рюкзак')+' · '+(100-o.wear)+'/100')+button(i,repairCost(o),'Полагодити')+'</section>').join('')
+ const token=repairQuote={gear,wear:gear.map(o=>o.wear),id:++repairSerial}
+ const button=(i,n,label)=>`<button class="sub" onclick="mend(${i},${n},${token.id})" ${s.gold<n?'disabled':''}>${label} · ${coins(n)}</button>`
+ const rows=gear.map((o,i)=>'<section class="repairLine">'+merchandise(o,(s.eq.includes(o)?'На герої':'Рюкзак')+' · '+(100-o.wear)+'/100')+button(i,repairCost(o),'Полагодити')+'</section>').join('')
  servicePanel('forge','<button onclick="smith()">‹ Кузня</button><h3>Ремонт</h3>'+note+(total?button(-1,total,'Усе')+rows:'Усі речі справні.'))
 }
-function mend(index,price){
+function mend(index,price,id=repairQuote?.id){
  if(!modal||!inCamp()||hero.dead)return
- const all=damagedGear(),gear=index===-1?all:[all[index]].filter(Boolean)
+ if(!repairQuote||id!==repairQuote.id)return
+ const all=damagedGear()
+ if(all.length!==repairQuote.gear.length||all.some((o,i)=>o!==repairQuote.gear[i]||o.wear!==repairQuote.wear[i]))return repairScreen()
+ const gear=index===-1?all:[all[index]].filter(Boolean)
  const cost=gear.reduce((sum,o)=>sum+repairCost(o),0)
  if(!cost||cost!==price||cost>s.gold)return
+ const previous=gear.map(o=>[o.wear,o.wearCarry])
  s.gold-=cost
- for(const o of gear)o.wear=0
- save();gameSound?.cue('forge');repairScreen('<p>Полагоджено · '+gear.length+'</p>')
+ for(const o of gear){o.wear=0;delete o.wearCarry}
+ if(save()===false){
+   s.gold+=cost
+   gear.forEach((o,i)=>{o.wear=previous[i][0];if(previous[i][1]!=null)o.wearCarry=previous[i][1]})
+   return repairScreen('<p>Ремонт скасовано. '+saveIssue+'</p>')
+ }
+ gameSound?.cue('forge');repairScreen('<p>Полагоджено · '+gear.length+'</p>')
 }
 function difficultyScreen(){
  const current=s.difficulty||0
- openPanel('Складність','<p>Змінити складність можна в Таборі Вільних.</p>'+['Мандрівник','Ветеран','Буревій'].map((name,i)=>
- `<button class="sub" onclick="chooseDifficulty(${i})" ${!inCamp()||current===i?'disabled':''}>${current===i?'✓ ':''}${name}<br><small>Здоров’я ворогів ×${[1,1.45,2.15][i]} · шкода ×${[1,1.22,1.55][i]}<br>Рівень здобичі +${[0,3,7][i]}</small></button>`).join(''))
+ openPanel('Складність','<p>Змінити складність можна в Таборі Вільних.</p>'+challenge.map(({name,hp,attack,levels},i)=>
+ `<button class="sub" onclick="chooseDifficulty(${i})" ${!inCamp()||current===i?'disabled':''}>${current===i?'✓ ':''}${name}<br><small>Здоров’я ворогів ×${hp} · шкода ×${attack}<br>Рівень здобичі +${levels}</small></button>`).join(''))
 }
 function chooseDifficulty(n){
  if(!inCamp()||hero.dead||![0,1,2].includes(n))return
+ const previous=s.difficulty
  s.difficulty=n
+ if(hide()===false){
+   if(previous===undefined)delete s.difficulty
+   else s.difficulty=previous
+   return openPanel('Складність','<p>Зміну скасовано. '+saveIssue+'</p>')
+ }
  for(const u of mobs)fitFoe(u)
- hide()
 }

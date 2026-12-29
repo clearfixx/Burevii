@@ -160,8 +160,9 @@ function fight(lv,pick,seed,quality=2){
 // 11. Difficulty multipliers reach every enemy, old and new, once.
 {
   const game=load('?preview=3&lv=30'),stats=n=>JSON.parse(game(`s.difficulty=${n};mobs.forEach(m=>fitFoe(m,true));JSON.stringify(mobs.map(m=>[m.max,m.atk,foeStats(foeKeys[m.name],s.lv).max,m.might||1]))`))
-  const base=stats(0),storm=stats(2)
-  storm.forEach(([hp,atk,plain,might],i)=>{assert.equal(hp,Math.round(Math.round(plain*2.15)*might));assert.ok(Math.abs(atk/base[i][1]-1.55)<1e-9)})
+  const base=stats(0),storm=stats(2),rate=JSON.parse(game('JSON.stringify(challenge[2])'))
+  assert.ok(rate.hp>1&&rate.attack>1)
+  storm.forEach(([hp,atk,plain,might],i)=>{assert.equal(hp,Math.round(Math.round(plain*rate.hp)*might));assert.ok(Math.abs(atk/base[i][1]-rate.attack)<1e-9)})
 }
 // 12. New fights at level 10: patrols and guards of the side halls are fair, the side door does not make the trolls easy.
 {
@@ -189,7 +190,7 @@ function fight(lv,pick,seed,quality=2){
     assert.deepEqual(JSON.parse(game('JSON.stringify(mobs.map((m,i)=>m.dead?i:-1).filter(i=>i>=0))')),[3,6,7],'only the marked ones are down')
     assert.deepEqual([game('mobs[6].raiser'),game('mobs[3].thief'),game('Math.round(mobs[6].dead)')],[true,true,200])
     assert.equal(game('foundHere()'),1);assert.equal(game("s.found.includes(boxes[0].id)"),true)
-    assert.equal(game('tomeHere()'),stage===2);assert.equal(game('mobs[12].max'),game(`Math.round(foeStats('goblin',12).max*[1,1.45,2.15][${difficulty}])`))
+    assert.equal(game('tomeHere()'),stage===2);assert.equal(game('mobs[12].max'),game(`Math.round(foeStats('goblin',12).max*challenge[${difficulty}].hp)`))
     // One new chest, one new kill, then out and in again through a fresh page.
     game("interact(boxes.find(b=>b.id===24));hide();const g=mobs[13];hit(hero,g,1e9);g.reward=0;hide();hero.x=0;hero.y=270;passGate(0);hide()")
     assert.deepEqual([game('world.id'),game('!!west'),game('worldLeft(0)>-900')],[0,true,true]);assert.ok(game('!blocked(hero.x,hero.y)'))
