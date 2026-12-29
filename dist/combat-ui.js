@@ -28,8 +28,10 @@ function combatOverlay(){
     const x=X(u.x),y=Y(u.y-(u.raiser||u.kind==='troll'?78:u.kind==='bear'?83:u.i?94:u.crowned?76:53))
     const active=u===focus||(!focus&&u===goal)
     const title=active||u.raiser||u.thief||u.crowned||u.i||u.leader?u.name+' · '+Math.ceil(u.hp):''
-    const w=title?Math.max(76,Math.ceil(c.measureText(title).width)+16):36
-    const b=combatSlot(used,x,y,w,title?24:6,W,H)
+    const level=title&&u.lv?String(u.lv):''
+    const badge=level?26:0
+    const w=title?Math.min(W-10,Math.max(84,Math.ceil(c.measureText(title).width)+16)+badge):36
+    const b=combatSlot(used,x,y,w,title?28:7,W,H)
     if(!b)return
     const mid=b.x+w/2
     if(y-b.y-b.h>5||Math.abs(x-mid)>5){
@@ -39,11 +41,19 @@ function combatOverlay(){
     c.fillStyle='#10212bee'
     c.beginPath();c.roundRect(b.x,b.y,w,b.h,3);c.fill()
     if(title){
+      if(level){
+        const l=b.x+3,t=b.y+2
+        c.beginPath();c.moveTo(l,t);c.lineTo(l+22,t);c.lineTo(l+21,t+15)
+        c.lineTo(l+11,t+20);c.lineTo(l+1,t+15);c.closePath()
+        c.fillStyle=u.lv>s.lv+2?'#942f29':active?'#76502d':'#344959';c.fill()
+        c.strokeStyle=active?'#e6ba76':'#ab9571';c.lineWidth=1;c.stroke()
+        c.fillStyle='#fff2cd';c.fillText(level,l+11,t+9,19)
+      }
       c.fillStyle=active?'#ffdb93':'#f4f7fa'
-      c.fillText(title,mid,b.y+10)
+      c.fillText(title,mid+badge/2,b.y+11,w-badge-8)
     }
     c.fillStyle=active?'#ffb54a':'#ed705c'
-    c.fillRect(b.x+2,b.y+b.h-4,Math.max(1,(w-4)*u.hp/u.max),2.5)
+    c.fillRect(b.x+2,b.y+b.h-5,Math.max(1,(w-4)*clamp(u.hp/u.max,0,1)),3)
   }
   if(focus)bar(focus)
   for(const u of mobs)if(u!==focus)bar(u)
@@ -142,6 +152,36 @@ function markDrop(o,at){
 function groundHit(x,y){
  return dropTargets.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)?.item
 }
+// Local coordinates around the resting point. No image loading in the frame loop.
+const lootShapes=[
+ [-8,7,2,-5,-2,-8,1,-9,8,-5,5,2,1,-2,-6,9],
+ [-8,-6,-3,-9,0,-5,3,-9,8,-6,5,0,6,7,0,9,-6,7,-5,0],
+ [-8,-6,0,-9,8,-6,7,3,0,9,-7,3],
+ [-6,-8,3,-8,2,1,8,4,8,8,-6,8,-5,1],
+ [-6,-9,-3,-9,0,-3,3,-9,6,-9,3,-2,6,3,4,8,-4,8,-6,3,-3,-2],
+ [-8,6,-8,-3,-5,-7,0,-9,5,-7,8,-3,8,6,3,9,3,0,-3,0,-3,9]
+]
+const lootSword=[-8,7,-4,2,-7,-1,-5,-3,-2,0,5,-8,9,-9,8,-5,0,2,3,5,1,7,-2,4,-6,9]
+function drawLootSymbol(item,x,y,color){
+ const shape=item.j===0&&item.weapon==='sword'?lootSword:lootShapes[item.j]
+ if(!shape)return
+ c.save();c.translate(x,y);c.lineJoin='round';c.lineWidth=1.8;c.strokeStyle='#101722'
+ c.beginPath();c.moveTo(shape[0],shape[1])
+ for(let i=2;i<shape.length;i+=2)c.lineTo(shape[i],shape[i+1])
+ c.closePath();c.fillStyle=color;c.fill();c.stroke();c.restore()
+}
+// Use one line when the full caption would obscure a nearby actor or HUD.
+function dropSlot(used,x,y,w,h,gap){
+ const above=combatSlot(used,x,y-gap,w,h,W,H)
+ if(above){
+   if(y-above.y<=115)return above
+   used.pop()
+ }
+ const box={x:clamp(x-w/2,4,W-w-4),y:y+10,w,h}
+ if(box.y+h>=H||used.some(a=>box.x<a.x+a.w+3&&box.x+w+3>a.x&&box.y<a.y+a.h+3&&box.y+h+3>a.y))return
+ used.push(box)
+ return box
+}
 function drawGroundDrops(used,X,Y,busy){
  dropTargets.length=0
  if(!groundDrops.size||hero.dead)return
@@ -168,38 +208,30 @@ function drawGroundDrops(used,X,Y,busy){
    const color=colors[item.q],age=time-p.start,rare=item.q>=2
    const bounce=stillAir?0:Math.sin(Math.PI*clamp(age/.45,0,1))*12
    const lift=rare&&!stillAir?1-clamp(age/1.35,0,1):0
-   const top=y-16-bounce-lift*35
-   if(!used.some(b=>x+9>b.x&&x-9<b.x+b.w&&y+5>b.y&&top<b.y+b.h)){
-     used.push({x:x-9,y:top,w:18,h:y+5-top})
+   const top=y-20-bounce-lift*35
+   if(!used.some(b=>x+11>b.x&&x-11<b.x+b.w&&y+5>b.y&&top<b.y+b.h)){
+     used.push({x:x-11,y:top,w:22,h:y+5-top})
      c.fillStyle='#131824aa';c.beginPath();c.ellipse(x,y,9,3,0,0,7);c.fill()
      if(lift){
        const ray=c.createLinearGradient(x,top,x,y)
        ray.addColorStop(0,color+'00');ray.addColorStop(1,color+'aa')
        c.fillStyle=ray;c.fillRect(x-3,top,6,y-top)
      }
-     const h=y-9-bounce
-     c.save();c.translate(x,h);c.lineWidth=1.6;c.strokeStyle='#111825'
-     c.beginPath();c.moveTo(-3,-4);c.lineTo(-5,-8);c.lineTo(5,-8);c.lineTo(3,-4)
-     c.bezierCurveTo(13,8,4,8,0,8);c.bezierCurveTo(-4,8,-13,8,-3,-4)
-     c.fillStyle=color;c.fill();c.stroke()
-     c.fillStyle='#57351f';c.fillRect(-5,-4,10,2)
-     c.fillStyle='#fff3c9';c.fillRect(-3,0,2,4);c.restore()
+     drawLootSymbol(item,x,y-9-bounce,color)
    }
    if(busy||dropTargets.length>=3)continue
-   const w=Math.min(204,W-12,Math.ceil(c.measureText(p.name).width)+32)
-   let b=combatSlot(used,x,y-22,w,34,W,H)
-   if(b&&y-b.y>115){used.pop();b=null}
-   if(!b&&y+46<H){
-     const below={x:clamp(x-w/2,4,W-w-4),y:y+10,w,h:36}
-     if(!used.some(a=>below.x<a.x+a.w+3&&below.x+w+3>a.x&&below.y<a.y+a.h+3&&below.y+39>a.y)){
-       used.push(below);b=below
-     }
-   }
+   const detail=slots[item.j]+' · Рівень '+gearLevel(item)
+   const nameWidth=Math.ceil(c.measureText(p.name).width)
+   const fullWidth=Math.min(216,W-12,Math.max(nameWidth,Math.ceil(c.measureText(detail).width))+26)
+   const b=dropSlot(used,x,y,fullWidth,44,24)||dropSlot(used,x,y,Math.min(204,W-12,nameWidth+32),34,22)
    if(!b)continue
+   const w=b.w
    const mid=b.x+w/2
    c.beginPath();c.roundRect(b.x,b.y,w,b.h,5);c.fillStyle='#101923ed';c.fill()
    c.fillStyle=color;c.fillRect(b.x+3,b.y+6,2,b.h-12)
-   c.fillText(p.name,mid+1,b.y+16,w-17)
+   c.fillText(p.name,mid+1,b.y+(b.h===44?14:b.h/2),w-17)
+   if(b.h===44){c.save();c.font='11px system-ui';c.fillStyle='#e1d9c7'
+   c.fillText(detail,mid+1,b.y+30,w-17);c.restore()}
    dropTargets.push({...b,item})
  }
  c.restore()
