@@ -34,8 +34,9 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     return obj
   }
   shape(body,0,0,0,[[24,8,6,0,wool],[29,10,7,0,wool],[34,8,6,0,leather]])
-  shape(body,0,0,0,[[29,10.3,7.6,0,fur],[33,10,7.5,0,leather]])
-  mesh(body,box,bronze,0,31,7.5,5,3.3,1.3)
+  shape(body,0,0,0,[[28.5,10.2,7.5,0,fur],[29.3,10.7,7.9,0,0x976040],[31.7,10.5,7.9,0,leather],[32.6,10.3,7.7,0,0x945939],[33,10,7.5,0,fur]])
+  mesh(body,box,bronze,0,31,8,5,3.3,1.3)
+  mesh(body,box,fur,0,31,8.7,2.8,1.55,.35)
   shape(chest,0,0,0,[[-2,8,6,0,shadow],[5,8.4,6.4,0,skin],[12,12.4,8,0,skin],
     [17,14.4,8.3,.3,light],[20,11.6,6.4,0,skin],[23,4.2,4.4,-.4,shadow]],12)
   shape(head,0,0,0,[[-4,4,4,0,shadow],[2,3.7,4,0,skin],[4,5.3,5,1,light],
@@ -52,13 +53,13 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     shape(arm,0,0,0,[[-12,3,3,0,shadow],[-7,4.4,4.7,.3,skin],[-4,4.2,4,0,skin],
       [0,5.7,5.8,0,light],[4,3,3,0,skin],[4.5,1,1,0,skin]])
     shape(elbow,0,0,0,[[-10,3,3,0,fur],[-9,3.4,3.5,0,bronze],[-8,3.6,3.6,0,leather],
-      [-4,4.2,4.2,0,leather],[-3.6,4.2,4.2,0,bronze],[-3,4,4,0,shadow],[1,3,3,0,skin]])
+      [-6.8,3.95,4,0,0x895239],[-6.1,4,4,0,fur],[-4,4.2,4.2,0,0x70412d],[-3.6,4.2,4.2,0,bronze],[-3,4,4,0,shadow],[1,3,3,0,skin]])
     shape(hand,0,0,0,[[-3,2,2.7,.6,shadow],[0,3,3.7,0,skin],[2,2.6,3,0,light]])
     arms.push({arm,elbow,hand})
     const thigh=group(body,side*5.2,31,0), shin=group(thigh,0,-15,0), foot=group(shin,0,-15,0)
     shape(thigh,0,0,0,[[-16,3.6,4,0,fur],[-10,4.4,5,0,wool],[-4,5.3,6,0,wool],[1,4,5,0,wool]])
-    shape(shin,0,0,0,[[-15,3.3,3.6,0,fur],[-11,3.6,4,0,leather],[-6,4.3,4.7,-.5,leather],
-      [-5,4.6,5,0,0x926745],[-3,4.5,4.9,0,fur],[1,3.4,4,0,wool]])
+    shape(shin,0,0,0,[[-15,3.3,3.6,0,fur],[-11,3.6,4,0,leather],[-8,3.95,4.4,-.3,0x74452f],[-6.6,4,4.5,-.4,fur],[-6,4.3,4.7,-.5,0x875338],
+      [-5,4.8,5.2,0,0xa88c6d],[-3.5,4.7,5,0,0xd0b393],[-3,4.5,4.9,0,fur],[1,3.4,4,0,wool]])
     shape(foot,0,0,0,[[-4,4,6.7,2.6,fur],[-2.8,4.2,6.8,2.6,leather],[0,3.7,6,2,leather],[2,3.5,3.8,0,fur]])
     foot.name=side<0?'boot-L':'boot-R'
     legs.push({thigh,shin,foot,side})

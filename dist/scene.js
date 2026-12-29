@@ -68,6 +68,8 @@ function crate(p,x,y,z){
 }
 for(let [x,y,angle] of tents){
  let tent=group(land,x,3,y/.8);tent.rotation.y=angle
+ if(crossing?.forest)winterTent(T,tent,mesh,box,pipe,wood,y>200?2:x>0?1:0)
+ else{
  for(let i of [-1,1]){
  mesh(tent,box,y>200?0x226269:x>0?0xa33827:0xce7130,i*22,30,0,5,79,75).rotation.z=i*.63
  for(let z of [-37,37])mesh(tent,box,wood,i*22,30,z,4,84,5).rotation.z=i*.63
@@ -76,6 +78,7 @@ for(let [x,y,angle] of tents){
  mesh(tent,pipe,wood,0,62,0,3,91,3).rotation.x=1.57
  mesh(tent,tip,0x402c32,0,30,0,39,63,34)
  mesh(tent,box,snow,0,64,-7,11,4,62)
+ }
  crate(tent,50,10,18)
 }
 let cart=group(land,137,5,241/.8);cart.rotation.y=-.36
@@ -242,7 +245,15 @@ const waterFaces=new Set()
 const bakeOrder=crossing?.pass&&!renderer.info?new Map():null
 let xyz=[],rgb=[],v=new T.Vector3()
 land.traverse(o=>{if(!o.isMesh)return;let g=o.geometry,att=g.attributes.position
-for(let i=0;i<(g.index?.count||att.count);i++){v.fromBufferAttribute(att,g.index?g.index.getX(i):i).applyMatrix4(o.matrixWorld);if(bakeOrder&&o.userData.bakeOrder&&i%3===0)bakeOrder.set(xyz.length/3,o.userData.bakeOrder);if(crossing&&o.userData.stream&&i%3===0)waterFaces.add(xyz.length/3);xyz.push(v.x,v.y,v.z);let k=o.material.color;rgb.push(k.r,k.g,k.b)}})
+for(let i=0;i<(g.index?.count||att.count);i++){v.fromBufferAttribute(att,g.index?g.index.getX(i):i).applyMatrix4(o.matrixWorld);if(bakeOrder&&o.userData.bakeOrder&&i%3===0)bakeOrder.set(xyz.length/3,o.userData.bakeOrder);if(crossing&&o.userData.stream&&i%3===0)waterFaces.add(xyz.length/3);xyz.push(v.x,v.y,v.z);const pigment=g.attributes.color
+if(pigment){
+ const j=g.index?g.index.getX(i):i
+ rgb.push(pigment.getX(j),pigment.getY(j),pigment.getZ(j))
+}else{
+ const k=o.material.color
+ rgb.push(k.r,k.g,k.b)
+}
+}})
 if(crossing?.forest)appendWoodland(T,xyz,rgb)
 scene.remove(land)
 let terrainMesh,stream
@@ -661,4 +672,61 @@ staticMesh.visible=false
 for(let o of scene.children)if(o.isMesh&&o.material.transparent){o.visible=false;g.fillStyle='#26384c48';g.beginPath();g.ellipse(o.position.x,o.position.z*.8,o.scale.x,o.scale.y*.8,0,0,7);g.fill()}
 paint(g,scene,0,0);staticMesh.visible=true;g.restore()
 }}
+}
+
+// A sewn flysheet, sampled once and folded into the static terrain batch.
+function winterTent(T,tent,mesh,box,pipe,wood,variant){
+ const palette=[
+   [0x643324,0x96512e,0xb86638,0xd48a52],
+   [0x482329,0x793331,0x994238,0xbd6650],
+   [0x1b3339,0x285053,0x346469,0x508184]
+ ][variant]
+ const pos=[],colors=[]
+ function face(a,b,d,tint,flip=false){
+   const col=new T.Color(tint)
+   if(flip)pos.push(...a,...d,...b)
+   else pos.push(...a,...b,...d)
+   for(let k=0;k<3;k++)colors.push(col.r,col.g,col.b)
+ }
+ function panel(a,b,d,e,tint,flip){
+   face(a,b,d,tint,flip);face(a,d,e,tint,flip)
+ }
+ const peak=[63,66,61][variant]
+ const trim=0xd4ad78
+ for(const side of [-1,1]){
+   const flip=side>0
+   function cloth(u,z){
+     const mid=1-(z/38)**2
+     const fold=Math.sin(Math.PI*u)
+     return [side*(43*u-fold*(2+2*mid)),peak*(1-u)-mid*(1-u)*5-fold*3,z]
+   }
+   // The snow and fabric share a boundary so the software painter never
+   // sorts the roof above a separate snow decal.
+   const rows=z=>[0,.15+.065*Math.sin(z*.13+variant+side)+.03*Math.cos(z*.31),.31,.64,.89,.94,1]
+   const seams=[-38,-29,-12,5,21,24,38]
+   for(let j=1;j<seams.length;j++){
+     const l=seams[j-1],r=seams[j],left=rows(l),right=rows(r)
+     for(let k=1;k<left.length;k++){
+       const ink=k===1?(j%3?0xd2dce2:0xbfcfdc):
+         k===5||j===5?trim:palette[k===6?0:k===2?3:j===2||j===4?1:2]
+       panel(cloth(left[k-1],l),cloth(left[k],l),cloth(right[k],r),cloth(right[k-1],r),ink,flip)
+     }
+   }
+   const peakEnd=[0,peak,38],hem=[side*43,0,38]
+   const knot=[side*15,20,39],foot=[side*9,0,38]
+   face(peakEnd,knot,hem,palette[1],!flip)
+   face(hem,knot,foot,palette[2],!flip)
+   face(peakEnd,knot,[0,0,36],0x211e23,flip)
+   face(knot,foot,[0,0,36],0x211e23,flip)
+   face([0,peak,-38],[side*43,0,-38],[0,0,-38],palette[0],!flip)
+   for(const z of [-39,39]){
+     mesh(tent,pipe,wood,side*21.5,peak/2,z,1.7,Math.hypot(43,peak)+8,1.7).rotation.z=side*Math.atan2(43,peak)
+   }
+   mesh(tent,box,trim,side*16,20,40,7,2,2).rotation.z=side*.22
+ }
+ mesh(tent,pipe,wood,0,peak,0,2.1,91,2.1).rotation.x=Math.PI/2
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+ geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ mesh(tent,geo,0xffffff,0,0,0,1,1,1)
 }
