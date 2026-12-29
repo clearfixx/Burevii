@@ -22,9 +22,19 @@
  link.rel='stylesheet';link.href='title.css';document.head.append(link)
  const el=document.createElement('main')
  el.id='titleScreen';document.body.append(el)
- const slots=[1,2,3].map(n=>({n,data:read('bur.hero.'+n)}))
+ // Match the journey loader before offering Continue.
+ function inspect(n){
+   try{
+     const raw=localStorage['bur.hero.'+n]
+     if(raw==null)return {n}
+     const data=JSON.parse(raw)
+     if(Array.isArray(data?.eq)&&data.eq.length===6&&Array.isArray(data.bag)&&Array.isArray(data.a))return {n,data}
+   }catch{}
+   return {n,blocked:true}
+ }
+ const slots=[1,2,3].map(inspect)
  const old=read('bur1')
- const latest=slots.filter(o=>Array.isArray(o.data?.eq)).sort((a,b)=>b.data.played-a.data.played)[0]
+ const latest=slots.filter(o=>Array.isArray(o.data?.eq)).sort((a,b)=>(Number(b.data.played)||0)-(Number(a.data.played)||0))[0]
  const level=o=>Number(o.lv)||1
  const symbols={
    sword:'M4 20l5-5m-4-4 8 8m-5-5L18 3l4-1-1 5-11 9M3 19l2 2',
@@ -62,18 +72,27 @@
    </nav>`
  }
  function heroes(){
-   const rows=slots.map(({n,data})=>`<a href="?journey=${n}" class="slot">
-     <span class="${data?'warrior':'vacant'}">${data?'':'＋'}</span>
-     <span>${data?'Варвар · рівень '+level(data):'Новий Варвар'}<small>${data?Number(data.gold||0)+' золотих · '+Number(data.k||0)+' перемог':'Вільне місце'}</small></span>
-     <span>${['I','II','III'][n-1]}</span></a>`).join('')
+   const rows=slots.map(({n,data,blocked})=>{
+     const numeral=['I','II','III'][n-1]
+     if(blocked)return `<div class="slot locked"><span class="vacant">!</span><span>Недоступно<small>Не вдалося прочитати збереження</small></span><span>${numeral}</span></div>`
+     const recent=n===latest?.n
+     const stats=data?`Золото · ${Number(data.gold)||0} &nbsp; Перемоги · ${Number(data.k)||0}`:'Вільне місце'
+     return `<a href="?journey=${n}" class="slot" data-recent="${recent}">
+       <span class="${data?'warrior':'vacant'}">${data?'':'＋'}</span>
+       <span>${recent?'<em>Остання подорож</em>':''}${data?'Варвар · рівень '+level(data):'Новий Варвар'}<small>${stats}</small></span>
+       <span>${numeral}</span></a>`
+   }).join('')
    return `<h2>Вибір героя</h2>${rows}
     ${old?line('Варвар · попередня версія','?classic=1'):''}
     <p>Прогрес зберігається в цьому браузері. Кожна подорож починається в таборі.</p>`
  }
  function settings(){
+   const choices=(name,title,options)=>`<fieldset><legend>${title}</legend><div class="${name}">
+     ${Object.entries(options).map(([value,label])=>`<label><input type="radio" name="${name}" value="${value}"${prefs[name]===value?' checked':''}><span>${label}</span></label>`).join('')}
+   </div></fieldset>`
    return `<h2>Налаштування</h2>
-   <label>Графіка<select id="quality"><option value="low">Ощадна</option><option value="normal">Збалансована</option><option value="high">Висока</option></select></label>
-   <label>Атмосфера<select id="weather"><option value="light">День</option><option value="evening">Вечір</option><option value="snow">Завірюха</option><option value="storm">Вечірня завірюха</option></select></label>
+   ${choices('quality','Графіка',{low:'Ощадна',normal:'Збалансована',high:'Висока'})}
+   ${choices('weather','Атмосфера',{light:'День',evening:'Вечір',snow:'Завірюха',storm:'Вечірня завірюха'})}
    <label>Гучність <output id="percent"></output><input id="volume" type="range" min="0" max="100" step="5"></label>
    <p>Динамік у грі вмикає звук. Налаштування застосуються під час входу в гру.</p>`
  }
@@ -85,9 +104,9 @@
      const percent=el.querySelector('output')
      percent.value=prefs.volume+'%'
      for(const input of el.querySelectorAll('select,input')){
-       input.value=prefs[input.id]
+       if(input.id==='volume')input.value=prefs.volume
        input.oninput=()=>{
-         prefs[input.id]=input.id==='volume'?+input.value:input.value
+         prefs[input.name||input.id]=input.id==='volume'?+input.value:input.value
          percent.value=prefs.volume+'%'
          try{localStorage['bur.settings']=JSON.stringify(prefs)}
          catch{status.textContent='Налаштування не вдалося зберегти.'}
@@ -95,10 +114,10 @@
      }
    }
    if(page==='heroes'){
-     for(const a of el.querySelectorAll('.slot'))a.onclick=e=>{
+     for(const a of el.querySelectorAll('a.slot'))a.onclick=e=>{
        try{
-         const raw=localStorage['bur.hero.'+new URL(a.href).searchParams.get('journey')]
-         if(raw&&!Array.isArray(JSON.parse(raw)?.eq))throw Error()
+         const current=inspect(Number(new URL(a.href).searchParams.get('journey')))
+         if(current.blocked)throw Error()
          localStorage['bur.settings']=JSON.stringify(prefs)
        }catch{e.preventDefault();status.textContent='Слот недоступний. Перевір сховище браузера.'}
      }
