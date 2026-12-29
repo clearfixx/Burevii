@@ -1,18 +1,6 @@
 // CORE-04. Run with node tests/worlds.cjs. Locations, gates, respawn clock, placement and fights in location 2.
-const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path')
-const read=f=>fs.readFileSync(path.join(__dirname,'../dist',f),'utf8')
-const source=[...read('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1])
-  .filter(f=>f!=='three.min.js'&&f!=='scene.js').map(read).join('\n')
-const seeded=n=>()=>(n=n*16807%2147483647)/2147483647
-function load({store={},random=Math.random,search='',now=1e12,open=false}={}){
-  const noop=()=>{},ctx=new Proxy({},{get:(o,k)=>o[k]??(()=>({addColorStop:noop,width:40}))}),elements={},clock={now}
-  const el=()=>({style:{setProperty:noop},classList:{toggle:noop},getContext:()=>ctx,width:220,height:220,innerHTML:'',textContent:''})
-  const math=Object.create(Math);math.random=random
-  const env={Math:math,Date:{now:()=>clock.now},document:{getElementById:id=>elements[id]??=el(),createElement:el},location:{search,reload(){env.reloads=(env.reloads||0)+1}},URLSearchParams,localStorage:store,
-    innerWidth:393,innerHeight:852,devicePixelRatio:1,performance,requestAnimationFrame:noop,console:{...console,warn:noop},createScene(){throw Error('2D')}}
-  vm.createContext(env);vm.runInContext(open?source.replace('open:false','open:true'):source,env)
-  return Object.assign(code=>vm.runInContext(code,env),{store,elements,env,clock})
-}
+const assert=require('node:assert/strict')
+const {load,seeded}=require('./runtime.js')
 const IN='?preview=2',old=o=>JSON.stringify({a:[0,0,0,0,0,0],eq:Array(6).fill(null),bag:[],lv:20,xp:0,points:57,gold:7,k:0,deaths:0,boss:0,storage:[],found:[2],v:2,...o})
 
 // 1. The live game: gate shut, location 1 as before, preview never touches the save.

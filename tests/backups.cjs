@@ -6,16 +6,29 @@ const original={lv:21,gold:3912,xp:517,points:60,k:18,v:2,a:Array(6).fill(0),eq:
 const store={bur1:JSON.stringify(original),'bur.hero.1':'occupied'}
 let blob,reloaded=false
 const note={},confirm={},input={},button={dataset:{export:'legacy'}}
-const box={querySelector:key=>({'[role=status]':note,'#confirmHero':confirm,'#restoreHero':input})[key],querySelectorAll:()=>[button]}
+let shared
+const share={dataset:{export:'legacy',share:'yes'}}
+const navigator={canShare:()=>true,share:async data=>{shared=data.files[0]}}
+const box={querySelector:key=>({'[role=status]':note,'#confirmHero':confirm,'#restoreHero':input})[key],querySelectorAll:()=>[button,share]}
 const main={querySelector:key=>key==='.backups'?box:{},querySelectorAll:()=>[]}
 const document={body:{append(){}},head:{append(){}},createElement:type=>type==='main'?main:{click(){},remove(){}},getElementById:()=>({})}
 vm.runInNewContext(code,{localStorage:store,document,location:{search:'',hash:'#heroes',reload(){reloaded=true}},
- window:{addEventListener(){}},URLSearchParams,Blob,URL:{createObjectURL(b){blob=b}},setTimeout(){}})
+ window:{addEventListener(){}},URLSearchParams,navigator,File,Blob,URL:{createObjectURL(b){blob=b}},setTimeout(){}})
 async function run(){
  assert.match(main.innerHTML,/data-export="legacy"/)
  button.onclick()
  const text=await blob.text()
  assert.deepEqual(JSON.parse(text).hero,original)
+ await share.onclick()
+ assert.equal(await shared.text(),text)
+ assert.match(shared.name,/legacy-Lv21-.*Z.json$/)
+ navigator.share=async()=>{throw {name:'AbortError'}}
+ await share.onclick()
+ assert.equal(note.textContent,'')
+ navigator.canShare=()=>false
+ await share.onclick()
+ assert.match(note.textContent,/Зберегти у файл/)
+ assert.equal(store['bur.hero.2'],undefined)
  async function pick(data,size=data.length){
    input.files=[{size,text:async()=>data}]
    await input.onchange()
@@ -36,6 +49,16 @@ async function run(){
  assert.equal(store['bur.hero.1'],'occupied')
  assert.equal(store['bur.hero.2'],'saved in another tab')
  assert.equal(store.bur1,JSON.stringify(original))
- console.log('backup controls passed')
+ const {load}=require('./runtime.js')
+ const open=()=>load({store,search:'?journey=3'})
+ const game=open()
+ game('draw(0)')
+ assert.match(game.elements.hud.innerHTML,/class="portrait"/)
+ assert(game('s.gold===3912&&s.lv===21&&s.skills.axe===3&&pendingDrops.length===1'))
+ assert(game('s.gold++;save()'))
+ const again=open()
+ assert(again('s.gold===3913&&s.bag[0].protected&&s.storage.length===1&&s.quests.book===2'))
+ assert.equal(store.bur1,JSON.stringify(original))
+ console.log('backup controls and restored journey passed')
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

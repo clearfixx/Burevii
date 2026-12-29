@@ -82,3 +82,5 @@
 .backups button[hidden]{display:none}
 .backups [role=status]{font:14px/1.4 system-ui}
 .backups input[type=file]{max-width:100%;padding:8px 0}
+.backupHero{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:4px;padding:10px 0;border-top:1px solid #90745155}
+.backupHero strong{grid-column:1/-1}

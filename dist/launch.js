@@ -23,7 +23,7 @@
    return
  }
  const link=document.createElement('link')
- link.rel='stylesheet';link.href='title.css?v=65';document.head.append(link)
+ link.rel='stylesheet';link.href='title.css?v=66';document.head.append(link)
  const el=document.createElement('main')
  el.id='titleScreen';document.body.append(el)
  // Match the journey loader before offering Continue.
@@ -113,11 +113,15 @@
    localStorage[key]=JSON.stringify({...h,played:Date.now()})
  }
  function backups(){
+   const canShare=typeof File==='function'&&globalThis.navigator?.share&&navigator.canShare
    const buttons=slots.filter(o=>o.data).map(({n,data})=>
-     `<button type="button" data-export="${n}">Зберегти у файл · ${n==='legacy'?'Спадок':n} · Рів. ${level(data)}</button>`).join('')
+     `<div class="backupHero"><strong>${n==='legacy'?'Спадок':'Варвар '+n} · Рівень ${level(data)}</strong>
+       <button type="button" data-export="${n}">Зберегти у файл</button>
+       ${canShare?`<button type="button" data-export="${n}" data-share="yes">Поділитися…</button>`:''}</div>`).join('')
    const free=slots.some(o=>!o.data&&!o.blocked)
    return `<details class="backups"><summary>Резервні копії</summary>
      ${buttons}
+     ${canShare&&buttons?'<p>На iPhone натисни «Поділитися…» та вибери «Зберегти у Файли».</p>':''}
      ${free?'<label>Відновити з файлу<input type="file" accept=".json,application/json" id="restoreHero"></label>':'<p>Для відновлення потрібне вільне місце.</p>'}
      <div role="status"></div><button type="button" hidden id="confirmHero"></button>
    </details>`
@@ -126,12 +130,27 @@
    const box=el.querySelector('.backups')
    if(!box)return
    const note=box.querySelector('[role=status]'),confirm=box.querySelector('#confirmHero')
-   for(const button of box.querySelectorAll('[data-export]'))button.onclick=()=>{
+   for(const button of box.querySelectorAll('[data-export]'))button.onclick=async()=>{
+     note.textContent=''
      try{
        const n=button.dataset.export
-       const url=URL.createObjectURL(new Blob([backupText(n)],{type:'application/json'}))
+       const text=backupText(n)
+       const name='Burevii-'+n+'-Lv'+level(JSON.parse(text).hero)+'-'+new Date().toISOString().slice(0,19).replace(/:/g,'-')+'Z.json'
+       const blob=new Blob([text],{type:'application/json'})
+       if(blob.size>maxBackup){note.textContent='Копія перевищує 1 МіБ.';return}
+       if(button.dataset.share){
+         try{
+           const payload={files:[new File([blob],name,{type:blob.type})]}
+           if(!navigator.canShare(payload))throw Error()
+           await navigator.share(payload)
+         }catch(error){
+           if(error.name!=='AbortError')note.textContent='Передавання недоступне. Натисни «Зберегти у файл».'
+         }
+         return
+       }
+       const url=URL.createObjectURL(blob)
        const link=document.createElement('a')
-       link.download='Burevii-'+n+'-'+Date.now()+'.json'
+       link.download=name
        link.href=url
        document.body.append(link);link.click();link.remove()
        setTimeout(()=>URL.revokeObjectURL(url),60000)
@@ -149,7 +168,7 @@
        const text=await file.text(),h=parseBackup(text)
        const n=[1,2,3].find(i=>localStorage['bur.hero.'+i]==null)
        if(!n){note.textContent='Немає вільного місця.';return}
-       note.textContent='Варвар · Рівень '+h.lv+' · Золото '+h.gold
+       note.textContent='Варвар · Рівень '+h.lv+' · Золото '+h.gold+' · Рюкзак '+h.bag.length+'/12 · Скриня '+(h.storage?.length||0)+'/36'
        confirm.textContent='Відновити в місце '+['I','II','III'][n-1]
        confirm.hidden=false
        confirm.onclick=()=>{
