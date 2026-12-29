@@ -95,28 +95,59 @@ function drawContacts(){
  }
  c.restore()
 }
-function drawStrike(){
- drawContacts()
- const p=fury.pulse
- if(!p)return
- const t=(time-p.t)/.32
- if(t>=1){fury.pulse=null;return}
- c.save()
- c.translate(p.x,p.y-12)
- c.scale(1,.8)
- const phase=stillAir?.4:t
- c.globalAlpha=.88*(1-t)
- c.lineCap='round'
- for(let j=0;j<2;j++){
-   const r=p.circle?55+23*phase:45+20*phase
-   const a=p.angle+(p.circle?j*Math.PI+phase*4.7:0)
-   c.strokeStyle=p.circle?(j?'#82c8dd':'#c5f3fd'):(j?'#ffcf83':'#f79448')
-   c.lineWidth=j?2:5
-   c.beginPath()
-   c.arc(0,0,r-j*7,a-(p.circle?2.55:.72),a+(p.circle?.3:.72))
-   c.stroke()
+// Two curved edges meet at the tip and tail. No textures or per-frame particles.
+function bladeTrail(radius,tip,span,width,color){
+ c.beginPath()
+ c.arc(0,0,radius,tip-span,tip)
+ for(let i=1;i<=14;i++){
+   const u=i/14,a=tip-span*u
+   const r=radius-width*4*u*(1-u)*(1.45-u)
+   c.lineTo(r*Math.cos(a),r*Math.sin(a))
  }
- c.restore()
+ c.closePath()
+ c.fillStyle=color
+ c.fill()
+}
+function drawStrike(){
+ const p=fury.pulse
+ if(p){
+   const age=(time-p.t)/(p.circle?.38:.32)
+   if(age>=1)fury.pulse=null
+   else{
+     const t=stillAir?.32:age,ease=1-(1-t)**2
+     const opacity=.94*(1-age*age)
+     c.save()
+     c.translate(p.x,p.y-14)
+     c.scale(1,.8)
+     // Undo the projected Y scale before aiming along a diagonal.
+     const aim=Math.atan2(Math.sin(p.angle)/.8,Math.cos(p.angle))
+     const radius=p.circle?59+19*ease:46+21*ease
+     const span=p.circle?2.45:1.52
+     const tip=aim+(p.circle?4.9*ease:.48+.65*ease)
+     for(let j=0;j<(p.circle?2:1);j++){
+       const a=tip+j*Math.PI
+       c.globalAlpha=opacity*.78
+       bladeTrail(radius,a,span,p.circle?9:14,p.circle?'#277b9a':'#b64c24')
+       c.globalAlpha=opacity
+       bladeTrail(radius-1,a,span*.94,p.circle?5:8,p.circle?'#8ddfea':'#ffb557')
+       bladeTrail(radius-1,a-.06,span*.66,2.6,p.circle?'#e7fbff':'#fff1bb')
+       bladeTrail(radius-15,a-.26,span*.72,2.4,p.circle?'#91d2e3':'#ffc46b')
+       if(!stillAir){
+         for(let i=0;i<5;i++){
+           const theta=a-span*(.14+i*.17)
+           const r=radius+3+(6+i%3*6)*t
+           const x=Math.cos(theta),y=Math.sin(theta)
+           const length=(1-t)*(i%2?5:10)
+           const dx=p.circle?-y:x,dy=p.circle?x:y
+           line(p.circle?'#cbf6ff':'#ffd279',1.8,r*x,r*y,r*x+dx*length,r*y+dy*length)
+         }
+       }
+     }
+     c.restore()
+   }
+ }
+ // Keep hits and parries visible over the blade.
+ drawContacts()
 }
 function showTechniques(){
  const visible=!crossing.paused&&!hero.dead&&mobs.some(o=>!o.dead&&D(o.x-hero.x,o.y-hero.y)<70)

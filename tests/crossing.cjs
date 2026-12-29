@@ -320,6 +320,13 @@ function run(search) {
       drawStrike();drawStrike()
       verify.equal(JSON.stringify([s,fx,pendingDrops,hero.hp,far.hp]),snapshot)
       fx.forEach(f=>f.t=.37);drawStrike()
+      for(const circle of [true,false]){
+        const duration=circle?.38:.32
+        fury.pulse={x:0,y:0,t:time-duration+.01,angle:Math.PI/4,circle}
+        drawStrike();verify(fury.pulse)
+        fury.pulse.t-=.02
+        drawStrike();verify.equal(fury.pulse,null)
+      }
       hit(far,hero,900)
       verify.equal(fury.value,0)
     `,env)
