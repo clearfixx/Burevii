@@ -172,7 +172,26 @@ function crossingMenu() {
     action('Зберегти й вийти','M12 3H4V21H12 M9 12H22M16 6L22 12 16 18',()=>{
       if(save())location.assign(location.pathname)
     })
-    bar.append(status)
+    const volume=document.createElement('label')
+    volume.className='pauseVolume'
+    volume.innerHTML='<span>Гучність</span><output></output><input type="range" aria-label="Гучність" min="0" max="100" step="5"><span role="alert"></span>'
+    const slider=volume.querySelector('input'),percent=volume.querySelector('output')
+    const prefs=globalThis.bureviiPrefs??={}
+    slider.value=prefs.volume??70
+    percent.value=slider.value+'%'
+    slider.oninput=()=>{
+      prefs.volume=Number(slider.value)
+      percent.value=slider.value+'%'
+    }
+    slider.onchange=()=>{
+      const alert=volume.querySelector('[role=alert]')
+      try{
+        const stored=JSON.parse(localStorage['bur.settings']||'null')||prefs
+        localStorage['bur.settings']=JSON.stringify({...stored,volume:prefs.volume})
+        alert.textContent=''
+      }catch{alert.textContent='Гучність змінено лише на цю гру.'}
+    }
+    bar.append(volume,status)
   }else link('Вийти',location.pathname)
   document.querySelector('footer').style.display='none'
   let dock=bar
@@ -199,6 +218,7 @@ function crossingMenu() {
       }
       if(crossing.journey&&!drawer.open)title.textContent='Меню'
       crossing.menuOpen=drawer.open
+      if(crossing.journey)gameSound?.refresh()
       crossing.sample?.(null)
     })
     if(crossing.journey)installJourneyPause(drawer,title)
