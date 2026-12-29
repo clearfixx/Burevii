@@ -140,8 +140,10 @@ function installSound(host){
      distance+=length
      if(distance<22)return
      distance%=22
-     const hard=world.halls||(world.river&&Math.abs(hero.y-world.river.y)<40)
-     source('step',hard?.13:.21,(hard?1.33:.94)+(foot++%2)*.07)
+     const bridge=world.river&&Math.abs(hero.y-world.river.y)<=river.half+4&&
+       world.river.crossings.some(([x,width])=>Math.abs(hero.x-x)<=width)
+     const key=world.halls?'stone':bridge?'wood':'step'
+     source(key,key==='stone'?.32:key==='wood'?.19:.21,.94+(foot++%2)*.07)
    },
    strike(target,crit,blocked,attacker){
      if(!ready||muted()||voices.size>=8)return
