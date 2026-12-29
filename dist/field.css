@@ -108,3 +108,20 @@ html.compact,#fieldMenu,#techniques{
 #panel .chronicle summary{color:#dfc498}
 #panel .fieldNote{overflow-wrap:anywhere}
 #panel .fieldNote #fieldGo{display:block;width:100%;margin:10px 0 0}
+
+/* Camp dialogue, trading and repairs */
+#panel:has(.speaker)>p{margin:8px 3px;color:#eee3cd;line-height:1.42;overflow-wrap:anywhere}
+#panel:has(.speaker)>p:first-of-type{border-top:1px solid var(--rule);padding-top:12px}
+#panel:has(.speaker)>button:not(.sub){color:#fff1d4;font:700 17px Georgia,serif;background:var(--grain),linear-gradient(100deg,#765237,#49352a);border:1px solid #bc9360}
+#panel:has(.speaker)>button:before{content:"";display:inline-block;width:12px;height:14px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%,25% 50%)}
+#panel .service .saleHint{margin:8px 0;color:#e0cba8;font:15px/1.35 Georgia,serif}
+#panel .service .saleLine{display:grid;grid-template-columns:minmax(0,1fr) 82px;gap:4px;margin:5px 0}
+#panel .service .saleLine button{min-width:0;margin:0}
+#panel .service .sellNow{width:100%;padding:4px 1px;color:#ffebc0;background:var(--grain),linear-gradient(115deg,#725135,#422d23);font:700 15px Georgia,serif;border:1px solid #987650}
+#panel .sellNow>span{display:block;margin-top:4px;font-size:14px}
+#panel .service .sellNow:active{filter:brightness(1.22)}
+#panel .service .wares,.service .wares>div{min-width:0}
+#panel .service .wares>div{overflow-wrap:anywhere}
+#panel .service .repairLine{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:10px 4px;border-top:1px solid var(--rule);background:linear-gradient(105deg,#472c224f,transparent)}
+#panel .repairLine .wares{flex:1 1 180px}
+#panel .repairLine button{width:auto;margin:0 0 0 auto;color:#f2d49b;font:600 15px Georgia,serif}

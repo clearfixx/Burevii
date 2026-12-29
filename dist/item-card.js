@@ -51,6 +51,12 @@ function compareGear(o,before,after,heading,showCurrent=true){
    (current?.q===4||o.q===4?'<div class="setEffect">'+setPreview(before,after)+'</div>':'')
 }
 // Ownership stays with the item through swaps, storage and forging.
+function quickLoss(o){return !o.protected&&[0,1,2].includes(o.q)}
+function discardButton(idx,o){
+ if(o.protected)return ''
+ const button=label=>`<button class="sub danger" onclick="act(${idx},3)">${label}</button>`
+ return quickLoss(o)?button('Викинути'):`<details><summary>Викинути</summary>${button('Так, викинути')}</details>`
+}
 function protectionButton(idx,worn,o){
  if(idx<0)return ''
  return `<button class="sub protectItem" aria-pressed="${!!o.protected}" onclick="toggleProtection(${idx},${worn})">
@@ -90,7 +96,7 @@ function showItemCard(idx,worn){
    ${full?'<p>Рюкзак повний · 36/36</p>':''}
    <div class="itemActions">${actions}</div>
    <div class="row"><button class="sub" onclick="${back}">← Назад</button>
-   ${worn||o.protected?'':`<details><summary>Викинути</summary><button class="sub danger" onclick="act(${idx},3)">Так, викинути</button></details>`}</div>
+   ${worn?'':discardButton(idx,o)}</div>
  </section>`)
 }
 // Read-only example with two set pieces. Never seed the player's equipment.
