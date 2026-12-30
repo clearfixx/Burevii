@@ -28,7 +28,7 @@ function contact(u,range=pursuit.range){
  const dx=u.x-hero.x,dy=u.y-hero.y,l=D(dx,dy)
  if(l>=range)return false
  if(world.halls&&!clearSight(hero.x,hero.y,u.x,u.y))return false
- for(const [x,y,r] of solids){
+ for(const [x,y,r] of solidsIn(hero.x,hero.y,u.x,u.y)){
   if(r<34||D(x-hero.x,y-hero.y)>range+r)continue
   const t=clamp(((x-hero.x)*dx+(y-hero.y)*dy)/(l*l||1),0,1)
   if(D(hero.x+dx*t-x,hero.y+dy*t-y)<r*.7)return false
@@ -54,6 +54,7 @@ function patrolSpot(u,dt){
  if(u.state==='idle'&&D(at()[0]-u.x,at()[1]-u.y)<6&&(u.linger=(u.linger??1.6)-dt)<=0){u.leg=(u.leg+1)%u.route.length;u.linger=1.6}
  return at()
 }
+const passLand=[-354,-1180,354,pursuit.camp]
 function goHome(u){if(u.state!=='home'){u.state='home';u.homeTime=0}}
 function pursue(dt){
  const pack=mobs.filter(o=>o.pack),safe=hero.y>campLine()
@@ -104,7 +105,7 @@ function blocksStep(actor,x,y,other,foe){
 // Enemies keep a body's width from each other. Narrower than the gap to the hero, so a group still closes in.
 const spacing=(a,b)=>girth(a)>32||girth(b)>32?36:29
 function neighbour(u,x0,y0){
- return mobs.find(o=>o!==u&&!o.dead&&D(u.x-o.x,u.y-o.y)<spacing(u,o)&&D(u.x-o.x,u.y-o.y)<D(x0-o.x,y0-o.y))
+ return bodiesNear(u.x,u.y,46).find(o=>o!==u&&!o.dead&&D(u.x-o.x,u.y-o.y)<spacing(u,o)&&D(u.x-o.x,u.y-o.y)<D(x0-o.x,y0-o.y))
 }
 // A step stopped by a body continues along its side, on the side the walker was already heading to.
 // The other side is tried only after a while, or two bodies in a doorway would tremble forever.
@@ -127,7 +128,7 @@ function pressOut(dx,dy,dt){
  p.at=time;p.t+=dt
  if(p.t<.5)return
  const l=D(dx,dy)||1
- for(const o of mobs){
+ for(const o of bodiesNear(hero.x,hero.y,92)){
   const x=o.x-hero.x,y=o.y-hero.y,d=D(x,y)
   if(!o.dead&&!o.still&&d<girth(o)*2&&(x*dx+y*dy)/(l*d||1)>.3)giveWay(o,dx,dy,dt)
  }
@@ -145,6 +146,7 @@ function giveWay(o,dx,dy,dt){
 // Rising where somebody already stands: take the nearest free place instead.
 function standClear(u){
  const x0=u.x,y0=u.y,free=()=>!blocked(u.x,u.y)&&D(u.x-hero.x,u.y-hero.y)>=girth(u)&&!mobs.some(o=>o!==u&&!o.dead&&D(u.x-o.x,u.y-o.y)<spacing(u,o))
+ scatterBodies() // he may land far from where the index knows him
  if(free())return
  for(const l of [20,34,48,64])for(let i=0;i<12;i++){u.x=x0+l*Math.cos(i*Math.PI/6);u.y=y0+l*Math.sin(i*Math.PI/6);if(free())return}
  u.x=x0;u.y=y0
@@ -179,14 +181,14 @@ function move(u,spot,dt){
  if(follow){
   const d=D(dx,dy),k=Math.max(0,d-pursuit.stop)/(d||1)
   dx*=k;dy*=k
-  for(const o of mobs)if(o!==u&&!o.dead&&o.state!=='idle'){
+  for(const o of bodiesNear(u.x,u.y,46))if(o!==u&&!o.dead&&o.state!=='idle'){
    const x=u.x-o.x,y=u.y-o.y,l=D(x,y)
    if(l<45){dx+=x*(45-l)/(l||1);dy+=y*(45-l)/(l||1)}
   }
  }else if(u.state==='home'){
   u.homeTime+=dt
   // Way back blocked for too long: reappear at home instead of standing against a rock.
-  if(u.homeTime>15&&D(dx,dy)>12){const at=u.trail?.[0]||spot;u.x=at[0];u.y=at[1];u.trail=null;u.homeTime=0;u.spawn=.8;u.state='idle';u.walk=false;return}
+  if(u.homeTime>15&&D(dx,dy)>12){const at=u.trail?.[0]||spot;u.x=at[0];u.y=at[1];scatterBodies();u.trail=null;u.homeTime=0;u.spawn=.8;u.state='idle';u.walk=false;return}
   if(!back&&D(dx,dy)<6){u.state='idle'}
  }
  // Someone who has just been pushed aside does not close the gap at once.
@@ -200,9 +202,10 @@ function move(u,spot,dt){
   // The river and the camp hold everyone on their own side.
   if(world.halls)stayInside(u,x0,y0)
   else{
-  const water=world.river.y,north=spot[1]<water
-  u.x=clamp(u.x,-354,354)
-  u.y=north?clamp(u.y,-1180,water-river.bank):clamp(u.y,water+river.bank,pursuit.camp)
+  // Left, top, right and bottom of the enemy's own country. Everybody on today's map belongs to the pass.
+  const water=world.river.y,north=spot[1]<water,[left,top,right,bottom]=u.land||passLand
+  u.x=clamp(u.x,left,right)
+  u.y=north?clamp(u.y,top,water-river.bank):clamp(u.y,water+river.bank,bottom)
   }
   keepApart(u,x0,y0)
   if(blocksStep(u,x0,y0,hero,u)){u.x=x0;u.y=y0}
@@ -216,7 +219,7 @@ function move(u,spot,dt){
 }
 // Slide around props. Never jump farther than a couple of steps out of one.
 function keepOut(u,dx,dy,step){
- for(const [px,py,r] of solids){
+ for(const [px,py,r] of solidsAt(u.x,u.y)){
   const x=u.x-px,y=u.y-py,l=D(x,y)
   if(l>=r)continue
   const out=Math.min(r-l,step*2)/(l||1),side=Math.sign(x*dy-y*dx)||1
