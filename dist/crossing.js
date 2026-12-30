@@ -14,7 +14,7 @@ const crossing = (() => {
   if (!['day', 'base', 'hero', 'forest', 'pass', 'light', 'evening', 'snow'].includes(mode)) return null
   const views = {bank:[0,-610], bridge:[0,-755], ruins:[-131,-855],grove:[83,-852],hut:[-132,-558]}
   const west=query.get('world')==='west'&&['light','evening','snow'].includes(mode)
-  if(west)Object.assign(views,{boar:[-457,-485],bear:[-842,-1139],ridge:[-702,-1100],west:[-740,-622],ashes:[-737,-926],camp:[-747,-446],forge:[-64,278],free:[0,218],gate:[230,-172]})
+  if(west)Object.assign(views,{boar:[-457,-485],bear:[-842,-1139],ridge:[-702,-1100],west:[-740,-622],ashes:[-737,-926],camp:[-747,-446],edge:[-64,-174],forge:[-64,278],free:[0,218],gate:[230,-172]})
   const tempest=west&&mode==='snow'&&query.get('dusk')==='1'
   if(tempest)views.watch=[259,-400]
   const view = Object.hasOwn(views,query.get('view')) ? query.get('view') : 'bank'
@@ -349,6 +349,11 @@ function paintCrossing(){
       const a=rand()*Math.PI*2,r=rand()*70
       stroke(Math.cos(a)*r,158+Math.sin(a)*r*.79,1+rand()*4,1+rand()*3,'#49372e',.44)
     }
+  }
+  if(crossing.forest)for(const [x,y,size,angle,kind] of vergePatches){
+    const r=kind==="log"?44:kind==="stump"?21:16
+    wash(x+3,y+2,r*size,10*size,"#53637e",.47,angle)
+    wash(x-4,y+7,r*size,6*size,"#f9faf2",.4,angle)
   }
   if(crossing.light)daylightGround(wash,crossing.fire)
   if(crossing.pass)paintRiver(ctx,wash)
