@@ -95,10 +95,36 @@ for(let i of [-1,1]){
  mesh(wheel,pipe,iron,0,0,0,5,10,5).rotation.x=1.57
  }}
 crate(cart,-23,34,0);crate(cart,7,35,4);gem(cart,0xe8bf82,24,37,-8,14,18,14)
+if(crossing?.forest){
+ // Cart corner straps and a tied roll of canvas.
+ for(const side of [-1,1]){
+  for(const x of [-37,36])mesh(cart,box,iron,x,30,side*24,4,22,2)
+  mesh(cart,pipe,wood,side*12,48,9,8,3,8).rotation.z=1.57
+ }
+ mesh(cart,pipe,0x824238,0,48,9,7,45,7).rotation.z=1.57
+ // The smith's stump, anvil and tapered horn, inside the tent footprint.
+ const forge=group(land,-111,1,274/.8)
+ forge.rotation.y=.36
+ mesh(forge,pipe,wood,0,10,0,12,20,12)
+ mesh(forge,pipe,iron,0,16,0,12.5,3,12.5)
+ mesh(forge,box,iron,0,22,0,19,4,13)
+ mesh(forge,box,iron,0,27,0,12,8,10)
+ mesh(forge,box,0x68727a,0,33,0,25,6,12)
+ mesh(forge,tip,0x68727a,19,33,0,4,14,5).rotation.z=-1.57
+ for(let j=0;j<5;j++)mesh(land,pipe,j%2?0x42241a:0x622e1c,0,7+j,198,4,42,4).rotation.set(1.57,0,j*1.25)
+}
 for(let i=0;i<14;i++)gem(land,iron,25*Math.sin(i*.45),6,198+25*Math.cos(i*.45),7,6,7)
 for(let side of [-1,1]){
  mesh(land,pipe,wood,side*38,9,198,6,56,6).rotation.x=1.57
- for(let j=0;j<7;j++)mesh(land,pipe,wood,side*(61+j*19),12,-35,5,25+j%3*6,5)
+ for(let j=0;j<7;j++){
+  const post=mesh(land,pipe,wood,side*(61+j*19),12,-35,5,25+j%3*6,5)
+  if(crossing?.forest){
+   post.rotation.z=.09*Math.sin(j*4+side)
+   gem(land,snow,post.position.x,25+j%3*3,-35,5,2,5)
+   if(j%3===0)mesh(land,pipe,0xb68e61,post.position.x,17,-35,6,4,6)
+  }
+ }
+ if(crossing?.forest)mesh(land,box,wood,side*118,7,-35,130,4,4)
  mesh(land,box,oak,side*118,16,-35,130,5,4)
  mesh(land,pipe,wood,side*58,32,-37,3,64,3)
  mesh(land,box,gold,side*58,64,-37,10,14,10)
@@ -318,6 +344,11 @@ if(renderer.shadowMap){
 }
 land=null;xyz=rgb=null
 let fire=new T.PointLight(0xff7619,9500,165);fire.position.set(0,28,198);scene.add(fire)
+const hearth=lit?new T.PointLight(0xff9a48,0,218,2):null
+if(hearth){
+ hearth.position.set(0,43,158/.8)
+ scene.add(hearth)
+}
 let flames=Array.from({length:6},(_,i)=>mesh(scene,tip,i%2?gold:0xff5522,0+10*Math.sin(i),14,198+9*Math.cos(i),7,30,8))
 if(crossing){
  const [x,y]=crossing.fire
@@ -591,6 +622,10 @@ const drawPass=dt=>{
 if(oldW!==W||oldH!==H||oldZ!==Z){oldW=W;oldH=H;oldZ=Z;renderer.setSize(W,H,false)
 Object.assign(camera,{left:-W/2/Z,right:W/2/Z,top:H*.53/Z,bottom:-H*.47/Z});camera.updateProjectionMatrix()}
 camera.position.set(cx,800,cam/.8+600);camera.lookAt(cx,0,cam/.8)
+if(hearth){
+ const flicker=stillAir?1:1+.055*Math.sin(time*6.7)+.033*Math.sin(time*11.3)
+ hearth.intensity=14800*atmosphere.fire*flicker
+}
 fire.intensity=(lit?atmosphere.fire:1)*(10800+1300*Math.sin(time*9)+600*Math.sin(time*22));actors.forEach(f=>f(dt));flames.forEach((o,i)=>o.scale.y=27+Math.sin(time*11+i)*11)
 dig?.(dt)
 heap?.()
@@ -620,7 +655,7 @@ normal.subVectors(b,a).cross(edge.subVectors(f,a)).normalize()
 if(normal.y*.8+normal.z*.6<=0)continue
 if(k)col.fromBufferAttribute(k,idx?idx.getX(i):i);else col.copy(o.material.color)
 let light=.43+.72*Math.max(0,normal.dot(sun))
-let warmth=Math.max(0,1-Math.hypot(a.x,a.y-22,a.z-198)/118)
+let warmth=Math.max(0,1-Math.hypot(a.x,a.y-22,a.z-198)/(crossing?.light?169:118))
 if(crossing){
  const [x,y]=crossing.fire
  warmth=Math.max(warmth,1-Math.hypot(a.x-x,a.y-22,a.z-y/.8)/110)
@@ -630,7 +665,7 @@ if(crossing){
   col.g*=.42+direct*.72
   col.b*=.58+direct*.39
   light=1
-  warmth*=.78
+  warmth*=a.z>0?1.05:.78
  }else if(crossing.day){
   col.r*=.83+light*.22;col.g*=.91+light*.08;col.b*=1.16-light*.22
  }
@@ -702,6 +737,12 @@ function winterTent(T,tent,mesh,box,pipe,wood,variant){
          k===5||j===5?trim:palette[k===6?0:k===2?3:j===2||j===4?1:2]
        panel(cloth(left[k-1],l),cloth(left[k],l),cloth(right[k],r),cloth(right[k-1],r),ink,flip)
      }
+   }
+   // Short guy lines, anchored just outside the cloth.
+   for(const end of [-1,1]){
+     const peg=side*52
+     mesh(tent,pipe,wood,peg,4,end*31,1.6,10,1.6).rotation.z=-side*.22
+     mesh(tent,pipe,trim,side*42,10,end*31,.7,24,.7).rotation.z=side*.99
    }
    const peakEnd=[0,peak,38],hem=[side*43,0,38]
    const knot=[side*15,20,39],foot=[side*9,0,38]
