@@ -290,11 +290,15 @@ if(pigment){
  rgb.push(k.r,k.g,k.b)
 }
 }})
-if(crossing?.forest)appendWoodland(T,xyz,rgb)
+const wind=lit&&!stillAir&&quality!=='low'?{ranges:[],tips:[],clock:{value:new T.Vector2()}}:null
+if(crossing?.forest)appendWoodland(T,xyz,rgb,wind)
+if(lit)crossing.snowTips=wind?.tips
+let bend=wind&&renderer.info?forestWeights(xyz,wind.ranges):null
+if(wind)wind.ranges=null
 scene.remove(land)
 let terrainMesh,stream
 if(west&&renderer.info&&crossing.sectors){
- stream=streamLand(T,scene,renderer,partitionLand(xyz,rgb,atmosphere.towardSun))
+ stream=streamLand(T,scene,renderer,partitionLand(xyz,rgb,atmosphere.towardSun,bend),wind)
  crossing.landStats=stream.stats
 }else{
  const geo=new T.BufferGeometry()
@@ -302,6 +306,10 @@ if(west&&renderer.info&&crossing.sectors){
  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
  geo.computeVertexNormals()
  terrainMesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,flatShading:true}))
+if(bend){
+ geo.setAttribute('treeBend',new T.BufferAttribute(bend,1,true))
+ bindForestWind(terrainMesh.material,wind)
+}
 scene.add(terrainMesh)
 if(bakeOrder)terrainMesh.userData.bakeOrder=bakeOrder
 if(crossing)terrainMesh.userData.waterFaces=waterFaces
@@ -335,7 +343,7 @@ if(renderer.shadowMap){
  sun.shadow.normalBias=1.4;sun.shadow.bias=-.00025;sun.castShadow=true
  if(terrainMesh)terrainMesh.castShadow=terrainMesh.receiveShadow=true
 }
-land=null;xyz=rgb=null
+land=null;xyz=rgb=bend=null
 let fire=new T.PointLight(0xff7619,9500,165);fire.position.set(0,28,198);scene.add(fire)
 const hearth=lit?new T.PointLight(0xff9a48,0,218,2):null
 if(hearth){
@@ -625,6 +633,10 @@ if(lit)crossing.forgeTime=campTime
 for(const pose of residents)pose(campTime,cx,cam,W/Z,H/Z,stillAir)
 dig?.(dt)
 heap?.()
+if(wind){
+ const seconds=performance.now()/1000
+ wind.clock.value.set(seconds,forestGust(seconds))
+}
 stream?.update(cx,cam,W/Z,H/Z)
 renderer.render(scene,camera)
 if(crossing?.perf)crossing.calls=renderer.info?.render?.calls

@@ -14,7 +14,7 @@ function woodlandSolids(){
 }
 // ART-03A/B. Append coloured faces directly to the existing static batch.
 // Coordinates of the stands use the same 2D units as movement and the map.
-function appendWoodland(T,xyz,rgb){
+function appendWoodland(T,xyz,rgb,wind){
   let seed=45819
   const rand=()=> (seed=seed*16807%2147483647)/2147483647
   const paints=new Map()
@@ -27,6 +27,8 @@ function appendWoodland(T,xyz,rgb){
   const greens=[0x214348,0x254e50,0x335856,0x305055]
   const ice=[0xc0d7df,0xdce8ea,0xcadfe5,0xb5cad9]
   function spruce(x,y,h){
+    const first=xyz.length/3
+    let shelf
     const z=y/.8, lean=(rand()-.63)*.14, width=.22+.1*rand()
     const levels=5+Math.floor(rand()*3), twist=rand()*6
     const point=(a,d,v)=>[x+h*(lean*v+Math.sin(a)*d),h*v,z+h*Math.cos(a)*d]
@@ -55,10 +57,15 @@ function appendWoodland(T,xyz,rgb){
         const start=point(a-arc*1.36,r*.52,height+.074)
         const end=point(a+arc*1.26,r*.49,height+.067)
         const ridge=point(a,r*.1,Math.min(1.04,height+.215))
+        if(i===2&&(!shelf||cap[0]>shelf[0]))shelf=cap
         face(start,cap,ridge,ice[(j+i)%4]);face(cap,end,ridge,ice[(j+i+1)%4])
         const lip=point(a,r*cover,height-.006-drop*cover)
         face(start,lip,cap,0x8da8bd);face(cap,lip,end,0x96b3c5)
       }
+    }
+    if(wind){
+      wind.ranges.push([first,xyz.length/3,h])
+      if(shelf)wind.tips.push([shelf[0],.8*shelf[2]-.6*shelf[1],shelf[1],Math.abs(x*7+y*13)%17])
     }
   }
   function outcrop(x,y,size){
@@ -116,3 +123,29 @@ const campSpruces=[
   [-241,138,102],[251,173,121],[297,159,95],
   [-245,248,147],[-284,276,84],[230,274,111],[272,309,139]
 ]
+
+// One normalized byte per vertex. The trunk, needles and snow move together.
+function forestWeights(xyz,ranges){
+ const bend=new Uint8Array(xyz.length/3)
+ for(const [start,end,h] of ranges){
+  for(let i=start;i<end;i++){
+   const height=xyz[i*3+1]
+   bend[i]=Math.round(255*Math.min(1,height*height/(h*175)))
+  }
+ }
+ return bend
+}
+function bindForestWind(material,wind){
+ material.onBeforeCompile=shader=>{
+  shader.uniforms.forestClock=wind.clock
+  shader.vertexShader='uniform vec2 forestClock;\nattribute float treeBend;\n'+
+   shader.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   if(treeBend>0.0){
+    float wave=forestClock.x*1.65-position.x*.013-position.z*.008;
+    float sway=treeBend*forestClock.y;
+    transformed.x+=sway*(4.0+3.0*sin(wave));
+    transformed.z+=sway*1.4*cos(wave*.83);
+   }`)
+ }
+}

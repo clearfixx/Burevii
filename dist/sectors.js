@@ -1,6 +1,6 @@
 // WORLD-01B. Keep one CPU copy per face. Three uploads only resident sectors.
 // The orthographic camera projects a vertex to (x, .8*z - .6*y).
-function partitionLand(xyz,rgb,sun){
+function partitionLand(xyz,rgb,sun,bend){
   const bins=new Map(),size=320
   const sx=sun[0]/sun[1],sz=sun[2]/sun[1]
   function key(i){
@@ -18,10 +18,12 @@ function partitionLand(xyz,rgb,sun){
   for(const b of bins.values()){
     b.position=new Float32Array(b.length)
     b.color=new Float32Array(b.length)
+    if(bend)b.bend=new Uint8Array(b.length/3)
     b.offset=0
   }
   for(let i=0;i<xyz.length;i+=9){
     const b=bins.get(key(i))
+    if(bend)for(let k=0;k<3;k++)b.bend[b.offset/3+k]=bend[i/3+k]
     for(let j=i;j<i+9;j++){
       b.position[b.offset]=xyz[j]
       b.color[b.offset++]=rgb[j]
@@ -38,8 +40,9 @@ function partitionLand(xyz,rgb,sun){
   return [...bins.values()]
 }
 
-function streamLand(T,scene,renderer,bins){
+function streamLand(T,scene,renderer,bins,wind){
   const material=new T.MeshStandardMaterial({vertexColors:true,flatShading:true})
+  if(wind)bindForestWind(material,wind)
   const stats={total:bins.length,active:0,triangles:0,loads:0,releases:0}
   function update(x,y,width,height){
     const l=x-width/2,r=x+width/2,t=y-height*.53,d=y+height*.47
@@ -52,8 +55,10 @@ function streamLand(T,scene,renderer,bins){
         const geo=new T.BufferGeometry()
         geo.setAttribute('position',new T.BufferAttribute(b.position,3))
         geo.setAttribute('color',new T.BufferAttribute(b.color,3))
+        if(b.bend)geo.setAttribute('treeBend',new T.BufferAttribute(b.bend,1,true))
         geo.computeVertexNormals()
         geo.computeBoundingSphere()
+        if(b.bend)geo.boundingSphere.radius+=10
         b.mesh=new T.Mesh(geo,material)
         b.mesh.name='land:'+b.id
         b.mesh.castShadow=b.mesh.receiveShadow=true

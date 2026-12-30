@@ -104,7 +104,13 @@ function canvasAir(ctx,x,y,w,h){
 // Draw on the existing effects canvas, below targeting and health labels.
 // Independent of the loot RNG and the paused combat clock.
 const stillAir=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+function airGust(t){return .5+.32*Math.sin(1.7*t)+.18*Math.sin(3.1*t)}
+function forestGust(t){
+  const storm=crossing.mode==='snow'
+  return storm?.25+.75*airGust(t):.06+.32*airGust(t*.48)
+}
 function drawAir(ctx,seconds){
+  if(!stillAir&&crossing.snowTips)fallingPowder(ctx,seconds,crossing.snowTips)
   if(crossing.forgeTime!=null&&Math.abs(cx+142)<W/Z*.5+95&&Math.abs(cam-267)<H/Z*.55+95)forgeAir(ctx,crossing.forgeTime)
   const dusk=crossing.tempest||crossing.mode==='evening'
   if(!dusk&&crossing.mode!=='snow')return
@@ -123,7 +129,7 @@ function drawAir(ctx,seconds){
   }
   if(crossing.mode==='snow'){
     const t=stillAir?0:seconds
-    const gust=.5+.32*Math.sin(1.7*t)+.18*Math.sin(3.1*t)
+    const gust=airGust(t)
     const wind=156*t-50*Math.cos(1.7*t)-16*Math.cos(3.1*t)
     const w=W/Z,h=H/Z,left=cx-w/2,top=cam-h*.53
     // Keep melee range open even when the camera is zoomed in.
@@ -192,6 +198,34 @@ function forgeAir(ctx,time){
     const x=-95+Math.cos(i*2.4)*t*83,y=236-(48+i*7)*t+225*t*t
     ctx.fillRect(x,y,1.7,2.8)
    }
+  }
+ }
+ ctx.restore()
+}
+
+// A deterministic release time keeps each plume fixed to its branch across camera cuts.
+function fallingPowder(ctx,t,tips){
+ const storm=crossing.mode==='snow',period=storm?5:10
+ const dx=W/Z*.5+95,dy=H/Z*.53+90
+ ctx.save()
+ ctx.fillStyle=crossing.tempest||crossing.mode==='evening'?'#bbcfe4':'#f3fdff'
+ for(const [x,y,height,phase] of tips){
+  if(Math.abs(x-cx)>dx||Math.abs(y-cam)>dy)continue
+  const age=(t+phase)%period
+  if(age>1.26)continue
+  const gust=forestGust(t-age)
+  if(gust<(storm?.54:.19))continue
+  const fall=Math.min(1.26,Math.sqrt(height/52))
+  if(age>=fall)continue
+  const fade=Math.min(1,age*10)*(1-age/fall)
+  for(let i=0;i<10;i++){
+   const a=i*2.4+phase
+   const px=x+age*(gust*54+Math.cos(a)*17)
+   const py=y+age*(age*42+Math.sin(a)*11)
+   ctx.globalAlpha=fade*(i<3?.17:.84)
+   ctx.beginPath()
+   ctx.arc(px,py,i<3?3+age*7:1+i%3*.45,0,Math.PI*2)
+   ctx.fill()
   }
  }
  ctx.restore()
