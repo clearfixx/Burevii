@@ -8,8 +8,8 @@ const minutes=+arg('minutes',40),seeds=+arg('seeds',5),[part,parts]=arg('part','
 const LEVELS=[1,10,21,40,60],DIFFICULTY=['Мандрівник','Ветеран','Буревій']
 // What-if switches live only here: price multiplies repairs, wear thins every loss, limit is the wear that sends the hero home.
 // visit and read are the seconds spent per stop at the smith and per rare or better item; cap is the queue that sends the hero home.
-// profile is a loot profile of dist/loot.js; coins multiplies the gold that enemies carry (dist/gold.js); 0 is the game before CORE-05.7, as the older surveys measured it.
-function journey({lv,difficulty,quality,place,queue,seed,price=1,wear=1,limit=50,visit=0,read=0,cap=Infinity,profile='development',coins=0}){
+// profile is a loot profile of dist/loot.js; plus is how many times the smith has worked on every piece ('cap': as many as he can); worn is the wear of his gear at the start. coins multiplies the gold that enemies carry (dist/gold.js); 0 is the game before CORE-05.7, as the older surveys measured it.
+function journey({lv,difficulty,quality,place,queue,seed,price=1,wear=1,limit=50,visit=0,read=0,cap=Infinity,profile='development',coins=0,plus=0,worn=0}){
  const base={a:[0,0,0,0,0,0],eq:Array(6).fill(null),bag:[],storage:[],lv,xp:0,points:0,gold:0,k:9,deaths:0,boss:0,v:2,skills:{},found:[],quests:{book:lv>=10?4:0},difficulty,place:0}
  const g=load({store:{'bur.hero.1':JSON.stringify(base)},search:'?journey=1',random:seeded(seed*7919+13)})
  return JSON.parse(g(`(()=>{
@@ -18,6 +18,7 @@ function journey({lv,difficulty,quality,place,queue,seed,price=1,wear=1,limit=50
   const spread=previewHero(LV,0);s.a=spread.a;s.points=0
   s.skills=LV>1?{axe:Math.ceil((LV-1)/2),stamina:Math.max(1,Math.floor((LV-1)/2))}:{}
   s.eq=[0,1,2,3,4,5].map(j=>({j,q:Q,n:Math.max(1,Math.round(itemPower(LV)*rules.item.quality[Q])),level:LV,...(Q&&Q!==5?{pre:[4,3,3,4,0,3][j]}:{}),...(Q>=2&&Q!==5?{post:[4,1,1,1,0,1][j]}:{}),...(Q===4?{set:0}:{})}))
+  for(const o of s.eq){const k=${plus==='cap'?'forgeCap(o)':plus};if(k){o.plus=k;o.n+=k}if(${worn})o.wear=${worn}}
   if(${price}!==1){const cost=repairCost;repairCost=o=>Math.ceil(cost(o)*${price})}
   if(${wear}!==1){const wearOut=wearGear;let part=0;wearGear=n=>{part+=${wear};if(part>=1){part--;wearOut(n)}}}
   gain=n=>{out.xp+=n}
@@ -153,8 +154,13 @@ for(const lv of [10,20,30,40,60])for(const [label,price] of [['без монет
 const gold=[]
 for(const profile of ['development','proposal'])for(const difficulty of [0,1,2])for(const lv of [1,10,20,30,40,60])for(const place of lv<10?['pass']:['pass','caves'])
  gold.push({label:'золото',lv,difficulty,quality:lv<10?1:2,place,queue:true,...human,profile,coins:1})
+// Sixth survey, the final check: does a hero with more than three forgings break the repairs and the income.
+const forged=[]
+for(const profile of ['development','proposal'])for(const difficulty of [0,2])for(const lv of [10,30,60])for(const plus of [0,3,'cap'])
+ forged.push({label:'кузня',lv,difficulty,quality:4,place:'pass',queue:true,...human,profile,coins:1,plus})
+for(const difficulty of [0,1,2])for(const lv of [1,10,20,30,60])forged.push({label:'розбите спорядження, 0 золота',lv,difficulty,quality:lv<10?1:4,place:'pass',queue:true,...human,profile:'proposal',coins:1,worn:100})
 if(require.main===module){
- const cases=process.argv.includes('--gold')?gold:process.argv.includes('--profiles')?profiles:process.argv.includes('--compare')?compare:process.argv.includes('--trials')?trials:module.exports.cases
+ const cases=process.argv.includes('--forged')?forged:process.argv.includes('--gold')?gold:process.argv.includes('--profiles')?profiles:process.argv.includes('--compare')?compare:process.argv.includes('--trials')?trials:module.exports.cases
  const rows=[]
  cases.forEach((c,i)=>{
   if(i%parts!==part)return

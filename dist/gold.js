@@ -17,8 +17,9 @@ function pieceValue(lv){
  return a+b*lv+c*lv*lv
 }
 const tidy=n=>n<200?Math.max(1,Math.round(n)):n<2000?Math.round(n/5)*5:Math.round(n/50)*50
-// Three steps on a beginner's item, one more for every ten levels of the item. Each step still adds one point.
-function forgeCap(o){return goldRules.forge.cap+Math.floor((o.level||1)/goldRules.forge.every)}
+// Three steps up to level 19, as it always was: with a fourth one a level 10 hero in a full set would beat the troll mage's guard.
+// Then one more for every ten levels of the item. Each step still adds one point.
+function forgeCap(o){return goldRules.forge.cap+Math.max(0,Math.floor((o.level||1)/goldRules.forge.every)-1)}
 function forgePrice(o){
  const f=goldRules.forge
  return tidy(pieceValue(o.level||1)*f.first*f.growth**(o.plus||0)*f.quality[o.q])

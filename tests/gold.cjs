@@ -15,11 +15,11 @@ const parse=(g,c)=>JSON.parse(g('JSON.stringify('+c+')')),purse=(g,lv,d,u,place=
 // 2. The forge: cheap for a beginner, dearer with every step, level and quality; more steps for a higher item; one point a step, as before.
 {
  const g=open(),price=o=>g(`forgePrice(${JSON.stringify(o)})`),cap=o=>g(`forgeCap(${JSON.stringify(o)})`)
- assert.ok(price({q:0,n:5})<=15);assert.deepEqual([cap({}),cap({level:9}),cap({level:10}),cap({level:60})],[3,3,4,9])
+ assert.ok(price({q:0,n:5})<=15);assert.deepEqual([cap({}),cap({level:9}),cap({level:19}),cap({level:60})],[3,3,3,8])
  for(const lv of [1,20,40,60])for(const q of [0,3,5])for(let plus=0;plus<8;plus++){assert.ok(price({level:lv,q,plus:plus+1})>price({level:lv,q,plus})*1.5);assert.ok(price({level:lv+10,q,plus})>price({level:lv,q,plus}))}
  g("s.gold=1e7;s.eq[1]={j:1,q:4,set:1,n:30,level:30};smith()");for(let i=0;i<9;i++)g("viewOffer('forge',1);acceptOffer()")
- assert.deepEqual([g('s.eq[1].plus'),g('s.eq[1].n')],[6,36]);assert.match(g.elements.panel.innerHTML,/6\/6/);assert.equal(g("quote('forge',s.eq[1]).reason"),'Досягнуто межі')
- const paid=1e7-g('s.gold');assert.equal(paid,[0,1,2,3,4,5].reduce((n,plus)=>n+price({level:30,q:4,plus}),0));assert.equal(g('itemFaults(s.eq[1]).length'),0)
+ assert.deepEqual([g('s.eq[1].plus'),g('s.eq[1].n')],[5,35]);assert.match(g.elements.panel.innerHTML,/5\/5/);assert.equal(g("quote('forge',s.eq[1]).reason"),'Досягнуто межі')
+ const paid=1e7-g('s.gold');assert.equal(paid,[0,1,2,3,4].reduce((n,plus)=>n+price({level:30,q:4,plus}),0));assert.equal(g('itemFaults(s.eq[1]).length'),0)
 }
 // 3. Better goods: a rare, an epic and a missing set piece of the hero's level; the beginner's shelf stays at 20.
 {
@@ -48,5 +48,17 @@ const parse=(g,c)=>JSON.parse(g('JSON.stringify('+c+')')),purse=(g,lv,d,u,place=
 // 5. All four sets gathered: the counter still opens.
 {
  const all=[0,1,2,3].flatMap(set=>[0,1,2,3,4,5].map(j=>({j,q:4,set,n:40,level:60}))),g=open({[KEY]:JSON.stringify(hero({lv:60,storage:all}))});g('shop()');assert.equal(g('stock.filter(o=>o.ware).length'),2)
+}
+// 6. Forging does not open the troll mage's hall to a level 10 hero: never in rare gear, never above the first difficulty, and no more often than with the old three steps.
+{
+ const {fight}=require('../tools/combat/mage-squad.cjs'),{sheet,edges}=require('../tools/combat/forge-audit.cjs')
+ for(let seed=0;seed<4;seed++)for(const way of ['фронт, найближчий','бічний хід, найближчий']){
+  assert.equal(fight({lv:10,difficulty:0,quality:2,way,seed,plus:'cap'}).win,false);assert.equal(fight({lv:10,difficulty:1,quality:4,way,seed,plus:'cap'}).win,false)
+  assert.deepEqual(fight({lv:10,difficulty:0,quality:4,way,seed,plus:'cap'}),fight({lv:10,difficulty:0,quality:4,way,seed,plus:3}))
+ }
+ // At the top level the steps beyond three add a tenth, not a new class of hero; no stat leaves its bounds anywhere.
+ const three=sheet(60,4,3),all=sheet(60,4,'cap');assert.ok(all.atk/three.atk>1.05&&all.atk/three.atk<1.12&&all.hp/three.hp<1.05);assert.equal(edges().count,0)
+ // The repair bill does not depend on forging.
+ const g=open();assert.equal(g('repairCost({j:0,q:4,n:47,level:60,wear:50})'),g('repairCost({j:0,q:4,n:55,plus:8,level:60,wear:50})'))
 }
 console.log('gold passed')
