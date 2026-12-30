@@ -122,7 +122,7 @@ function paintRiver(ctx,wash){
         1.5+rand()*6,rand()*2+.4,'#d6f1e9aa')
     }
   }
-  wash(6,0,94,48,'#162c42',.79,0)
+  for(const [x] of worlds[0].river.crossings)wash(x+6,0,94,48,'#162c42',.79,0)
   ctx.restore()
 }
 
@@ -159,6 +159,13 @@ function riverGlints(ctx,t){
     }
   }
   ctx.restore()
+}
+
+function bridgeDistance(x){
+  let distance=Math.abs(x)
+  if(west)distance=Math.min(distance,Math.abs(x-west.bridge))
+  if(west?.ford)distance=Math.min(distance,Math.abs(x-west.ford))
+  return distance
 }
 
 function buildPass(land,group,mesh,gem,box,pipe){
@@ -228,33 +235,70 @@ function buildPass(land,group,mesh,gem,box,pipe){
     if(Math.abs(i)<5)gem(arch,snow,0,i?10:13,0,6,3+rand()*2,14)
   }
 
-  const deck=group(land,0,0,riverY/.8)
-  for(let side of [-1,1]){
-    layer(block(deck,dark,side*34,4,0,10,8,133),-350)
-    for(let j=-2;j<=2;j++){
-      const post=group(deck,side*46,0,j*30)
-      post.rotation.z=rand()*.09-.045
-      layer(mesh(post,pipe,timber[1],0,19,0,4,40,4),170)
-      layer(mesh(post,pipe,iron,0,31,0,4.4,3.6,4.4),180)
-      layer(gem(post,snow,0,39,0,5,2.5,5),190)
-      if(j!==2){
-        layer(block(deck,timber[2],side*46,29,j*30+15,4,4,31),140)
-        if(j!==side)layer(block(deck,snow,side*46,31.5,j*30+13,4,2,23),160)
+  // Each span has its own seed. Extending the map must not change earlier spans.
+  function span(x,style){
+    let state=3571+Math.abs(x)
+    const roll=()=> (state=state*16807%2147483647)/2147483647
+    const deck=group(land,x,0,riverY/.8)
+    deck.name='crossing-'+style
+    const stonework=style==='ridge',rope=style==='ford'
+    const wood=rope?[0x554940,0x776554,0x635448]:stonework?[0x563b31,0x68483a,0x755445]:[0x815641,0x956a4d,0x724937]
+    const n=rope?13:stonework?15:17,step=130/n
+    layer(block(deck,dark,0,4,0,88,5,130),-350)
+    for(let i=0;i<n;i++){
+      const z=(i-(n-1)/2)*step,h=9.4+roll()*.38
+      const plank=group(deck,roll()*2-1,0,z)
+      plank.rotation.y=(roll()-.5)*.012
+      block(plank,wood[Math.floor(roll()*3)],0,h-2.5,0,92+roll()*5,5,step-.55)
+      for(const side of [-1,1]){
+        const grain=layer(block(plank,roll()<.43?0x937052:0x594034,side*(3+roll()*32),h+.06,
+          (roll()-.5)*step*.65,4+roll()*18,.16,.26+roll()*.38),8)
+        grain.rotation.y=(roll()-.5)*.13
+        if(roll()<.54)layer(gem(plank,snow,side*40,h+.24,0,4+roll()*9,1.15,step*.64),12)
       }
     }
+    for(const side of [-1,1]){
+      const edge=side*48,count=rope?2:stonework?4:3,dz=120/count
+      layer(block(deck,dark,edge,8,0,6,7,128),90)
+      for(let j=0;j<=count;j++){
+        const z=j*dz-60,end=j===0||j===count
+        const top=(rope?27:stonework?42:35)+(end?4:0)+roll()*2
+        const post=group(deck,edge,0,z)
+        post.rotation.z=side*.018
+        if(end||stonework&&j===2){
+          for(let k=0;k<(stonework?3:1);k++){
+            const base=layer(gem(post,stone[(k+j)%4],side*4,3+k*7,0,12-k,6,11-k),100+k)
+            base.rotation.y=(roll()-.5)*.16
+          }
+          if(stonework)layer(gem(post,snow,side*6,21,0,8,2.7,8),130)
+        }
+        layer(mesh(post,pipe,wood[0],0,top/2,0,4,top,4),170)
+        const tie=rope||!stonework&&end
+        for(let k=0;k<(tie?3:1);k++)
+          layer(block(post,tie?[0x967044,0xc09b63,0x765235][k]:iron,0,(rope?20:29)+k*1.65,0,9,
+            tie?1.55:3.6,9),180).rotation.y=k*.15
+        layer(gem(post,snow,0,top,0,5+roll(),2.5,5),190)
+        if(j===count)continue
+        if(rope){
+          for(let k=0;k<5;k++){
+            const y=t=>21-6*Math.sin(t*Math.PI/5)
+            const rise=y(k+1)-y(k)
+            layer(block(deck,0xb28c59,edge,(y(k)+y(k+1))/2,z+(k+.5)*dz/5,
+              2.3,2.3,Math.hypot(dz/5,rise)+.55),140).rotation.x=-Math.atan2(rise,dz/5)
+          }
+        }else{
+          layer(block(deck,wood[2],edge,29,z+dz/2,5,5,dz+1),140)
+          if(stonework)layer(block(deck,wood[1],edge,20,z+dz/2,4,4,Math.hypot(dz,17)),120).rotation.x=(j%2?1:-1)*Math.atan2(17,dz)
+          const len=dz*(.48+roll()*.46)
+          layer(block(deck,snow,edge,32.3,z+len/2+2,5.3,2.3,len),160)
+        }
+      }
+    }
+    return deck
   }
-  for(let i=-8;i<=8;i++){
-    const z=i*7.6
-    block(deck,timber[(i+8)%4],rand()*2-1,7,z,92+rand()*4,5,7.35)
-    layer(block(deck,dark,rand()*40-20,9.6,z+rand()*4-2,12+rand()*29,.3,.55),8)
-    if(i%3)layer(block(deck,snow,(i%2?1:-1)*39,10,z,6+rand()*8,1.4,7),12)
-  }
-  if(west){
-    const second=deck.clone()
-    second.position.x=west.bridge
-    land.add(second)
-    if(west.ford){const third=deck.clone();third.position.x=west.ford;land.add(third)}
-  }
+  const deck=span(0,'old')
+  if(west)span(west.bridge,'ridge')
+  if(west?.ford)span(west.ford,'ford')
   for(const [x,y,r] of riverStones()){
     const z=(y+riverSection(x).y-riverY)/.8
     const h=r*(.38+.37*rand()),angle=rand()*1.6-.8

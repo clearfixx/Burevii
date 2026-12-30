@@ -42,3 +42,13 @@ assert(g(`riverStones().every(([x,y,r])=>{
 })`))
 assert(g(`rapids.every(([a])=>world.river.crossings.every(([x,w])=>Math.abs(a-x)>w+55))`))
 console.log('Clear decks and in-channel rocks passed')
+for(const [view,x] of [['bridge',0],['ridgebridge',-740],['ford',-1960]]){
+  const scene=load({search:'?art=light&world=west&march=1&ux=hud&view='+view})
+  assert.equal(scene('hero.x'),x)
+  assert.equal(scene('hero.y'),-755)
+  for(const dx of [-40,0,40]){
+    assert.equal(scene('bridgeDistance(hero.x+'+dx+')'),Math.abs(dx))
+    assert(!scene('blocked(hero.x+'+dx+',hero.y)'))
+  }
+}
+console.log('All bridge previews and deck offsets passed')
