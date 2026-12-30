@@ -14,7 +14,9 @@ function parseBackup(text){
   if(file.format!=='burevii-hero-1')throw Error()
   return validateHero(file.hero)
 }
-function validateHero(h,legacy=false){
+// lab marks a hero of the test mode. It never opens as a real one: not from a slot, not from a backup.
+function validateHero(h,legacy=false,lab=false){
+  if(h.lab&&!lab)throw Error()
   const nat=n=>Number.isSafeInteger(n)&&n>=0
   const item=o=>o&&(o.wearCarry==null||nat(o.wearCarry)&&o.wearCarry<10)&&(o.level==null||nat(o.level)&&o.level<=100)&&(o.wear==null||nat(o.wear)&&o.wear<=100)&&(o.ilvl==null||nat(o.ilvl)&&o.ilvl>0&&o.ilvl<=100)&&nat(o.j)&&o.j<6&&nat(o.q)&&o.q<6&&nat(o.n)&&(o.set===undefined||o.q===4&&nat(o.set)&&o.set<4)&&
     (o.pre==null||nat(o.pre)&&o.pre<5)&&(o.post==null||nat(o.post)&&o.post<6)

@@ -7,7 +7,9 @@ const slots=['Зброя','Броня','Щит','Взуття','Аксесуар
 let s={a:[0,0,0,0,0,0],eq:Array(6).fill(null),bag:[],lv:1,xp:0,points:0,gold:0,k:0,deaths:0,boss:0,v:2}
 if(crossing?.queue)s.skills={}
 let refunded=0
-const journeyKey=crossing?.journey?'bur.hero.'+crossing.journey:null
+// ?lab=1 plays a copy: other keys, so the real hero is only ever read.
+const journeySpace=crossing?.lab?'bur.lab':'bur'
+const journeyKey=crossing?.journey?journeySpace+'.hero.'+crossing.journey:null
 let journeyRaw,journeyFailed=false
 let savedAt=0,saveIssue='',copyIssue=false
 function journeyStatus(){
@@ -19,10 +21,11 @@ function journeyStatus(){
 if(journeyKey)try{
  journeyRaw=localStorage[journeyKey]
  // Keep bur1 untouched. Only the dedicated legacy slot receives future saves.
- const recovery=journeyRaw==null?localStorage['bur.copy.'+crossing.journey]:null
+ const recovery=journeyRaw!=null?null:localStorage[journeySpace+'.copy.'+crossing.journey]??
+   (crossing.lab?localStorage['bur.hero.'+crossing.journey]??localStorage['bur.copy.'+crossing.journey]:null)
  const importing=crossing.journey==='legacy'&&journeyRaw==null&&recovery==null
  if(importing||journeyRaw!=null||recovery!=null){
-   const restored=validateHero(decodeHeroData(importing?localStorage.bur1:journeyRaw??recovery),importing)
+   const restored=validateHero(decodeHeroData(importing?localStorage.bur1:journeyRaw??recovery),importing,crossing.lab)
    if(importing){
      refunded=migrate(restored)
      restored.skills??={}
@@ -32,6 +35,7 @@ if(journeyKey)try{
    embers=s.embers||'new'
  }
 }catch{journeyFailed=true}
+if(crossing?.lab)s.lab=1
 if(!crossing)try{
  const raw=localStorage[saveKey],kept=JSON.parse(raw||'null'),old=preview&&!kept?.arrival?previewHero():kept
  if(old){
@@ -50,7 +54,7 @@ function save(){
      const played=Date.now()
      const snapshot={...s,hunt,embers,pendingDrops,played}
      saveIssue='Некоректні дані героя. Попередні збереження залишено без змін.'
-     validateHero(snapshot)
+     validateHero(snapshot,false,crossing.lab)
      saveIssue=''
      const next=JSON.stringify(snapshot)
      localStorage[journeyKey]=next
@@ -58,7 +62,7 @@ function save(){
      savedAt=played
      // Primary storage always takes priority over the recovery copy.
      try{
-       localStorage['bur.copy.'+crossing.journey]=next
+       localStorage[journeySpace+'.copy.'+crossing.journey]=next
        copyIssue=false
      }catch{copyIssue=true}
      return true
