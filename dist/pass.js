@@ -179,7 +179,8 @@ function buildPass(land,group,mesh,gem,box,pipe){
   const layer=(object,order)=>{object.userData.bakeOrder=order;return object}
   const house=group(land,crossing.hut[0],0,crossing.hut[1]/.8)
   house.rotation.y=.18
-  for(let i=0;i<7;i++)block(house,stone[i%4],(i-3)*15,5,0,14.8,10+rand()*2,84)
+  fieldstone(house,mesh,box,false)
+  block(house,stone[0],0,4,0,104,9,81)
   block(house,dark,0,29,0,100,41,76)
   for(let i=0;i<7;i++){
     block(house,timber[i%4],0,11+i*6,0,104+rand()*6,5.6,80)
@@ -187,6 +188,8 @@ function buildPass(land,group,mesh,gem,box,pipe){
   }
   for(let side of [-1,1]){
     block(house,dark,side*47,30,41,6,48,6)
+    layer(block(house,0x926748,side*32,59,43,4,38,4),80).rotation.z=side*.88
+    layer(block(house,0x51372c,side*17,28,44,4,43,5),27)
     layer(block(house,dark,side*31,29,42,20,24,4),22)
     layer(block(house,0xffbb61,side*31,30,44.3,14,16,1),35)
     layer(block(house,dark,side*31,30,45,2,19,1.4),49)
@@ -198,10 +201,10 @@ function buildPass(land,group,mesh,gem,box,pipe){
     roof.rotation.z=-side*.605
     layer(block(roof,dark,side*38,0,0,78,6,108),0)
     for(let i=0;i<9;i++){
-      const z=-48+i*12,len=side===1?62+rand()*11:73+rand()*5
-      layer(block(roof,timber[i%4],side*39,3,z,78,2.2,11.8),160)
-      layer(block(roof,i%3?snow:0xd4e2ea,side*len/2,5,z,len,4+rand()*3,12.3),320)
+      const z=-48+i*12
+      layer(block(roof,timber[(i+1)%4],side*39,3,z,76+rand()*4,2.2,11.8),160)
     }
+    roofDrift(roof,side,false,mesh)
     layer(block(roof,timber[1],side*38,-1,55,82,7,6),460)
     layer(block(roof,snow,side*36,4,55,76,3,6),490)
   }
@@ -209,6 +212,9 @@ function buildPass(land,group,mesh,gem,box,pipe){
   for(let i=0;i<6;i++)layer(block(house,stone[i%4],-29,72+i*7,-13,16+rand(),7,17),520)
   layer(block(house,iron,-29,114,-13,21,5,21),540)
   layer(block(house,snow,-29,117,-13,19,2,19),550)
+  layer(block(house,0x292732,-29,118,-13,12,2,12),560)
+  layer(block(house,timber[2],0,46,49,38,4,17),92).rotation.x=.16
+  layer(block(house,snow,0,49,49,36,3,16),93).rotation.x=.16
   layer(block(house,dark,0,23,43,26,42,4),20)
   for(let i=-2;i<=2;i++)layer(block(house,timber[(i+2)%4],i*4,22,46,3.8,36,3),38)
   for(let y of [11,34])layer(block(house,iron,-4,y,48,13,2,2),55)
@@ -304,5 +310,36 @@ function buildPass(land,group,mesh,gem,box,pipe){
     const h=r*(.38+.37*rand()),angle=rand()*1.6-.8
     gem(deck,stone[Math.floor(rand()*3)],x,1,z,r,h,r*.78).rotation.y=angle
     if(r>7)gem(deck,snow,x-1,h*.77,z-.5,r*.79,h*.31,r*.59).rotation.y=angle
+  }
+}
+
+// A continuous snow sheet with a rolled lip. Baked with the rest of the terrain.
+function roofDrift(roof,side,abandoned,mesh){
+  const positions=[],rows=[]
+  for(let i=0;i<=14;i++){
+    const z=-53+i*106/14
+    const wave=Math.sin(i*1.73+side)+.6*Math.cos(i*.84)
+    const length=(abandoned?61:side>0?68:73)+wave*4-(abandoned&&i>=7&&i<=9?20:0)
+    rows.push([[-side,8,z],[side*32,9+wave,z],
+      [side*(length-4),8+wave*.8,z],[side*length,6+wave*.6,z],[side*(length+1),4.5,z]])
+  }
+  function tri(a,b,c){positions.push(...a,...(side>0?b:c),...(side>0?c:b))}
+  for(let i=1;i<rows.length;i++)for(let j=1;j<5;j++){
+    const a=rows[i-1],b=rows[i]
+    tri(a[j-1],b[j-1],a[j]);tri(a[j],b[j-1],b[j])
+  }
+  const geo=new THREE.BufferGeometry()
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3))
+  mesh(roof,geo,side>0?0xc5d7e2:0xe4e9e7,0,0,0,1,1,1).userData.bakeOrder=320
+}
+
+function fieldstone(house,mesh,box,abandoned){
+  for(const side of [-1,1]){
+    for(let i=0;i<4;i++){
+      const block=mesh(house,box,[0x51596a,0x707480,0x666978,0x596370][(i+(side+1))%4],
+        side*(20+i*9.4),abandoned?1:4,abandoned?44:41,9+Math.sin(i*4),9+i%3,8)
+      block.rotation.z=.08*Math.sin(i*3.4+side)
+      block.userData.bakeOrder=15
+    }
   }
 }
