@@ -230,8 +230,8 @@ if(!b.hp){b.wind=0;b.dead=b===hero?3:b.delay;if(!crossing?.queue||b===hero)stop(
 function tick(dt){time+=dt;if(crossing?.queue)advanceDrops();let a=calc();fx=fx.filter(f=>(f.t-=dt)>0)
 for(let u of [hero,...mobs]){for(let k of ['flash','swing','spawn'])u[k]=Math.max(0,(u[k]||0)-dt*(k==='swing'&&u.pace||1))
 if(u.reward>0&&(u.reward-=dt)<=0){drop(u);return}
-if(u.dead&&(u.dead-=dt)<=0){u.dead=0;u.raised=false;if(u.lake)lakeSpawn(u);u.spawn=.8;u.fury=0;if(u===hero)u.hp=a.hp;else fitFoe(u,true);if(u.pack){let i=mobs.filter(m=>m.pack).indexOf(u);u.x=world.pack.x+[0,-52,52][i];u.y=world.pack.y+(i?47:0);u.walk=false;u.wind=u.swing=0}else if(u.home){[u.x,u.y]=u.home;if(u.western){resetPatrol(u);u.wind=u.swing=u.cd=0;u.stride=0}}if(u===hero){vx=vy=0;const wild=crossing&&!world.id;hero.x=wild?0:world.home[0];cx=hero.x*.94;cam=hero.y=wild?-610:world.home[1];stop();say('Ти повернувся до вогню')}}}
-if(hero.dead || mobs.some(o=>o.reward>0)){for(let u of [hero,...mobs])cooldown(u,dt);return}
+if(u.dead&&(u.dead-=dt)<=0){u.dead=0;u.raised=false;if(u.lake)lakeSpawn(u);u.spawn=.8;u.fury=0;if(u===hero)u.hp=a.hp;else fitFoe(u,true);if(u.pack){let i=mobs.filter(m=>m.pack).indexOf(u);u.x=world.pack.x+[0,-52,52][i];u.y=world.pack.y+(i?47:0);u.walk=false;u.wind=u.swing=0}else if(u.home){[u.x,u.y]=u.home;if(u.western){resetPatrol(u);u.wind=u.swing=u.cd=0;u.stride=0}}if(u===hero){vx=vy=0;const wild=crossing&&!crossing.journey&&crossing.view!=='free'&&!world.id;hero.x=wild?0:world.home[0];cx=hero.x*.94;cam=hero.y=wild?-610:world.home[1];stop();say('Ти повернувся до вогню')}}}
+if(hero.dead || mobs.some(o=>o.reward>0)){for(let u of [hero,...mobs])cooldown(u,dt);for(let u of mobs){u.walk=false;u.gait=0};return}
 pursue(dt)
 chant(dt)
 if(west)westernPatrol(dt)
@@ -242,7 +242,7 @@ if(len){hero.heading=Math.atan2(x,y/.8);hero.dir=Math.sign(x)||hero.dir}
 let ease=1-Math.exp(-dt*(len?19:35))
 vx+=((len?x/len*speed:0)-vx)*ease;vy+=((len?y/len*speed:0)-vy)*ease
 hero.walk=D(vx,vy)>5
-let oldX=hero.x,oldY=hero.y;hero.x=clamp(hero.x+vx*dt,worldLeft(oldY),oldY< -1180?-355:354);hero.y=clamp(hero.y+vy*dt,worldTop(hero.x),365);if(hero.x<worldLeft(hero.y))hero.y=oldY
+let oldX=hero.x,oldY=hero.y;hero.x=clamp(hero.x+vx*dt,worldLeft(oldY),worldRight(oldY));hero.y=clamp(hero.y+vy*dt,worldTop(hero.x),365);if(hero.x<worldLeft(hero.y))hero.y=oldY
 stayDry(oldY)
 for(let [px,py,r] of solids){
 let dx=hero.x-px,dy=hero.y-py,l=D(dx,dy)
@@ -250,6 +250,12 @@ if(l<r){hero.x=px+dx*r/(l||1);hero.y=py+dy*r/(l||1);if(goal&&!goal.max&&!goal.li
 // Mob contact may block a step, never displace the player.
 if(hero.x!==oldX||hero.y!==oldY)for(const u of mobs){
  if(!u.dead&&blocksStep(hero,oldX,oldY,u,u)){
+  // He slips past a body in his way, but only by his own step.
+  const dx=hero.x-oldX,dy=hero.y-oldY
+  const shut=()=>mobs.some(o=>!o.dead&&blocksStep(hero,oldX,oldY,o,o))||blocked(hero.x,hero.y)
+  const slips=len&&glide(hero,oldX,oldY,dx,dy,D(dx,dy),u,shut)
+  if(len)pressOut(dx,dy,dt)
+  if(slips)break
   hero.x=oldX;hero.y=oldY
   if(goal&&!goal.max&&!goal.line)goal=goal.next||null
   break

@@ -1,0 +1,133 @@
+// Economy survey. Plays the real game code headlessly; nothing in dist/ is changed.
+// node tools/economy/simulate.cjs [--minutes 40] [--seeds 5] [--part 0/2] [--out file.json]
+const path=require('node:path'),fs=require('node:fs')
+const {load,seeded}=require(path.join(__dirname,'../../tests/runtime.js'))
+const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i<0?d:process.argv[i+1]}
+const minutes=+arg('minutes',40),seeds=+arg('seeds',5),[part,parts]=arg('part','0/1').split('/').map(Number)
+
+const LEVELS=[1,10,21,40,60],DIFFICULTY=['Мандрівник','Ветеран','Буревій']
+// What-if switches live only here: price multiplies repairs, wear thins every loss, limit is the wear that sends the hero home.
+function journey({lv,difficulty,quality,place,queue,seed,price=1,wear=1,limit=50}){
+ const base={a:[0,0,0,0,0,0],eq:Array(6).fill(null),bag:[],storage:[],lv,xp:0,points:0,gold:0,k:9,deaths:0,boss:0,v:2,skills:{},found:[],quests:{book:lv>=10?4:0},difficulty,place:0}
+ const g=load({store:{'bur.hero.1':JSON.stringify(base)},search:'?journey=1',random:seeded(seed*7919+13)})
+ return JSON.parse(g(`(()=>{
+  const LV=${lv},Q=${quality},CAVE=${place==='caves'},QUEUE=${queue},LIMIT=${minutes*60},DT=1/30
+  // Points: a third each to might, vigour and resistance-like growth, the same spread as the preview hero.
+  const spread=previewHero(LV,0);s.a=spread.a;s.points=0
+  s.skills=LV>1?{axe:Math.ceil((LV-1)/2),stamina:Math.max(1,Math.floor((LV-1)/2))}:{}
+  s.eq=[0,1,2,3,4,5].map(j=>({j,q:Q,n:Math.max(1,Math.round(itemPower(LV)*rules.item.quality[Q])),level:LV,...(Q&&Q!==5?{pre:[4,3,3,4,0,3][j]}:{}),...(Q>=2&&Q!==5?{post:[4,1,1,1,0,1][j]}:{}),...(Q===4?{set:0}:{})}))
+  if(${price}!==1){const cost=repairCost;repairCost=o=>Math.ceil(cost(o)*${price})}
+  if(${wear}!==1){const wearOut=wearGear;let part=0;wearGear=n=>{part+=${wear};if(part>=1){part--;wearOut(n)}}}
+  gain=()=>{};hide();if(crossing)crossing.paused=false
+  for(const m of mobs)fitFoe(m,true)
+  if(CAVE){const d=gates().find(g=>g.to===2);hero.x=d.x;hero.y=d.y+45;passGate(2);hide()}
+  hero.hp=calc().hp;hero.spawn=0
+  const out={seconds:0,kills:0,items:0,income:0,repair:0,unpaid:0,trips:0,wearTrips:0,bagTrips:0,deaths:0,walk:0,wearGained:0,hits:0,queueMax:0,condition:0,best:0,idle:0,stuck:0}
+  const realHit=hit;hit=(a,b,n,...r)=>{const was=b.dead,w=s.eq.reduce((x,o)=>x+(o.wear||0)+(o.wearCarry||0)/10,0);realHit(a,b,n,...r)
+   if(b===hero&&n>0){out.hits++;out.wearGained+=(s.eq.reduce((x,o)=>x+(o.wear||0)+(o.wearCarry||0)/10,0)-w)/6;if(!was&&hero.dead)out.deaths++}
+   else if(b!==hero&&!was&&b.dead&&!b.raised)out.kills++}
+  const worn=()=>Math.max(...s.eq.map(o=>o.wear||0))
+  const worthOf=o=>quote('sell',o).price
+  let to=null,going=false,resting=false,why='',mark=[0,0,0],nudge=0,wait=0,limit=${limit}
+  const bill=()=>s.eq.reduce((x,o)=>x+repairCost(o),0),haul=()=>[...s.bag,...pendingDrops].reduce((x,o)=>x+quote('sell',o).price,0)
+  // Would the hero survive this enemy with everyone who joins him? Uses the game's own damage numbers.
+  function safe(m){
+   const v=calc(),crew=m.pack?mobs.filter(o=>o.pack&&!o.dead):m.band?mobs.filter(o=>o.band===m.band&&!o.dead):[m]
+   let time=0,harm=0
+   for(const o of crew){time+=o.hp/(strikeDamage(v,o,false)*v.rate*(1+v.crit/100*.8));harm+=takenDamage(v,o,false)*(1-evasion(v,o)/100)*(1-v.block/200)/foeInterval(o)}
+   return time*harm*(crew.length>1?.65:1)<hero.hp*.7
+  }
+  // Selling and repairs happen at once: the clock counts travel and combat, not menus.
+  function trade(){
+   for(;;){
+    out.items+=s.bag.length
+    for(const o of s.bag){const p=worthOf(o);out.income+=p;out.best=Math.max(out.best,p);s.gold+=p}
+    s.bag.length=0
+    if(!pendingDrops.length)break
+    s.bag.push(...pendingDrops.splice(0,36))
+   }
+   // Cheapest pieces first while the purse lasts. A hero who cannot pay goes back out and returns when his haul covers the bill.
+   let short=false
+   for(const o of s.eq.slice().sort((a,b)=>repairCost(a)-repairCost(b))){
+    const cost=repairCost(o)
+    if(cost>s.gold){short=true;continue}
+    s.gold-=cost;out.repair+=cost;o.wear=0;delete o.wearCarry
+   }
+   if(short)out.unpaid++
+   limit=short?Infinity:${limit}
+  }
+  const camp={x:0,y:120},exit=()=>gates().find(g=>g.to===0)
+  while(out.seconds<LIMIT){
+   if(modal)hide()
+   if(!hero.dead&&out.seconds>=nudge){
+    if(pendingDrops.length&&s.bag.length<36)s.bag.push(...pendingDrops.splice(0,36-s.bag.length))
+    out.queueMax=Math.max(out.queueMax,pendingDrops.length)
+    if(!QUEUE&&pendingDrops.length)pendingDrops.length=0
+    const full=!QUEUE&&s.bag.length>=36
+    if(!going&&(worn()>=limit||full||limit===Infinity&&s.gold+haul()>=bill()&&haul()>0)){going=true;why=full?'bagTrips':'wearTrips';to=null;goal=null}
+    const close=mobs.some(m=>!m.dead&&D(m.x-hero.x,m.y-hero.y)<150&&(m.state==='chase'||m.state==='fight'||m.intent==='chase'))
+    if(going){
+     if(CAVE){
+      // The door is the camp for the cave route: a minute and a half covers the way to the smith and back.
+      const e=exit();if(D(hero.x-e.x,hero.y-e.y)<75){out.trips++;out[why]++;trade();going=false;goal=null;out.seconds+=90;time+=90;for(const m of mobs)if(m.dead)m.dead=Math.max(.01,m.dead-90)}
+      else if(!goal)walkTo({x:e.x,y:e.y-20})
+     }else if(D(hero.x-camp.x,hero.y-camp.y)<70){out.trips++;out[why]++;trade();going=false;goal=null}
+     else if(!goal)walkTo(camp)
+    }else{
+     if(hero.hp<calc().hp*.45&&!close)resting=true
+     if(resting&&(hero.hp>calc().hp*.9||close))resting=false
+     if(resting)goal=null
+     else if(out.seconds>=wait&&(!to||to.dead||!goal&&D(to.x-hero.x,to.y-hero.y)>70)){
+      // The path ended short of a living target: leave it alone for a while.
+      if(to&&!to.dead)to.avoid=out.seconds+45
+      wait=out.seconds+.4
+      const alive=mobs.filter(m=>!m.dead&&!(m.avoid>out.seconds)&&safe(m)).sort((a,b)=>D(a.x-hero.x,a.y-hero.y)-D(b.x-hero.x,b.y-hero.y))
+      to=alive[0]||null;goal=null;if(to)walkTo(to);else out.idle+=.4
+     }
+    }
+   }else if(hero.dead){to=null;goal=null;resting=false}
+   const x=hero.x,y=hero.y
+   tick(DT);out.seconds+=DT;out.condition+=s.eq.reduce((n,o)=>n+condition(o),0)/6*DT
+   const step=D(hero.x-x,hero.y-y);if(step<20)out.walk+=step
+   // A bump can drop a turn of the path and leave the hero against a bank or a chest.
+   // A player pulls the stick aside for a moment; so does this one.
+   if(hero.dead||resting||!goal&&!going||mobs.some(m=>!m.dead&&D(m.x-hero.x,m.y-hero.y)<70)||D(hero.x-mark[0],hero.y-mark[1])>40)mark=[hero.x,hero.y,out.seconds]
+   if(out.seconds<nudge){if(out.seconds+DT>=nudge){keys={};mark=[hero.x,hero.y,out.seconds]}}
+   else if(out.seconds-mark[2]>2.5){
+    out.stuck++;goal=null;nudge=out.seconds+.7;const a=Math.floor(rand()*8)
+    keys={...(a%8<3?{KeyD:1}:a>3&&a<7?{KeyA:1}:{}),...(a>1&&a<5?{KeyS:1}:a>5||a===0?{KeyW:1}:{})}
+   }
+  }
+  // Close the books: what is carried is sold, what is worn is priced.
+  out.income+=[...s.bag,...pendingDrops].reduce((n,o)=>n+worthOf(o),0);out.items+=s.bag.length+pendingDrops.length
+  out.left=s.bag.length+pendingDrops.length
+  out.repair+=s.eq.reduce((n,o)=>n+repairCost(o),0)
+  out.condition/=out.seconds
+  out.fullRepair=s.eq.reduce((n,o)=>n+repairCost({...o,wear:100}),0)
+  return JSON.stringify(out)
+ })()`))
+}
+const survey=[]
+for(const lv of LEVELS)for(const difficulty of [0,1,2]){
+ for(const quality of [0,2,4])survey.push({lv,difficulty,quality,place:'pass',queue:true})
+ survey.push({lv,difficulty,quality:2,place:'pass',queue:false})
+ if(lv>=10)survey.push({lv,difficulty,quality:2,place:'caves',queue:true})
+}
+module.exports={journey,cases:survey,DIFFICULTY,LEVELS}
+// Second survey: the queue when wear is ignored, and two candidate settings.
+const trials=[]
+for(const lv of LEVELS.slice(1))for(const difficulty of [0,1,2]){
+ const base={lv,difficulty,quality:2,place:'pass',queue:true}
+ trials.push({...base,label:'ціна ×0,7',price:.7})
+ if(!difficulty)trials.push({...base,label:'черга',limit:1000},{...base,label:'без черги',limit:1000,queue:false})
+}
+if(require.main===module){
+ const cases=process.argv.includes('--trials')?trials:module.exports.cases
+ const rows=[]
+ cases.forEach((c,i)=>{
+  if(i%parts!==part)return
+  const t=Date.now(),runs=Array.from({length:seeds},(_,k)=>journey({...c,seed:k+1}))
+  rows.push({...c,runs});process.stderr.write([i,c.lv,c.difficulty,c.quality,c.place,c.queue,((Date.now()-t)/1000).toFixed(1)+'s',JSON.stringify(runs[0])].join(' ')+'\n')
+ })
+ fs.writeFileSync(arg('out','economy.json'),JSON.stringify({minutes,seeds,rows}))
+}

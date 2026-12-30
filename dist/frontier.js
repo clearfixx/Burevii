@@ -232,7 +232,7 @@ function locationHint(){
 }
 // Walk around camp props and use the bridge when crossing the stream.
 function blocked(x,y,near=solids){
- return x<worldLeft(y)||x>354||y<worldTop(x)||y>365||!inHalls(x,y)||wet(x,y)||near.some(([a,b,r])=>(x-a)**2+(y-b)**2<(r+3)**2)
+ return x<worldLeft(y)||x>worldRight(0)||y<worldTop(x)||y>365||!inHalls(x,y)||wet(x,y)||near.some(([a,b,r])=>(x-a)**2+(y-b)**2<(r+3)**2)
 }
 function walkTo(dest){
  if(!dest)return
@@ -278,7 +278,7 @@ function walkTo(dest){
  costs.set(key(start.x,start.y),0);push(start)
  let end=start,best=Infinity
  const radius=dest.line?45:16
- for(let i=0;heap.length&&i<(west?.ford?16000:7000);){
+ for(let i=0;heap.length&&i<(west?.ford?16000:world.frame?9000:7000);){
    const u=pop()
    if(costs.get(key(u.x,u.y))!==u.cost)continue
    i++

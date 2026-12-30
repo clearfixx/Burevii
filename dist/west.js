@@ -13,8 +13,11 @@ if(west&&(crossing.journey||new URLSearchParams(location.search).has('march'))){
   spur:[[-1960,-620],[-2250,-520],[-2510,-635],[-2690,-526]]})
 }
 const westernLand=west // an interior switches west off until the hero comes back
-function worldTop(x){return west&&x< -354?west.top:-1180}
+// The outer frame of the place where the hero stands. An interior brings its own.
+function worldRight(y){return world.frame?world.frame[2]:y< -1180?-355:354}
+function worldTop(x){return world.frame?world.frame[1]:west&&x< -354?west.top:-1180}
 function worldLeft(y){
+ if(world.frame)return world.frame[0]
  return west&&y>=west.top&&y<=west.bottom?west.left:-354
 }
 // Only the lake spirit rolls on spawn. Western copies stay ordinary.
@@ -138,6 +141,7 @@ function westernPatrol(dt){
      else if(!blocked(nx,u.y))u.x=nx
      else if(!blocked(u.x,ny))u.y=ny
    }
+   keepApart(u,ox,oy)
    if(blocksStep(u,ox,oy,hero,u)){u.x=ox;u.y=oy}
    const moved=D(u.x-ox,(u.y-oy)/.8)
    u.walk=moved>.001

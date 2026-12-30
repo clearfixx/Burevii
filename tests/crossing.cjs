@@ -94,7 +94,10 @@ function run(search) {
     if(!search.includes('preview'))game('setBook(2);passInside(2);render3d(.016)')
     assert(scene.getObjectByName('recipe-book').visible)
     assert(scene.getObjectByName('mage'))
-    assert.equal(scene.children.filter(o=>o.isInstancedMesh).length,4)
+    // Regional batches: more than one region, one material, a bounded number of draw calls.
+    const batches=scene.children.filter(o=>o.isInstancedMesh)
+    assert(batches.length>4&&batches.length<=90,batches.length)
+    assert.equal(new Set(batches.map(o=>o.material)).size,1)
     game('cx=150;cam=-1115;draw(.016);setBook(3);render3d(.016)')
     assert(!scene.getObjectByName('recipe-book').visible)
     scene.updateMatrixWorld(true)
@@ -445,6 +448,7 @@ function run(search) {
       verify(!hunt.paid)
       hide()
       s.lv=8;s.a=[10,11,0,0,0,0];s.eq=[0,1,2,3,4,5].map(j=>({j,n:9,q:1,level:8}));for(const u of mobs)fitFoe(u,true);hero.hp=calc().hp
+      for(const u of mobs)if(u!==lake)u.dead=1e6 // only the lake fight is under test
       walkTo(lake)
       for(let i=0;i<2400&&!lake.dead;i++)tick(1/60)
       verify(lake.dead>0,'lake fight failed '+[hero.x,hero.y,hero.hp,lake.hp,s.deaths])
