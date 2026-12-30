@@ -331,6 +331,20 @@ for(let side of [-1,1]){
  }
 }
 
+if(west?.north){
+ // Collapsed northern watchtower. A stepped breach faces the approach.
+ const stoneColors=[0x536171,0x687582,0x485768,0x798590]
+ west.north.walls.forEach(([x,y],i)=>{
+   const rows=[6,5,3,4,4,2,1][i]
+   for(let j=0;j<rows;j++){
+     const o=mesh(land,box,stoneColors[(i+j*3)%4],x+Math.sin(i+j),7+j*14,y/.8,34,14,35)
+     o.rotation.y=.06*Math.sin(i*7+j)
+   }
+   gem(land,snow,x,rows*14,y/.8,23,6,22)
+ })
+ for(const x of [-1591,-1568])mesh(land,pipe,0x49342b,x,98,-2260/.8,4,53,4)
+ for(let j=0;j<5;j++)mesh(land,box,j===2?0xc6a066:0x8d3429,-1580,119-j*7,-2260/.8+5,22-j,7,2)
+}
 const heap=west?buildGate(land,group,mesh,gem,box,scene):null
 if(west)buildRemains(T,land,group,mesh,gem,box,pipe)
 // Batch the unmoving scenery into a single geometry.
@@ -747,6 +761,15 @@ if(wind){
  const seconds=performance.now()/1000
  wind.clock.value.set(seconds,forestGust(seconds))
 }
+// Keep the sun direction fixed and move the shadow volume in large steps.
+if(west?.north&&renderer.shadowMap){
+ const target=sun.target.position
+ if(Math.abs(cx-target.x)>384||Math.abs(cam/.8-target.z)>384){
+   target.set(Math.round(cx/512)*512,0,Math.round(cam/.8/512)*512)
+   sun.position.copy(target).add(new T.Vector3(...atmosphere.towardSun))
+   renderer.shadowMap.needsUpdate=true
+ }
+}
 stream?.update(cx,cam,W/Z,H/Z)
 renderer.render(scene,camera)
 if(crossing?.perf)crossing.calls=renderer.info?.render?.calls
@@ -756,9 +779,10 @@ return drawPass
 }
 function software(T){
 let el=$('scene'),g=el.getContext('2d'),map=document.createElement('canvas'),d=1
+const bakeY=west?.north?2950:1620,bakeHeight=bakeY+780
 const origin=west?360-west.left:700
 const bakeScale=west?.ford?1:1.5
-map.width=(origin+700)*bakeScale;map.height=2400*bakeScale
+map.width=(origin+700)*bakeScale;map.height=bakeHeight*bakeScale
 function paint(ctx,obj,dx,dy){
 let tris=[],sun=new T.Vector3(-.36,.72,.59),normal=new T.Vector3(),edge=new T.Vector3(),col=new T.Color()
 if(crossing?.light)sun.set(...atmosphere.towardSun).normalize()
@@ -805,12 +829,12 @@ for(let [depth,color,...pts] of tris.sort((a,b)=>a[0]-b[0])){
 let ready=false
 return {setPixelRatio(v){d=v},setSize(w,h){el.width=w*d;el.height=h*d;g.setTransform(d,0,0,d,0,0)},render(scene){
 scene.updateMatrixWorld(true);let staticMesh=scene.children.find(o=>o.geometry?.attributes.color)
-if(!ready){let m=map.getContext('2d');m.scale(bakeScale,bakeScale);paint(m,staticMesh,origin,1620)
+if(!ready){let m=map.getContext('2d');m.scale(bakeScale,bakeScale);paint(m,staticMesh,origin,bakeY)
 for(let [x,y,r] of [...solids,...people.map(p=>[p.x,p.y,13])]){
- m.fillStyle=crossing?.light?'#27396315':'#2437552e';m.beginPath();m.ellipse(origin+x+r*.61,1620+y-r*.24,r*1.18,r*.55,-.35,0,7);m.fill()
+ m.fillStyle=crossing?.light?'#27396315':'#2437552e';m.beginPath();m.ellipse(origin+x+r*.61,bakeY+y-r*.24,r*1.18,r*.55,-.35,0,7);m.fill()
 }
 ready=true}
-g.fillStyle='#739bb0';g.fillRect(0,0,W,H);g.save();g.translate(W/2,H*.53);g.scale(Z,Z);g.translate(-cx,-cam);g.drawImage(map,-origin,-1620,origin+700,2400)
+g.fillStyle='#739bb0';g.fillRect(0,0,W,H);g.save();g.translate(W/2,H*.53);g.scale(Z,Z);g.translate(-cx,-cam);g.drawImage(map,-origin,-bakeY,origin+700,bakeHeight)
 if(crossing?.light)canvasAir(g,cx,cam,W/Z,H/Z)
 staticMesh.visible=false
 for(let o of scene.children)if(o.visible&&o.isMesh&&o.material.transparent){o.visible=false;g.fillStyle='#26384c48';g.beginPath();g.ellipse(o.position.x,o.position.z*.8,o.scale.x,o.scale.y*.8,0,0,7);g.fill()}

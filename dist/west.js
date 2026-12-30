@@ -12,6 +12,17 @@ if(west&&(crossing.journey||new URLSearchParams(location.search).has('march'))){
     [-2180,-1035],[-2460,-956],[-2670,-1160],[-2370,-1240],[-1975,-1160],[-1620,-1250],[-1330,-1050],[-960,-960]],
   spur:[[-1960,-620],[-2250,-520],[-2510,-635],[-2690,-526]]})
 }
+if(west?.ford&&!crossing.journey&&new URLSearchParams(location.search).get('march')==='2'){
+ west.top=-2550
+ west.north={
+  walls:[[-1580,-2260,18],[-1545,-2260,18],[-1510,-2260,18],[-1475,-2260,18],[-1580,-2225,18],[-1580,-2190,18],[-1475,-2225,18]],
+  trails:[
+   [[-740,-1310],[-740,-1560],[-620,-1760],[-690,-1970],[-610,-2140],[-760,-2320],[-1160,-2260],[-1550,-2140]],
+   [[-740,-1560],[-1000,-1660],[-1310,-1720],[-1570,-1830],[-1550,-2140],[-1920,-2240],[-2180,-2260],[-2490,-2200],[-2620,-1920],[-2530,-1700],[-2210,-1640],[-1960,-1520],[-1975,-1160]],
+   [[-1570,-1830],[-1710,-1620],[-1960,-1520]]
+  ]
+ }
+}
 const westernLand=west // an interior switches west off until the hero comes back
 // The outer frame of the place where the hero stands. An interior brings its own.
 function worldRight(y){return world.frame?world.frame[2]:y< -1180?-355:354}
@@ -51,6 +62,7 @@ function westernPass(){
  mobs.push({kind:'bear',name:'Бурий ведмідь',x:-880,y:-1210,home:[-880,-1210],
    western:true,max:162,hp:162,atk:23,armor:3,delay:35,i:0,cd:0,dir:1})
  if(west.ford)expandMarch()
+ if(west.north)openNorth()
  if(crossing.tempest){
    const lake=mobs.find(m=>m.kind==='spirit'&&!m.western)
    lake.lake=true
@@ -177,4 +189,31 @@ function expandMarch(){
    const base=mobs.find(m=>m.kind===kind&&m.western)
    mobs.push({...base,x,y,home:[x,y],might:x< -2300?1.2:1})
  }
+}
+
+// WORLD-01 · The northern loop is a disposable field study until playtesting.
+function openNorth(){
+ const n=west.north
+ const groves=[[-520,-1480],[-995,-1540],[-1230,-1475],[-1830,-1470],[-2290,-1550],[-2680,-1470],
+ [-440,-1820],[-880,-1850],[-1220,-1890],[-1500,-1640],[-1770,-1830],[-1970,-1680],[-2450,-1830],
+ [-2740,-2010],[-2270,-2130],[-2030,-1940],[-1690,-2120],[-1470,-1950],[-1070,-2140],[-670,-2130],
+ [-470,-2380],[-1050,-2470],[-1450,-2400],[-1820,-2480],[-2060,-2370],[-2620,-2410]]
+ groves.forEach(([x,y],i)=>woodlandStands.push([x,y,100+(i*31)%71]))
+ woodlandRocks.push([-930,-1490,32],[-1300,-1580,25],[-1390,-1800,48],[-1440,-1850,29],
+  [-1820,-2040,46],[-1880,-2060,25],[-2180,-1890,33],[-2400,-2030,38],[-840,-2070,41],[-790,-2025,24],
+  [-1250,-2390,37],[-2470,-2410,42],[-2420,-2380,22],[-2460,-1590,33],[-540,-1980,25])
+ for(const [x,y,r] of n.walls)solids.push([x,y,r])
+ for(const [x,y] of [[-720,-2350],[-1510,-2205],[-2640,-1780]]){
+  boxes.push({x,y,id:boxes.length,line:true,gold:65})
+  solids.push([x,y,20])
+ }
+ const homes=[[-815,-1480],[-1160,-1690],[-900,-1710],[-665,-1875],[-630,-2210],[-770,-2290],
+  [-1030,-2320],[-1270,-2150],[-1480,-2115],[-1620,-2240],[-1820,-2260],[-2100,-2200],
+  [-2310,-2300],[-2540,-2160],[-2560,-1920],[-2600,-1630],[-2340,-1700],[-2130,-1550],
+  [-1920,-1570],[-1710,-1640],[-1490,-1470],[-1250,-2010],[-2180,-2020],[-1670,-2400]]
+ homes.forEach(([x,y],i)=>{
+   const kind=['boar','spirit','knight','bear','knight','spirit'][i%6]
+   const base=mobs.find(u=>u.western&&u.kind===kind)
+   mobs.push({...base,x,y,home:[x,y],might:1.2})
+ })
 }

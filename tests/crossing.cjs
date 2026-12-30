@@ -26,6 +26,19 @@ function run(search) {
     location:{search},localStorage:storage,innerWidth:393,innerHeight:852,devicePixelRatio:3,
     requestAnimationFrame:noop,URLSearchParams,console,performance}
   const state=vm.runInNewContext(source+'\nrender3d(.016);save();({hero,mobs,seed,solids,crossing})',env)
+  if(search.includes("march=2")){
+    assert.equal(state.mobs.length,58)
+    const frame=vm.runInNewContext('(x,y,z)=>{cx=x;cam=y;Z=z;render3d(1/60)}',env)
+    for(const [x,y,z] of [[-740,-1560,1],[-1550,-2080,2],[-2580,-2360,1],[0,218,1]]){
+      frame(x,y,z)
+      const stats=state.crossing.landStats
+      assert(stats.active>0&&stats.active<stats.total)
+      assert.equal(stats.loads-stats.releases,stats.active)
+      const sun=scene.children.find(o=>o.isDirectionalLight)
+      assert(Math.abs(sun.target.position.z-y/.8)<=384)
+    }
+    return
+  }
   if(search.includes("poolTest=1")){
     const frame=vm.runInNewContext('(x,y,z)=>{cx=x;cam=y;Z=z;render3d(1/60)}',env)
     const roots=()=>scene.children.filter(o=>o.userData.fieldEnemy)
@@ -871,6 +884,7 @@ function run(search) {
   }
   return result
 }
+run('?world=west&art=light&view=tower&ux=hud&march=2&lv=12')
 run('?world=west&art=light&view=free&ux=hud&poolTest=1')
 const normal=run('')
 assert.deepEqual(normal.location,[0,80])
