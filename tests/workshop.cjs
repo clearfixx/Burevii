@@ -14,8 +14,8 @@ const real=data=>JSON.stringify([data[KEY],data['bur.copy.1'],data['bur.hero.2']
  assert.deepEqual([g('s.gold'),g('s.lv'),g('pendingDrops.length')],[500,20,1])
  g('hide();crossing.paused=false')
  for(const c of ["setLevel(60)","addGold(1e6)","setAttributes([50,50,10,10,10,10])","resetAttributes()","setSkills({axe:40,parry:9})","resetSkills()","makeItem({unique:'storm'},{to:'hero'})","giveSet(2,{to:'hero'})","repairAll()","setGod(true)","setLoot({amount:5,minQuality:3})","setProfile('release')","clearInventory({storage:true,gear:true,keepProtected:false})","addGold(77)"])good(g,c)
- g("for(const m of mobs.filter(m=>!m.dead).slice(0,6))hit(hero,m,1e9);save()");assert.equal(real(data),before)
- g=open(data,LAB,4,1e12+5e3);assert.deepEqual([g('s.lv'),g('s.gold'),g('s.workshop.god'),g('lootSettings.profile'),g('lootSettings.amount')],[60,1000577,true,'release',5]);assert.equal(real(data),before)
+ g("for(const m of mobs.filter(m=>!m.dead).slice(0,6))hit(hero,m,1e9);save()");assert.equal(real(data),before);const gold=g('s.gold');assert.ok(gold>1000577)
+ g=open(data,LAB,4,1e12+5e3);assert.deepEqual([g('s.lv'),g('s.gold'),g('s.workshop.god'),g('lootSettings.profile'),g('lootSettings.amount')],[60,gold,true,'release',5]);assert.equal(real(data),before)
  g("hide();crossing.paused=false;var d=gates().find(g=>g.to===2);hero.x=d.x;hero.y=d.y;passGate(2);hit(mobs[0],hero,1e9)");assert.equal(real(data),before)
  assert.equal(good(g,'leave()').command,'leave');assert.equal(g.env.left,"/");assert.equal(real(data),before)
  // The ordinary journey sees neither the items nor the settings.

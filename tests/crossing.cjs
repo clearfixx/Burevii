@@ -168,7 +168,7 @@ function run(search) {
       viewOffer(demoForge?'forge':'buy',0)
       verify($('panel').innerHTML.includes('Залишиться'))
       acceptOffer()
-      verify.equal(s.gold,demoForge?68:60)
+      verify.equal(s.gold,demoForge?53:60)
       if(demoForge)verify.equal(s.eq[0].plus,2)
       else verify.equal(s.bag.length,1)
     `,env)
@@ -209,11 +209,11 @@ function run(search) {
       for(let n=0;n<4;n++){viewOffer('forge',0);acceptOffer()}
       verify.equal(heardCues.join(','),'coin,forge,forge,forge')
       verify.equal(blade.n,8);verify.equal(blade.plus,3)
-      verify.equal(s.gold,44)
+      verify.equal(s.gold,23)
       verify($('panel').innerHTML.includes('3/3'))
       s.bag.push(blade);s.eq[0]=null
       viewOffer('sell',0);acceptOffer();acceptOffer()
-      verify.equal(s.gold,68)
+      verify.equal(s.gold,47)
       verify.equal(heardCues.join(','),'coin,forge,forge,forge,coin')
       interact(boxes[1]);hide();interact(boxes[1])
       verify.equal(heardCues.slice(5).join(','),'chest,coin')

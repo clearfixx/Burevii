@@ -192,9 +192,9 @@ function fight(lv,pick,seed,quality=2){
     assert.equal(game('foundHere()'),1);assert.equal(game("s.found.includes(boxes[0].id)"),true)
     assert.equal(game('tomeHere()'),stage===2);assert.equal(game('mobs[12].max'),game(`Math.round(foeStats('goblin',12).max*challenge[${difficulty}].hp)`))
     // One new chest, one new kill, then out and in again through a fresh page.
-    game("interact(boxes.find(b=>b.id===24));hide();const g=mobs[13];hit(hero,g,1e9);g.reward=0;hide();hero.x=0;hero.y=270;passGate(0);hide()")
+    game("interact(boxes.find(b=>b.id===24));hide();const g=mobs[13];globalThis.goblinPurse=coinsFrom(g);hit(hero,g,1e9);g.reward=0;hide();hero.x=0;hero.y=270;passGate(0);hide()")
     assert.deepEqual([game('world.id'),game('!!west'),game('worldLeft(0)>-900')],[0,true,true]);assert.ok(game('!blocked(hero.x,hero.y)'))
-    const saved=JSON.parse(store['bur.hero.1']);assert.ok(saved.down['2:13']&&saved.found.includes(24)&&saved.gold===1000)
+    const saved=JSON.parse(store['bur.hero.1']);assert.ok(saved.down['2:13']&&saved.found.includes(24)&&saved.gold===1000+game('globalThis.goblinPurse'))
     const next=open({store,search:'?journey=1',now:now+1e3})
     next(`hide();crossing.paused=false;for(const m of mobs)m.dead=1e6;[hero.x,hero.y]=[${door}.x,${door}.y+45];passGate(2);hide()`)
     assert.ok(next('mobs[13].dead>40&&!mobs[12].dead&&s.found.includes(24)'))

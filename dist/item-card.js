@@ -38,7 +38,7 @@ function itemIdentity(o){
    <div class="itemLead">${gearArt(o,72)}<div>
    <small>${qualityArt(o.q)}${tiers[o.q]} · ${slots[o.j]}</small>
    <strong>${title(o)} +${o.n}</strong>
-   ${o.plus?'<small>Кузня · '+o.plus+'/3</small>':''}
+   ${o.plus?'<small>Кузня · '+o.plus+'/'+forgeCap(o)+'</small>':''}
    </div></div>
    ${conditionBar(o)}${properties}
  </div>`

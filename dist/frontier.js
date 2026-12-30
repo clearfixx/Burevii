@@ -62,11 +62,11 @@ function resale(o){
  return Math.max(1,fresh-Math.min(repairCost(o),Math.round(fresh*(o.wear||0)/150)))
 }
 function quote(mode,o){
- const price=mode==='forge'?2*o.n:mode==='buy'?20:mode==='sell'?resale(o):0
+ const price=mode==='forge'?forgePrice(o):mode==='buy'?buyPrice(o):mode==='sell'?resale(o):0
  let reason=''
  if(mode==='sell'&&!inCamp())reason='Лише в таборі'
  else if(mode==='sell'&&o.protected)reason='Під захистом'
- else if(mode==='forge'&&o.plus>=3)reason='Досягнуто межі'
+ else if(mode==='forge'&&o.plus>=forgeCap(o))reason='Досягнуто межі'
  else if((mode==='buy'||mode==='takeOut')&&s.bag.length>=36)reason='Рюкзак повний'
  else if(mode==='store'&&s.storage.length>=36)reason='Сховище повне'
  else if(mode!=='sell'&&s.gold<price)reason='Бракує '+(price-s.gold)+' зол.'
@@ -76,8 +76,8 @@ function coins(n){
  return '<span class="coinSum">'+coinArt()+n+'<span class="coinUnit"> зол.</span></span>'
 }
 function temper(o){
- const level=o.plus||0
- return '<span class="temper">'+[1,2,3].map(k=>'<i aria-hidden="true" class="'+(k<=level?'hot':'')+'"></i>').join('')+' '+level+'/3</span>'
+ const level=o.plus||0,cap=forgeCap(o)
+ return '<span class="temper">'+[1,2,3].map(k=>'<i aria-hidden="true" class="'+(level>=k*cap/3?'hot':'')+'"></i>').join('')+' '+level+'/'+cap+'</span>'
 }
 function servicePanel(mode,content){
  saleRows.clear()
@@ -97,9 +97,10 @@ function merchantGroup(o){return o.j===0?1:o.j===4?3:2}
 function browseService(mode,notice='',scroll=0,group=0){
  offer=null
  if(mode==='store'||mode==='takeOut')return showVault(vaultPage,notice)
+ if(mode==='buy')refreshWares()
  const forge=mode==='forge'
  const tabs=['buy','sell']
- const nav=forge?'<button onclick="repairScreen()">'+bonusArt('armor')+'Ремонт спорядження</button><p class="forgeLine">Обери споряджену річ. Кожну можна підсилити тричі.</p>':
+ const nav=forge?'<button onclick="repairScreen()">'+bonusArt('armor')+'Ремонт спорядження</button><p class="forgeLine">Обери споряджену річ. Що вищий рівень речі, то більше разів її можна підсилити.</p>':
   '<div class="gearTabs">'+tabs.map(key=>'<button aria-pressed="'+(mode===key)+'" onclick="browseService(\''+key+'\')">'+services[key][2]+'</button>').join('')+'</div>'
  const quick=new Map(),page=++salePage
  const hint=mode==='sell'?'<p class="saleHint">Лише рюкзак. Торкнися речі для огляду або «Продати» для швидкого продажу.</p>':''
@@ -117,7 +118,7 @@ function browseService(mode,notice='',scroll=0,group=0){
        <button class="sub sellNow" onclick="sellFromRow(${i},${page})">Продати<span>${action}</span></button></div>`
    }
    return `<button class="stockRow sub" onclick="viewOffer('${mode}',${i},${group})">${merchandise(o,info)}
-     <span>${forge&&o.plus>=3?'Межа':action}<small>${reason||(forge?'На ковадло':'Перегляд ›')}</small></span></button>`
+     <span>${forge&&o.plus>=forgeCap(o)?'Межа':action}<small>${reason||(forge?'На ковадло':'Перегляд ›')}</small></span></button>`
  }).join('')
  const empty=forge?'Спочатку споряди річ із рюкзака.':source.length?'У цій категорії немає речей.':'Рюкзак порожній.'
  const feedback=notice?'<div class="receipt" role="status">'+notice+'</div>':''
@@ -169,12 +170,12 @@ function viewOffer(mode,i,group=0){
  offer={mode,i,o,price,group,scroll:$('panel').scrollTop}
  const after=s.eq.slice(),forge=mode==='forge'
  after[o.j]=forge?{...o,n:o.n+1}:o
- const comparison=forge&&o.plus>=3?'':compareGear(o,s.eq,after,forge?'Після підсилення':'Якщо спорядити',!forge)
+ const comparison=forge&&o.plus>=forgeCap(o)?'':compareGear(o,s.eq,after,forge?'Після підсилення':'Якщо спорядити',!forge)
  const warning=mode==='sell'&&o.protected?'<p>Щоб продати річ, зніми захист у рюкзаку.</p>':mode==='sell'&&!quickLoss(o)?'<p>Після продажу повернути річ не можна.</p>':''
- const label=services[mode][2]+(price&&!(forge&&o.plus>=3)?' за '+coins(price):'')
+ const label=services[mode][2]+(price&&!(forge&&o.plus>=forgeCap(o))?' за '+coins(price):'')
  const balance=price&&!reason?'<div class="settle">Залишиться '+coins(s.gold+(mode==='sell'?price:-price))+'</div>':''
  servicePanel(mode,'<div class="offer">'+itemIdentity(o)+
-  (forge?'<p>Підсилення '+temper(o)+(o.plus>=3?'':' · +'+o.n+' → +'+(o.n+1))+'</p>':'')+
+  (forge?'<p>Підсилення '+temper(o)+(o.plus>=forgeCap(o)?'':' · +'+o.n+' → +'+(o.n+1))+'</p>':'')+
   comparison+warning+(reason?'<p class="loss">'+reason+'</p>':'')+
   '<footer class="tradeActions">'+balance+'<div class="row"><button class="sub" onclick="cancelOffer()">Назад</button><button onclick="acceptOffer()" '+(reason?'disabled':'')+'>'+label+'</button></div></footer></div>')
 }
@@ -188,7 +189,7 @@ function acceptOffer(){
  if(source[i]!==o||current.price!==price||current.reason)return cancelOffer()
  const gold=s.gold,plus=o.plus,power=o.n
  offer=null
- if(mode==='buy'){s.gold-=price;s.bag.push({...o})}
+ if(mode==='buy'){s.gold-=price;const {ware,...bought}=o;s.bag.push(bought)}
  else if(mode==='sell'){s.gold+=price;s.bag.splice(i,1)}
  else if(mode==='forge'){s.gold-=price;o.plus=(o.plus||0)+1;o.n++}
  else (mode==='store'?s.storage:s.bag).push(source.splice(i,1)[0])
