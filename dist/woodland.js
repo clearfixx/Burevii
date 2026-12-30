@@ -107,10 +107,9 @@ function appendWoodland(T,xyz,rgb,wind){
     }
   }
   for(const [x,y,r] of woodlandRocks){
-    outcrop(x,y,r)
-    outcrop(x+r*.93,y+5,r*.53)
-    outcrop(x-r*.81,y+9,r*.41)
-    outcrop(x+r*.53,y+14,r*.28)
+    winterCrag(face,x,y,r)
+    // Preserve the random sequence of the surrounding forest (4 x 18 samples).
+    for(let i=0;i<72;i++)rand()
   }
   // Decorative trees outside the tent entrances, independent of collision stands.
   for(const tree of campSpruces)spruce(...tree)
@@ -231,4 +230,62 @@ function winterVerge(face,rand,wind,xyz){
   }
   if(wind)wind.ranges.push([start,xyz.length/3,4*size*size])
  }
+}
+
+// A split slab, a lower shoulder, five fragments and a drift. 160 faces per
+// site, the same budget as four old boulders. Coordinates stay inside the
+// existing rock footprint except for the ground-hugging snow skirt.
+function winterCrag(face,x,y,r){
+  let seed=1+Math.abs(x*997+y*43)
+  const next=()=> (seed=seed*16807%2147483647)/2147483647
+  next();next()
+  const ridge=y< -1000,side=next()<.5?-1:1
+  const shape=(Math.abs(x)+r)%3
+  const h=r*(ridge?[1.73,.84,1.19][shape]+.22*next():.62+.4*next())
+  const tones=[0x47556a,0x536376,0x677281,0x706f76,0x485c70]
+  const snow=[0xc4d7e2,0xd4e4eb,0xe2ebec]
+  function slab(offset,width,depth,height,n){
+    const rings=[[],[],[],[],[]],angle=next()*.8
+    const tilt=side*(.08+next()*.23)
+    const fracture=next()*.36+.27
+    for(let j=0;j<n;j++){
+      const a=angle+2*Math.PI*(j+.24*next())/n
+      const dx=width*Math.sin(a)*(.81+.18*next()),dz=depth*Math.cos(a)
+      const crown=height*(.9+.09*next()+tilt*dx/width)
+      const ledge=height*(fracture+.16*Math.cos(a)+.09*next())
+      const lip=r*(.045+.17*next())
+      const point=(scale,v,lean)=>[x+offset+dx*scale+lean*side*r,v,y/.8+dz*scale-v*.09]
+      rings[0].push(point(1,-1,0))
+      rings[1].push(point(.83+next()*.16,Math.min(ledge,crown*.79),.04))
+      rings[2].push(point(.69+next()*.1,Math.min(ledge+.05*r,crown*.85),.02))
+      rings[3].push(point(shape===0?.45:.68,crown,.08))
+      rings[4].push(point(shape===0?.51:.73,crown+lip,.08))
+    }
+    const peak=[x+offset+side*r*.08,height+r*.12,y/.8-height*.09]
+    for(let j=0;j<n;j++){
+      const k=(j+1)%n,shade=Math.floor(next()*3)
+      const layers=[tones[shade],next()<.3?0x9eafbf:0x647081,tones[shade+1],0x9bb5c9]
+      for(let i=0;i<4;i++){
+        const a=rings[i],b=rings[i+1]
+        face(a[j],a[k],b[j],layers[i])
+        face(b[j],a[k],b[k],layers[i])
+      }
+      face(rings[4][j],rings[4][k],peak,snow[Math.floor(next()*3)])
+    }
+  }
+  slab(-side*r*.17,r*(shape===1?.81:.67),r*.81,h,8)
+  slab(side*r*.45,r*.46,r*.57,h*(.24+.51*next()),6)
+  function fan(cx,cz,w,d,height,n,palette){
+    const pts=[]
+    for(let j=0;j<n;j++){
+      const a=j*2*Math.PI/n
+      pts.push([cx+w*Math.sin(a)*(.8+.2*next()),-.25,cz+d*Math.cos(a)])
+    }
+    for(let j=0;j<n;j++)face(pts[j],pts[(j+1)%n],[cx-w*.2,height,cz],palette[j%palette.length])
+  }
+  fan(x+side*r*.24,y/.8+r*.52,r*.86,r*.56,r*.24,9,[0xd7e4e9,0xcbdce6,0xbfcfdc])
+  for(let i=0;i<5;i++){
+    const a=(i-2)*.58+next()*.2,w=r*(.07+next()*.1)
+    fan(x+.82*r*Math.sin(a),y/.8+.96*r*Math.cos(a),w,w*.78,w*.82,5,tones)
+  }
 }
