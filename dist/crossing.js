@@ -258,7 +258,8 @@ function paintCrossing(){
   canvas.width=west?2048:1024;canvas.height=1024
   const ctx=canvas.getContext('2d')
   const left=west?.ford?-3105:west?-1305:-435,top=west?-1540:-1160,width=west?.ford?3540:west?1740:870,height=west?1180:800
-  ctx.scale(canvas.width/width,1024/height);ctx.translate(-left,-top)
+  const fullHeight=crossing.forest?450-top:height
+  ctx.scale(canvas.width/width,canvas.height/fullHeight);ctx.translate(-left,-top)
   let seed=9137
   const rand=()=> (seed=seed*16807%2147483647)/2147483647
   function wash(x,y,rx,ry,ink,alpha,angle=-.24){
@@ -273,7 +274,7 @@ function paintCrossing(){
     ctx.moveTo(-w,0);ctx.lineTo(-w*.23,-h*.7);ctx.lineTo(w,-h*rand())
     ctx.lineTo(.46*w,.25*h);ctx.lineTo(-.12*w,.43*h);ctx.fill();ctx.restore()
   }
-  ctx.fillStyle='#ccdeea';ctx.fillRect(left,top,width,height)
+  ctx.fillStyle='#ccdeea';ctx.fillRect(left,top,width,fullHeight)
   for(let i=0;i<72;i++)
     wash(rand()*width+left,top+rand()*height,80+rand()*150,30+rand()*90,
       [winter.snow,winter.mid,'#fff4de',winter.shade][i%4],i%4===3?.26:.67)
@@ -322,9 +323,36 @@ function paintCrossing(){
     wash(...bivouac,97,67,'#78624a',.51)
     wash(...bivouac,38,32,'#211f25',.96)
   }
+  if(crossing.forest){
+    for(let i=0;i<115;i++){
+      const x=rand()*870-435,y=rand()*820-370
+      wash(x,y,70+rand()*125,24+rand()*46,i%3?'#fff3d9':'#6e88ab',.19)
+      for(let j=0;j<6;j++)stroke(x+rand()*62,y+rand()*35,16+rand()*54,3+rand()*10,
+        j%3?'#fffef0':'#728cb2',.06+rand()*.1)
+    }
+    for(const [x,y,h] of campSpruces){
+      wash(x+12,y-8,h*.61,h*.35,'#52678d',.45)
+      wash(x-10,y+7,34,12,'#fff9e8',.46)
+    }
+    path(0,-390,0,-28,31,36)
+    for(const side of [-1,1]){
+      path(0,-28,side*73,132,side*15,26)
+      path(side*73,132,side*79,237,side*9,23)
+      path(side*79,237,0,258,0,21)
+      path(side*73,108,side*134,75,0,16)
+      wash(side*138,58,95,56,'#544e4a',.43)
+      wash(side*139,247,81,46,'#4c5261',.42)
+    }
+    wash(0,158,148,116,'#97765a',.54)
+    wash(0,158,70,56,'#433735',.86)
+    for(let i=0;i<120;i++){
+      const a=rand()*Math.PI*2,r=rand()*70
+      stroke(Math.cos(a)*r,158+Math.sin(a)*r*.79,1+rand()*4,1+rand()*3,'#49372e',.44)
+    }
+  }
   if(crossing.light)daylightGround(wash,crossing.fire)
   if(crossing.pass)paintRiver(ctx,wash)
-  return {canvas,left,top,width,height}
+  return {canvas,left,top,width,height:fullHeight}
 }
 
 // Use real frame intervals rather than the clamped simulation clock.
