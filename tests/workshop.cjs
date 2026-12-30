@@ -70,7 +70,7 @@ const real=data=>JSON.stringify([data[KEY],data['bur.copy.1'],data['bur.hero.2']
 }
 // 7. The catalogue is complete and honest: every combination it offers can be made.
 {
- const g=open(store()),c=call(g,'catalog()');assert.deepEqual([c.slots.length,c.qualities.length,c.sets.length,c.profiles.map(p=>p.id)],[6,6,4,['development','release']])
+ const g=open(store()),c=call(g,'catalog()');assert.deepEqual([c.slots.length,c.qualities.length,c.sets.length,c.profiles.map(p=>p.id)],[6,6,4,['development','release','proposal']])
  for(const q of c.qualities)for(const slot of c.slots)for(const p of q.prefix?c.prefixes.filter(p=>p.slots.includes(slot.id)):[null])for(const x of q.suffix?c.suffixes.filter(p=>p.slots.includes(slot.id)):[null])
   g(`generateItem(${JSON.stringify({slot:slot.id,quality:q.id,prefix:p&&p.id,suffix:x&&x.id})},1)`)
  for(const u of c.uniques)assert.equal(g(`title(generateItem({unique:'${u.id}'},1))`),u.name)
