@@ -647,6 +647,13 @@ function run(search) {
     }
     assert.notDeepEqual(sample(0),sample(1))
   }
+  if(state.crossing?.forest){
+    const floors=scene.children.filter(o=>o.material?.map?.isCanvasTexture)
+    assert.equal(floors.length,1)
+    const floor=floors[0], half=floor.geometry.parameters.height*.4
+    assert(floor.position.z*.8-half<=-1140 && floor.position.z*.8+half>=440)
+    assert(floor.material.map.image.width*floor.material.map.image.height<=2048*1024)
+  }
   if(state.crossing?.articulated){
     const edge=scene.getObjectByName('edge')
     const boots=['boot-L','boot-R'].map(name=>scene.getObjectByName(name))
@@ -959,7 +966,9 @@ for(const value of ['Рівень 4','20 / 100','35 / 70 XP','Золото 123',
   assert.ok(vitals.includes(value))
 assert.deepEqual(run('?art=light&view=hut&ux=hud'),pass)
 console.log('West',run('?art=light&world=west&view=west&ux=hud').triangles)
-assert(run('?art=light&world=west&view=west&sectors=0').triangles>212855)
+const fullWest=run("?art=light&world=west&view=west&sectors=0")
+assert(fullWest.triangles>pass.triangles)
+assert(fullWest.triangles<212855, "Keep the combined woodland below the previous full-world triangle count")
 run('?art=snow&world=west&dusk=1&view=watch&ux=hud')
 run('?art=light&world=west&view=bear&ux=hud&zoom=2')
 run('?art=light&world=west&view=ridge&ux=hud&patrolTest')
