@@ -656,22 +656,22 @@ function run(search) {
     for(const mob of state.mobs)mob.dead=1
     for(const fps of [30,60,120]){
       const dt=1/fps
-      for(let i=0;i<8;i++){
+      for(const speed of (search.includes("art=hero")?[24,60,100,150]:[100]))for(let i=0;i<8;i++){
         const angle=i*Math.PI/4
         hero.heading=angle
         hero.x=0;hero.y=-610
         for(let j=0;j<fps;j++)render(dt)
         let planted=0,prev=boots.map(point)
         for(let j=0;j<fps;j++){
-          hero.x+=Math.sin(angle)*100*dt
-          hero.y+=Math.cos(angle)*80*dt
+          hero.x+=Math.sin(angle)*speed*dt
+          hero.y+=Math.cos(angle)*speed*.8*dt
           render(dt)
           const pos=boots.map(point)
           for(const foot of pos)assert(Number.isFinite(foot.y)&&foot.y>4.53)
           if(j>fps*.5&&pos.some((p,k)=>p.distanceTo(prev[k])<.1))planted++
           prev=pos
         }
-        assert(planted>fps*.26,'stance '+[angle,fps,planted])
+        assert(planted>fps*.26,'stance '+[angle,fps,speed,planted])
       }
       hero.x=0;hero.y=-610;hero.heading=0
       for(let j=0;j<fps;j++)render(dt)
