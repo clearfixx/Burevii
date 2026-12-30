@@ -64,7 +64,7 @@
  // ---- The arena: the same scripts the page runs, evaluated once more behind closed doors.
  // Every browser name is shadowed, so the copy has no page, no storage and no sound, and cannot touch the live game.
  const language=new Set(['Object','Array','JSON','Set','Map','WeakMap','WeakSet','Number','String','Boolean','Symbol','Promise','Proxy','Reflect','RegExp','Error','TypeError','RangeError','BigInt',
-  'parseInt','parseFloat','isNaN','isFinite','Infinity','NaN','undefined','eval','Intl','URLSearchParams','structuredClone'])
+  'Int32Array','Float64Array','Uint8Array','parseInt','parseFloat','isNaN','isFinite','Infinity','NaN','undefined','eval','Intl','URLSearchParams','structuredClone'])
  let factory=null
  function names(){
   const all=new Set(['window','self','document','localStorage','location','onresize','fetch','setTimeout','setInterval','AudioContext','navigator','Math','Date','globalThis'])
