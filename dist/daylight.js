@@ -21,6 +21,7 @@ const atmosphere = Object.freeze(crossing?.tempest ? {
 } : daylight)
 
 function daylightGround(wash,fire){
+  wash(-142,303,73,54,"#f78a36",.68,0)
   const night=crossing.tempest||crossing.mode==='evening'
   wash(0,158,139,106,'#ed873a',night?.64:.34,0)
   wash(0,158,70,54,'#ffbc60',night?.84:.61,0)
@@ -104,6 +105,7 @@ function canvasAir(ctx,x,y,w,h){
 // Independent of the loot RNG and the paused combat clock.
 const stillAir=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 function drawAir(ctx,seconds){
+  if(crossing.forgeTime!=null&&Math.abs(cx+142)<W/Z*.5+95&&Math.abs(cam-267)<H/Z*.55+95)forgeAir(ctx,crossing.forgeTime)
   const dusk=crossing.tempest||crossing.mode==='evening'
   if(!dusk&&crossing.mode!=='snow')return
   ctx.save()
@@ -162,4 +164,35 @@ function drawAir(ctx,seconds){
     }
   }
   ctx.restore()
+}
+
+// Project the coals and hammer contact into the same space as the weather pass.
+function forgeAir(ctx,time){
+ ctx.save()
+ const glow=ctx.createRadialGradient(-142,289,1,-142,289,42)
+ glow.addColorStop(0,'#ffb345ad')
+ glow.addColorStop(.44,'#f45e143f')
+ glow.addColorStop(1,'#e84e0800')
+ ctx.fillStyle=glow
+ ctx.fillRect(-184,247,84,84)
+ if(!stillAir){
+  ctx.fillStyle='#53494a'
+  for(let i=0;i<7;i++){
+   const f=(time*.44+i/7)%1
+   ctx.globalAlpha=.19*(1-f)
+   ctx.beginPath()
+   ctx.arc(-142-f*22+Math.sin(time*2+i)*3,286-f*53,4+f*8,0,Math.PI*2)
+   ctx.fill()
+  }
+  const phase=time%4.8,t=phase<1.2?phase:phase-1.2
+  if(t<.36){
+   ctx.globalAlpha=1-t/.36
+   ctx.fillStyle='#ffce62'
+   for(let i=0;i<9;i++){
+    const x=-95+Math.cos(i*2.4)*t*83,y=236-(48+i*7)*t+225*t*t
+    ctx.fillRect(x,y,1.7,2.8)
+   }
+  }
+ }
+ ctx.restore()
 }

@@ -14,7 +14,7 @@ const crossing = (() => {
   if (!['day', 'base', 'hero', 'forest', 'pass', 'light', 'evening', 'snow'].includes(mode)) return null
   const views = {bank:[0,-610], bridge:[0,-755], ruins:[-131,-855],grove:[83,-852],hut:[-132,-558]}
   const west=query.get('world')==='west'&&['light','evening','snow'].includes(mode)
-  if(west)Object.assign(views,{boar:[-457,-485],bear:[-842,-1139],ridge:[-702,-1100],west:[-740,-622],ashes:[-737,-926],camp:[-747,-446],free:[0,218],gate:[230,-172]})
+  if(west)Object.assign(views,{boar:[-457,-485],bear:[-842,-1139],ridge:[-702,-1100],west:[-740,-622],ashes:[-737,-926],camp:[-747,-446],forge:[-64,278],free:[0,218],gate:[230,-172]})
   const tempest=west&&mode==='snow'&&query.get('dusk')==='1'
   if(tempest)views.watch=[259,-400]
   const view = Object.hasOwn(views,query.get('view')) ? query.get('view') : 'bank'
@@ -35,7 +35,7 @@ function prepareCrossing() {
   cx=hero.x=start[0]; cam=hero.y=start[1]
   hero.spawn=0
   solids.push([...hut,62],[...fire,24])
-  if(crossing.forest)solids.push(...woodlandSolids())
+  if(crossing.forest)solids.push(...woodlandSolids(),[-95,260,14],[-142,303,24],[-103,303,16],[-183,278,16],[-194,211,18])
   if(crossing.pass)for(const [x,y] of ruinPiers)solids.push([x,y,20])
   mobs.filter(m=>m.pack).forEach((m,i)=>{
     m.x=[94,162,-62][i]; m.y=[-656,-602,-509][i]
