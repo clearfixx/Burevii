@@ -222,6 +222,12 @@ function landmarks(){
 function locationHint(){
  if(world.id)return worldHint()
  const bank=sectionAt(hero.x),dy=hero.y-bank.y
+ if(west?.valley&&hero.y< -2550){
+   if(D(hero.x+1530,hero.y+4130)<230)return 'Каплиця останньої варти'
+   if(hero.x< -2000&&hero.y< -3450)return 'Могильники'
+   if(Math.abs(hero.y+3430)<210&&Math.abs(hero.x+1540)<470)return 'Пролом'
+   return 'Долина полеглих'
+ }
  if(west?.south&&hero.x< -354&&hero.y> -405)return hero.x< -2070?'Старі вуглярні':hero.x< -1000?'Покинута лісопильня':'Дорога лісорубів'
  if(west?.north&&hero.y< -1390)return hero.x< -1940?'Глухий бір':hero.x> -1050?'Вороняча круча':'Біла Варта'
  if(west?.ford&&hero.x< -1010)return dy< -bank.half-15?'Кам’яні зуби':dy>bank.half+15?'Соснова коса':'Вовчий брід'
