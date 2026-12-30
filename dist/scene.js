@@ -4,6 +4,7 @@ const cave=!!world.halls,day=!cave&&crossing?.day,lit=!cave&&crossing?.light
 if(crossing)crossing.backend=renderer.info?'WebGL':'Canvas'
 const surface=day?paintCrossing():null
 const inStudy=z=>day&&z*.8>(west?-1500:-1140)&&z*.8< -380
+const painted=z=>inStudy(z)||(crossing?.forest&&z*.8>=-380&&z*.8<450)
 const quality=globalThis.bureviiPrefs?.quality
 renderer.setPixelRatio(Math.min(devicePixelRatio,quality==='low'?1:quality==='high'?2:1.6))
 scene.background=new T.Color(lit?atmosphere.air:0x7faabf)
@@ -28,7 +29,7 @@ if(Math.abs(x)>400||z< -1540||z>555){
 let start=land.children.length,r=22+R()*45,y=R()*26
 gem(land,0x536980,x,-11,z,r,y+17,r);gem(land,snow,x,y*.65,z,r,13,r)
 if(R()<.49){
-if(crossing?.forest&&z< -475){R();if(west&&x< -395&&inStudy(z))land.children.length=start;continue}
+if(crossing?.forest){R();if(west&&x< -395&&inStudy(z))land.children.length=start;continue}
 let t=group(land,x,y,z);t.scale.setScalar(.55+R()*.88)
 mesh(t,pipe,0x463332,0,29,0,6,60,6)
 for(let j=0;j<3;j++){let w=41-8*j
@@ -40,20 +41,20 @@ if(west&&x< -395&&inStudy(z))land.children.length=start
 else {
  // Consume the original samples even where the baked surface replaces them.
  const tint=R()<.5?0xc6dfec:0xd4eaf4,w=16+R()*39,h=4+R()*2,d=14+R()*22
- if(!inStudy(z))gem(land,tint,x,-3,z,w,h,d)
+ if(!painted(z))gem(land,tint,x,-3,z,w,h,d)
 }
 }
 for(let i=0;i<780;i++){
  let z=R()*1880-1450,x=46*Math.sin(z/69)+R()*45-22
  if(Math.abs(z+944)<55)continue
  const w=10+R()*17,d=15+R()*8
- if(inStudy(z)){if(i%4===0)R();continue}
+ if(painted(z)){if(i%4===0)R();continue}
  gem(land,i%3?0xa6becb:0xb3c9d4,x,1.8,z,w,1.45,d)
  if(i%4===0)gem(land,0x778e9c,x+(i%8?28:-28),3,z,2+R()*4,2,3)
 }
 for(let i=0;i<305;i++){let x=(R()<.5?-1:1)*(108+R()*275),z=R()*1900-1460
 if(x>70&&Math.abs(z+625)<190||Math.abs(x)<200&&z> -75)continue;
-if(crossing&&(Math.abs(z+944)<44||crossing.forest&&inStudy(z))){R();R();R();continue}
+if(crossing&&(Math.abs(z+944)<44||crossing.forest&&painted(z))){R();R();R();continue}
 gem(land,0x587589,x,2,z,5,4,5);for(let j=-1;j<2;j++)mesh(land,tip,0x8c6948,x+j*3,6,z,2,8+R()*16,2).rotation.z=-j*.38}
 for(let side of [-1,1]){
 let x=side*108;gem(land,iron,x,8,-426,23,20,25)
@@ -94,16 +95,51 @@ for(let i of [-1,1]){
  mesh(wheel,pipe,iron,0,0,0,5,10,5).rotation.x=1.57
  }}
 crate(cart,-23,34,0);crate(cart,7,35,4);gem(cart,0xe8bf82,24,37,-8,14,18,14)
+if(crossing?.forest){
+ // Cart corner straps and a tied roll of canvas.
+ for(const side of [-1,1]){
+  for(const x of [-37,36])mesh(cart,box,iron,x,30,side*24,4,22,2)
+  mesh(cart,pipe,wood,side*12,48,9,8,3,8).rotation.z=1.57
+ }
+ mesh(cart,pipe,0x824238,0,48,9,7,45,7).rotation.z=1.57
+ // The workpiece sits exactly under the striking face at the bottom of the swing.
+ const forge=group(land,-95,1,260/.8)
+ forge.rotation.y=1.18
+ mesh(forge,box,0xc94a1d,0,37,0,24,2,5)
+ mesh(forge,box,0xffb446,0,38,0,10,1,5)
+ fieldSmithy(land,group,mesh,gem,pipe,box,iron,wood)
+ mesh(forge,pipe,wood,0,10,0,12,20,12)
+ mesh(forge,pipe,iron,0,16,0,12.5,3,12.5)
+ mesh(forge,box,iron,0,22,0,19,4,13)
+ mesh(forge,box,iron,0,27,0,12,8,10)
+ mesh(forge,box,0x68727a,0,33,0,25,6,12)
+ mesh(forge,tip,0x68727a,19,33,0,4,14,5).rotation.z=-1.57
+ for(let j=0;j<5;j++)mesh(land,pipe,j%2?0x42241a:0x622e1c,0,7+j,198,4,42,4).rotation.set(1.57,0,j*1.25)
+}
 for(let i=0;i<14;i++)gem(land,iron,25*Math.sin(i*.45),6,198+25*Math.cos(i*.45),7,6,7)
 for(let side of [-1,1]){
  mesh(land,pipe,wood,side*38,9,198,6,56,6).rotation.x=1.57
- for(let j=0;j<7;j++)mesh(land,pipe,wood,side*(61+j*19),12,-35,5,25+j%3*6,5)
+ for(let j=0;j<7;j++){
+  const post=mesh(land,pipe,wood,side*(61+j*19),12,-35,5,25+j%3*6,5)
+  if(crossing?.forest){
+   post.rotation.z=.09*Math.sin(j*4+side)
+   gem(land,snow,post.position.x,25+j%3*3,-35,5,2,5)
+   if(j%3===0)mesh(land,pipe,0xb68e61,post.position.x,17,-35,6,4,6)
+  }
+ }
+ if(crossing?.forest)mesh(land,box,wood,side*118,7,-35,130,4,4)
  mesh(land,box,oak,side*118,16,-35,130,5,4)
  mesh(land,pipe,wood,side*58,32,-37,3,64,3)
  mesh(land,box,gold,side*58,64,-37,10,14,10)
  mesh(land,tip,iron,side*58,76,-37,10,10,10)
 }
+const residents=[]
+let campTime=0
 for(let p of people){
+ if(crossing?.forest&&['smith','shop','heal','guide'].includes(p.role)){
+  residents.push(campResident(T,scene,land,p,group,mesh,gem,pipe,box))
+  continue
+ }
  let n=group(land,p.x,4,p.y/.8),left=p.x<0;n.rotation.y=left?.84:-.84
  for(let i of [-1,1]){mesh(n,box,iron,i*6,9,0,9,18,11);gem(n,wood,i*12,24,1,5,12,6)}
  mesh(n,pipe,p.role==='smith'?0x3a4758:p.role==='shop'?0x774887:left?0x22635e:0x83322a,0,23,0,12,23,11)
@@ -115,22 +151,6 @@ for(let p of people){
    gem(n,0x853f22,0,37,11,8,7,6)
    mesh(n,pipe,0x583829,-13,36,-9,6,31,6).rotation.z=.32
    for(let i=0;i<3;i++)mesh(n,pipe,0xe1b873,-15-i*3,52,-9,1,18+i*4,1).rotation.z=.32
- }else if(crossing?.forest&&p.role==='smith'){
-   gem(n,iron,0,51,-2,13,8,13)
-   gem(n,0x68341f,0,36,11,9,10,6)
-   mesh(n,box,0x763e25,0,22,10,17,22,4)
-   mesh(n,pipe,wood,15,27,9,2,25,2)
-   mesh(n,box,iron,15,40,9,14,8,9)
- }else if(crossing?.forest&&p.role==='shop'){
-   gem(n,0x664337,0,53,0,15,9,14)
-   gem(n,0xcbb28e,0,49,1,16,4,15)
-   gem(n,0x783b60,0,34,1,16,6,14)
-   gem(n,gold,4,35,14,3,3,2)
-   mesh(n,box,wood,0,28,-13,20,24,10)
- }else if(crossing?.forest&&left){
-   gem(n,0x25655e,0,48,-3,15,15,14)
-   mesh(n,box,wood,0,25,11,3,25,2).rotation.z=.65
-   gem(n,0xb77b43,10,20,9,8,7,6)
  }else if(left||p.role==="shop")mesh(n,tip,0x225657,0,55,-1,14,15,14)
  else{gem(n,wood,0,38,10,9,8,6);mesh(n,pipe,wood,16,32,4,2,64,2);mesh(n,tip,snow,16,70,4,6,16,6)}
 }
@@ -217,7 +237,7 @@ mesh(forge,box,iron,0,16,0,13,10,12)
 // Wind-shaped spruce stands, split branches and snow shelves.
 for(let [x,z] of [[-218,80],[222,87],[-241,173],[251,216],[-245,310],[230,342],[-181,-176],[167,-151],[-335,-525],[65,-683],[-318,-842],[222,-1120],[-95,-1390]]){
  for(let a=0;a<3;a++){
- if(crossing?.forest&&inStudy(z)){for(let sample=0;sample<25;sample++)R();continue}
+ if(crossing?.forest&&painted(z)){for(let sample=0;sample<25;sample++)R();continue}
  let t=group(land,x+Math.sign(x)*a*34,1,z+Math.sin(a*7)*55)
  t.scale.setScalar(.63+R()*.46)
  mesh(t,pipe,0x47382f,0,50,0,5,100,5)
@@ -317,6 +337,11 @@ if(renderer.shadowMap){
 }
 land=null;xyz=rgb=null
 let fire=new T.PointLight(0xff7619,9500,165);fire.position.set(0,28,198);scene.add(fire)
+const hearth=lit?new T.PointLight(0xff9a48,0,218,2):null
+if(hearth){
+ hearth.position.set(0,43,158/.8)
+ scene.add(hearth)
+}
 let flames=Array.from({length:6},(_,i)=>mesh(scene,tip,i%2?gold:0xff5522,0+10*Math.sin(i),14,198+9*Math.cos(i),7,30,8))
 if(crossing){
  const [x,y]=crossing.fire
@@ -328,7 +353,7 @@ if(crossing){
  }
 }
 function model(u){
-let blade,rig,crown,bearPose
+let blade,rig,crown,beastPose,wolfPose
 const kit=[]
 let h=u===hero,b=u.i,w=!h&&!b,root=group(scene),body=group(root),legs=[],arms=[]
 let shadow=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x143355,transparent:true,opacity:.29,depthWrite:false}));scene.add(shadow);shadow.rotation.x=-Math.PI/2
@@ -356,46 +381,13 @@ if(cave&&!h){
  let a=group(body,i*21,42,0);arms.push(a);gem(a,0x607187,0,-9,0,10,18,11)
  if(i>0)mesh(a,box,snow,0,-19,17,6,6,50)
  else mesh(a,pipe,red,0,-13,11,17,6,17).rotation.x=1.57}
-}else if(u.kind==="bear"){
- root.name='ridge-bear'
- const fur=0x583526,dark=0x372422,rust=0x75462e
- const shoulders=group(body,0,31,10),head=group(shoulders,0,6,22)
- gem(body,fur,0,27,-9,23,21,32)
- gem(body,dark,0,23,-22,21,17,19)
- gem(shoulders,rust,0,3,1,25,23,23)
- gem(shoulders,fur,0,11,-3,19,17,16)
- gem(head,fur,0,0,0,18,16,16)
- gem(head,0xa9754d,0,-5,13,11,8,12)
- gem(head,0x251e21,0,-3,22,7,5,5)
- for(const side of [-1,1]){
-   gem(head,dark,side*13,12,-2,6,6,4)
-   gem(head,0x211c20,side*8,3,13,2.4,2.4,2)
-   for(const front of [false,true]){
-     const limb=group(front?shoulders:body,side*14,front?0:31,front?6:-19)
-     legs.push(limb)
-     gem(limb,front?fur:dark,0,-7,0,10,15,11)
-     gem(limb,dark,0,-21,1,7,11,8)
-     gem(limb,0x2c2223,0,-29,4,8,5,11)
-     if(front)for(const j of [-1,0,1])gem(limb,0xc8ab85,j*3,-30,14,1,1.6,3)
-   }
- }
- bearPose=(fall,prep,slash,flinch)=>{
-   const walk=patrolWeight,phase=u.stride||0
-   const lift=prep*10,rock=Math.sin(phase)*walk
-   body.rotation.set(0,.12*prep-.2*slash,fall*1.48+rock*.035)
-   body.position.set(0,fall*22+rock*rock,slash*5-flinch*2)
-   shoulders.position.y=31+lift+Math.sin(time*2)*.65
-   head.rotation.x=.13-.38*prep+.26*slash+.16*flinch
-   for(let i=0;i<4;i++){
-     const leg=legs[i],p=phase+[0,1.55,3.14,4.69][i]
-     const paw=i===1
-     leg.rotation.x=.42*Math.sin(p)*walk-(paw?1.82*prep+.92*slash:0)
-     leg.rotation.z=paw?-.72*prep+.34*slash:0
-     leg.position.y=(i%2?-lift*(paw?0:1):31)+walk*(Math.max(0,Math.cos(p))*5-30*(1-Math.cos(leg.rotation.x)))
-   }
- }
+}else if(u.kind==='bear'||u.kind==='boar'){
+ const bear=u.kind==='bear'||u.name==='Ведмідь'
+ beastPose=woodlandBeast(T,root,body,bear,group,gem,tip,mesh)
+}else if(u.pack){
+ wolfPose=winterWolf(T,root,body,u,group,gem,tip,mesh)
 }else if(w){
-if(u.kind==='boar'){gem(body,wood,0,26,0,21,19,28);for(let i of [-1,1])mesh(body,tip,snow,12*i,30,31,5,23,5).rotation.z=-i*.35}
+
 
 gem(body,coat,0,21,0,14,14,24);gem(body,u.leader?0xc8dbeb:0x9d5034,0,26,13,16,17,15)
 gem(body,0x59323a,0,26,25,10,9,11);gem(body,iron,0,29,34,6,5,5)
@@ -483,8 +475,11 @@ function pose(dt){
  const rise=ease((u.spawn||0)/.8)
  const crouch=ease(age/.21)*(1-down)+rise
  const stride=travel<30&&!u.dead?travel:0
- phase=(phase+stride*(rig?Math.PI/22:.096))%(2*Math.PI)
- gait+=(Math.min(1,stride/Math.max(.001,dt*98))-gait)*(1-Math.exp(-dt*17))
+ // Keep support speed equal to travel even with a partial joystick deflection.
+ const intensity=Math.min(1,stride/Math.max(.001,dt*98))
+ const amplitude=rig&&stride?Math.max(.45,Math.sqrt(intensity)):intensity
+ gait+=(amplitude-gait)*(1-Math.exp(-dt*17))
+ phase=(phase+stride*(rig?Math.PI/(26*Math.max(.45,gait)):.096))%(2*Math.PI)
  const cycle=Math.sin(phase)*gait,walk=cycle*forward,lift=-Math.cos(phase)*gait
  const breath=Math.sin(time*2.65)
  const wind=u.wind&&!u.dead?1-u.wind/u.duration:0
@@ -539,7 +534,7 @@ let target=h?mobs.find(m=>!m.dead&&D(m.x-u.x,m.y-u.y)<75):hero
 let theta=(u.pack||u.western)&&u.walk?u.heading:target&&D(target.x-u.x,target.y-u.y)<90?Math.atan2(target.x-u.x,(target.y-u.y)/.8):u.heading||0
 if(!u.dead){
  const delta=Math.atan2(Math.sin(theta-turn),Math.cos(theta-turn))
- const limit=dt*(bearPose?5:7)
+ const limit=dt*(beastPose?.bear?5:7)
  turn+=u.pivot>0?clamp(delta,-limit,limit):delta*Math.min(1,dt*15)
 }
 if(u.western){
@@ -581,18 +576,21 @@ if(h){
  }
  return
 }
-if(bearPose){
- shadow.scale.set(32*scale,26*scale,1)
- bearPose(fall,prep,slash,flinch)
+if(wolfPose){
+ wolfPose(dt,time,fall,prep,slash,flinch)
+ return
+}
+if(beastPose){
+ if(beastPose.bear)shadow.scale.set(32*scale,26*scale,1)
+ beastPose.animate(u,dt,time,fall,prep,slash,flinch)
  return
 }
 if(crossing?.articulated&&legs.length===4){
- // Diagonal pairs share a stance. Boars lower the snout before impact.
- const boar=u.kind==='boar'
+ // Diagonal pairs share a stance.
  const stride=u.stride||0, weight=u.western?patrolWeight:u.walk&&!fall?u.gait||0:0
  const spring=Math.cos(stride)**2*weight
- body.position.set(0,12*fall+1.4*spring,boar?push*.66:push)
- body.rotation.set(fall*1.58-.12*flinch+(boar?.22*prep:.22*slash-.18*prep),
+ body.position.set(0,12*fall+1.4*spring,push)
+ body.rotation.set(fall*1.58-.12*flinch+(.22*slash-.18*prep),
   .11*(prep-slash)+.035*step,.1*flinch+.035*step)
  legs.forEach((leg,i)=>{
   const sign=i===0||i===3?1:-1
@@ -617,7 +615,14 @@ const drawPass=dt=>{
 if(oldW!==W||oldH!==H||oldZ!==Z){oldW=W;oldH=H;oldZ=Z;renderer.setSize(W,H,false)
 Object.assign(camera,{left:-W/2/Z,right:W/2/Z,top:H*.53/Z,bottom:-H*.47/Z});camera.updateProjectionMatrix()}
 camera.position.set(cx,800,cam/.8+600);camera.lookAt(cx,0,cam/.8)
+if(hearth){
+ const flicker=stillAir?1:1+.055*Math.sin(time*6.7)+.033*Math.sin(time*11.3)
+ hearth.intensity=14800*atmosphere.fire*flicker
+}
 fire.intensity=(lit?atmosphere.fire:1)*(10800+1300*Math.sin(time*9)+600*Math.sin(time*22));actors.forEach(f=>f(dt));flames.forEach((o,i)=>o.scale.y=27+Math.sin(time*11+i)*11)
+campTime+=Math.min(dt||0,.05)
+if(lit)crossing.forgeTime=campTime
+for(const pose of residents)pose(campTime,cx,cam,W/Z,H/Z,stillAir)
 dig?.(dt)
 heap?.()
 stream?.update(cx,cam,W/Z,H/Z)
@@ -629,8 +634,9 @@ return drawPass
 }
 function software(T){
 let el=$('scene'),g=el.getContext('2d'),map=document.createElement('canvas'),d=1
-const origin=west?1370:700
-map.width=west?3105:2100;map.height=3600
+const origin=west?360-west.left:700
+const bakeScale=west?.ford?1:1.5
+map.width=(origin+700)*bakeScale;map.height=2400*bakeScale
 function paint(ctx,obj,dx,dy){
 let tris=[],sun=new T.Vector3(-.36,.72,.59),normal=new T.Vector3(),edge=new T.Vector3(),col=new T.Color()
 if(crossing?.light)sun.set(...atmosphere.towardSun).normalize()
@@ -645,7 +651,7 @@ normal.subVectors(b,a).cross(edge.subVectors(f,a)).normalize()
 if(normal.y*.8+normal.z*.6<=0)continue
 if(k)col.fromBufferAttribute(k,idx?idx.getX(i):i);else col.copy(o.material.color)
 let light=.43+.72*Math.max(0,normal.dot(sun))
-let warmth=Math.max(0,1-Math.hypot(a.x,a.y-22,a.z-198)/118)
+let warmth=Math.max(0,1-Math.hypot(a.x,a.y-22,a.z-198)/(crossing?.light?169:118))
 if(crossing){
  const [x,y]=crossing.fire
  warmth=Math.max(warmth,1-Math.hypot(a.x-x,a.y-22,a.z-y/.8)/110)
@@ -655,14 +661,14 @@ if(crossing){
   col.g*=.42+direct*.72
   col.b*=.58+direct*.39
   light=1
-  warmth*=.78
+  warmth*=a.z>0?1.05:.78
  }else if(crossing.day){
   col.r*=.83+light*.22;col.g*=.91+light*.08;col.b*=1.16-light*.22
  }
 }
 col.multiplyScalar(light);col.r+=warmth*.54;col.g+=warmth*.15;col.b*=1-.46*warmth
 let color=col.getStyle()
-tris.push([obj.userData.waterFaces?.has(i)?-7000:Math.max(Math.abs(a.x),Math.abs(b.x),Math.abs(f.x))>(west?1400:1000)?-9000:Math.max(a.x,b.x,f.x)-Math.min(a.x,b.x,f.x)>400?-8000:(obj.userData.bakeOrder?.get(i)||0)+.8*(a.y+b.y+f.y)+.6*(a.z+b.z+f.z),color,a.x,a.z*.8-a.y*.6,b.x,b.z*.8-b.y*.6,f.x,f.z*.8-f.y*.6])
+tris.push([obj.userData.waterFaces?.has(i)?-7000:Math.max(Math.abs(a.x),Math.abs(b.x),Math.abs(f.x))>(west?origin+30:1000)?-9000:Math.max(a.x,b.x,f.x)-Math.min(a.x,b.x,f.x)>400?-8000:(obj.userData.bakeOrder?.get(i)||0)+.8*(a.y+b.y+f.y)+.6*(a.z+b.z+f.z),color,a.x,a.z*.8-a.y*.6,b.x,b.z*.8-b.y*.6,f.x,f.z*.8-f.y*.6])
 }})
 ctx.save();ctx.translate(dx,dy);ctx.lineWidth=.55;if(crossing?.articulated)ctx.lineJoin="round"
 // The software renderer bakes the painted plane between the foundation and props.
@@ -677,7 +683,7 @@ for(let [depth,color,...pts] of tris.sort((a,b)=>a[0]-b[0])){
 let ready=false
 return {setPixelRatio(v){d=v},setSize(w,h){el.width=w*d;el.height=h*d;g.setTransform(d,0,0,d,0,0)},render(scene){
 scene.updateMatrixWorld(true);let staticMesh=scene.children.find(o=>o.geometry?.attributes.color)
-if(!ready){let m=map.getContext('2d');m.scale(1.5,1.5);paint(m,staticMesh,origin,1620)
+if(!ready){let m=map.getContext('2d');m.scale(bakeScale,bakeScale);paint(m,staticMesh,origin,1620)
 for(let [x,y,r] of [...solids,...people.map(p=>[p.x,p.y,13])]){
  m.fillStyle=crossing?.light?'#27396315':'#2437552e';m.beginPath();m.ellipse(origin+x+r*.61,1620+y-r*.24,r*1.18,r*.55,-.35,0,7);m.fill()
 }
@@ -728,6 +734,12 @@ function winterTent(T,tent,mesh,box,pipe,wood,variant){
        panel(cloth(left[k-1],l),cloth(left[k],l),cloth(right[k],r),cloth(right[k-1],r),ink,flip)
      }
    }
+   // Short guy lines, anchored just outside the cloth.
+   for(const end of [-1,1]){
+     const peg=side*52
+     mesh(tent,pipe,wood,peg,4,end*31,1.6,10,1.6).rotation.z=-side*.22
+     mesh(tent,pipe,trim,side*42,10,end*31,.7,24,.7).rotation.z=side*.99
+   }
    const peakEnd=[0,peak,38],hem=[side*43,0,38]
    const knot=[side*15,20,39],foot=[side*9,0,38]
    face(peakEnd,knot,hem,palette[1],!flip)
@@ -745,4 +757,354 @@ function winterTent(T,tent,mesh,box,pipe,wood,variant){
  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  mesh(tent,geo,0xffffff,0,0,0,1,1,1)
+}
+
+// VIS-02. Sections run from tail to nose. Paint the dorsal stripe, flanks
+// and bib into the same geometry so coat markings need no extra draw calls.
+function winterWolf(T,root,body,u,group,gem,tip,mesh){
+ root.name='winter-wolf'
+ const pale=u.leader, dark=0x242731, cream=pale?0xe9e3d5:0xc2b6a0
+ const guard=pale?0x66778b:0x353a46, flank=pale?0xa7b5bc:0x726860
+ const pelt=coatPainter(T)
+ pelt(body,[[-23,23,3,5,guard,flank,flank],[-16,23,10,10,guard,flank,flank],
+  [-6,24,8,8,pale?0x58697b:dark,flank,cream],[5,23,10,11,guard,flank,cream],
+  [13,26,12,pale?16:14,pale?0xa7b5bc:guard,flank,cream],[18,30,10,12,pale?cream:guard,flank,cream],
+  [24,31,6,7,guard,flank,cream]])
+ const skull=group(body,0,33,22),brush=group(body,0,25,-19)
+ pelt(brush,[[-27,-16,1,1,dark,dark,dark],[-19,-13,4,5,guard,flank,cream],
+  [-9,-5,5,6,guard,flank,flank],[1,0,3,4,guard,flank,flank]])
+ pelt(skull,[[-5,0,6,7,guard,flank,cream],[2,0,10,9,guard,flank,cream],
+  [8,-1,8,7,guard,flank,cream],[11,-3,5,4,flank,cream,cream],[19,-4,4,3,flank,cream,cream]])
+ gem(skull,dark,0,-3,19,4,2.8,3)
+ const jaw=group(skull,0,-6,7)
+ gem(jaw,cream,0,-1,5,4,2,7)
+ const limbs=[]
+ for(const side of [-1,1]){
+  const ear=mesh(skull,tip,guard,side*6,10,1,4.6,14,4)
+  ear.rotation.z=-side*.23;ear.rotation.x=-.22
+  gem(skull,0xf4b351,side*5.6,1,9,1.6,1.1,1.3)
+  mesh(skull,tip,cream,side*8,-2,1,4,12,4).rotation.x=-2.22
+  for(const front of [false,true]){
+   const upper=gem(root,flank,0,0,0,front?3.9:5,1,front?4.5:6)
+   const lower=gem(root,guard,0,0,0,2.6,1,2.8)
+   const foot=gem(root,cream,0,0,0,3,2.4,4.5)
+   foot.name='wolf-paw'
+   limbs.push({side,front,upper,lower,foot})
+  }
+ }
+ function segment(part,x,y,z,toY,toZ){
+  const dy=y-toY,dz=z-toZ
+  part.position.set(x,(y+toY)/2,(z+toZ)/2)
+  part.rotation.x=Math.atan2(dz,dy)
+  part.scale.y=Math.hypot(dy,dz)*.59
+ }
+ let amount=0,phase=0
+ return (dt,time,fall,prep,bite,hit)=>{
+  const walking=u.walk&&!u.dead&&!u.spawn
+  amount+=((walking?1:0)-amount)*(1-Math.exp(-dt*21))
+  if(amount<.001||u.dead||u.spawn)amount=0
+  if(walking)phase=(u.stride||0)/(2*Math.PI)
+  const cycle=Math.sin(phase*2*Math.PI)*amount
+  const breath=Math.sin(time*2.5+u.x*.01)*(1-amount)*(1-fall)
+  const lift=cycle*cycle*1.3+breath*.38-2*prep
+  const reach=bite*7-prep*3-hit*2
+  body.position.set(0,lift,reach)
+  body.rotation.set(.12*bite-.09*prep,.045*cycle,.05*cycle)
+  skull.rotation.set(.09*prep-.14*bite+.035*breath,.06*breath,0)
+  jaw.rotation.x=.34*prep+.12*bite
+  brush.rotation.set(.18*amount+.07*breath,.18*cycle+.1*breath,0)
+  root.rotation.z=fall*1.52
+  root.position.y+=fall*9*root.scale.x
+  for(const {side,front,upper,lower,foot} of limbs){
+   const t=(phase+(front===(side>0)?0:.5))%1
+   // Constant backward speed on the ground, eased return through the air.
+   const swing=Math.max(0,2*t-1),rise=Math.sin(Math.PI*swing)*amount
+   const offset=(t<.5?.25-t:-.25+.5*swing*swing*(3-2*swing))*amount*(pale?49:50)
+   const x=side*6.3,z=front?13:-14
+   const pawZ=z+side*1.6+offset+(front?bite*8:0),pawY=2.4+rise*5
+   const jointZ=z+side*.8+offset*.44+(front?-4:5)+reach*.5
+   const jointY=14+lift*.5+rise*3
+   segment(upper,x,24+lift,z+reach,jointY,jointZ)
+   segment(lower,x,jointY,jointZ,pawY,pawZ)
+   foot.position.set(x,pawY,pawZ+1)
+  }
+ }
+}
+
+function coatPainter(T){
+ const coat=new T.MeshStandardMaterial({vertexColors:true,roughness:1})
+ function pelt(parent,sections){
+  const vertices=[],colors=[],faces=[]
+  for(let j=0;j<sections.length;j++){
+   const [z,y,w,r,top,side,under]=sections[j]
+   for(let i=0;i<10;i++){
+    const angle=(i+.5)*Math.PI/5,h=Math.sin(angle)
+    vertices.push(w*Math.cos(angle),y+r*h,z+(i===1||i===3?-w*.12:0))
+    const col=new T.Color(h>.7?top:h<-.6?under:side)
+    col.multiplyScalar(1+.065*Math.sin(j*3+i*7)).toArray(colors,colors.length)
+    if(j){
+     const a=(j-1)*10+i,b=(j-1)*10+(i+1)%10
+     faces.push(a,b,b+10,a,b+10,a+10)
+    }
+   }
+  }
+  const end=(sections.length-1)*10
+  for(let i=1;i<9;i++)faces.push(0,i+1,i,end,end+i,end+i+1)
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  geo.setIndex(faces);geo.computeVertexNormals()
+  parent.add(new T.Mesh(geo,coat))
+ }
+ return pelt
+}
+
+// The bear plants three paws for the swipe. The boar drives from its hind legs.
+function woodlandBeast(T,root,body,bear,group,gem,tip,mesh){
+ root.name=bear?'ridge-bear':'forest-boar'
+ const pelt=coatPainter(T),torso=group(body),head=group(torso,0,bear?37:24,bear?28:17)
+ const back=bear?0x89563b:0x42373a,fur=bear?0x603927:0x705141
+ const dark=bear?0x392623:0x352c2a,light=bear?0xb58458:0x986e51
+ head.name='beast-head'
+ pelt(torso,bear?[
+  [-40,26,6,7,fur,dark,dark],[-31,27,19,18,fur,fur,dark],
+  [-16,28,23,21,back,fur,dark],[-2,30,22,20,back,fur,dark],
+  [10,33,24,25,back,fur,dark],[21,34,22,22,back,fur,dark],[31,35,14,14,fur,dark,dark]
+ ]:[
+  [-27,20,5,7,back,fur,dark],[-19,21,13,13,back,fur,dark],
+  [-6,22,16,16,back,fur,dark],[7,24,17,18,back,fur,dark],
+  [15,24,15,16,back,light,dark],[23,22,10,11,fur,fur,dark]
+ ])
+ pelt(head,bear?[
+  [-8,1,14,13,back,fur,dark],[2,1,17,16,back,fur,dark],
+  [11,0,14,12,fur,fur,dark],[16,-3,10,8,light,light,fur],[25,-4,7,6,light,light,dark]
+ ]:[
+  [-4,1,12,12,back,fur,dark],[6,-1,13,12,back,fur,dark],
+  [13,-4,10,9,fur,light,dark],[23,-8,6,5,light,fur,dark]
+ ])
+ gem(head,0x261f22,0,bear?-2:-8,bear?25:23,7,5,3)
+ const limbs=[]
+ for(const side of [-1,1]){
+  if(bear)gem(head,dark,side*12,13,-1,5.5,6,4)
+  else{
+   mesh(head,tip,dark,side*9,11,2,5,13,4).rotation.z=-side*.54
+   mesh(head,tip,0xefd5a4,side*8,-6,18,2.6,13,2.6).rotation.z=-side*.43
+   gem(head,0x18161a,side*3,-7,25,1.5,1.7,1)
+  }
+  gem(head,0x171519,side*(bear?10:9),bear?3:0,bear?14:12,2.4,2.1,2.4)
+  gem(head,0xe4aa59,side*(bear?10:9),bear?3:0,bear?16:14,1,1,1)
+  for(const front of [false,true]){
+   const leg=group(body,side*(bear?14:10),bear?31:19,front?(bear?18:12):(bear?-21:-15))
+   const ankle=group(leg,0,bear?-27:-16,0)
+   gem(leg,front?fur:dark,0,bear?-6:-4,0,bear?10:6,bear?15:10,bear?11:7)
+   gem(leg,dark,0,bear?-19:-12,0,bear?7:3.8,bear?11:7,bear?8:4)
+   const foot=gem(ankle,0x292123,0,0,2,bear?8:4,bear?4:3,bear?10:5)
+   foot.name=bear?'bear-paw':'boar-hoof'
+   if(bear&&front)for(const n of [-1,0,1])gem(ankle,0xc8ab85,n*3,-1,11,1,1.6,3)
+   limbs.push({leg,ankle,front,side})
+  }
+ }
+ if(!bear)for(let i=0;i<5;i++)
+   mesh(torso,tip,back,0,36+Math.sin(i*.7)*4,12-i*5,3.7,11-i,4).rotation.x=-.72
+ let weight=0
+ function animate(u,dt,time,fall,prep,impact,hit){
+  const moving=u.walk&&!u.dead&&!u.spawn
+  weight+=((moving?1:0)-weight)*(1-Math.exp(-dt*18))
+  if(weight<.001||u.dead||u.spawn)weight=0
+  const stride=u.stride||0,cycle=stride/(2*Math.PI),sway=Math.sin(stride)*weight
+  const breath=Math.sin(time*(bear?2:3)+u.x*.02)*(1-weight)*(1-fall)
+  body.rotation.z=fall*1.53
+  body.position.y=fall*(bear?21:14)
+  torso.position.set((bear?2:1)*sway+(bear?3*prep:0),breath*.55+sway*sway+(bear?4:-3)*prep,impact*(bear?5:8)-3*prep-hit*2)
+  torso.rotation.set((bear?-.16:.13)*prep,.12*prep-.18*impact,.04*sway)
+  head.rotation.set(.07+breath*.03+(bear?-.25:.38)*prep+(bear?.25:-.26)*impact+.13*hit,.035*breath,0)
+  const length=bear?27:16
+  // Western patrols and ordinary pursuit accumulate distance in different units.
+  const span=bear&&u.western?44:2*Math.PI/(u.western?.1:.125)
+  for(const {leg,ankle,front,side} of limbs){
+   const paw=bear&&front&&side<0
+   const t=(cycle+(bear?(side>0?.5:0)+(front?.25:0):(front===(side>0)?0:.5)))%1
+   const stance=bear?.62:.5,swing=Math.max(0,(t-stance)/(1-stance))
+   const travel=span*weight*(t<stance?stance/2-t:stance*(swing*swing*(3-2*swing)-.5))
+   const angle=-Math.asin(travel/length)
+   leg.rotation.set(angle-(paw?1.72*prep+.94*impact:0),0,paw?-.67*prep+.36*impact:0)
+   leg.position.y=(bear?31:19)+length*(Math.cos(angle)-1)+weight*Math.sin(Math.PI*swing)*(bear?5:4)
+   ankle.rotation.x=-angle
+  }
+ }
+ return {bear,animate}
+}
+
+// VIS-04C. Fixed boots share the terrain. Each movable part is one coloured mesh.
+function campResident(T,scene,land,p,group,mesh,gem,pipe,box){
+ const smith=p.role==='smith',guide=p.role==='guide',heal=p.role==='heal',shop=p.role==='shop'
+ const [cloth,fold,trim,hair,phase]={
+  heal:[0x34756c,0x1c4548,0xc5b487,0x763c24,.6],
+  guide:[0x8f4331,0x522a28,0xad9374,0xb6ad9b,2.8],
+  smith:[0x435369,0x243044,0xa26540,0x432822,4.5],
+  shop:[0x794569,0x452c47,0xd0aa75,0x593b2d,1.7]
+ }[p.role]
+ const leather=0x543427,skin=smith?0xb47552:0xd29a72,metal=0x4f5d68
+ const width=smith?11:guide?10:8, yaw=smith?-.11:p.x<0?.62:-.62
+ const base=group(land,p.x,1,p.y/.8)
+ base.rotation.y=yaw
+ for(const side of [-1,1]){
+  const x=side*(smith?6:5)
+  gem(base,leather,x,4,side+2,4.6,4,7)
+  mesh(base,pipe,leather,x,11,side,4,13,4)
+  mesh(base,pipe,trim,x,16,side,4.5,3,4.5)
+  gem(base,fold,x,24,side,5,12,5)
+ }
+ const root=group(scene,p.x,1,p.y/.8)
+ root.name='camp-'+p.role
+ root.rotation.y=yaw
+ const body=group(root,0,32,0),head=group(body,0,21,0)
+ const side=p.x<0?-1:1
+ const arm=group(body,side*(width+2),8,2)
+ const matte=new T.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true})
+ function batch(part){
+  const points=[],colors=[],v=new T.Vector3()
+  for(const m of [...part.children]){
+   if(!m.isMesh)continue
+   m.updateMatrix()
+   const g=m.geometry,k=m.material.color
+   for(let i=0;i<(g.index?.count??g.attributes.position.count);i++){
+    v.fromBufferAttribute(g.attributes.position,g.index?g.index.getX(i):i).applyMatrix4(m.matrix)
+    points.push(v.x,v.y,v.z);colors.push(k.r,k.g,k.b)
+   }
+   part.remove(m)
+  }
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(points,3))
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  geo.computeVertexNormals()
+  const skinMesh=new T.Mesh(geo,matte)
+  skinMesh.receiveShadow=true
+  part.add(skinMesh)
+ }
+ const hem=heal||shop?16:10
+ mesh(body,new T.CylinderGeometry(.72,1,1,10),fold,0,-hem/2,0,width+3,hem,9)
+ gem(body,cloth,0,10,0,width+1,13,8)
+ mesh(body,pipe,leather,0,2,0,width,4,8)
+ mesh(body,box,0xc59756,0,2,8,5,3,1)
+ for(const s of [-1,1]){
+  gem(body,cloth,s*width,13,0,4.8,8,5)
+  gem(body,guide||shop?trim:fold,s*6,18,-1,7,4,8)
+ }
+ gem(body,fold,-side*(width+1),5,2,3.8,8,4).rotation.x=-.35
+ gem(body,leather,-side*(width+1),-1,5,3,4,3)
+ gem(arm,fold,0,0,5,3.6,3.7,7)
+ gem(arm,leather,0,0,11,3,3.6,3.6)
+ gem(head,hair,0,6,-1,7.4,9,7)
+ gem(head,skin,0,5,2,6.4,8,6)
+ gem(head,skin,0,4,8,1.5,2,1.5)
+ for(const s of [-1,1])gem(head,0x482d25,s*2.6,6,7.2,1.7,.8,1)
+ if(guide||smith){
+  gem(head,hair,0,0,5,5.8,guide?7:5,4)
+  for(const s of [-1,1])gem(head,hair,s*2,2,7.8,3,1.4,1.5)
+ }
+ if(guide){
+  gem(head,fold,0,11,-1,8,6,8)
+  mesh(head,pipe,leather,0,9,0,8.3,3,8)
+  mesh(base,pipe,leather,side*14,32,13,1.8,64,1.8)
+  gem(base,trim,side*14,63,13,3,5,3)
+ }else if(smith){
+  mesh(body,box,0x844528,0,5,8,16,25,2)
+  for(const s of [-1,1])mesh(body,box,leather,s*6,17,6,2,8,2).rotation.x=-.45
+  mesh(arm,pipe,leather,0,0,17,1.5,24,1.5).rotation.x=Math.PI/2
+  mesh(arm,box,metal,0,2.5,27,7,6,7)
+  mesh(arm,box,0xa3a6a3,0,-.5,27,7.5,2,7.5)
+ }else if(heal){
+  gem(head,cloth,0,10,-3,8,7,8)
+  mesh(head,pipe,trim,0,9,-1,7.8,2,7.8)
+  gem(arm,0x61b8a0,0,5,11,3.3,4,3.3)
+  mesh(arm,pipe,0xe2b16d,0,9,11,1.6,3,1.6)
+  mesh(body,box,leather,0,11,8,3,24,1).rotation.z=.76
+  gem(body,leather,8,0,6,5,5,4)
+ }else{
+  gem(head,hair,0,8,-8,5,5,5)
+  gem(head,cloth,0,12,-1,8.2,5,8.3)
+  mesh(head,pipe,trim,0,10,-1,8.4,2,8.4)
+  gem(body,trim,0,19,6,7,3,4)
+  mesh(arm,pipe,0xe5c28c,0,3,12,2.5,15,2.5).rotation.z=1.32
+  mesh(arm,pipe,0x913932,0,3,12,2.8,3,2.8).rotation.z=1.32
+ }
+ batch(head);batch(arm);batch(body)
+ return (time,x,y,w,h,still)=>{
+  root.visible=Math.abs(p.x-x)<w/2+40&&Math.abs(p.y-y)<h*.53+65
+  if(!root.visible)return
+  const t=time*(1+phase*.038)+phase
+  const breath=still?0:Math.sin(t*1.63)
+  const gesture=still?0:Math.max(0,Math.sin(t*.78))**4
+  body.position.y=32+breath*.37
+  body.rotation.z=breath*.022
+  body.rotation.x=.045+gesture*(guide?.025:.09)
+  head.rotation.y=still?0:.17*Math.sin(t*.89)+side*gesture*(guide?.52:.32)
+  head.rotation.x=.02+gesture*(guide?-.12:.31)-breath*.025
+  if(smith){
+   const lift=still?.18:forgeSwing(time)
+   body.position.y=32+lift*.8
+   body.rotation.z=0
+   body.rotation.x=-lift*.12
+   arm.rotation.set(-lift*.98,0,0)
+   head.rotation.set(.32+lift*.08+breath*.023,-.36+gesture*.12,0)
+   return
+  }
+  arm.rotation.x=guide?0:-(heal?.18+gesture*.99:.24+gesture*.54)
+  arm.rotation.y=guide?0:-side*(.18+gesture*.36)
+ }
+}
+
+// A pair of blows followed by a longer inspection. Impact at 0 and 1.2 s.
+function forgeSwing(time){
+ const t=time%4.8
+ const u=t<1.2?t:t-1.2,end=t<1.2?1.2:3.6
+ const ease=x=>x*x*(3-2*x)
+ if(u<.24)return .22*ease(u/.24)
+ if(u<end-.94)return .22+.025*Math.sin((u-.24)*Math.PI*2/(end-1.18))
+ if(u<end-.24)return .22+.78*ease((u-end+.94)/.7)
+ return 1-ease((u-end+.24)/.24)
+}
+
+function fieldSmithy(land,group,mesh,gem,pipe,box,iron,wood){
+ const hearth=group(land,-142,1,303/.8)
+ const slate=[0x554b48,0x665b54,0x76685b,0x51494a]
+ mesh(hearth,pipe,0x392a28,0,11,0,21,21,20)
+ for(let row=0;row<3;row++)for(let j=0;j<12;j++){
+  const a=(j+row*.5)*Math.PI/6
+  if(row===2&&Math.sin(a)>.4)continue
+  const brick=mesh(hearth,box,slate[(j*3+row)%4],18*Math.sin(a),5+row*9,18*Math.cos(a),10,9,8)
+  brick.rotation.y=a;brick.rotation.z=.055*Math.sin(j*7)
+ }
+ mesh(hearth,pipe,0xb63216,0,21,0,14,3,14)
+ for(let i=0;i<21;i++){
+  const r=Math.sqrt(i)*2.8
+  gem(hearth,[0xffb13c,0x6c2519,0xf45015,0x352625][i%4],Math.cos(i*2.4)*r,23+i%3,Math.sin(i*2.4)*r,4,3,4)
+ }
+ // Leather bellows between two wooden leaves and an iron nozzle.
+ mesh(hearth,pipe,iron,21,16,0,3,23,3).rotation.z=1.57
+ mesh(hearth,box,wood,38,6,0,14,12,12)
+ gem(hearth,0x813c23,40,18,0,16,7,10)
+ for(const side of [-1,1]){
+  mesh(hearth,box,wood,40,18+side*5,0,26,2,15).rotation.z=side*.13
+  mesh(hearth,box,wood,56,18+side*7,0,13,2,3)
+ }
+ const tub=group(land,-183,1,278/.8)
+ mesh(tub,pipe,wood,0,11,0,14,22,14)
+ for(const y of [5,19])mesh(tub,pipe,iron,0,y,0,14.6,2,14.6)
+ mesh(tub,pipe,0x467486,0,22,0,12,1,12)
+ mesh(tub,box,0xa9cdd2,-3,22.7,3,11,.4,1).rotation.y=.28
+ const rack=group(land,-194,1,211/.8)
+ rack.rotation.y=.95
+ for(const s of [-1,1]){
+  mesh(rack,box,wood,s*23,19,0,5,38,6)
+  mesh(rack,box,wood,0,18+s*12,0,52,5,4)
+ }
+ for(let j=-1;j<=1;j++){
+  const tool=group(rack,j*15,2,7)
+  tool.rotation.z=j*.09
+  mesh(tool,pipe,wood,0,21,0,1.7,42,1.7)
+  mesh(tool,box,0x778490,2,39,0,12,6,5)
+  if(j!==0)mesh(tool,box,0xc4d1cd,8,38,0,3,11,4)
+ }
 }

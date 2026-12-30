@@ -1,5 +1,11 @@
 // CORE-03. Every combat, experience and enemy number of the game lives here.
 // Mirrors tools/balance/world-model.cjs; tests/rules.cjs compares both.
+const challenge=[
+ {name:'Мандрівник',hp:1,attack:1,levels:0,quality:1},
+ {name:'Ветеран',hp:1.27,attack:1.2,levels:3,quality:1.45},
+ {name:'Буревій',hp:1.62,attack:1.45,levels:7,quality:2.1}
+]
+function challengeRules(){return challenge[s.difficulty||0]}
 const rules=Object.freeze({
  // Attributes: effective points e(x), with mastery at 20 / 45 / 80.
  soft:30,gamma:.75,mastery:[20,45,80],masteryBonus:.3,
@@ -36,7 +42,7 @@ function effective(x){
 }
 const itemPower=lv=>rules.item.base+rules.item.level*lv
 // Affix values are written for item level 30.
-const affixScale=o=>itemPower(o.level||1)/itemPower(30)
+const affixScale=o=>itemPower(o.ilvl||o.level||1)/itemPower(30)
 const mitigation=lv=>rules.mitigation[0]+rules.mitigation[1]*lv
 const absorbed=(armor,lv)=>Math.min(rules.armorCap,share(armor,mitigation(lv)))
 const evasion=(a,foe)=>rules.dodge*share(a.raw.evade,mitigation(foe.lv))
@@ -46,8 +52,8 @@ function heroStats(lv,a,eq){
  const add=(k,n)=>b[k]=(b[k]||0)+n,g=k=>b[k]||0
  eq.forEach((o,j)=>{
   if(!o)return
-  add(['atk','item','block','speed','crit','armor'][j],o.n)
-  for(const [,k,n] of mods(o))add(k,n*affixScale(o))
+  add(['atk','item','block','speed','crit','armor'][j],o.n*condition(o))
+  for(const [,k,n] of mods(o))add(k,n*affixScale(o)*condition(o))
  })
  if(eq.some(o=>o?.q===4)){
    for(let id=0;id<collections.length;id++){
@@ -108,6 +114,8 @@ function experience(lv){
 function fitFoe(u,full=false){
  const part=full||!u.max?1:u.hp/u.max
  Object.assign(u,foeStats(foeKeys[u.name],s.lv))
+ const mode=challengeRules()
+ u.max=Math.round(u.max*mode.hp);u.atk*=mode.attack
  if(u.rest)u.delay=u.rest
  if(u.might){u.max=Math.round(u.max*u.might);u.atk*=u.might}
  if(!u.dead)u.hp=u.max*part
@@ -122,4 +130,20 @@ function migrate(save){
  save.xp=Math.min(save.xp,experience(save.lv)-1)
  save.v=2
  return spent
+}
+
+// Wear is missing durability in whole points. Legacy items begin intact.
+function condition(o){const w=(o.wear||0)/100;return 1-w*(.4+.35*w)}
+function wearGear(damage){
+ if(!(damage>0))return
+ // Carry tenths across hits and saves. Only whole wear points affect stats.
+ const loss=Math.min(24,3+Math.round(55*damage/calc().hp))
+ let changed=false
+ for(const o of s.eq)if(o&&o.wear!==100){
+   const sum=loss+(o.wearCarry||0)
+   o.wear=Math.min(100,(o.wear||0)+Math.floor(sum/10))
+   o.wearCarry=o.wear===100?0:sum%10
+   if(sum>=10)changed=true
+ }
+ if(changed)hero.hp=Math.min(hero.hp,calc().hp)
 }

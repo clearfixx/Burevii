@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path')
 const read=f=>fs.readFileSync(path.join(__dirname,'../dist',f),'utf8')
 const expected=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/rules.json'),'utf8'))
-const source=[...read('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1])
+const source=[...read('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0])
   .filter(f=>f!=='three.min.js'&&f!=='scene.js').map(read).join('\n')
 function load({save='',random=Math.random,search='',full=false}={}){
   const noop=()=>{},store={bur1:save},ctx=new Proxy({},{get:(o,k)=>o[k]??(()=>({addColorStop:noop,width:40}))}),elements={}

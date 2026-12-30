@@ -18,7 +18,7 @@ function barbarianStrike(target,a){
    fury.queued=null
    fury.pulse={x:hero.x,y:hero.y,t:time,angle:Math.atan2(target.y-hero.y,target.x-hero.x),circle:id==='whirl'}
  }else if(crossing?.queue)fury.value=Math.min(100,fury.value+15)
- const victims=id==='whirl'?[...mobs.filter(o=>o!==target&&!o.dead&&D(o.x-hero.x,o.y-hero.y)<78),target]:[target]
+ const victims=id==='whirl'?[...mobs.filter(o=>o!==target&&!o.dead&&contact(o,78)),target]:[target]
  for(const enemy of victims){
    if(enemy.dodge&&rand()*100<enemy.dodge){miss(hero,enemy);continue}
    const cr=rand()*100<a.crit

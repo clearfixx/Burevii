@@ -25,7 +25,7 @@ function storyMarker(g){
    g.restore()
  }
  const y=target.y-(target===hearth?85:16)
- label(embers==='return'?'◆':'!',target.x,y,16,'#ffdc81')
+ label(embers==='return'?'✓':'!',target.x,y,16,'#ffdc81')
 }
 function returningToGuide(){
  return west&&hunt.won&&!hunt.paid&&!hero.dead&&!modal&&embers!=='search'&&embers!=='return'

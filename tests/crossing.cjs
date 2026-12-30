@@ -7,7 +7,7 @@ const path = require('node:path')
 const three = require('../dist/three.min.js')
 const read = file => fs.readFileSync(path.join(__dirname,'../dist',file),'utf8')
 const source = [...read('index.html').matchAll(/<script src="([^"]+)"/g)]
-  .map(m=>m[1]).filter(s=>s!=='three.min.js').map(read).join('\n')
+  .map(m=>m[1].split('?')[0]).filter(s=>s!=='three.min.js').map(read).join('\n')
 function run(search) {
   let scene, reads=0, writes=0
   class Renderer {
@@ -26,6 +26,11 @@ function run(search) {
     location:{search},localStorage:storage,innerWidth:393,innerHeight:852,devicePixelRatio:3,
     requestAnimationFrame:noop,URLSearchParams,console,performance}
   const state=vm.runInNewContext(source+'\nrender3d(.016);save();({hero,mobs,seed,solids,crossing})',env)
+  if(search.includes("march=1")){
+    assert(scene);assert.equal(state.crossing.backend,"WebGL")
+    vm.runInNewContext("hero.x=cx=-1960;hero.y=cam=-755;render3d(.016);draw(.016)",env)
+    assert(scene.getObjectByName("edge"));return
+  }
   if(search.includes('outfit=')){
     for(const set of [1,2,3,1,0]){
       vm.runInNewContext('s.eq.forEach(o=>o.set='+set+');render3d(.016)',env)
@@ -89,7 +94,10 @@ function run(search) {
     if(!search.includes('preview'))game('setBook(2);passInside(2);render3d(.016)')
     assert(scene.getObjectByName('recipe-book').visible)
     assert(scene.getObjectByName('mage'))
-    assert.equal(scene.children.filter(o=>o.isInstancedMesh).length,4)
+    // Regional batches: more than one region, one material, a bounded number of draw calls.
+    const batches=scene.children.filter(o=>o.isInstancedMesh)
+    assert(batches.length>4&&batches.length<=90,batches.length)
+    assert.equal(new Set(batches.map(o=>o.material)).size,1)
     game('cx=150;cam=-1115;draw(.016);setBook(3);render3d(.016)')
     assert(!scene.getObjectByName('recipe-book').visible)
     scene.updateMatrixWorld(true)
@@ -123,9 +131,9 @@ function run(search) {
       inspectGear(1,false);toggleProtection(1,false)
       verify(!keptItem.protected);verify.equal(inventoryRows(3).length,0)
       viewOffer('sell',1);keptItem.protected=true;acceptOffer()
-      verify.equal(s.gold,9);verify.equal(s.bag[1],keptItem)
-      inspectGear(1,false);toggleProtection(1,false);act(1,2)
-      verify.equal(s.gold,39);verify.equal(s.bag.length,1)
+      verify.equal(s.gold,8);verify.equal(s.bag[1],keptItem)
+      inspectGear(1,false);toggleProtection(1,false);act(1,2);verify.equal(s.gold,8);viewOffer("sell",1);acceptOffer()
+      verify.equal(s.gold,38);verify.equal(s.bag.length,1)
     `,env)
     return
   }
@@ -160,7 +168,7 @@ function run(search) {
       viewOffer(demoForge?'forge':'buy',0)
       verify($('panel').innerHTML.includes('Залишиться'))
       acceptOffer()
-      verify.equal(s.gold,demoForge?68:60)
+      verify.equal(s.gold,demoForge?53:60)
       if(demoForge)verify.equal(s.eq[0].plus,2)
       else verify.equal(s.bag.length,1)
     `,env)
@@ -176,7 +184,7 @@ function run(search) {
       verify.equal(s.bag.length,0)
       s.gold=100
       browseService('buy','',0,1)
-      verify.equal(($('panel').innerHTML.match(/stockRow/g)||[]).length,2)
+      verify.equal(($('panel').innerHTML.match(/stockRow/g)||[]).length,stock.filter(o=>o.j===0).length)
       viewOffer('buy',6,1)
       verify($('panel').innerHTML.includes('Залишиться'))
       verify.equal(s.gold,100)
@@ -190,7 +198,7 @@ function run(search) {
       verify.equal(s.gold,80)
       vault();viewOffer('store',0);acceptOffer()
       verify.equal(s.storage[0],blade)
-      s.bag=Array(12).fill(stock[1])
+      s.bag=Array(36).fill(stock[1])
       viewOffer('takeOut',0);acceptOffer()
       verify.equal(s.storage.length,1)
       s.bag=[]
@@ -201,11 +209,11 @@ function run(search) {
       for(let n=0;n<4;n++){viewOffer('forge',0);acceptOffer()}
       verify.equal(heardCues.join(','),'coin,forge,forge,forge')
       verify.equal(blade.n,8);verify.equal(blade.plus,3)
-      verify.equal(s.gold,44)
+      verify.equal(s.gold,23)
       verify($('panel').innerHTML.includes('3/3'))
       s.bag.push(blade);s.eq[0]=null
       viewOffer('sell',0);acceptOffer();acceptOffer()
-      verify.equal(s.gold,68)
+      verify.equal(s.gold,47)
       verify.equal(heardCues.join(','),'coin,forge,forge,forge,coin')
       interact(boxes[1]);hide();interact(boxes[1])
       verify.equal(heardCues.slice(5).join(','),'chest,coin')
@@ -440,6 +448,7 @@ function run(search) {
       verify(!hunt.paid)
       hide()
       s.lv=8;s.a=[10,11,0,0,0,0];s.eq=[0,1,2,3,4,5].map(j=>({j,n:9,q:1,level:8}));for(const u of mobs)fitFoe(u,true);hero.hp=calc().hp
+      for(const u of mobs)if(u!==lake)u.dead=1e6 // only the lake fight is under test
       walkTo(lake)
       for(let i=0;i<2400&&!lake.dead;i++)tick(1/60)
       verify(lake.dead>0,'lake fight failed '+[hero.x,hero.y,hero.hp,lake.hp,s.deaths])
@@ -557,7 +566,7 @@ function run(search) {
       for(const u of mobs)u.dead=999
       const questTest=()=>{
         const gold=s.gold,bag=s.bag
-        s.bag=Array(12).fill({j:0,q:0,n:3})
+        s.bag=Array(36).fill({j:0,q:0,n:3})
         const travel=(expected)=>{
           followStory()
           for(let i=0;!modal&&i<1000;i++)tick(1/60)
@@ -576,7 +585,7 @@ function run(search) {
         finishEmbers();finishEmbers()
         verify.equal(s.gold,gold+50)
         verify.equal(storyTarget(),null)
-        verify.equal(s.bag.length,12)
+        verify.equal(s.bag.length,36)
         hide()
         embers='new'
         hero.x=-747;hero.y=-446
@@ -614,7 +623,12 @@ function run(search) {
   }
   if(state.crossing?.light){
     assert.ok(scene.fog.near>1055 && scene.fog.far>scene.fog.near)
-    assert.equal(scene.children.filter(o=>o.isLight).length,3)
+    assert.equal(scene.children.filter(o=>o.isLight).length,4)
+    const lights=scene.children.filter(o=>o.isPointLight)
+    const hearth=lights.find(o=>o.position.z>0)
+    assert(hearth.intensity>12000 && hearth.distance>=200)
+    assert.equal(hearth.position.z*.8,158)
+    assert(lights.some(o=>o.position.z<0 && o.intensity>0))
     assert.equal(scene.children.find(o=>o.isPointLight).color.getHex(),0xff943d)
   }else assert.equal(scene.fog,null)
   const land=scene.children.find(o=>o.geometry?.attributes.color)
@@ -638,6 +652,13 @@ function run(search) {
     }
     assert.notDeepEqual(sample(0),sample(1))
   }
+  if(state.crossing?.forest){
+    const floors=scene.children.filter(o=>o.material?.map?.isCanvasTexture)
+    assert.equal(floors.length,1)
+    const floor=floors[0], half=floor.geometry.parameters.height*.4
+    assert(floor.position.z*.8-half<=-1140 && floor.position.z*.8+half>=440)
+    assert(floor.material.map.image.width*floor.material.map.image.height<=2048*1024)
+  }
   if(state.crossing?.articulated){
     const edge=scene.getObjectByName('edge')
     const boots=['boot-L','boot-R'].map(name=>scene.getObjectByName(name))
@@ -647,22 +668,22 @@ function run(search) {
     for(const mob of state.mobs)mob.dead=1
     for(const fps of [30,60,120]){
       const dt=1/fps
-      for(let i=0;i<8;i++){
+      for(const speed of (search.includes("art=hero")?[24,60,100,150]:[100]))for(let i=0;i<8;i++){
         const angle=i*Math.PI/4
         hero.heading=angle
         hero.x=0;hero.y=-610
         for(let j=0;j<fps;j++)render(dt)
         let planted=0,prev=boots.map(point)
         for(let j=0;j<fps;j++){
-          hero.x+=Math.sin(angle)*100*dt
-          hero.y+=Math.cos(angle)*80*dt
+          hero.x+=Math.sin(angle)*speed*dt
+          hero.y+=Math.cos(angle)*speed*.8*dt
           render(dt)
           const pos=boots.map(point)
           for(const foot of pos)assert(Number.isFinite(foot.y)&&foot.y>4.53)
           if(j>fps*.5&&pos.some((p,k)=>p.distanceTo(prev[k])<.1))planted++
           prev=pos
         }
-        assert(planted>fps*.26,'stance '+[angle,fps,planted])
+        assert(planted>fps*.26,'stance '+[angle,fps,speed,planted])
       }
       hero.x=0;hero.y=-610;hero.heading=0
       for(let j=0;j<fps;j++)render(dt)
@@ -714,16 +735,16 @@ function run(search) {
       check(modal)
       inspectDrop(0);hide()
       check.equal(pendingDrops.length,3)
-      s.bag=Array(11).fill(pendingDrops[0])
+      s.bag=Array(35).fill(pendingDrops[0])
       packDrops()
       check.equal(groundDrops.size,2)
-      check.equal(s.bag.length,12)
+      check.equal(s.bag.length,36)
       check.equal(pendingDrops.length,2)
       inspectDrop(0);act(-1,1)
       check.equal(pendingDrops.length,2)
       const price=loot.n*3, beforeGold=s.gold
       act(-1,2);act(-1,2)
-      check.equal(s.gold,beforeGold+price)
+      check.equal(s.gold,beforeGold);check.equal(pendingDrops.length,2);act(-1,3)
       const setTest=Array.from({length:6},(_,j)=>({j,n:4,q:4}))
       for(const n of [2,4,6]){
         check(setPreview(setTest.slice(0,n-1),setTest.slice(0,n)).includes('Додасться'))
@@ -761,10 +782,10 @@ function run(search) {
       check.equal(s.eq[0],upgrade)
       check.equal(chosenSlot,0)
       check(equipmentBoard().includes("inspectGear(0,true)"))
-      s.bag=Array(12).fill(oldWeapon)
+      s.bag=Array(36).fill(oldWeapon)
       hide()
       check.equal(pendingDrops.length,1)
-      check.equal(s.bag.length,12)
+      check.equal(s.bag.length,36)
       check.equal(modal,false)
       const snapshot=JSON.stringify(s)
       s.eq[1]=setTest[1]
@@ -950,7 +971,9 @@ for(const value of ['Рівень 4','20 / 100','35 / 70 XP','Золото 123',
   assert.ok(vitals.includes(value))
 assert.deepEqual(run('?art=light&view=hut&ux=hud'),pass)
 console.log('West',run('?art=light&world=west&view=west&ux=hud').triangles)
-assert(run('?art=light&world=west&view=west&sectors=0').triangles>212855)
+const fullWest=run("?art=light&world=west&view=west&sectors=0")
+assert(fullWest.triangles>pass.triangles)
+assert(fullWest.triangles<212855, "Keep the combined woodland below the previous full-world triangle count")
 run('?art=snow&world=west&dusk=1&view=watch&ux=hud')
 run('?art=light&world=west&view=bear&ux=hud&zoom=2')
 run('?art=light&world=west&view=ridge&ux=hud&patrolTest')
@@ -969,3 +992,4 @@ run('?world=west&art=light&view=free&ux=hud&sheet=gear&demo=protect')
 run('?world=west&art=light&view=free&ux=hud&sheet=loot')
 
 run('?art=light&world=west&ux=hud&view=free&zoom=2&outfit=1')
+run('?art=light&world=west&ux=hud&view=free&march=1')

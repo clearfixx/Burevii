@@ -5,7 +5,7 @@ const crossing = (() => {
   const campaign=/^(?:[123]|legacy)$/.test(journey)&&!query.has('art')&&!query.has('preview')
   if(campaign){
     const weather=globalThis.bureviiPrefs?.weather
-    return {journey,west:true,day:true,light:true,pass:true,forest:true,articulated:true,sectors:true,
+    return {journey,lab:query.get('lab')==='1',west:true,day:true,light:true,pass:true,forest:true,articulated:true,sectors:true,
       queue:true,combat:true,compact:true,zoom:1,paused:false,view:'journey',start:[0,218],
       hut:[-139,-650],fire:[-65,-590],backend:'2D',tempest:weather==='storm',
       mode:weather==='storm'||weather==='snow'?'snow':weather==='evening'?'evening':'light'}
@@ -14,7 +14,7 @@ const crossing = (() => {
   if (!['day', 'base', 'hero', 'forest', 'pass', 'light', 'evening', 'snow'].includes(mode)) return null
   const views = {bank:[0,-610], bridge:[0,-755], ruins:[-131,-855],grove:[83,-852],hut:[-132,-558]}
   const west=query.get('world')==='west'&&['light','evening','snow'].includes(mode)
-  if(west)Object.assign(views,{bear:[-842,-1139],ridge:[-702,-1100],west:[-740,-622],ashes:[-737,-926],camp:[-747,-446],free:[0,218],gate:[230,-172]})
+  if(west)Object.assign(views,{boar:[-457,-485],bear:[-842,-1139],ridge:[-702,-1100],west:[-740,-622],ashes:[-737,-926],camp:[-747,-446],forge:[-64,278],free:[0,218],gate:[230,-172]})
   const tempest=west&&mode==='snow'&&query.get('dusk')==='1'
   if(tempest)views.watch=[259,-400]
   const view = Object.hasOwn(views,query.get('view')) ? query.get('view') : 'bank'
@@ -35,7 +35,7 @@ function prepareCrossing() {
   cx=hero.x=start[0]; cam=hero.y=start[1]
   hero.spawn=0
   solids.push([...hut,62],[...fire,24])
-  if(crossing.forest)solids.push(...woodlandSolids())
+  if(crossing.forest)solids.push(...woodlandSolids(),[-95,260,14],[-142,303,24],[-103,303,16],[-183,278,16],[-194,211,18])
   if(crossing.pass)for(const [x,y] of ruinPiers)solids.push([x,y,20])
   mobs.filter(m=>m.pack).forEach((m,i)=>{
     m.x=[94,162,-62][i]; m.y=[-656,-602,-509][i]
@@ -166,6 +166,10 @@ function crossingMenu() {
       drawer.open=false
       drawer.querySelector('summary').focus()
     })
+    action('Складність','M3 3L21 21M21 3L3 21M3 14L10 21M14 21L21 14',()=>{
+      bar.closest('details').open=false
+      difficultyScreen()
+    })
     action('Зберегти','M6 2H18V22L12 17 6 22Z M9 8H15M12 5V11',()=>{
       save()
     })
@@ -253,8 +257,9 @@ function paintCrossing(){
   const canvas=document.createElement('canvas')
   canvas.width=west?2048:1024;canvas.height=1024
   const ctx=canvas.getContext('2d')
-  const left=west?-1305:-435,top=west?-1540:-1160,width=west?1740:870,height=west?1180:800
-  ctx.scale(canvas.width/width,1024/height);ctx.translate(-left,-top)
+  const left=west?.ford?-3105:west?-1305:-435,top=west?-1540:-1160,width=west?.ford?3540:west?1740:870,height=west?1180:800
+  const fullHeight=crossing.forest?450-top:height
+  ctx.scale(canvas.width/width,canvas.height/fullHeight);ctx.translate(-left,-top)
   let seed=9137
   const rand=()=> (seed=seed*16807%2147483647)/2147483647
   function wash(x,y,rx,ry,ink,alpha,angle=-.24){
@@ -269,7 +274,7 @@ function paintCrossing(){
     ctx.moveTo(-w,0);ctx.lineTo(-w*.23,-h*.7);ctx.lineTo(w,-h*rand())
     ctx.lineTo(.46*w,.25*h);ctx.lineTo(-.12*w,.43*h);ctx.fill();ctx.restore()
   }
-  ctx.fillStyle='#ccdeea';ctx.fillRect(left,top,width,height)
+  ctx.fillStyle='#ccdeea';ctx.fillRect(left,top,width,fullHeight)
   for(let i=0;i<72;i++)
     wash(rand()*width+left,top+rand()*height,80+rand()*150,30+rand()*90,
       [winter.snow,winter.mid,'#fff4de',winter.shade][i%4],i%4===3?.26:.67)
@@ -298,6 +303,7 @@ function paintCrossing(){
   path(0,-390,0,-709,34,39);path(0,-802,10,-1140,-31,38)
   path(0,-836,-180,-914,-12,29);path(-125,-608,18,-579,0,27)
   if(west){
+    if(west.ford)for(const trail of [west.march,west.spur])for(let i=1;i<trail.length;i++)path(...trail[i-1],...trail[i],0,24)
     for(let i=1;i<west.trail.length;i++)path(...west.trail[i-1],...west.trail[i],0,28)
     path(-740,-890,-943,-958,9,19)
     for(let i=0;i<140;i++)stroke(-400-rand()*850,-400-rand()*740,45+rand()*60,12,winter.shade,.13)
@@ -317,9 +323,36 @@ function paintCrossing(){
     wash(...bivouac,97,67,'#78624a',.51)
     wash(...bivouac,38,32,'#211f25',.96)
   }
+  if(crossing.forest){
+    for(let i=0;i<115;i++){
+      const x=rand()*870-435,y=rand()*820-370
+      wash(x,y,70+rand()*125,24+rand()*46,i%3?'#fff3d9':'#6e88ab',.19)
+      for(let j=0;j<6;j++)stroke(x+rand()*62,y+rand()*35,16+rand()*54,3+rand()*10,
+        j%3?'#fffef0':'#728cb2',.06+rand()*.1)
+    }
+    for(const [x,y,h] of campSpruces){
+      wash(x+12,y-8,h*.61,h*.35,'#52678d',.45)
+      wash(x-10,y+7,34,12,'#fff9e8',.46)
+    }
+    path(0,-390,0,-28,31,36)
+    for(const side of [-1,1]){
+      path(0,-28,side*73,132,side*15,26)
+      path(side*73,132,side*79,237,side*9,23)
+      path(side*79,237,0,258,0,21)
+      path(side*73,108,side*134,75,0,16)
+      wash(side*138,58,95,56,'#544e4a',.43)
+      wash(side*139,247,81,46,'#4c5261',.42)
+    }
+    wash(0,158,148,116,'#97765a',.54)
+    wash(0,158,70,56,'#433735',.86)
+    for(let i=0;i<120;i++){
+      const a=rand()*Math.PI*2,r=rand()*70
+      stroke(Math.cos(a)*r,158+Math.sin(a)*r*.79,1+rand()*4,1+rand()*3,'#49372e',.44)
+    }
+  }
   if(crossing.light)daylightGround(wash,crossing.fire)
   if(crossing.pass)paintRiver(ctx,wash)
-  return {canvas,left,top,width,height}
+  return {canvas,left,top,width,height:fullHeight}
 }
 
 // Use real frame intervals rather than the clamped simulation clock.

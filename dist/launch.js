@@ -19,8 +19,9 @@
    for(const script of scripts)script.remove()
    document.body.append(runtime.content)
    for(const script of scripts){
+     if(script.dataset?.dev!=null&&params.get('lab')!=='1')continue // developer tools only for the test copy
      const tag=document.createElement('script')
-     tag.async=false;tag.src=script.getAttribute('src')+'?v=73'
+     tag.async=false;tag.src=script.getAttribute('src')+'?v=93'
      tag.onerror=()=>{document.body.textContent='Гру не вдалося завантажити. Онови сторінку.'}
      document.body.append(tag)
    }
@@ -147,7 +148,7 @@
        const text=backupText(n)
        const name='Burevii-'+n+'-Lv'+level(JSON.parse(text).hero)+'-'+new Date().toISOString().slice(0,19).replace(/:/g,'-')+'Z.json'
        const blob=new Blob([text],{type:'application/json'})
-       if(blob.size>maxBackup){note.textContent='Копія перевищує 1 МіБ.';return}
+       if(blob.size>maxBackup){note.textContent='Копія перевищує '+maxBackup/1048576+' МіБ.';return}
        if(button.dataset.share){
          try{
            const payload={files:[new File([blob],name,{type:blob.type})]}
@@ -179,14 +180,14 @@
      if(!file)return
      input.disabled=true
      try{
-       if(file.size>maxBackup){note.textContent='Файл завеликий. Максимальний розмір — 1 МіБ.';return}
+       if(file.size>maxBackup){note.textContent='Файл завеликий. Максимальний розмір — '+maxBackup/1048576+' МіБ.';return}
        preview(await file.text())
      }catch{note.textContent='Файл пошкоджений або несумісний із цією версією гри.'}
      finally{input.disabled=false;input.value=''}
    }
    function preview(text){
        const h=parseBackup(text)
-       const summary='Варвар · Рівень '+h.lv+' · Золото '+h.gold+' · Рюкзак '+h.bag.length+'/12 · Скриня '+(h.storage?.length||0)+'/36'
+       const summary='Варвар · Рівень '+h.lv+' · Золото '+h.gold+' · Рюкзак '+h.bag.length+'/36 · Скриня '+(h.storage?.length||0)+'/36'
        const numerals=['I','II','III']
        function offerSlots(message=''){
          const free=[1,2,3].filter(vacant)

@@ -91,9 +91,9 @@ function appendWoodland(T,xyz,rgb){
   // Sparse windbreak along the inaccessible rim.
   for(let i=0;i<17;i++)spruce(-390+48*i+rand()*21,-1220-rand()*59,110+rand()*65)
   for(const sign of [-1,1])for(let i=0;i<12;i++)
-    spruce(sign*((west&&sign<0?1055:402)+rand()*28),-1190+i*62,104+rand()*58)
+    spruce(sign*((west&&sign<0?45-west.left:402)+rand()*28),-1190+i*62,104+rand()*58)
   if(west){
-    for(const side of [-1,1])for(let i=0;i<17;i++){
+    for(const side of [-1,1])for(let i=0;i<(west.ford?62:17);i++){
       const x=-420-i*39+rand()*16,y=(side<0?west.top:west.bottom)+side*(44+rand()*48)
       spruce(x,y,86+rand()*88)
       outcrop(x+10,y+side*24,28+rand()*38)
@@ -105,4 +105,14 @@ function appendWoodland(T,xyz,rgb){
     outcrop(x-r*.81,y+9,r*.41)
     outcrop(x+r*.53,y+14,r*.28)
   }
+  // Decorative trees outside the tent entrances, independent of collision stands.
+  for(const tree of campSpruces)spruce(...tree)
+  for(const side of [-1,1])for(let i=0;i<12;i++)
+    spruce(side*(406+rand()*28),-335+i*65+rand()*21,85+rand()*67)
 }
+const campSpruces=[
+  [-181,-141,132],[-219,-122,74],[167,-121,113],[209,-157,143],
+  [-218,64,123],[-267,46,82],[222,70,137],[257,99,71],
+  [-241,138,102],[251,173,121],[297,159,95],
+  [-245,248,147],[-284,276,84],[230,274,111],[272,309,139]
+]

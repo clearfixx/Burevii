@@ -5,9 +5,19 @@ let west=crossing?.west?{
   ridge:[[-740,-890],[-702,-1100],[-877,-1230],[-740,-1310],[-539,-1260],[-406,-1138],[-382,-916]],
   cache:[-943,-958]
 }:null
+// Only journeys and the explicit field study use the extended bounds.
+if(west&&(crossing.journey||new URLSearchParams(location.search).has('march'))){
+ Object.assign(west,{left:-2810,center:-1228,ford:-1960,
+  march:[[-864,-570],[-1170,-535],[-1430,-622],[-1690,-548],[-1960,-620],[-1960,-903],
+    [-2180,-1035],[-2460,-956],[-2670,-1160],[-2370,-1240],[-1975,-1160],[-1620,-1250],[-1330,-1050],[-960,-960]],
+  spur:[[-1960,-620],[-2250,-520],[-2510,-635],[-2690,-526]]})
+}
 const westernLand=west // an interior switches west off until the hero comes back
-function worldTop(x){return west&&x< -354?west.top:-1180}
+// The outer frame of the place where the hero stands. An interior brings its own.
+function worldRight(y){return world.frame?world.frame[2]:y< -1180?-355:354}
+function worldTop(x){return world.frame?world.frame[1]:west&&x< -354?west.top:-1180}
 function worldLeft(y){
+ if(world.frame)return world.frame[0]
  return west&&y>=west.top&&y<=west.bottom?west.left:-354
 }
 // Only the lake spirit rolls on spawn. Western copies stay ordinary.
@@ -40,6 +50,7 @@ function westernPass(){
  // One territorial opponent replaces the boar at the western bend.
  mobs.push({kind:'bear',name:'Бурий ведмідь',x:-880,y:-1210,home:[-880,-1210],
    western:true,max:162,hp:162,atk:23,armor:3,delay:35,i:0,cd:0,dir:1})
+ if(west.ford)expandMarch()
  if(crossing.tempest){
    const lake=mobs.find(m=>m.kind==='spirit'&&!m.western)
    lake.lake=true
@@ -130,6 +141,8 @@ function westernPatrol(dt){
      else if(!blocked(nx,u.y))u.x=nx
      else if(!blocked(u.x,ny))u.y=ny
    }
+   keepApart(u,ox,oy)
+   if(blocksStep(u,ox,oy,hero,u)){u.x=ox;u.y=oy}
    const moved=D(u.x-ox,(u.y-oy)/.8)
    u.walk=moved>.001
    if(u.walk){
@@ -141,5 +154,25 @@ function westernPatrol(dt){
    }
    // Distance already controls cadence. Do not shorten the step again at low speed.
    u.gait=u.walk?1:0
+ }
+}
+
+// Append after existing encounters to preserve respawn and cache IDs.
+function expandMarch(){
+ const groves=[[-1100,-667],[-1230,-448],[-1510,-492],[-1740,-652],[-2100,-449],[-2260,-657],
+  [-2470,-457],[-2710,-682],[-1150,-910],[-1250,-1270],[-1475,-945],[-1650,-1085],
+  [-1850,-1340],[-2090,-880],[-2300,-1140],[-2430,-1340],[-2600,-900],[-2710,-1300]]
+ groves.forEach(([x,y],i)=>woodlandStands.push([x,y,93+(i*43)%68]))
+ woodlandRocks.push([-1380,-700,25],[-1850,-470,37],[-2400,-560,22],[-2600,-1060,36],
+  [-2530,-1105,27],[-2440,-1090,19],[-1800,-990,37],[-1350,-1180,22],[-2690,-1220,32])
+ for(const [x,y] of [[-2710,-500],[-2700,-1130],[-1510,-1330]]){
+   boxes.push({x,y,id:boxes.length,line:true,gold:65});solids.push([x,y,20])
+ }
+ for(const [i,[x,y]] of [[-1140,-550],[-1380,-590],[-1660,-510],[-1880,-625],[-2120,-580],
+   [-2380,-620],[-2630,-537],[-1130,-1060],[-1330,-970],[-1490,-1250],[-1710,-1210],
+   [-1900,-950],[-2070,-1100],[-2210,-980],[-2390,-1230],[-2520,-955],[-2640,-1170]].entries()){
+   const kind=['boar','spirit','knight','bear'][i===16?3:i%4]
+   const base=mobs.find(m=>m.kind===kind&&m.western)
+   mobs.push({...base,x,y,home:[x,y],might:x< -2300?1.2:1})
  }
 }
