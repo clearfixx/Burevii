@@ -306,6 +306,11 @@ for(let b of boxes){
  mesh(chest,box,b.id?wood:0x214862,0,10,0,38,20,25)
  mesh(chest,box,oak,0,21,0,40,5,26)
  for(let i of [-1,1])mesh(chest,box,gold,i*13,12,0,4,25,27)
+ if(b.folio){
+   mesh(chest,box,0x932e28,0,25,0,10,3,27)
+   mesh(chest,pipe,0xf3d59c,0,29,0,4,26,4).rotation.z=1.57
+   mesh(chest,pipe,0x99382c,0,29,0,5,5,5).rotation.z=1.57
+ }
  mesh(chest,box,gold,0,16,14,8,9,4)
 }
 let forge=group(land,-57,5,305)
@@ -467,6 +472,15 @@ let coat=h?0x1a5667:b?0x40567c:0x70413b
 if(cave&&!h){
    caveBody(u,body,legs,arms,{group,mesh,gem,box,pipe,tip})
 }else if(u.kind==='spirit'){
+ if(u.bell){
+   mesh(body,pipe,0x493842,0,47,0,21,7,21)
+   for(const side of [-1,1]){
+     mesh(body,box,0x932e28,side*16,27,-9,8,45,4).rotation.z=side*.26
+     mesh(body,pipe,0xba803d,side*20,42,4,6,9,6)
+     gem(body,0xffdb93,side*20,36,4,3,4,3)
+   }
+   mesh(body,pipe,0xdfac55,0,52,0,15,4,15)
+ }
  if(u.lake){
    crown=group(body)
    for(let i=-2;i<=2;i++){
@@ -732,11 +746,17 @@ return {
 }
 const dig=west?makeDigger(T,scene,group,mesh,gem,box,pipe):null
 const drawHero=model(hero)
+const ribbon=west?.bell?group(scene,west.south.mill[0]-74,47,west.south.mill[1]/.8+38):null
+if(ribbon){
+ mesh(ribbon,box,0xb02021,0,0,0,13,9,13)
+ for(const side of [-1,1])mesh(ribbon,box,0xc13327,side*6,-14,8,6,32,2).rotation.z=side*.32
+}
 let oldW,oldH,oldZ
 // One pool per scene. Reuse only identical meshes and coat variants.
 const active=new Map(),spares=new Map()
 function drawField(dt){
  drawHero(dt)
+ if(ribbon)ribbon.visible=!!west?.bell?.paid
  const xLimit=W/(2*Z)+110,yLimit=H*.55/Z+145
  const visible=u=>Math.abs(cx-u.x)<=xLimit&&Math.abs(cam-u.y)<=yLimit&&
   (!u.dead||(u.delay||3)-u.dead<1/1.55)
@@ -750,7 +770,7 @@ function drawField(dt){
   if(!visible(u))continue
   let actor=active.get(u)
   if(!actor){
-   const key=[u.kind,!!u.i,!!u.pack,!!u.leader,!!u.lake,u.name==='Ведмідь'].join('/')
+   const key=[u.kind,!!u.i,!!u.pack,!!u.leader,!!u.lake,!!u.bell,u.name==='Ведмідь'].join('/')
    if(!spares.has(key))spares.set(key,[])
    const pool=spares.get(key)
    actor=pool.pop()||model(u)

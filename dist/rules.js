@@ -84,7 +84,7 @@ const strikeDamage=(a,foe,crit)=>Math.max(1,Math.round(a.atk*(crit?a.power/100:1
 const takenDamage=(a,foe,blocked)=>Math.max(1,Math.round(foe.atk*(1-absorbed(a.raw.armor,foe.lv))*(blocked?1-rules.blockCut:1)))
 const rage=t=>1+rules.fury.rate*Math.max(0,t-rules.fury.after)
 
-const foeKeys={'Іклан':'fang','Вовк':'wolf','Сивогрив':'leader','Вепр':'boar','Крижаний дух':'spirit','Вартовий руїн':'knight','Вартовий криги':'guardian',
+const foeKeys={'Дзвонар':'spirit','Іклан':'fang','Вовк':'wolf','Сивогрив':'leader','Вепр':'boar','Крижаний дух':'spirit','Вартовий руїн':'knight','Вартовий криги':'guardian',
  'Бурий ведмідь':'bear','Вінець Бурі':'crown',
  'Гоблін':'goblin','Гоблін-злодій':'thief','Троль':'troll','Троль-маг':'mage',
  'Рись':'fang','Вовкулака':'wolf','Сіроманець':'leader','Ведмідь':'boar','Мара':'spirit','Кам’яний сторож':'knight','Полісун':'guardian'}
