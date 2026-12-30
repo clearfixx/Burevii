@@ -377,7 +377,20 @@ function paintCrossing(){
     wash(x+6,y-5,2.4*r,r*1.25,'#435c7a',.5)
     wash(x-5,y+3,r*1.7,r*.61,'#fffaec',.58)
   }
+  if(crossing.pass){
+    // Compressed, dirty snow at frequently used entrances.
+    for(const [x,y,dx,dy,n] of [[-127,-598,49,14,8],[-132,78,54,44,12],
+      [131,78,-38,47,11],[-119,269,-18,30,7],[-80,251,-18,38,8]]){
+      wash(x+dx*.5,y+dy*.5,41,16,'#806f62',.37,Math.atan2(dy,dx))
+      for(let i=0;i<n;i++){
+        const a=x+i*dx/n+(i%2?3:-3)+rand()*3,b=y+i*dy/n+(i%2?-3:3)
+        stroke(a,b,4,5,'#566576',.31)
+        stroke(a+1,b+2,4,2,'#fffaeb',.39)
+      }
+    }
+  }
   if(crossing.light)daylightGround(wash,crossing.fire)
+  if(crossing.light&&crossing.pass)cabinYard(ctx,wash)
   if(crossing.pass)paintRiver(ctx,wash)
   return {canvas,left,top,width,height:fullHeight}
 }

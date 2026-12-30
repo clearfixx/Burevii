@@ -68,6 +68,11 @@ function crate(p,x,y,z){
  mesh(p,box,oak,x,y,z,21,20,21)
  for(let i of [-1,1])mesh(p,box,wood,x+8*i,y,z,3,22,23)
  mesh(p,box,wood,x,y,z+11,25,3,2).rotation.z=.72
+ if(crossing?.pass){
+   for(const offset of [-4,3])mesh(p,box,0x553426,x,y+10.2,z+offset,13,.5,.65)
+   mesh(p,box,0x68432e,x,y+10.6,z,17,1.1,2.6).rotation.y=.67
+   if(y<20)gem(p,snow,x-4,y+11,z-4,7,1.7,5)
+ }
 }
 for(let [x,y,angle] of tents){
  let tent=group(land,x,3,y/.8);tent.rotation.y=angle
@@ -83,6 +88,14 @@ for(let [x,y,angle] of tents){
  mesh(tent,box,snow,0,64,-7,11,4,62)
  }
  crate(tent,50,10,18)
+ if(crossing?.pass&&y<200){
+   const stock=group(tent,-32,-2,23)
+   homesteadSupplies(stock,group,mesh,gem,box,pipe,x<0?'wood':'barrel')
+   if(x>0){
+     gem(tent,0xaa8a61,-28,6,35,7,9,7)
+     mesh(tent,pipe,wood,-28,14,35,3,2,3)
+   }
+ }
 }
 let cart=group(land,137,5,241/.8);cart.rotation.y=-.36
 mesh(cart,box,wood,0,17,0,88,7,45)
@@ -110,6 +123,11 @@ if(crossing?.forest){
  mesh(forge,box,0xc94a1d,0,37,0,24,2,5)
  mesh(forge,box,0xffb446,0,38,0,10,1,5)
  fieldSmithy(land,group,mesh,gem,pipe,box,iron,wood)
+ if(crossing.pass){
+   const fuel=group(land,-155,1,292/.8)
+   fuel.rotation.y=.75
+   homesteadSupplies(fuel,group,mesh,gem,box,pipe,'wood')
+ }
  mesh(forge,pipe,wood,0,10,0,12,20,12)
  mesh(forge,pipe,iron,0,16,0,12.5,3,12.5)
  mesh(forge,box,iron,0,22,0,19,4,13)
@@ -1159,4 +1177,26 @@ function fieldSmithy(land,group,mesh,gem,pipe,box,iron,wood){
   mesh(tool,box,0x778490,2,39,0,12,6,5)
   if(j!==0)mesh(tool,box,0xc4d1cd,8,38,0,3,11,4)
  }
+}
+
+// Small static props share the existing land batch and solid footprints.
+function homesteadSupplies(parent,group,mesh,gem,box,pipe,kind){
+ const iron=0x444249,oak=0x905834
+ if(kind==='wood'){
+   for(let i=0;i<3;i++)for(let j=0;j<3-i;j++){
+     const x=(j-(2-i)/2)*7,y=4+i*6,z=1.3*Math.sin(j*5+i)
+     mesh(parent,pipe,(j+i)%2?0x50392e:0x65412d,x,y,z,3.65,17,3.65).rotation.x=Math.PI/2
+     mesh(parent,pipe,0xc18b54,x,y,z+8.7,2.95,.6,2.95).rotation.x=Math.PI/2
+   }
+   gem(parent,0xdbe5e8,-1,19,0,6,1.8,8)
+   return
+ }
+ const barrel=group(parent,0,0,0)
+ barrel.rotation.y=.31
+ mesh(barrel,pipe,oak,0,11,0,9,21,9)
+ for(const y of [4,17])mesh(barrel,pipe,iron,0,y,0,9.6,2.1,9.6)
+ mesh(barrel,pipe,0xae7846,0,21.6,0,8,.8,8)
+ for(const z of [-3,2])mesh(barrel,box,0x71472c,0,22.1,z,14,.45,.7)
+ mesh(barrel,pipe,0x49332a,4,22.5,0,1.5,1,1.5)
+ gem(barrel,0xd6e3e7,-4,22.5,-3,5,1.1,4)
 }

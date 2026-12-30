@@ -180,6 +180,8 @@ function buildPass(land,group,mesh,gem,box,pipe){
   const house=group(land,crossing.hut[0],0,crossing.hut[1]/.8)
   house.rotation.y=.18
   fieldstone(house,mesh,box,false)
+  homesteadSupplies(group(house,-34,1,50),group,mesh,gem,box,pipe,'wood')
+  homesteadSupplies(group(house,33,1,49),group,mesh,gem,box,pipe,'barrel')
   block(house,stone[0],0,4,0,104,9,81)
   block(house,dark,0,29,0,100,41,76)
   for(let i=0;i<7;i++){
