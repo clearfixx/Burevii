@@ -12,7 +12,7 @@ if(west&&(crossing.journey||new URLSearchParams(location.search).has('march'))){
     [-2180,-1035],[-2460,-956],[-2670,-1160],[-2370,-1240],[-1975,-1160],[-1620,-1250],[-1330,-1050],[-960,-960]],
   spur:[[-1960,-620],[-2250,-520],[-2510,-635],[-2690,-526]]})
 }
-if(west?.ford&&!crossing.journey&&new URLSearchParams(location.search).get('march')==='2'){
+if(west?.ford&&!crossing.journey&&['2','3'].includes(new URLSearchParams(location.search).get('march'))){
  west.top=-2550
  west.north={
   walls:[[-1580,-2260,18],[-1545,-2260,18],[-1510,-2260,18],[-1475,-2260,18],[-1580,-2225,18],[-1580,-2190,18],[-1475,-2225,18]],
@@ -21,6 +21,20 @@ if(west?.ford&&!crossing.journey&&new URLSearchParams(location.search).get('marc
    [[-740,-1560],[-1000,-1660],[-1310,-1720],[-1570,-1830],[-1550,-2140],[-1920,-2240],[-2180,-2260],[-2490,-2200],[-2620,-1920],[-2530,-1700],[-2210,-1640],[-1960,-1520],[-1975,-1160]],
    [[-1570,-1830],[-1710,-1620],[-1960,-1520]]
   ]
+ }
+}
+if(west?.north&&new URLSearchParams(location.search).get('march')==='3'){
+ west.bottom=365
+ west.south={
+  trails:[
+   [[0,218],[-152,166],[-225,108],[-235,17],[-438,68],[-620,22],[-885,105],[-1060,46],[-1270,135]],
+   [[-1270,135],[-1510,198],[-1780,110],[-1950,160],[-2170,42],[-2270,-105],[-2490,-210],[-2490,-503],[-2510,-635]],
+   [[-1270,135],[-1160,45],[-1126,-25],[-1110,-93],[-930,-172],[-740,-280],[-708,-520],[-724,-536],[-724,-552],[-740,-626]],
+   [[-2270,-105],[-2010,-180],[-1720,-264],[-1450,-191],[-1110,-93]],
+   [[-2010,-180],[-1880,-348],[-1960,-620]]
+  ],
+  mill:[-1270,5],kilns:[[-2360,-30],[-2440,30],[-2320,72]],
+  logs:[[-1410,44],[-1430,105],[-1190,-24],[-567,-77]]
  }
 }
 const westernLand=west // an interior switches west off until the hero comes back
@@ -63,6 +77,7 @@ function westernPass(){
    western:true,max:162,hp:162,atk:23,armor:3,delay:35,i:0,cd:0,dir:1})
  if(west.ford)expandMarch()
  if(west.north)openNorth()
+ if(west.south)openTimberRoad()
  if(crossing.tempest){
    const lake=mobs.find(m=>m.kind==='spirit'&&!m.western)
    lake.lake=true
@@ -216,4 +231,31 @@ function openNorth(){
    const base=mobs.find(u=>u.western&&u.kind===kind)
    mobs.push({...base,x,y,home:[x,y],might:1.2})
  })
+}
+
+// Keep the northern encounters and caches in their original order.
+function openTimberRoad(){
+ const {mill,kilns,logs}=west.south
+ const trees=[[-457,-187],[-530,216],[-709,254],[-834,-104],[-1000,245],[-1110,-291],[-1190,314],
+  [-1420,-302],[-1530,-42],[-1680,287],[-1830,-80],[-2030,272],[-2210,-323],[-2500,241],
+  [-2630,-310],[-2670,30],[-1570,-342],[-972,-354],[-610,-251],[-2550,-76]]
+ trees.forEach(([x,y],i)=>woodlandStands.push([x,y,88+(29*i)%74]))
+ woodlandRocks.push([-492,-24,30],[-650,170,27],[-997,-53,34],[-1360,295,26],[-1490,-116,29],
+  [-1690,-102,36],[-1725,-74,23],[-1940,22,31],[-2110,-284,23],[-2180,217,41],[-2670,240,36],[-2640,206,24])
+ for(const dx of [-56,0,56])solids.push([mill[0]+dx,mill[1],49])
+ for(const p of kilns)solids.push([...p,33])
+ for(const [x,y] of logs)for(const dx of [-27,0,27])solids.push([x+dx,y,18])
+ for(const [x,y] of [[-575,-132],[-1370,14],[-2480,107]]){
+   boxes.push({x,y,id:boxes.length,line:true,gold:65});solids.push([x,y,20])
+ }
+ const groups=[
+  ['boar',[[-560,58],[-770,87],[-882,40],[-913,-236],[-1520,232],[-2070,76],[-2640,-197]]],
+  ['knight',[[-1120,104],[-1350,130],[-1400,-122],[-1850,140],[-2470,-123]]],
+  ['spirit',[[-1260,-191],[-1600,-200],[-1980,-207],[-2340,-181],[-2240,145]]],
+  ['bear',[[-678,-327],[-1720,52],[-2580,131]]]
+ ]
+ for(const [kind,points] of groups){
+   const base=mobs.find(u=>u.western&&u.kind===kind)
+   for(const [x,y] of points)mobs.push({...base,x,y,home:[x,y],might:x< -2100?1.2:1})
+ }
 }

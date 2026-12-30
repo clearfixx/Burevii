@@ -21,7 +21,8 @@ const crossing = (() => {
   if(west&&query.has('march'))views.teeth=[-2550,-1040]
   if(west)views.ridgebridge=[-740,-755]
   if(west&&query.has('march'))views.ford=[-1960,-755]
-  if(west&&query.get('march')==='2')Object.assign(views,{north:[-740,-1560],tower:[-1550,-2080]})
+  if(west&&['2','3'].includes(query.get('march')))Object.assign(views,{north:[-740,-1560],tower:[-1550,-2080]})
+  if(west&&query.get('march')==='3')Object.assign(views,{timber:[-235,17],mill:[-1270,135],coal:[-2270,-105]})
   const tempest=west&&mode==='snow'&&query.get('dusk')==='1'
   if(tempest)views.watch=[259,-400]
   const view = Object.hasOwn(views,query.get('view')) ? query.get('view') : 'bank'
@@ -310,6 +311,12 @@ function paintCrossing(){
   path(0,-390,0,-709,34,39);path(0,-802,10,-1140,-31,38)
   path(0,-836,-180,-914,-12,29);path(-125,-608,18,-579,0,27)
   if(west){
+    if(west.south){
+      for(let i=0;i<98;i++)wash(-380-rand()*2450,rand()*780-405,60+rand()*95,20+rand()*49,i%3?winter.mid:'#fff2d7',.32)
+      for(const trail of west.south.trails)for(let i=1;i<trail.length;i++)path(...trail[i-1],...trail[i],6,21)
+      for(const p of west.south.kilns)wash(...p,92,70,'#2f2633',.88)
+      wash(...west.south.mill,160,102,'#835537',.79)
+    }
     if(west.north)for(const trail of west.north.trails)for(let i=1;i<trail.length;i++)path(...trail[i-1],...trail[i],5,21)
     if(west.ford)for(const trail of [west.march,west.spur])for(let i=1;i<trail.length;i++)path(...trail[i-1],...trail[i],0,24)
     for(let i=1;i<west.trail.length;i++)path(...west.trail[i-1],...west.trail[i],0,28)

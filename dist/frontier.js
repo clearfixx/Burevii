@@ -222,6 +222,7 @@ function landmarks(){
 function locationHint(){
  if(world.id)return worldHint()
  const bank=sectionAt(hero.x),dy=hero.y-bank.y
+ if(west?.south&&hero.x< -354&&hero.y> -405)return hero.x< -2070?'Старі вуглярні':hero.x< -1000?'Покинута лісопильня':'Дорога лісорубів'
  if(west?.north&&hero.y< -1390)return hero.x< -1940?'Глухий бір':hero.x> -1050?'Вороняча круча':'Біла Варта'
  if(west?.ford&&hero.x< -1010)return dy< -bank.half-15?'Кам’яні зуби':dy>bank.half+15?'Соснова коса':'Вовчий брід'
  if(west&&hero.y< -1100&&hero.x< -354)return 'Хребет Вітрів'

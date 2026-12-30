@@ -20,7 +20,7 @@ function appendWoodland(T,xyz,rgb,wind,recipes){
   const {face,spruce,outcrop}=forestPainter(T,xyz,rgb,wind,rand,recipes,()=>seed)
   if(crossing?.pass){
     winterRim(face,!!west,true)
-    for(const [x,y,r] of rimSpurs)winterCrag(face,x,y,r)
+    for(const [x,y,r] of rimSpurs)if(!west?.south||x> -354)winterCrag(face,x,y,r)
   }
   for(const [x,y,h] of woodlandStands){
     const side=x<0?-1:1
@@ -60,7 +60,7 @@ function appendWoodland(T,xyz,rgb,wind,recipes){
   // Decorative trees outside the tent entrances, independent of collision stands.
   for(const tree of campSpruces)spruce(...tree)
   for(const side of [-1,1])for(let i=0;i<12;i++)
-    spruce(side*(406+rand()*28),-335+i*65+rand()*21,85+rand()*67)
+    spruce(side*((west?.south&&side<0?45-west.left:406)+rand()*28),-335+i*65+rand()*21,85+rand()*67)
   winterVerge(face,rand,wind,xyz)
 }
 const campSpruces=[
@@ -309,6 +309,7 @@ function winterRim(face,extended,decorate=false){
   side(-378,-1520,378,-1520,21)
   side(378,-1520,378,490,59)
   side(378,490,-378,490,23)
+  if(extended&&west?.south)return
   side(-378,490,-378,extended?-488:-1520,extended?29:58)
   if(!extended)join(prev,first)
   else join(prev,prev.map(([x,y])=>[x,y,-488]))
