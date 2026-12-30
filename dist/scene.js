@@ -102,9 +102,12 @@ if(crossing?.forest){
   mesh(cart,pipe,wood,side*12,48,9,8,3,8).rotation.z=1.57
  }
  mesh(cart,pipe,0x824238,0,48,9,7,45,7).rotation.z=1.57
- // The smith's stump, anvil and tapered horn, inside the tent footprint.
- const forge=group(land,-111,1,274/.8)
- forge.rotation.y=.36
+ // The workpiece sits exactly under the striking face at the bottom of the swing.
+ const forge=group(land,-95,1,260/.8)
+ forge.rotation.y=1.18
+ mesh(forge,box,0xc94a1d,0,37,0,24,2,5)
+ mesh(forge,box,0xffb446,0,38,0,10,1,5)
+ fieldSmithy(land,group,mesh,gem,pipe,box,iron,wood)
  mesh(forge,pipe,wood,0,10,0,12,20,12)
  mesh(forge,pipe,iron,0,16,0,12.5,3,12.5)
  mesh(forge,box,iron,0,22,0,19,4,13)
@@ -618,6 +621,7 @@ if(hearth){
 }
 fire.intensity=(lit?atmosphere.fire:1)*(10800+1300*Math.sin(time*9)+600*Math.sin(time*22));actors.forEach(f=>f(dt));flames.forEach((o,i)=>o.scale.y=27+Math.sin(time*11+i)*11)
 campTime+=Math.min(dt||0,.05)
+if(lit)crossing.forgeTime=campTime
 for(const pose of residents)pose(campTime,cx,cam,W/Z,H/Z,stillAir)
 dig?.(dt)
 heap?.()
@@ -941,7 +945,7 @@ function campResident(T,scene,land,p,group,mesh,gem,pipe,box){
   shop:[0x794569,0x452c47,0xd0aa75,0x593b2d,1.7]
  }[p.role]
  const leather=0x543427,skin=smith?0xb47552:0xd29a72,metal=0x4f5d68
- const width=smith?11:guide?10:8, yaw=p.x<0?.62:-.62
+ const width=smith?11:guide?10:8, yaw=smith?-.11:p.x<0?.62:-.62
  const base=group(land,p.x,1,p.y/.8)
  base.rotation.y=yaw
  for(const side of [-1,1]){
@@ -1007,9 +1011,9 @@ function campResident(T,scene,land,p,group,mesh,gem,pipe,box){
  }else if(smith){
   mesh(body,box,0x844528,0,5,8,16,25,2)
   for(const s of [-1,1])mesh(body,box,leather,s*6,17,6,2,8,2).rotation.x=-.45
-  mesh(arm,pipe,leather,0,4,12,1.6,24,1.6)
-  mesh(arm,box,metal,0,16,12,7,6,14)
-  mesh(arm,box,0x99a4ad,0,16,19,7,6,2)
+  mesh(arm,pipe,leather,0,0,17,1.5,24,1.5).rotation.x=Math.PI/2
+  mesh(arm,box,metal,0,2.5,27,7,6,7)
+  mesh(arm,box,0xa3a6a3,0,-.5,27,7.5,2,7.5)
  }else if(heal){
   gem(head,cloth,0,10,-3,8,7,8)
   mesh(head,pipe,trim,0,9,-1,7.8,2,7.8)
@@ -1037,7 +1041,70 @@ function campResident(T,scene,land,p,group,mesh,gem,pipe,box){
   body.rotation.x=.045+gesture*(guide?.025:.09)
   head.rotation.y=still?0:.17*Math.sin(t*.89)+side*gesture*(guide?.52:.32)
   head.rotation.x=.02+gesture*(guide?-.12:.31)-breath*.025
-  arm.rotation.x=guide?0:-(heal?.18+gesture*.99:smith?.08+gesture*.38:.24+gesture*.54)
-  arm.rotation.y=guide?0:smith?side*(.24-.15*gesture):-side*(.18+gesture*.36)
+  if(smith){
+   const lift=still?.18:forgeSwing(time)
+   body.position.y=32+lift*.8
+   body.rotation.z=0
+   body.rotation.x=-lift*.12
+   arm.rotation.set(-lift*.98,0,0)
+   head.rotation.set(.32+lift*.08+breath*.023,-.36+gesture*.12,0)
+   return
+  }
+  arm.rotation.x=guide?0:-(heal?.18+gesture*.99:.24+gesture*.54)
+  arm.rotation.y=guide?0:-side*(.18+gesture*.36)
+ }
+}
+
+// A pair of blows followed by a longer inspection. Impact at 0 and 1.2 s.
+function forgeSwing(time){
+ const t=time%4.8
+ const u=t<1.2?t:t-1.2,end=t<1.2?1.2:3.6
+ const ease=x=>x*x*(3-2*x)
+ if(u<.24)return .22*ease(u/.24)
+ if(u<end-.94)return .22+.025*Math.sin((u-.24)*Math.PI*2/(end-1.18))
+ if(u<end-.24)return .22+.78*ease((u-end+.94)/.7)
+ return 1-ease((u-end+.24)/.24)
+}
+
+function fieldSmithy(land,group,mesh,gem,pipe,box,iron,wood){
+ const hearth=group(land,-142,1,303/.8)
+ const slate=[0x554b48,0x665b54,0x76685b,0x51494a]
+ mesh(hearth,pipe,0x392a28,0,11,0,21,21,20)
+ for(let row=0;row<3;row++)for(let j=0;j<12;j++){
+  const a=(j+row*.5)*Math.PI/6
+  if(row===2&&Math.sin(a)>.4)continue
+  const brick=mesh(hearth,box,slate[(j*3+row)%4],18*Math.sin(a),5+row*9,18*Math.cos(a),10,9,8)
+  brick.rotation.y=a;brick.rotation.z=.055*Math.sin(j*7)
+ }
+ mesh(hearth,pipe,0xb63216,0,21,0,14,3,14)
+ for(let i=0;i<21;i++){
+  const r=Math.sqrt(i)*2.8
+  gem(hearth,[0xffb13c,0x6c2519,0xf45015,0x352625][i%4],Math.cos(i*2.4)*r,23+i%3,Math.sin(i*2.4)*r,4,3,4)
+ }
+ // Leather bellows between two wooden leaves and an iron nozzle.
+ mesh(hearth,pipe,iron,21,16,0,3,23,3).rotation.z=1.57
+ mesh(hearth,box,wood,38,6,0,14,12,12)
+ gem(hearth,0x813c23,40,18,0,16,7,10)
+ for(const side of [-1,1]){
+  mesh(hearth,box,wood,40,18+side*5,0,26,2,15).rotation.z=side*.13
+  mesh(hearth,box,wood,56,18+side*7,0,13,2,3)
+ }
+ const tub=group(land,-183,1,278/.8)
+ mesh(tub,pipe,wood,0,11,0,14,22,14)
+ for(const y of [5,19])mesh(tub,pipe,iron,0,y,0,14.6,2,14.6)
+ mesh(tub,pipe,0x467486,0,22,0,12,1,12)
+ mesh(tub,box,0xa9cdd2,-3,22.7,3,11,.4,1).rotation.y=.28
+ const rack=group(land,-194,1,211/.8)
+ rack.rotation.y=.95
+ for(const s of [-1,1]){
+  mesh(rack,box,wood,s*23,19,0,5,38,6)
+  mesh(rack,box,wood,0,18+s*12,0,52,5,4)
+ }
+ for(let j=-1;j<=1;j++){
+  const tool=group(rack,j*15,2,7)
+  tool.rotation.z=j*.09
+  mesh(tool,pipe,wood,0,21,0,1.7,42,1.7)
+  mesh(tool,box,0x778490,2,39,0,12,6,5)
+  if(j!==0)mesh(tool,box,0xc4d1cd,8,38,0,3,11,4)
  }
 }
