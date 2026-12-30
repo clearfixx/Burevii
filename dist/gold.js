@@ -5,7 +5,7 @@ const goldRules={
  // pieceValue(level): the price of one set piece, a little over an hour of play. All other prices are shares of it.
  piece:[300,170,3.7],
  wares:{2:.1,3:.3,4:1},
- forge:{first:.04,growth:1.8,quality:[.5,.65,.8,1,1,1.15],cap:3,every:10},
+ forge:{first:.04,growth:1.8,quality:[.5,.65,.8,1,1,1.15]},
  hours:4 // how long Лада keeps the same goods
 }
 function coinsFrom(u){
@@ -17,9 +17,7 @@ function pieceValue(lv){
  return a+b*lv+c*lv*lv
 }
 const tidy=n=>n<200?Math.max(1,Math.round(n)):n<2000?Math.round(n/5)*5:Math.round(n/50)*50
-// Three steps up to level 19, as it always was: with a fourth one a level 10 hero in a full set would beat the troll mage's guard.
-// Then one more for every ten levels of the item. Each step still adds one point.
-function forgeCap(o){return goldRules.forge.cap+Math.max(0,Math.floor((o.level||1)/goldRules.forge.every)-1)}
+// How many times an item can be forged: forgeCap() in save-format.js.
 function forgePrice(o){
  const f=goldRules.forge
  return tidy(pieceValue(o.level||1)*f.first*f.growth**(o.plus||0)*f.quality[o.q])

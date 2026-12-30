@@ -41,7 +41,7 @@ async function run(){
    await pick(JSON.stringify({format:'burevii-hero-1',hero:{...original,...extra}}))
    assert(confirm.hidden)
  }
- await pick(text,1024*1024+1);assert(confirm.hidden);assert.match(note.textContent,/1 МіБ/)
+ await pick(text,16*1024*1024+1);assert(confirm.hidden);assert.match(note.textContent,/ 16 МіБ/)
  await pick(text);assert(!confirm.hidden);assert.match(note.textContent,/3912/)
  assert.equal(store['bur.hero.2'],undefined)
  assert.doesNotMatch(slot.innerHTML,/value="1"/)

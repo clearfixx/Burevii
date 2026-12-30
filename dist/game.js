@@ -57,7 +57,15 @@ function save(){
      validateHero(snapshot,false,crossing.lab)
      saveIssue=''
      const next=JSON.stringify(snapshot)
-     localStorage[journeyKey]=next
+     try{localStorage[journeyKey]=next}
+     catch(e){
+       // Out of room: the older recovery copy gives way to the hero himself. The slot still holds the previous save meanwhile.
+       const copyKey=journeySpace+'.copy.'+crossing.journey,copy=localStorage[copyKey]
+       if(!['QuotaExceededError','NS_ERROR_DOM_QUOTA_REACHED'].includes(e?.name)||copy==null||localStorage[journeyKey]==null)throw e
+       delete localStorage[copyKey]
+       try{localStorage[journeyKey]=next}
+       catch(e){try{localStorage[copyKey]=copy}catch{}throw e}
+     }
      journeyRaw=next
      savedAt=played
      // Primary storage always takes priority over the recovery copy.

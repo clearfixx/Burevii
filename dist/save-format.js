@@ -1,5 +1,11 @@
 // Shared by the title screen, journey loader and backup importer.
-const maxBackup=1024*1024
+// Larger than anything a browser lets the game keep in localStorage, so every hero that could be saved can be carried away.
+const maxBackup=16*1024*1024
+// The one rule for forging: the smith, the generator, the workshop and every loaded save ask here.
+// It stands in this file because the title screen checks backups without the rest of the game.
+// Three steps up to level 19: with a fourth one a level 10 hero in a full set would beat the troll mage's guard.
+// Then one more for every ten levels of the item. Each step adds one point.
+function forgeCap(o){return 3+Math.max(0,Math.floor((o.level||1)/10)-1)}
 function decodeHeroData(text){
   return JSON.parse(text,(key,value)=>{
     if(['__proto__','prototype','constructor'].includes(key)||/[<>"`&]/.test(key)||
@@ -18,7 +24,7 @@ function parseBackup(text){
 function validateHero(h,legacy=false,lab=false){
   if(h.lab&&!lab)throw Error()
   const nat=n=>Number.isSafeInteger(n)&&n>=0
-  const item=o=>o&&(o.wearCarry==null||nat(o.wearCarry)&&o.wearCarry<10)&&(o.level==null||nat(o.level)&&o.level<=100)&&(o.wear==null||nat(o.wear)&&o.wear<=100)&&(o.ilvl==null||nat(o.ilvl)&&o.ilvl>0&&o.ilvl<=100)&&nat(o.j)&&o.j<6&&nat(o.q)&&o.q<6&&nat(o.n)&&(o.set===undefined||o.q===4&&nat(o.set)&&o.set<4)&&
+  const item=o=>o&&(o.wearCarry==null||nat(o.wearCarry)&&o.wearCarry<10)&&(o.level==null||nat(o.level)&&o.level<=100)&&(o.wear==null||nat(o.wear)&&o.wear<=100)&&(o.ilvl==null||nat(o.ilvl)&&o.ilvl>0&&o.ilvl<=100)&&nat(o.j)&&o.j<6&&nat(o.q)&&o.q<6&&nat(o.n)&&(o.plus==null||nat(o.plus)&&o.plus<=forgeCap(o))&&(o.set===undefined||o.q===4&&nat(o.set)&&o.set<4)&&
     (o.pre==null||nat(o.pre)&&o.pre<5)&&(o.post==null||nat(o.post)&&o.post<6)
   if(h.difficulty!=null&&(!nat(h.difficulty)||h.difficulty>2))throw Error()
   if((h.v!==2&&!(legacy&&(h.v===1||h.v==null)))||!nat(h.lv)||h.lv<1||h.lv>60||
