@@ -235,90 +235,20 @@ function locationHint(){
  return ''
 }
 // Walk around camp props and use the bridge when crossing the stream.
-function blocked(x,y,near=solids){
- return x<worldLeft(y)||x>worldRight(0)||y<worldTop(x)||y>365||!inHalls(x,y)||wet(x,y)||near.some(([a,b,r])=>(x-a)**2+(y-b)**2<(r+3)**2)
+function blocked(x,y,near=solidsAt(x,y)){
+ if(x<worldLeft(y)||x>worldRight(0)||y<worldTop(x)||y>365||!inHalls(x,y)||wet(x,y))return true
+ for(let i=0;i<near.length;i++){
+  const o=near[i],r=o[2]+3
+  if((x-o[0])**2+(y-o[1])**2<r**2)return true
+ }
+ return false
 }
 function walkTo(dest){
  if(!dest)return
- // Local bins keep long map taps from scanning every tree at every step.
- const bins=new Map(),cell=(x,y)=>Math.floor(x/96)*100+Math.floor(y/96)
- for(const obstacle of solids){
-   const [x,y,r]=obstacle
-   for(let a=Math.floor((x-r-3)/96);a<=Math.floor((x+r+3)/96);a++)
-    for(let b=Math.floor((y-r-3)/96);b<=Math.floor((y+r+3)/96);b++){
-      const k=a*100+b
-      if(!bins.has(k))bins.set(k,[])
-      bins.get(k).push(obstacle)
-    }
- }
- const empty=[],closed=(x,y)=>blocked(x,y,bins.get(cell(x,y))||empty)
- // Weighted A* prioritises progress toward distant map taps. A blocked
- // diagonal may still be reachable from another side of the same cell.
- const heap=[],costs=new Map(),key=(x,y)=>Math.round(x)*3000+Math.round(y)
- function push(node){
-   let i=heap.length
-   while(i){
-     const parent=(i-1)>>1
-     if(heap[parent].score<=node.score)break
-     heap[i]=heap[parent];i=parent
-   }
-   heap[i]=node
- }
- function pop(){
-   const first=heap[0],last=heap.pop()
-   if(heap.length){
-     let i=0
-     while(2*i+1<heap.length){
-       let child=2*i+1
-       if(child+1<heap.length&&heap[child+1].score<heap[child].score)child++
-       if(heap[child].score>=last.score)break
-       heap[i]=heap[child];i=child
-     }
-     heap[i]=last
-   }
-   return first
- }
- const start={x:hero.x,y:hero.y,cost:0,score:0}
- costs.set(key(start.x,start.y),0);push(start)
- let end=start,best=Infinity
- const radius=dest.line?45:16
- for(let i=0;heap.length&&i<(west?.ford?16000:world.frame?9000:7000);){
-   const u=pop()
-   if(costs.get(key(u.x,u.y))!==u.cost)continue
-   i++
-   const d=D(u.x-dest.x,u.y-dest.y)
-   if(d<best){best=d;end=u}
-   if(d<radius)break
-   for(const dx of [-16,0,16])for(const dy of [-16,0,16]){
-     if(!dx&&!dy)continue
-     const x=u.x+dx,y=u.y+dy,k=key(x,y),cost=u.cost+(dx&&dy?22.627:16)
-     if(costs.get(k)<=cost||closed(x,y)||(u.prev&&closed(x-dx/2,y-dy/2)))continue
-     costs.set(k,cost)
-     push({x,y,cost,score:cost+1.35*D(x-dest.x,y-dest.y),prev:u})
-   }
- }
+ const {way,whole}=findPath(hero,dest,dest.line?45:16)
  // Stop on the nearest reachable cell instead of steering into a wall.
- let target=best<radius&&(dest.line||dest.max||!closed(dest.x,dest.y))?dest:null
- // Skip grid zigzags only when the whole shortcut stays walkable.
- function clear(a,b){
-   const steps=Math.ceil(D(b.x-a.x,b.y-a.y)/5)
-   for(let i=1;i<steps;i++){
-     if(closed(a.x+(b.x-a.x)*i/steps,a.y+(b.y-a.y)*i/steps))return false
-   }
-   return true
- }
- while(end.prev){
-   let from=end.prev
-   for(let skip=1;from.prev;skip*=2){
-     let probe=from
-     for(let j=1;j<=skip&&probe.prev;j++)probe=probe.prev
-     if(!clear(probe,end))break
-     from=probe
-   }
-   target={x:end.x,y:end.y,next:target}
-   end=from
- }
- goal=target
+ goal=whole&&(dest.line||dest.max||!blocked(dest.x,dest.y))?dest:null
+ for(const p of way.reverse())goal={...p,next:goal}
 }
 
 function inCamp(){return !world.id&&Math.abs(hero.x)<=195&&hero.y>=55&&hero.y<=330}

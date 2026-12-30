@@ -240,10 +240,12 @@ if(crossing?.queue&&b===hero){
 fx.push({x:b.x+rand()*24-12,y:b.y-60,t:.8,contact:meleeContact(a,b,crit,blocked),txt:(blocked?'Блок ':crit?'✦ ':'')+'−'+n,col:blocked?'#99e6ff':crit?'#ffc059':b===hero?'#ff9683':'#ffe397'})
 if(!b.hp){b.wind=0;b.dead=b===hero?3:b.delay;if(!crossing?.queue||b===hero)stop();else if(goal===b)goal=null;if(b===hero){s.deaths++;a.hp=a.max;for(let o of mobs)o.wind=0;alertPack=false;save()}else if(b.raised){save()}else{if(b.crowned)hunt.won=true;s.k++;s.boss+=b.leader?1:b.i;if(crossing?.queue){const purse=coinsFrom(b);s.gold+=purse;fx.push({x:b.x,y:b.y-84,t:1.1,txt:'+'+purse+' зол.',col:'#ffd873'})}gain(foeReward(foeKeys[b.name],s.lv));markDown(b);save();if(crossing?.queue)collectDrop(b);else b.reward=.85}}}
 function tick(dt){time+=dt;if(crossing?.queue)advanceDrops();let a=calc();fx=fx.filter(f=>(f.t-=dt)>0)
-for(let u of [hero,...mobs]){for(let k of ['flash','swing','spawn'])u[k]=Math.max(0,(u[k]||0)-dt*(k==='swing'&&u.pace||1))
-if(u.reward>0&&(u.reward-=dt)<=0){drop(u);return}
-if(u.dead&&(u.dead-=dt)<=0){u.dead=0;u.raised=false;if(u.lake)lakeSpawn(u);u.spawn=.8;u.fury=0;if(u===hero)u.hp=a.hp;else fitFoe(u,true);if(u.pack){let i=mobs.filter(m=>m.pack).indexOf(u);u.x=world.pack.x+[0,-52,52][i];u.y=world.pack.y+(i?47:0);u.walk=false;u.wind=u.swing=0}else if(u.home){[u.x,u.y]=u.home;if(u.western){resetPatrol(u);u.wind=u.swing=u.cd=0;u.stride=0}}if(u===hero){vx=vy=0;const wild=crossing&&!crossing.journey&&crossing.view!=='free'&&!world.id;hero.x=wild?0:world.home[0];cx=hero.x*.94;cam=hero.y=wild?-610:world.home[1];stop();say('Ти повернувся до вогню')}}}
-if(hero.dead || mobs.some(o=>o.reward>0)){for(let u of [hero,...mobs])cooldown(u,dt);for(let u of mobs){u.walk=false;u.gait=0};return}
+rally(dt)
+for(let u of [hero,...timed()]){const t=u.clockLag||dt;for(let k of ['flash','swing','spawn'])u[k]=Math.max(0,(u[k]||0)-t*(k==='swing'&&u.pace||1))
+if(u.reward>0&&(u.reward-=t)<=0){drop(u);return}
+if(u.dead&&(u.dead-=t)<=0){u.dead=0;u.raised=false;if(u.lake)lakeSpawn(u);u.spawn=.8;u.fury=0;if(u===hero)u.hp=a.hp;else fitFoe(u,true);if(u.pack){let i=mobs.filter(m=>m.pack).indexOf(u);u.x=world.pack.x+[0,-52,52][i];u.y=world.pack.y+(i?47:0);u.walk=false;u.wind=u.swing=0}else if(u.home){[u.x,u.y]=u.home;if(u.western){resetPatrol(u);u.wind=u.swing=u.cd=0;u.stride=0}}if(u===hero){vx=vy=0;const wild=crossing&&!crossing.journey&&crossing.view!=='free'&&!world.id;hero.x=wild?0:world.home[0];cx=hero.x*.94;cam=hero.y=wild?-610:world.home[1];stop();say('Ти повернувся до вогню')}}}
+if(hero.dead || timed().some(o=>o.reward>0)){for(let u of [hero,...timed()])cooldown(u,u.clockLag||dt);for(let u of acting()){u.walk=false;u.gait=0};return}
+musterBodies()
 pursue(dt)
 chant(dt)
 if(west)westernPatrol(dt)
@@ -256,16 +258,16 @@ vx+=((len?x/len*speed:0)-vx)*ease;vy+=((len?y/len*speed:0)-vy)*ease
 hero.walk=D(vx,vy)>5
 let oldX=hero.x,oldY=hero.y;hero.x=clamp(hero.x+vx*dt,worldLeft(oldY),worldRight(oldY));hero.y=clamp(hero.y+vy*dt,worldTop(hero.x),365);if(hero.x<worldLeft(hero.y))hero.y=oldY
 stayDry(oldY,oldX)
-for(let [px,py,r] of solids){
+for(let [px,py,r] of solidsIn(hero.x-space.cell,hero.y-space.cell,hero.x+space.cell,hero.y+space.cell)){
 let dx=hero.x-px,dy=hero.y-py,l=D(dx,dy)
 if(l<r){hero.x=px+dx*r/(l||1);hero.y=py+dy*r/(l||1);if(goal&&!goal.max&&!goal.line)goal=goal.next||null}}
 stayDry(oldY,oldX)
 // Mob contact may block a step, never displace the player.
-if(hero.x!==oldX||hero.y!==oldY)for(const u of mobs){
+if(hero.x!==oldX||hero.y!==oldY)for(const u of bodiesNear(hero.x,hero.y,46)){
  if(!u.dead&&blocksStep(hero,oldX,oldY,u,u)){
   // He slips past a body in his way, but only by his own step.
   const dx=hero.x-oldX,dy=hero.y-oldY
-  const shut=()=>mobs.some(o=>!o.dead&&blocksStep(hero,oldX,oldY,o,o))||blocked(hero.x,hero.y)
+  const shut=()=>bodiesNear(hero.x,hero.y,46).some(o=>!o.dead&&blocksStep(hero,oldX,oldY,o,o))||blocked(hero.x,hero.y)
   const slips=len&&glide(hero,oldX,oldY,dx,dy,D(dx,dy),u,shut)
   if(len)pressOut(dx,dy,dt)
   if(slips)break
@@ -276,11 +278,11 @@ if(hero.x!==oldX||hero.y!==oldY)for(const u of mobs){
 }
 stayInside(hero,oldX,oldY)
 gameSound?.move(D(hero.x-oldX,(hero.y-oldY)/.8))
-let nearby=mobs.filter(o=>!o.dead&&contact(o))
+let nearby=bodiesNear(hero.x,hero.y,pursuit.range).filter(o=>!o.dead&&contact(o))
 let m=nearby[0]
 if(!m)fury.queued=null
 hero.hp=Math.min(a.hp,hero.hp+dt*a.regen*(m?.25:1))
-for(let u of [hero,...mobs])if(!m||u!==hero&&!nearby.includes(u))disengage(u,dt)
+for(let u of [hero,...timed()])if(!m||u!==hero&&!nearby.includes(u))disengage(u,u.clockLag||dt)
 if(m){
 hero.pool=Math.min(a.raw.leechCap,(hero.pool||0)+a.raw.leechCap*dt)
 if(strike(hero,a.raw.wind,1/a.rate,dt)){
