@@ -95,7 +95,14 @@ function westernPass(){
  if(west.ford)expandMarch()
  if(west.north)openNorth()
  if(west.south)openTimberRoad()
- if(west.valley)openValley()
+ if(west.valley){
+   openValley()
+   const keeper=mobs.find(u=>u.x===-1410&&u.y===-4200)
+   Object.assign(keeper,{bell:true,name:'Дзвонар',might:1.65})
+   west.bell={keeper,silent:false,paid:false}
+   for(const [x,y,key] of [[-1370,14,'mill'],[-1510,-2205,'watch'],[-1620,-4090,'chapel']])
+     boxes.find(b=>b.x===x&&b.y===y).folio=key
+ }
  if(crossing.tempest){
    const lake=mobs.find(m=>m.kind==='spirit'&&!m.western)
    lake.lake=true
@@ -350,4 +357,50 @@ function tishaBand(ctx,X,Y,r,color){
  }
  ctx.fillStyle=color
  ctx.fill()
+}
+
+// A field-study story. The journal derives all three discoveries from the chests.
+const bellLetters={
+ mill:['Зарубки на одвірку','Щовечора батько бив у дзвін, а я рахувала сани. За останніми він мав спуститися сам. Сани прийшли порожні. На Білій Варті досі лежить список тих, хто спустився.'],
+ watch:['Книга варти','З перевалу виведено сорок сім душ. Останню дівчинку знайшли в заметілі. Вона йшла на звук дзвона. Дзвонар лишився в каплиці. Послали йому звістку, та гонець не пройшов Пролом.'],
+ chapel:['На звороті образка','Доню, я дав слово дзвонити, доки всіх не буде внизу. Коли останній перейде міст, зав’яжи на наших воротях червону стрічку. Звідси я її побачу.']
+}
+function bellEntry(){
+ const {silent,paid,keeper}=west.bell
+ const page=key=>boxes.find(b=>b.folio===key)
+ const entry=(...args)=>['Останній передзвін',90,...args]
+ if(paid)return entry('Виконано','На воротях лісопильні майорить стрічка. Усі сорок сім повернулися додому.',null)
+ for(const [key,line] of [
+   ['mill','На покинутій лісопильні шукай скриню з червоною стрічкою.'],
+   ['watch','Перевір книгу варти біля північної вежі Білої Варти.'],
+   ['chapel','За Проломом знайди останній лист біля каплиці.']
+ ])if(!s.found.includes(page(key).id))return entry('Сліди минулого',line,page(key))
+ if(!silent)return entry('Неспокійний дух','Здолай Дзвонаря за каплицею, щоб він почув звістку.',keeper)
+ return entry('Повернення','Повернися до скрині на лісопильні й зав’яжи стрічку.',page('mill'))
+}
+function readFolio(b){
+ const [title,text]=bellLetters[b.folio],fresh=!s.found.includes(b.id)
+ if(fresh){
+   s.found.push(b.id)
+   s.gold+=boxGold(b)
+   gameSound?.cue('chest')
+ }
+ const [,,,line,target]=bellEntry()
+ const finish=target===b&&bellReady()
+ return openPanel(title,'<p>«'+text+'»</p>'+(fresh?'<p>+'+boxGold(b)+' '+coinArt()+'</p>':'')+
+   '<p><b>Останній передзвін</b> · '+line+'</p>'+
+   (finish?'<button onclick="tieRibbon()">Зав’язати стрічку</button>':'<button onclick="fieldJournal(true)">Журнал</button>')+
+   '<button class="sub" onclick="hide()">Закрити</button>',false)
+}
+function bellReady(){
+ return west.bell.silent&&!west.bell.paid&&boxes.every(b=>!b.folio||s.found.includes(b.id))
+}
+function tieRibbon(){
+ if(!west?.bell||!bellReady())return
+ const [,gold,,,b]=bellEntry()
+ if(!b||D(hero.x-b.x,hero.y-b.y)>=57)return
+ west.bell.paid=true
+ s.gold+=gold
+ gameSound?.cue('coin')
+ openPanel('Останній передзвін','<p>Ти затягуєш вузол. З півночі долинає один короткий удар. Десь на схилі з ялини осипається сніг. Потім стає тихо.</p><b>+'+gold+' '+coinArt()+'</b><button onclick="hide()">Закрити</button>',false)
 }
