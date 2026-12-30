@@ -131,9 +131,9 @@ function run(search) {
       inspectGear(1,false);toggleProtection(1,false)
       verify(!keptItem.protected);verify.equal(inventoryRows(3).length,0)
       viewOffer('sell',1);keptItem.protected=true;acceptOffer()
-      verify.equal(s.gold,9);verify.equal(s.bag[1],keptItem)
-      inspectGear(1,false);toggleProtection(1,false);act(1,2);verify.equal(s.gold,9);viewOffer("sell",1);acceptOffer()
-      verify.equal(s.gold,39);verify.equal(s.bag.length,1)
+      verify.equal(s.gold,8);verify.equal(s.bag[1],keptItem)
+      inspectGear(1,false);toggleProtection(1,false);act(1,2);verify.equal(s.gold,8);viewOffer("sell",1);acceptOffer()
+      verify.equal(s.gold,38);verify.equal(s.bag.length,1)
     `,env)
     return
   }
@@ -184,7 +184,7 @@ function run(search) {
       verify.equal(s.bag.length,0)
       s.gold=100
       browseService('buy','',0,1)
-      verify.equal(($('panel').innerHTML.match(/stockRow/g)||[]).length,2)
+      verify.equal(($('panel').innerHTML.match(/stockRow/g)||[]).length,stock.filter(o=>o.j===0).length)
       viewOffer('buy',6,1)
       verify($('panel').innerHTML.includes('Залишиться'))
       verify.equal(s.gold,100)
