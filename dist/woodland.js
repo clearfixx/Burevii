@@ -39,6 +39,19 @@ function appendWoodland(T,xyz,rgb,wind,recipes){
       outcrop(x+10,y+side*24,28+rand()*38)
     }
   }
+  if(west?.north)for(const side of [-1,1])for(let i=0;i<28;i++){
+    spruce((side<0?west.left:-354)+side*(49+rand()*32),west.top+46*i,100+rand()*69)
+  }
+  if(west?.north){
+    // The high ridge sits outside the playable plateau.
+    for(let i=0;i<28;i++){
+      const x=west.left+i*94
+      winterCrag(face,x,west.top-117-Math.round(29*Math.sin(i*.68)),63+i*23%42)
+      spruce(x+32,west.top-167,112+i*29%84)
+    }
+    for(let i=0;i<12;i++)for(const x of [west.left-102,-260])
+      winterCrag(face,x,west.top+i*92,52+i*13%39)
+  }
   for(const [x,y,r] of woodlandRocks){
     winterCrag(face,x,y,r)
     // Preserve the random sequence of the surrounding forest (4 x 18 samples).

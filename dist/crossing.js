@@ -21,6 +21,7 @@ const crossing = (() => {
   if(west&&query.has('march'))views.teeth=[-2550,-1040]
   if(west)views.ridgebridge=[-740,-755]
   if(west&&query.has('march'))views.ford=[-1960,-755]
+  if(west&&query.get('march')==='2')Object.assign(views,{north:[-740,-1560],tower:[-1550,-2080]})
   const tempest=west&&mode==='snow'&&query.get('dusk')==='1'
   if(tempest)views.watch=[259,-400]
   const view = Object.hasOwn(views,query.get('view')) ? query.get('view') : 'bank'
@@ -261,9 +262,9 @@ function crossingMenu() {
 // World-space brushwork. One bake for both renderers, independent of R().
 function paintCrossing(){
   const canvas=document.createElement('canvas')
-  canvas.width=west?2048:1024;canvas.height=1024
+  canvas.width=west?.north?1536:west?2048:1024;canvas.height=west?.north?1360:1024
   const ctx=canvas.getContext('2d')
-  const left=west?.ford?-3105:west?-1305:-435,top=west?-1540:-1160,width=west?.ford?3540:west?1740:870,height=west?1180:800
+  const left=west?.ford?-3105:west?-1305:-435,top=west?.north?-2910:west?-1540:-1160,width=west?.ford?3540:west?1740:870,height=west?.north?2550:west?1180:800
   const fullHeight=crossing.forest?450-top:height
   ctx.scale(canvas.width/width,canvas.height/fullHeight);ctx.translate(-left,-top)
   let seed=9137
@@ -309,6 +310,7 @@ function paintCrossing(){
   path(0,-390,0,-709,34,39);path(0,-802,10,-1140,-31,38)
   path(0,-836,-180,-914,-12,29);path(-125,-608,18,-579,0,27)
   if(west){
+    if(west.north)for(const trail of west.north.trails)for(let i=1;i<trail.length;i++)path(...trail[i-1],...trail[i],5,21)
     if(west.ford)for(const trail of [west.march,west.spur])for(let i=1;i<trail.length;i++)path(...trail[i-1],...trail[i],0,24)
     for(let i=1;i<west.trail.length;i++)path(...west.trail[i-1],...west.trail[i],0,28)
     path(-740,-890,-943,-958,9,19)

@@ -62,7 +62,7 @@ function bakeDayShadows(surface,vertices){
   g.lineWidth=1.45;g.lineJoin='round'
   for(let i=0;i<vertices.length;i+=9){
     if(Math.max(vertices[i+1],vertices[i+4],vertices[i+7])<7)continue
-    if(vertices[i+2]<-1560||vertices[i+2]>-355)continue
+    if(vertices[i+2]<(west?.north?-3400:-1560)||vertices[i+2]>-355)continue
     g.beginPath()
     for(let j=i;j<i+9;j+=3){
       const altitude=Math.max(0,vertices[j+1])

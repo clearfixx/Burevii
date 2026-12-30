@@ -1,8 +1,9 @@
 const places=[['Табір Вільних',0,158],['Стежка',-57,-82],['Хата',-257,-320],['Улоговина',-105,-550],['Озеро Тиша',223,-500],['Міст',0,-755],['Руїни',-215,-945],['Брама',55,-1050]]
-const atlasView=frame=>frame?[-408,.5]:west?.ford?[-512,.26]:west?[-512,.51]:[-408,.59]
+const atlasView=frame=>frame?[-408,.5]:west?.north?[-1092,.26]:west?.ford?[-512,.26]:west?[-512,.51]:[-408,.59]
 let [atlasY,atlasScale]=atlasView()
 if(west)places.push(['Хребет Вітрів',-760,-1290],['Завал',...sealedGate],['Намети',...bivouac],['Переправа',-740,-755],['Згарище',...ashes])
 if(west?.ford)places.push(['Вовчий брід',west.ford,-755],['Кам’яні зуби',-2670,-1160],['Соснова коса',-2550,-610])
+if(west?.north)places.push(['Біла Варта',-1550,-2220],['Глухий бір',-2340,-1680],['Круча',-740,-2310])
 let terrainCache
 function atlas(canvas,full=false,bake=false,focus=null){
  const g=canvas.getContext('2d'),w=canvas.width,h=canvas.height,z=full?atlasScale:.4
@@ -13,10 +14,10 @@ function atlas(canvas,full=false,bake=false,focus=null){
  if(!full&&!bake){
   if(!terrainCache){
    terrainCache=document.createElement('canvas')
-   terrainCache.width=west?.ford?1536:west||world.frame?816:544;terrainCache.height=880
+   terrainCache.width=west?.ford?1536:west||world.frame?816:544;terrainCache.height=west?.north?1472:880
    atlas(terrainCache,false,true)
   }
-  g.drawImage(terrainCache,X(west?west.center:0)-terrainCache.width/2,Y(atlasY)-440)
+  g.drawImage(terrainCache,X(west?west.center:0)-terrainCache.width/2,Y(atlasY)-terrainCache.height/2)
  }else{
  g.fillStyle='#163342';g.fillRect(0,0,w,h)
  if(world.plan)planMap(g,X,Y,z)
@@ -27,6 +28,7 @@ function atlas(canvas,full=false,bake=false,focus=null){
    if(west.ford){
      path(west.march,'#dbc49e',3);path(west.spur,'#c2ab85',2)
    }
+   if(west.north)for(const trail of west.north.trails)path(trail,'#e9d4ab',3)
    path(west.ridge,'#cab898',3)
    path(west.trail,'#ddc396',4)
    for(const [x,y] of woodlandStands)if(x< -354)oval(x,y,15*z,22*z,'#284c50')
