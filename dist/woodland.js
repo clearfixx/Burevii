@@ -105,4 +105,14 @@ function appendWoodland(T,xyz,rgb){
     outcrop(x-r*.81,y+9,r*.41)
     outcrop(x+r*.53,y+14,r*.28)
   }
+  // Decorative trees outside the tent entrances, independent of collision stands.
+  for(const tree of campSpruces)spruce(...tree)
+  for(const side of [-1,1])for(let i=0;i<12;i++)
+    spruce(side*(406+rand()*28),-335+i*65+rand()*21,85+rand()*67)
 }
+const campSpruces=[
+  [-181,-141,132],[-219,-122,74],[167,-121,113],[209,-157,143],
+  [-218,64,123],[-267,46,82],[222,70,137],[257,99,71],
+  [-241,138,102],[251,173,121],[297,159,95],
+  [-245,248,147],[-284,276,84],[230,274,111],[272,309,139]
+]

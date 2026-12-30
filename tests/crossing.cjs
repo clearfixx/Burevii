@@ -619,7 +619,12 @@ function run(search) {
   }
   if(state.crossing?.light){
     assert.ok(scene.fog.near>1055 && scene.fog.far>scene.fog.near)
-    assert.equal(scene.children.filter(o=>o.isLight).length,3)
+    assert.equal(scene.children.filter(o=>o.isLight).length,4)
+    const lights=scene.children.filter(o=>o.isPointLight)
+    const hearth=lights.find(o=>o.position.z>0)
+    assert(hearth.intensity>12000 && hearth.distance>=200)
+    assert.equal(hearth.position.z*.8,158)
+    assert(lights.some(o=>o.position.z<0 && o.intensity>0))
     assert.equal(scene.children.find(o=>o.isPointLight).color.getHex(),0xff943d)
   }else assert.equal(scene.fog,null)
   const land=scene.children.find(o=>o.geometry?.attributes.color)
@@ -643,6 +648,13 @@ function run(search) {
     }
     assert.notDeepEqual(sample(0),sample(1))
   }
+  if(state.crossing?.forest){
+    const floors=scene.children.filter(o=>o.material?.map?.isCanvasTexture)
+    assert.equal(floors.length,1)
+    const floor=floors[0], half=floor.geometry.parameters.height*.4
+    assert(floor.position.z*.8-half<=-1140 && floor.position.z*.8+half>=440)
+    assert(floor.material.map.image.width*floor.material.map.image.height<=2048*1024)
+  }
   if(state.crossing?.articulated){
     const edge=scene.getObjectByName('edge')
     const boots=['boot-L','boot-R'].map(name=>scene.getObjectByName(name))
@@ -652,22 +664,22 @@ function run(search) {
     for(const mob of state.mobs)mob.dead=1
     for(const fps of [30,60,120]){
       const dt=1/fps
-      for(let i=0;i<8;i++){
+      for(const speed of (search.includes("art=hero")?[24,60,100,150]:[100]))for(let i=0;i<8;i++){
         const angle=i*Math.PI/4
         hero.heading=angle
         hero.x=0;hero.y=-610
         for(let j=0;j<fps;j++)render(dt)
         let planted=0,prev=boots.map(point)
         for(let j=0;j<fps;j++){
-          hero.x+=Math.sin(angle)*100*dt
-          hero.y+=Math.cos(angle)*80*dt
+          hero.x+=Math.sin(angle)*speed*dt
+          hero.y+=Math.cos(angle)*speed*.8*dt
           render(dt)
           const pos=boots.map(point)
           for(const foot of pos)assert(Number.isFinite(foot.y)&&foot.y>4.53)
           if(j>fps*.5&&pos.some((p,k)=>p.distanceTo(prev[k])<.1))planted++
           prev=pos
         }
-        assert(planted>fps*.26,'stance '+[angle,fps,planted])
+        assert(planted>fps*.26,'stance '+[angle,fps,speed,planted])
       }
       hero.x=0;hero.y=-610;hero.heading=0
       for(let j=0;j<fps;j++)render(dt)
@@ -955,7 +967,9 @@ for(const value of ['Рівень 4','20 / 100','35 / 70 XP','Золото 123',
   assert.ok(vitals.includes(value))
 assert.deepEqual(run('?art=light&view=hut&ux=hud'),pass)
 console.log('West',run('?art=light&world=west&view=west&ux=hud').triangles)
-assert(run('?art=light&world=west&view=west&sectors=0').triangles>212855)
+const fullWest=run("?art=light&world=west&view=west&sectors=0")
+assert(fullWest.triangles>pass.triangles)
+assert(fullWest.triangles<212855, "Keep the combined woodland below the previous full-world triangle count")
 run('?art=snow&world=west&dusk=1&view=watch&ux=hud')
 run('?art=light&world=west&view=bear&ux=hud&zoom=2')
 run('?art=light&world=west&view=ridge&ux=hud&patrolTest')
