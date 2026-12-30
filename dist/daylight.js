@@ -21,6 +21,9 @@ const atmosphere = Object.freeze(crossing?.tempest ? {
 } : daylight)
 
 function daylightGround(wash,fire){
+  const night=crossing.tempest||crossing.mode==='evening'
+  wash(0,158,139,106,'#ed873a',night?.64:.34,0)
+  wash(0,158,70,54,'#ffbc60',night?.84:.61,0)
   // Fixed in map space: the pools of light must not follow the camera.
   if(crossing.tempest||crossing.mode==='evening'){
     wash(-185,-690,370,112,'#f79759',.54,-.35)
@@ -106,7 +109,7 @@ function drawAir(ctx,seconds){
   ctx.save()
   if(dusk){
     ctx.globalCompositeOperation='screen'
-    for(const [x,y,r] of [[-160,-622,38],[-100,-622,38],[-65,-602,76]]){
+    for(const [x,y,r] of [[0,144,88],[-160,-622,38],[-100,-622,38],[-65,-602,76]]){
       const glow=ctx.createRadialGradient(x,y,1,x,y,r)
       glow.addColorStop(0,'#ffb44cb0')
       glow.addColorStop(.38,'#fa712247')
