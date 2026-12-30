@@ -14,84 +14,13 @@ function woodlandSolids(){
 }
 // ART-03A/B. Append coloured faces directly to the existing static batch.
 // Coordinates of the stands use the same 2D units as movement and the map.
-function appendWoodland(T,xyz,rgb,wind){
+function appendWoodland(T,xyz,rgb,wind,recipes){
   let seed=45819
   const rand=()=> (seed=seed*16807%2147483647)/2147483647
-  const paints=new Map()
-  function face(a,b,c,ink){
-    if(!paints.has(ink))paints.set(ink,new T.Color(ink))
-    const {r,g,b:blue}=paints.get(ink)
-    xyz.push(...a,...b,...c)
-    for(let i=0;i<3;i++)rgb.push(r,g,blue)
-  }
-  const greens=[0x214348,0x254e50,0x335856,0x305055]
-  const ice=[0xc0d7df,0xdce8ea,0xcadfe5,0xb5cad9]
-  function spruce(x,y,h){
-    const first=xyz.length/3
-    let shelf
-    const z=y/.8, lean=(rand()-.63)*.14, width=.22+.1*rand()
-    const levels=5+Math.floor(rand()*3), twist=rand()*6
-    const point=(a,d,v)=>[x+h*(lean*v+Math.sin(a)*d),h*v,z+h*Math.cos(a)*d]
-    for(let j=0;j<6;j++){
-      const a=j*Math.PI/3,b=a+Math.PI/3
-      face(point(a,.034,0),point(b,.034,0),point(a,0,.88),0x543b32)
-    }
-    for(let i=0;i<levels;i++){
-      const t=i/levels, height=.2+t*.79, span=width*(1-.79*t)
-      const count=9-i%3
-      for(let j=0;j<count;j++){
-        const a=twist+j*2*Math.PI/count+i*2.41, arc=Math.PI/count
-        const r=span*(.77+.35*rand()), drop=.03+.07*rand()
-        const ink=greens[(j+i)%4]
-        const high=point(a,0,Math.min(1.03,height+.22))
-        const left=point(a-arc*1.4,r*.55,height+.026)
-        const right=point(a+arc*1.4,r*.55,height+.026)
-        const tip=point(a,r,height-drop)
-        const under=point(a,r*.36,height-.058)
-        face(left,tip,high,ink);face(tip,right,high,ink)
-        face(under,tip,left,0x1c373d);face(under,right,tip,0x203d40)
-        // Wind scours the exposed tips, leaving broken shelves on the lee side.
-        const cover=.78-.17*Math.sin(a)+.13*rand()
-        if(rand()>.23+cover)continue
-        const cap=point(a,r*cover,height+.028-drop*cover)
-        const start=point(a-arc*1.36,r*.52,height+.074)
-        const end=point(a+arc*1.26,r*.49,height+.067)
-        const ridge=point(a,r*.1,Math.min(1.04,height+.215))
-        if(i===2&&(!shelf||cap[0]>shelf[0]))shelf=cap
-        face(start,cap,ridge,ice[(j+i)%4]);face(cap,end,ridge,ice[(j+i+1)%4])
-        const lip=point(a,r*cover,height-.006-drop*cover)
-        face(start,lip,cap,0x8da8bd);face(cap,lip,end,0x96b3c5)
-      }
-    }
-    if(wind){
-      wind.ranges.push([first,xyz.length/3,h])
-      if(shelf)wind.tips.push([shelf[0],.8*shelf[2]-.6*shelf[1],shelf[1],Math.abs(x*7+y*13)%17])
-    }
-  }
+  const {face,spruce,outcrop}=forestPainter(T,xyz,rgb,wind,rand,recipes,()=>seed)
   if(crossing?.pass){
     winterRim(face,!!west,true)
     for(const [x,y,r] of rimSpurs)winterCrag(face,x,y,r)
-  }
-  function outcrop(x,y,size){
-    const z=y/.8, angle=rand()*6, height=.48+rand()*.57
-    const base=[],rim=[],cap=[]
-    const top=[x-size*.14,size*(height+.13),z]
-    for(let j=0;j<8;j++){
-      const a=angle+j*Math.PI/4,r=size*(.82+rand()*.3)
-      const dx=r*Math.sin(a),dz=.76*r*Math.cos(a)
-      const v=size*(height-.17*rand()-.16*Math.sin(a))
-      base.push([x+dx,-2,z+dz])
-      rim.push([x+dx*.76-size*.12,v,z+dz*.72])
-      cap.push([x+dx*.72-size*.14,v+size*.11,z+dz*.72])
-    }
-    for(let j=0;j<8;j++){
-      const k=(j+1)%8
-      face(base[j],base[k],rim[j],0x48566b)
-      face(rim[j],base[k],rim[k],j%2?0x637384:0x526274)
-      face(rim[j],rim[k],cap[j],0x91a8bc)
-      face(cap[j],rim[k],cap[k],0xa9becc)
-      face(cap[j],cap[k],top,ice[j%4])
-    }
   }
   for(const [x,y,h] of woodlandStands){
     const side=x<0?-1:1
@@ -394,5 +323,134 @@ function distantFir(face,x,y,z,h,roll,far){
       face(point(a-.67,r*.5,t+.08),snow,peak,light)
       face(snow,point(a+.67,r*.5,t+.08),peak,far?0x94afc5:0xb4cddb)
     }
+  }
+}
+
+function forestPainter(T,xyz,rgb,wind,rand,recipes,getSeed){
+  const paints=new Map()
+  function face(a,b,c,ink){
+    if(!paints.has(ink))paints.set(ink,new T.Color(ink))
+    const {r,g,b:blue}=paints.get(ink)
+    xyz.push(...a,...b,...c)
+    for(let i=0;i<3;i++)rgb.push(r,g,blue)
+  }
+  const greens=[0x214348,0x254e50,0x335856,0x305055]
+  const ice=[0xc0d7df,0xdce8ea,0xcadfe5,0xb5cad9]
+  function spruce(x,y,h){
+    if(recipes){
+      recipes.push([x,y,h,getSeed(),true])
+      // Mirror lean, width, level count, twist and four samples per branch.
+      rand();rand()
+      const levels=5+Math.floor(rand()*3)
+      rand()
+      for(let i=0;i<levels;i++)for(let j=0;j<4*(9-i%3);j++)rand()
+      return
+    }
+    const first=xyz.length/3
+    let shelf
+    const z=y/.8, lean=(rand()-.63)*.14, width=.22+.1*rand()
+    const levels=5+Math.floor(rand()*3), twist=rand()*6
+    const point=(a,d,v)=>[x+h*(lean*v+Math.sin(a)*d),h*v,z+h*Math.cos(a)*d]
+    for(let j=0;j<6;j++){
+      const a=j*Math.PI/3,b=a+Math.PI/3
+      face(point(a,.034,0),point(b,.034,0),point(a,0,.88),0x543b32)
+    }
+    for(let i=0;i<levels;i++){
+      const t=i/levels, height=.2+t*.79, span=width*(1-.79*t)
+      const count=9-i%3
+      for(let j=0;j<count;j++){
+        const a=twist+j*2*Math.PI/count+i*2.41, arc=Math.PI/count
+        const r=span*(.77+.35*rand()), drop=.03+.07*rand()
+        const ink=greens[(j+i)%4]
+        const high=point(a,0,Math.min(1.03,height+.22))
+        const left=point(a-arc*1.4,r*.55,height+.026)
+        const right=point(a+arc*1.4,r*.55,height+.026)
+        const tip=point(a,r,height-drop)
+        const under=point(a,r*.36,height-.058)
+        face(left,tip,high,ink);face(tip,right,high,ink)
+        face(under,tip,left,0x1c373d);face(under,right,tip,0x203d40)
+        // Wind scours the exposed tips, leaving broken shelves on the lee side.
+        const cover=.78-.17*Math.sin(a)+.13*rand()
+        if(rand()>.23+cover)continue
+        const cap=point(a,r*cover,height+.028-drop*cover)
+        const start=point(a-arc*1.36,r*.52,height+.074)
+        const end=point(a+arc*1.26,r*.49,height+.067)
+        const ridge=point(a,r*.1,Math.min(1.04,height+.215))
+        if(i===2&&(!shelf||cap[0]>shelf[0]))shelf=cap
+        face(start,cap,ridge,ice[(j+i)%4]);face(cap,end,ridge,ice[(j+i+1)%4])
+        const lip=point(a,r*cover,height-.006-drop*cover)
+        face(start,lip,cap,0x8da8bd);face(cap,lip,end,0x96b3c5)
+      }
+    }
+    if(wind){
+      wind.ranges.push([first,xyz.length/3,h])
+      if(shelf)wind.tips.push([shelf[0],.8*shelf[2]-.6*shelf[1],shelf[1],Math.abs(x*7+y*13)%17])
+    }
+  }
+  function outcrop(x,y,size){
+    if(recipes){
+      recipes.push([x,y,size,getSeed(),false])
+      for(let j=0;j<18;j++)rand()
+      return
+    }
+    const z=y/.8, angle=rand()*6, height=.48+rand()*.57
+    const base=[],rim=[],cap=[]
+    const top=[x-size*.14,size*(height+.13),z]
+    for(let j=0;j<8;j++){
+      const a=angle+j*Math.PI/4,r=size*(.82+rand()*.3)
+      const dx=r*Math.sin(a),dz=.76*r*Math.cos(a)
+      const v=size*(height-.17*rand()-.16*Math.sin(a))
+      base.push([x+dx,-2,z+dz])
+      rim.push([x+dx*.76-size*.12,v,z+dz*.72])
+      cap.push([x+dx*.72-size*.14,v+size*.11,z+dz*.72])
+    }
+    for(let j=0;j<8;j++){
+      const k=(j+1)%8
+      face(base[j],base[k],rim[j],0x48566b)
+      face(rim[j],base[k],rim[k],j%2?0x637384:0x526274)
+      face(rim[j],rim[k],cap[j],0x91a8bc)
+      face(cap[j],rim[k],cap[k],0xa9becc)
+      face(cap[j],cap[k],top,ice[j%4])
+    }
+  }
+  return {face,spruce,outcrop}
+}
+
+// Independent batches keep whole trees together, including overhanging branches.
+function forestSectors(recipes,sun){
+  const groups=new Map()
+  for(const item of recipes){
+    const [x,y,h,,tree]=item
+    const id='forest:'+Math.floor(x/320)+','+Math.floor(y/320)
+    if(!groups.has(id))groups.set(id,{id,items:[],left:Infinity,right:-Infinity,top:Infinity,bottom:-Infinity})
+    const b=groups.get(id)
+    b.items.push(item)
+    const r=(tree?.54:1.2)*h+16,high=(tree?1.05:1.35)*h
+    // Include the shadow projected onto the ground and the wind displacement.
+    const dx=-sun[0]/sun[1]*high,dy=-.8*sun[2]/sun[1]*high
+    b.left=Math.min(b.left,x-r+Math.min(0,dx))
+    b.right=Math.max(b.right,x+r+Math.max(0,dx))
+    b.top=Math.min(b.top,y-r+Math.min(-.6*high,dy))
+    b.bottom=Math.max(b.bottom,y+r+Math.max(0,dy))
+  }
+  return [...groups.values()]
+}
+
+function growForest(T,b,wind){
+  const xyz=[],rgb=[],motion=wind?{ranges:[],tips:[]}:null
+  let seed
+  const paint=forestPainter(T,xyz,rgb,motion,()=> (seed=seed*16807%2147483647)/2147483647)
+  for(const [x,y,h,start,tree] of b.items){
+    seed=start
+    if(tree)paint.spruce(x,y,h)
+    else paint.outcrop(x,y,h)
+  }
+  b.length=xyz.length
+  b.position=new Float32Array(xyz)
+  b.color=new Uint16Array(rgb.length)
+  for(let i=0;i<rgb.length;i++)b.color[i]=Math.round(rgb[i]*65535)
+  if(motion){
+    b.bend=forestWeights(xyz,motion.ranges)
+    b.tips=motion.tips
   }
 }

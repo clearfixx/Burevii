@@ -47,13 +47,14 @@ function streamLand(T,scene,renderer,bins,wind){
   const material=new T.MeshStandardMaterial({vertexColors:true,flatShading:true})
   if(wind)bindForestWind(material,wind)
   const stats={total:bins.length,active:0,triangles:0,loads:0,releases:0}
-  let retained=0,unpacked=0
+  let retained=0,unpacked=0,recipes=0
   for(const b of bins){
+    if(b.items){recipes+=b.items.length;continue}
     b.bytes=b.position.byteLength+b.color.byteLength+(b.bend?.byteLength||0)
     retained+=b.bytes
     unpacked+=b.length*8+(b.bend?.byteLength||0)
   }
-  Object.assign(stats,{retained,unpacked,residentBytes:0,scans:0})
+  Object.assign(stats,{recipes,retained,unpacked,residentBytes:0,scans:0})
   let lastX,lastY,lastW,lastH,slack=0
   function update(x,y,width,height){
     // Max distance the viewport may move before any load or release is possible.
@@ -65,6 +66,7 @@ function streamLand(T,scene,renderer,bins,wind){
     stats.scans++
     slack=Infinity
     const l=x-width/2,r=x+width/2,t=y-height*.53,d=y+height*.47
+    let refreshTips=false
     for(const b of bins){
       // Hysteresis prevents repeated GPU uploads on small reversals.
       const margin=b.mesh?176:80
@@ -73,6 +75,13 @@ function streamLand(T,scene,renderer,bins,wind){
       slack=Math.min(slack,needed?176-gap:gap-80)
       if(needed===Boolean(b.mesh))continue
       if(needed){
+        if(b.items){
+          growForest(T,b,wind)
+          b.bytes=b.position.byteLength+b.color.byteLength+(b.bend?.byteLength||0)
+          stats.retained+=b.bytes
+          stats.unpacked+=b.length*8+(b.bend?.byteLength||0)
+          refreshTips=true
+        }
         const geo=new T.BufferGeometry()
         geo.setAttribute('position',new T.BufferAttribute(b.position,3))
         geo.setAttribute('color',new T.BufferAttribute(b.color,3,!b.hdr))
@@ -95,8 +104,18 @@ function streamLand(T,scene,renderer,bins,wind){
         stats.residentBytes-=b.bytes+b.mesh.geometry.attributes.normal.array.byteLength
         b.mesh.geometry.dispose()
         b.mesh=null
+        if(b.items){
+          stats.retained-=b.bytes
+          stats.unpacked-=b.length*8+(b.bend?.byteLength||0)
+          b.position=b.color=b.bend=b.tips=null
+          refreshTips=true
+        }
         stats.active--;stats.releases++;stats.triangles-=b.length/9
       }
+    }
+    if(refreshTips&&wind){
+      wind.tips.length=0
+      for(const b of bins)if(b.tips)wind.tips.push(...b.tips)
     }
   }
   return {update,stats}
