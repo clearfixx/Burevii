@@ -234,8 +234,13 @@ function locationHint(){
  return ''
 }
 // Walk around camp props and use the bridge when crossing the stream.
-function blocked(x,y,near=solids){
- return x<worldLeft(y)||x>worldRight(0)||y<worldTop(x)||y>365||!inHalls(x,y)||wet(x,y)||near.some(([a,b,r])=>(x-a)**2+(y-b)**2<(r+3)**2)
+function blocked(x,y,near=solidsAt(x,y)){
+ if(x<worldLeft(y)||x>worldRight(0)||y<worldTop(x)||y>365||!inHalls(x,y)||wet(x,y))return true
+ for(let i=0;i<near.length;i++){
+  const o=near[i],r=o[2]+3
+  if((x-o[0])**2+(y-o[1])**2<r**2)return true
+ }
+ return false
 }
 function walkTo(dest){
  if(!dest)return
