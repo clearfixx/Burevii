@@ -26,6 +26,8 @@ for(let i=0;i<1470;i++){
 let x=R()*1030-515,z=R()*2350-1685
 if(x>68&&Math.abs(z+625)<190&&x<381)continue
 if(Math.abs(x)>400||z< -1540||z>555){
+// Preserve the placement stream for trees, camp objects and encounters.
+if(crossing?.pass){R();R();if(R()<.49)R();continue}
 let start=land.children.length,r=22+R()*45,y=R()*26
 gem(land,0x536980,x,-11,z,r,y+17,r);gem(land,snow,x,y*.65,z,r,13,r)
 if(R()<.49){

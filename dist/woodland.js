@@ -68,6 +68,7 @@ function appendWoodland(T,xyz,rgb,wind){
       if(shelf)wind.tips.push([shelf[0],.8*shelf[2]-.6*shelf[1],shelf[1],Math.abs(x*7+y*13)%17])
     }
   }
+  if(crossing?.pass)winterRim(face,!!west)
   function outcrop(x,y,size){
     const z=y/.8, angle=rand()*6, height=.48+rand()*.57
     const base=[],rim=[],cap=[]
@@ -287,5 +288,51 @@ function winterCrag(face,x,y,r){
   for(let i=0;i<5;i++){
     const a=(i-2)*.58+next()*.2,w=r*(.07+next()*.1)
     fan(x+.82*r*Math.sin(a),y/.8+.96*r*Math.cos(a),w,w*.78,w*.82,5,tones)
+  }
+}
+
+// Continuous rim in world X/Z. Each cross-section is shared by its two
+// neighbours. Rock, snow and the outer cliff meet edge to edge rather than
+// drawing intersecting shells at almost identical depths.
+function winterRim(face,extended){
+  let seed=7807,first,prev
+  const rand=()=> (seed=seed*16807%2147483647)/2147483647
+  function join(a,b){
+    const colors=[0x536279,0x788a9e,0xb7cbdb,0xd6e3ea,0xe0e9ec,0xc6d9e4,0x9db6cb,0x64758a,0x46586f]
+    for(let j=0;j<colors.length;j++){
+      face(a[j],b[j],a[j+1],colors[j])
+      face(a[j+1],b[j],b[j+1],colors[j])
+    }
+  }
+  // Offset parallel rings at the corners too, so the sides cannot overlap.
+  function side(ax,az,bx,bz,count){
+    for(let i=0;i<count;i++){
+      const t=(i+(i?rand()*.4:0))/count
+      const x=ax+(bx-ax)*t,z=az+(bz-az)*t
+      const h=10+rand()*19+7*Math.sin(x*.03+z*.024)
+      const corner=Math.max(0,1-Math.min(Math.abs(x-378)+Math.abs(z-490),Math.abs(x+378)+Math.abs(z-490))/110)
+      const bulge=rand()*16+9*Math.sin(x*.04-z*.064)-8
+      const point=(d,y)=>{
+        const drift=d+bulge*(.34+.007*d)-corner*(6+.26*d)
+        const offset=Math.max(drift,d-5-(80-d)*.7)
+        return [x*(1+offset/378),y,z+(z+515)*offset/1005]
+      }
+      const row=[point(-11+rand()*6,-2),point(2,h*.36),point(6,h*.61),
+        point(10,h*.75),point(24+rand()*9,h+4),point(52+rand()*6,h+rand()*6),
+        point(69+rand()*6,h*.82),point(78+rand()*6,h*.54),
+        point(86+rand()*6,-5),point(95+rand()*7,-27)]
+      if(!first)first=row
+      if(prev)join(prev,row)
+      prev=row
+    }
+  }
+  side(-378,-1520,378,-1520,21)
+  side(378,-1520,378,490,59)
+  side(378,490,-378,490,23)
+  side(-378,490,-378,extended?-488:-1520,extended?29:58)
+  if(!extended)join(prev,first)
+  else{
+    const end=prev.map(([x,y])=>[x,y,-488])
+    join(prev,end)
   }
 }
