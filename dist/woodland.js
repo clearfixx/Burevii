@@ -116,6 +116,7 @@ function appendWoodland(T,xyz,rgb,wind){
   for(const tree of campSpruces)spruce(...tree)
   for(const side of [-1,1])for(let i=0;i<12;i++)
     spruce(side*(406+rand()*28),-335+i*65+rand()*21,85+rand()*67)
+  winterVerge(face,rand,wind,xyz)
 }
 const campSpruces=[
   [-181,-141,132],[-219,-122,74],[167,-121,113],[209,-157,143],
@@ -147,5 +148,87 @@ function bindForestWind(material,wind){
     transformed.x+=sway*(4.0+3.0*sin(wave));
     transformed.z+=sway*1.4*cos(wave*.83);
    }`)
+ }
+}
+
+// Forest margins in map coordinates. Keep the central route and river banks open.
+const vergePatches=[
+ [-134,-107,.93,.38,'log'],[-178,-99,.86,0,'stump'],[-111,-122,.84,0,'briar'],
+ [124,-78,.8,-.31,'briar'],[186,-88,.88,0,'stump'],[97,-174,.8,0,'grass'],
+ [-101,-225,1,0,'briar'],[-163,-249,.83,-.52,'log'],[105,-310,.91,0,'stump'],
+ [-161,-338,.86,0,'grass'],[-188,-419,1.1,.2,'briar'],[-292,-393,1,-.34,'log'],
+ [-183,-510,.82,0,'stump'],[-84,-556,.75,0,'grass'],[-223,-614,.9,0,'briar'],
+ [-299,-670,.78,.35,'log'],[78,-646,.75,0,'grass'],[-103,-687,.86,0,'briar'],
+ [106,-831,1.05,-.24,'log'],[148,-810,.92,0,'stump'],[87,-905,.88,0,'briar'],
+ [-241,-873,.85,0,'stump'],[-299,-906,1.12,.4,'log'],[-92,-985,.86,0,'briar'],
+ [127,-1032,.86,0,'grass'],[217,-1061,.9,0,'briar'],[-162,-1096,.94,0,'stump'],
+ [-212,105,.8,0,'briar'],[209,166,.91,0,'grass'],[212,236,.75,0,'briar'],
+ [-226,300,.83,.43,'log'],[185,313,.88,0,'stump']
+]
+function winterVerge(face,rand,wind,xyz){
+ const bark=[0x513b36,0x684839,0x473738,0x856049]
+ for(const [x,y,size,angle,kind] of vergePatches){
+  const point=(u,v,w)=>[x+size*(u*Math.cos(angle)-w*Math.sin(angle)),v*size,y/.8+size*(u*Math.sin(angle)+w*Math.cos(angle))]
+  const quad=(a,b,c,d,k)=>{face(a,b,c,k);face(a,c,d,k)}
+  const log=kind==='log'
+  if(log||kind==='stump'){
+   // Rings run counterclockwise as seen from the cut end.
+   const ring=(s,r,a)=>log?point(s,5+r*Math.cos(a),r*Math.sin(a)):point(r*Math.sin(a),s,r*Math.cos(a))
+   const ends=[],roots=[],caps=[],radius=log?8:10,len=log?34:16
+   for(let i=0;i<9;i++){
+    const a=i*Math.PI*2/9,r=radius*(.9+.18*rand())
+    roots.push(ring(log?-len+3*rand():-2,r*(log?1:1.46),a))
+    ends.push(ring(len+rand()*3,r,a))
+    caps.push(ring(len+3.4+rand(),r*.91,a))
+   }
+   for(let i=0;i<9;i++){
+    const j=(i+1)%9
+    if(!log||i>=2&&i<7)quad(roots[i],roots[j],ends[j],ends[i],bark[i%4])
+    face(ring(len,0,0),ends[i],ends[j],i%3?0xba885c:0xa47351)
+    if(log){
+     face(ring(-len,0,0),roots[j],roots[i],0x805746)
+     if(i<2||i>=7){
+      const drift=v=>[v[0]-1,v[1]+size*2.6,v[2]]
+      const a=drift(roots[i]),b=drift(roots[j]),c=drift(ends[j]),d=drift(ends[i])
+      quad(a,b,c,d,i%2?0xd8e4ec:0xc0d3e1)
+      quad(ends[i],d,c,ends[j],0x99afc4)
+      if(i===7)quad(roots[i],a,d,ends[i],0xb0cadc)
+      if(i===1)quad(roots[j],ends[j],c,b,0x93adc2)
+     }
+    }else if(i!==1&&i!==2){
+     quad(ends[i],ends[j],caps[j],caps[i],0x9ab3c7)
+     face(point(-2,len+6,-1),caps[i],caps[j],i%2?0xdde9ed:0xc8dbe6)
+    }
+   }
+  }
+  // Tapered stems with a fixed base and flexible tips.
+  let start=xyz.length/3
+  function stem(a,b,r,k){
+   const l=[a[0]-r,a[1],a[2]],h=[a[0]+r,a[1],a[2]]
+   face(l,h,b,k);face(h,l,b,k)
+  }
+  if(kind==='briar'||log){
+   for(let i=0;i<(log?3:8);i++){
+    const u=log?rand()*45-23:rand()*12-6,z=rand()*7-3
+    const v=log?10:0,d=(rand()-.5)*39,top=v+(log?6:13)+rand()*11
+    const fork=point(u+d*.52,(v+top)*.5,z+2)
+    stem(point(u,v,z),point(u+d,top,z+4),1.1,bark[i%4])
+    stem(fork,point(u+d*.45-5,top-1,z-4),.84,0x744634)
+    if(!log&&i%2===0){
+     const [bx,by,bz]=point(u+d*.45-5,top-1,z-4)
+     for(let v=0;v<3;v++){
+      const px=bx+Math.cos(v*2.1)*1.3,py=by+Math.sin(v*2.1)*1.5
+      const rim=Array.from({length:6},(_,k)=>[px+Math.cos(k*1.047)*1.12,py+Math.sin(k*1.047)*.7,bz-Math.sin(k*1.047)*.95])
+      for(let k=0;k<6;k++)face(rim[k],rim[(k+1)%6],[px,py+.3,bz+.3],k<3?0xbc4c35:0x852b26)
+     }
+    }
+   }
+  }
+  if(log)start=xyz.length/3
+  for(let j=0;j<3;j++){
+   const u=(log?26:12)*(j===1?-1:1)+rand()*8,z=rand()*15
+   for(let i=0;i<7;i++)stem(point(u+rand()*7,0,z+rand()*4),point(u+rand()*16-4,5+rand()*10,z+2),1.14,[0xb08955,0x856244,0x68574a][i%3])
+  }
+  if(wind)wind.ranges.push([start,xyz.length/3,4*size*size])
  }
 }
