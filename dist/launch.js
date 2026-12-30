@@ -20,7 +20,7 @@
    document.body.append(runtime.content)
    for(const script of scripts){
      const tag=document.createElement('script')
-     tag.async=false;tag.src=script.getAttribute('src')+'?v=83'
+     tag.async=false;tag.src=script.getAttribute('src')+'?v=86'
      tag.onerror=()=>{document.body.textContent='Гру не вдалося завантажити. Онови сторінку.'}
      document.body.append(tag)
    }
