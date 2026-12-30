@@ -38,3 +38,6 @@ for(const [view,name] of [['east','Східний увал'],['lake','Озеро
  assert(!h('blocked(hero.x,hero.y)'))
 }
 assert(g('Array.from({length:96},(_,i)=>tishaShore(i*Math.PI/48)).every(([x,y])=>!wet(x,y))'))
+// Keep the snowy approach from the bridge clear, including the outer snow lip.
+assert(g('Array.from({length:192},(_,i)=>tishaShore(i*Math.PI/96,1.025)).every(([x,y])=>x>70&&y> -652&&y< -348)'))
+assert(g('openWay(0,-720,0,-415)'))

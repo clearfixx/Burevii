@@ -338,8 +338,9 @@ function openValley(){
 // The frozen shore is walkable. Use the same contour on the atlas and in the scene.
 function tishaShore(a,r=1){
  const c=Math.cos(a),s=Math.sin(a)
- const k=r*(1+.074*Math.sin(3*a+.5)+.043*Math.sin(7*a)+.02*Math.cos(13*a))
- return [148+201*c*k,-521+158*s*k-17*c*k]
+ // Original 151 × 184 scene radii, projected into movement coordinates.
+ const k=r*(1-.055*Math.sin(4*a)**2*(1+.45*Math.sin(3*a)))
+ return [226+151*c*k,-500+184*.8*s*k]
 }
 function tishaBand(ctx,X,Y,r,color){
  ctx.beginPath()

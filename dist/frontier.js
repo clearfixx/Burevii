@@ -238,7 +238,7 @@ function locationHint(){
  if(west&&D(hero.x-bivouac[0],hero.y-bivouac[1])<100)return 'Покинутий табір'
  if(west&&hero.x< -354)return Math.abs(dy)<bank.half+13?'Західна переправа':dy<0?'Тиха варта':'Смерековий яр'
  if(hero.x< -125&&Math.abs(hero.y+290)<140)return 'Покинута хата'
- if(west?.valley?D((hero.x-148)/210,(hero.y+521)/176)<1:hero.x>85&&Math.abs(hero.y+505)<165)return 'Озеро Тиша'
+ if(west?.valley?D((hero.x-226)/156,(hero.y+500)/152)<1:hero.x>85&&Math.abs(hero.y+505)<165)return 'Озеро Тиша'
  if(hero.x< -125&&Math.abs(hero.y+940)<160)return 'Руїни дозорної вежі'
  if(Math.abs(dy)<bank.half+13)return 'Старий міст'
  return ''
