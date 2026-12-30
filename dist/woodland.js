@@ -326,9 +326,24 @@ function distantFir(face,x,y,z,h,roll,far){
   }
 }
 
-function forestPainter(T,xyz,rgb,wind,rand,recipes,getSeed){
+function forestPainter(T,xyz,rgb,wind,rand,recipes,getSeed,packed){
+  let cursor=0
+  function vertex(p,color){
+    xyz[cursor]=p[0];rgb[cursor++]=color[0]
+    xyz[cursor]=p[1];rgb[cursor++]=color[1]
+    xyz[cursor]=p[2];rgb[cursor++]=color[2]
+  }
   const paints=new Map()
   function face(a,b,c,ink){
+    if(packed){
+      let color=paints.get(ink)
+      if(!color){
+        color=new T.Color(ink).toArray().map(c=>Math.round(c*65535))
+        paints.set(ink,color)
+      }
+      vertex(a,color);vertex(b,color);vertex(c,color)
+      return
+    }
     if(!paints.has(ink))paints.set(ink,new T.Color(ink))
     const {r,g,b:blue}=paints.get(ink)
     xyz.push(...a,...b,...c)
@@ -337,19 +352,26 @@ function forestPainter(T,xyz,rgb,wind,rand,recipes,getSeed){
   const greens=[0x214348,0x254e50,0x335856,0x305055]
   const ice=[0xc0d7df,0xdce8ea,0xcadfe5,0xb5cad9]
   function spruce(x,y,h){
-    if(recipes){
-      recipes.push([x,y,h,getSeed(),true])
-      // Mirror lean, width, level count, twist and four samples per branch.
-      rand();rand()
-      const levels=5+Math.floor(rand()*3)
-      rand()
-      for(let i=0;i<levels;i++)for(let j=0;j<4*(9-i%3);j++)rand()
-      return
-    }
-    const first=xyz.length/3
+    const startSeed=recipes&&getSeed()
+    const first=(packed?cursor:xyz.length)/3
     let shelf
     const z=y/.8, lean=(rand()-.63)*.14, width=.22+.1*rand()
     const levels=5+Math.floor(rand()*3), twist=rand()*6
+    // Count faces using the same random stream, without constructing vertices.
+    if(recipes){
+      let faces=6
+      for(let i=0;i<levels;i++){
+        const count=9-i%3
+        for(let j=0;j<count;j++){
+          rand();rand()
+          const a=twist+j*2*Math.PI/count+i*2.41
+          const cover=.78-.17*Math.sin(a)+.13*rand()
+          faces+=rand()>.23+cover?4:8
+        }
+      }
+      recipes.push([x,y,h,startSeed,true,faces])
+      return
+    }
     const point=(a,d,v)=>[x+h*(lean*v+Math.sin(a)*d),h*v,z+h*Math.cos(a)*d]
     for(let j=0;j<6;j++){
       const a=j*Math.PI/3,b=a+Math.PI/3
@@ -383,13 +405,13 @@ function forestPainter(T,xyz,rgb,wind,rand,recipes,getSeed){
       }
     }
     if(wind){
-      wind.ranges.push([first,xyz.length/3,h])
+      wind.ranges.push([first,(packed?cursor:xyz.length)/3,h])
       if(shelf)wind.tips.push([shelf[0],.8*shelf[2]-.6*shelf[1],shelf[1],Math.abs(x*7+y*13)%17])
     }
   }
   function outcrop(x,y,size){
     if(recipes){
-      recipes.push([x,y,size,getSeed(),false])
+      recipes.push([x,y,size,getSeed(),false,40])
       for(let j=0;j<18;j++)rand()
       return
     }
@@ -413,7 +435,7 @@ function forestPainter(T,xyz,rgb,wind,rand,recipes,getSeed){
       face(cap[j],cap[k],top,ice[j%4])
     }
   }
-  return {face,spruce,outcrop}
+  return {face,spruce,outcrop,written:()=>cursor}
 }
 
 // Independent batches keep whole trees together, including overhanging branches.
@@ -437,18 +459,20 @@ function forestSectors(recipes,sun){
 }
 
 function growForest(T,b,wind){
-  const xyz=[],rgb=[],motion=wind?{ranges:[],tips:[]}:null
+  const length=b.items.reduce((n,item)=>n+item[5]*9,0)
+  const xyz=new Float32Array(length),rgb=new Uint16Array(length)
+  const motion=wind?{ranges:[],tips:[]}:null
   let seed
-  const paint=forestPainter(T,xyz,rgb,motion,()=> (seed=seed*16807%2147483647)/2147483647)
+  const paint=forestPainter(T,xyz,rgb,motion,()=> (seed=seed*16807%2147483647)/2147483647,null,null,true)
   for(const [x,y,h,start,tree] of b.items){
     seed=start
     if(tree)paint.spruce(x,y,h)
     else paint.outcrop(x,y,h)
   }
-  b.length=xyz.length
-  b.position=new Float32Array(xyz)
-  b.color=new Uint16Array(rgb.length)
-  for(let i=0;i<rgb.length;i++)b.color[i]=Math.round(rgb[i]*65535)
+  if(paint.written()!==length)throw new Error('Forest face count mismatch')
+  b.length=length
+  b.position=xyz
+  b.color=rgb
   if(motion){
     b.bend=forestWeights(xyz,motion.ranges)
     b.tips=motion.tips
