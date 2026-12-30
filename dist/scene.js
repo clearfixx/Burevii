@@ -4,6 +4,7 @@ const cave=!!world.halls,day=!cave&&crossing?.day,lit=!cave&&crossing?.light
 if(crossing)crossing.backend=renderer.info?'WebGL':'Canvas'
 const surface=day?paintCrossing():null
 const inStudy=z=>day&&z*.8>(west?-1500:-1140)&&z*.8< -380
+const painted=z=>inStudy(z)||(crossing?.forest&&z*.8>=-380&&z*.8<450)
 const quality=globalThis.bureviiPrefs?.quality
 renderer.setPixelRatio(Math.min(devicePixelRatio,quality==='low'?1:quality==='high'?2:1.6))
 scene.background=new T.Color(lit?atmosphere.air:0x7faabf)
@@ -28,7 +29,7 @@ if(Math.abs(x)>400||z< -1540||z>555){
 let start=land.children.length,r=22+R()*45,y=R()*26
 gem(land,0x536980,x,-11,z,r,y+17,r);gem(land,snow,x,y*.65,z,r,13,r)
 if(R()<.49){
-if(crossing?.forest&&z< -475){R();if(west&&x< -395&&inStudy(z))land.children.length=start;continue}
+if(crossing?.forest){R();if(west&&x< -395&&inStudy(z))land.children.length=start;continue}
 let t=group(land,x,y,z);t.scale.setScalar(.55+R()*.88)
 mesh(t,pipe,0x463332,0,29,0,6,60,6)
 for(let j=0;j<3;j++){let w=41-8*j
@@ -40,20 +41,20 @@ if(west&&x< -395&&inStudy(z))land.children.length=start
 else {
  // Consume the original samples even where the baked surface replaces them.
  const tint=R()<.5?0xc6dfec:0xd4eaf4,w=16+R()*39,h=4+R()*2,d=14+R()*22
- if(!inStudy(z))gem(land,tint,x,-3,z,w,h,d)
+ if(!painted(z))gem(land,tint,x,-3,z,w,h,d)
 }
 }
 for(let i=0;i<780;i++){
  let z=R()*1880-1450,x=46*Math.sin(z/69)+R()*45-22
  if(Math.abs(z+944)<55)continue
  const w=10+R()*17,d=15+R()*8
- if(inStudy(z)){if(i%4===0)R();continue}
+ if(painted(z)){if(i%4===0)R();continue}
  gem(land,i%3?0xa6becb:0xb3c9d4,x,1.8,z,w,1.45,d)
  if(i%4===0)gem(land,0x778e9c,x+(i%8?28:-28),3,z,2+R()*4,2,3)
 }
 for(let i=0;i<305;i++){let x=(R()<.5?-1:1)*(108+R()*275),z=R()*1900-1460
 if(x>70&&Math.abs(z+625)<190||Math.abs(x)<200&&z> -75)continue;
-if(crossing&&(Math.abs(z+944)<44||crossing.forest&&inStudy(z))){R();R();R();continue}
+if(crossing&&(Math.abs(z+944)<44||crossing.forest&&painted(z))){R();R();R();continue}
 gem(land,0x587589,x,2,z,5,4,5);for(let j=-1;j<2;j++)mesh(land,tip,0x8c6948,x+j*3,6,z,2,8+R()*16,2).rotation.z=-j*.38}
 for(let side of [-1,1]){
 let x=side*108;gem(land,iron,x,8,-426,23,20,25)
@@ -217,7 +218,7 @@ mesh(forge,box,iron,0,16,0,13,10,12)
 // Wind-shaped spruce stands, split branches and snow shelves.
 for(let [x,z] of [[-218,80],[222,87],[-241,173],[251,216],[-245,310],[230,342],[-181,-176],[167,-151],[-335,-525],[65,-683],[-318,-842],[222,-1120],[-95,-1390]]){
  for(let a=0;a<3;a++){
- if(crossing?.forest&&inStudy(z)){for(let sample=0;sample<25;sample++)R();continue}
+ if(crossing?.forest&&painted(z)){for(let sample=0;sample<25;sample++)R();continue}
  let t=group(land,x+Math.sign(x)*a*34,1,z+Math.sin(a*7)*55)
  t.scale.setScalar(.63+R()*.46)
  mesh(t,pipe,0x47382f,0,50,0,5,100,5)
