@@ -4,27 +4,6 @@ const tiers=['Звичайна','Добротна','Рідкісна','Епіч�
 const prefix=[['Сталев','armor',9,[1,2,5]],['Морозн','atk',3,[0,4]],['Спритн','speed',20,[1,3]],['Гартован','hp',30,[1,2,4,5]],['Стрімк','haste',45,[0,3,4]]]
 const suffix=[['сокола','crit',30,[0,4]],['припливу','regen',12,[1,2,5]],['тиші','pierce',30,[0,4]],['люті','power',22,[0,4,5]],['крові','leech',22,[0,2,4]],['тіні','evade',16,[1,3,5]]]
 const relics=['Зуб Сивогрива','Кіраса першої варти','Брама зими','Слід хуртовини','Серце Тиші','Корона інею']
-// boss: 0 — ordinary enemy, 1 — boss, 2 — Сивогрив with his own table.
-function roll(boss,random=rand){
- if(s.k===1)return {j:0,n:8+[0,2,4][s.difficulty||0],...(s.difficulty?{level:s.lv,ilvl:s.lv+[0,3,7][s.difficulty]}:{}),q:1,pre:1,...(s.skills&&weaponType(s.eq)==='sword'?{weapon:'sword'}:{})}
- const tier=s.difficulty||0,ilvl=s.lv+challengeRules().levels
- // Odds adjustment preserves the low end of every loot table, including bosses.
- const sample=random(),boost=boss?1+.2*tier:challengeRules().quality
- const r=sample/(boost-(boost-1)*sample),j=Math.floor(random()*6)
- let q=boss===2?(r<.01?5:r<.06?4:r<.20?3:r<.55?2:r<.90?1:0):boss?(r<.12?5:r<.44?4:r<.67?3:2):r<.002?5:r<.017?4:r<.04?3:r<.15?2:r<.46?1:0
- const n=itemPower(ilvl)*rules.item.quality[q]*(1+rules.item.spread*(random()+random()-1))
- let o={j,q,...(tier?{ilvl}:{}),n:Math.max(1,Math.round(n)),level:s.lv,stat:[0,1,4,2,5,3][j],min:Math.max(0,q-2)}
- const pick=list=>{const fit=list.map((x,i)=>x[3].includes(j)?i:-1).filter(i=>i>=0);return fit[Math.floor(random()*fit.length)]}
- if(s.skills&&j===0&&q!==5&&random()<.5)o.weapon='sword'
- if(q===4&&crossing?.queue)o.set=Math.floor(random()*4)
- if(q&&q!==5)o.pre=pick(prefix)
- if(q>=2&&q!==5)o.post=pick(suffix)
- return o
-}
-function enemyReward(enemy){
- if(enemy.crowned)return {j:4,ilvl:s.lv+challengeRules().levels,n:Math.round(itemPower(s.lv+challengeRules().levels)*rules.item.quality[5]),q:5,storm:true,level:s.lv}
- return roll(enemy.loot??(enemy.leader?2:enemy.i))
-}
 function title(o){
  if(family(o)>0)return collections[o.set].names[o.weapon==='sword'?6:o.j]
  if(o.storm)return 'Око завірюхи'
