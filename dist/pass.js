@@ -29,6 +29,45 @@ function channelWidth(x,side){
   return riverSection(x).half
 }
 
+// Rapids sit in the narrows. Keep stones inside the unwalkable channel.
+const rapids=[[-2680,-.26,11],[-2657,.41,8],[-2180,.18,12],[-1745,.34,9],
+  [-1723,-.43,7],[-1140,-.23,10],[-919,.45,9],[-618,-.38,9],
+  [-601,.21,8],[-571,-.32,6],[-368,.44,11],[-344,-.12,8],[155,.36,9]]
+const bankSpurs=[[-2550,1,12],[-2330,-1,15],[-1810,-1,9],[-1480,1,13],
+  [-1300,-1,10],[-975,1,12],[-842,-1,9],[-533,1,12],[-455,-1,15],
+  [-291,1,11],[-185,-1,9],[208,-1,12],[317,1,10]]
+function riverStones(){
+  const left=west?.left??-354
+  const rocks=shoals.slice()
+  for(const [x,f,r] of rapids)if(x>=left)rocks.push([x,f*riverSection(x).half,r])
+  for(const [x,side,r] of bankSpurs)if(x>=left){
+    for(const [dx,size] of [[-1.4,.49],[0,1],[1.2,.62],[2.15,.32]]){
+      const a=x+dx*r,b=size*r
+      rocks.push([a,side*(riverSection(a).half-b*1.22-2),b])
+    }
+  }
+  return rocks
+}
+
+// Layer broken ice shelves over the snow texture, with a blue submerged lip.
+function paintShelf(ctx,x,side,length,depth,rand){
+  const points=[]
+  for(let i=0;i<=6;i++){
+    const a=x+length*i/6,b=riverSection(a)
+    const y=b.y-riverY+side*b.half
+    points.push([a,y-side*depth*(.68+rand()*.32)*[.12,.73,.92,1,.95,.81,.06][i]])
+  }
+  for(let i=6;i>=0;i--){
+    const a=points[i][0],b=riverSection(a)
+    points.push([a,b.y-riverY+side*b.half*1.04])
+  }
+  for(const [offset,color] of [[5,'#173d5366'],[2.6,'#78b4c2'],[0,'#c0dce5'],[-1.5,'#e6eef0']]){
+    ctx.beginPath()
+    for(const [a,b] of points)ctx.lineTo(a,b-side*offset)
+    ctx.closePath();ctx.fillStyle=color;ctx.fill()
+  }
+}
+
 // Bake all broad strokes and foam into the existing world-space snow map.
 function paintRiver(ctx,wash){
   let seed=4013
@@ -62,10 +101,24 @@ function paintRiver(ctx,wash){
     streak(x,y+side*4,5+rand()*16,1+rand()*5,i%3?'#f5f6ee':'#cadce6')
     streak(x,y*.87,3+rand()*11,.6+rand()*1.3,'#c1e2dfaf')
   }
-  for(const [x,y,r] of [...shoals,[48,0,7],[-48,0,7]]){
+  for(const [start,side] of [[-2740,1],[-2430,-1],[-2150,1],[-1620,-1],[-1370,1],
+    [-1030,-1],[-890,1],[-575,-1],[-496,1],[-402,-1],[-269,1],[179,1],[264,-1]]){
+    if(start<(west?.left??-354)-30)continue
+    let x=start
+    for(let i=0;i<3;i++){
+      const span=20+rand()*19
+      paintShelf(ctx,x,side,span,riverSection(x).half*(.19+.15*rand()),rand)
+      x+=span+1+rand()*5
+    }
+  }
+  for(const [x,y,r] of [...riverStones(),[48,0,7],[-48,0,7]]){
+    streak(x+2,y,r*1.45,r*1.8,'#14354170')
+    if(r<6)continue
     for(let i=0;i<36;i++){
       const t=rand(), side=i%2?1:-1
-      streak(x-r+t*r*4,y+side*r*(.55+.43*Math.sin(t*Math.PI)+rand()*.36),
+      const a=x-r+t*r*4,b=y+side*r*(.55+.43*Math.sin(t*Math.PI)+rand()*.36)
+      if(Math.abs(b)>riverSection(a).half-3)continue
+      streak(a,b,
         1.5+rand()*6,rand()*2+.4,'#d6f1e9aa')
     }
   }
@@ -74,6 +127,7 @@ function paintRiver(ctx,wash){
 }
 
 // A thin animated highlight layer, clipped away from the deck and rocks.
+const glintRocks=riverStones()
 function riverGlints(ctx,t){
   ctx.save()
   const radius=W/Z*.5+20||420
@@ -81,12 +135,28 @@ function riverGlints(ctx,t){
     const x=((i*137+t*(10+i%8))%840)-420+840*tile
     if(Math.abs(x-cx)>radius||world.river.crossings.some(([a])=>Math.abs(x-a)<78))continue
     const y=riverSection(x).half*.58*Math.sin(i*4.7)+1.2*Math.sin(t*1.6+i)
-    if((x< -80&&x> -208&&y>1)||Math.abs(x)<78||shoals.some(([a,b,r])=>Math.abs(x-a)<r+15&&Math.abs(y-b)<r+8))continue
+    if((x< -80&&x> -208&&y>1)||Math.abs(x)<78||glintRocks.some(([a,b,r])=>Math.abs(x-a)<r+15&&Math.abs(y-b)<r+8))continue
     const w=4+8*(.5+.5*Math.sin(t*1.3+i))
     ctx.globalAlpha=.09+.23*(.5+.5*Math.cos(i+t*1.7))
     ctx.fillStyle='#d0f1e6';ctx.beginPath()
     ctx.moveTo(x-w,y+riverSection(x-w).y);ctx.lineTo(x+w,y+riverSection(x+w).y-.7)
     ctx.lineTo(x+1,y+riverSection(x+1).y+1);ctx.fill()
+  }
+  // Short foam trails widen and dissolve downstream of each submerged sill.
+  ctx.fillStyle='#e4fff9'
+  for(const [a,f,r] of rapids){
+    if(a<(west?.left??-354)||Math.abs(a-cx)>radius+50)continue
+    for(let i=0;i<12;i++){
+      const u=(i*.37+t*(.56+.04*(i%4)))%1
+      const x=a+r*(.8+3*u),bank=riverSection(x)
+      const d=f*bank.half+(i%2?1:-1)*r*(.74+.28*Math.sin(i+u*4)+.4*u)
+      if(Math.abs(d)>bank.half-4)continue
+      const w=2+u*5
+      ctx.globalAlpha=.64*Math.sin(Math.PI*u)
+      ctx.beginPath();ctx.moveTo(x,bank.y+d)
+      ctx.lineTo(x+w,riverSection(x+w).y+d-.6)
+      ctx.lineTo(x+1,bank.y+d+1.6);ctx.fill()
+    }
   }
   ctx.restore()
 }
@@ -185,8 +255,10 @@ function buildPass(land,group,mesh,gem,box,pipe){
     land.add(second)
     if(west.ford){const third=deck.clone();third.position.x=west.ford;land.add(third)}
   }
-  for(const [x,y,r] of shoals){
-    gem(deck,stone[0],x,1,(y+riverSection(x).y-riverY)/.8,r,r*.7,r*.8)
-    gem(deck,snow,x-1,r*.53,(y+riverSection(x).y-riverY)/.8,r*.75,r*.27,r*.6)
+  for(const [x,y,r] of riverStones()){
+    const z=(y+riverSection(x).y-riverY)/.8
+    const h=r*(.38+.37*rand()),angle=rand()*1.6-.8
+    gem(deck,stone[Math.floor(rand()*3)],x,1,z,r,h,r*.78).rotation.y=angle
+    if(r>7)gem(deck,snow,x-1,h*.77,z-.5,r*.79,h*.31,r*.59).rotation.y=angle
   }
 }

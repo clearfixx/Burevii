@@ -35,3 +35,10 @@ g(`{
 const preview=load({search:'?art=light&world=west&view=bend&ux=hud'})
 assert(preview('!blocked(hero.x,hero.y)&&hero.x===-520'))
 console.log('River banks, lateral entry, spawns and six crossing routes passed')
+assert(g(`riverStones().every(([x,y,r])=>{
+  const bank=sectionAt(x)
+  return Math.abs(y)+r*.8<=bank.half &&
+    world.river.crossings.every(([a,w])=>Math.abs(x-a)>w+r+5)
+})`))
+assert(g(`rapids.every(([a])=>world.river.crossings.every(([x,w])=>Math.abs(a-x)>w+55))`))
+console.log('Clear decks and in-channel rocks passed')
