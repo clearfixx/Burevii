@@ -349,14 +349,17 @@ if(pigment){
 }
 }})
 const wind=lit&&!stillAir&&quality!=='low'?{ranges:[],tips:[],clock:{value:new T.Vector2()}}:null
-if(crossing?.forest)appendWoodland(T,xyz,rgb,wind)
+const recipes=west&&renderer.info&&crossing.sectors&&crossing.forest?[]:null
+if(crossing?.forest)appendWoodland(T,xyz,rgb,wind,recipes)
 if(lit)crossing.snowTips=wind?.tips
 let bend=wind&&renderer.info?forestWeights(xyz,wind.ranges):null
 if(wind)wind.ranges=null
 scene.remove(land)
 let terrainMesh,stream
 if(west&&renderer.info&&crossing.sectors){
- stream=streamLand(T,scene,renderer,partitionLand(xyz,rgb,atmosphere.towardSun,bend),wind)
+ const bins=partitionLand(xyz,rgb,atmosphere.towardSun,bend)
+ if(recipes)bins.push(...forestSectors(recipes,atmosphere.towardSun))
+ stream=streamLand(T,scene,renderer,bins,wind)
  crossing.landStats=stream.stats
 }else{
  const geo=new T.BufferGeometry()
