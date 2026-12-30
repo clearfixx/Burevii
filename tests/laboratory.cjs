@@ -14,6 +14,11 @@ const call=(g,code)=>JSON.parse(g('JSON.stringify(workshop.builds.'+code+')')),w
   g("s.eq[0].n=1");assert.ok(call(g,'list()').builds[0].gear[0].n>1) // the shelf keeps its own copy
   assert.equal(call(g,"rename('b1','Щит')").build.name,'Щит');assert.equal(call(g,"remove('b1')").ok,true);assert.equal(call(g,"save('Новий','b2')").build.id,'b3');assert.equal(store[KEY],real)
   for(const [code,c] of [['unknown',"restore('b9')"],['range',"save('')"],['range',"save('<b>')"],['range',"save('"+'я'.repeat(41)+"')"],['unknown',"remove('b1')"],['unknown',"compare('zz')"],['range',"compare({level:99,attributes:[0,0,0,0,0,0],gear:Array(6).fill(null)})"],['range',"compare({level:9,attributes:[0,0,0,0,0,0],gear:[{j:0,q:1,n:4,post:1},null,null,null,null,null]})"]])assert.equal(call(g,c).code,code,c)
+  // An item of the first versions, with an affix that its slot no longer gets, does not spoil the shelf.
+  {
+   const h=open({[KEY]:JSON.stringify({...base,eq:[{j:0,q:3,n:9,pre:0,post:0},null,null,null,null,null]})});assert.ok(h('itemFaults(s.eq[0]).length')>0)
+   assert.equal(call(h,"save('Давній')").ok,true);assert.equal(call(h,'list()').builds.length,1);assert.equal(call(h,"restore('b1')").ok,true);assert.equal((await wait(h,"simulate('b1',{fights:1})")).ok,true)
+  }
   store['bur.lab.builds']='[{"id":"b1"}]';const bad=open(store);assert.equal(call(bad,"save('x')").code,'shelf');assert.equal(store['bur.lab.builds'],'[{"id":"b1"}]');assert.equal(call(bad,'clear()').ok,true);assert.equal(call(bad,"save('x')").ok,true)
  }
  // 2. Numbers come from calc(), and looking at them changes nothing.
