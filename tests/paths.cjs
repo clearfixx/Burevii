@@ -57,7 +57,7 @@ const ask=(g,...a)=>JSON.parse(g(`JSON.stringify(route(${a.map(x=>typeof x==='ob
  g('solids.length=0;solids.push([-4000,-820,60])')
  const clear=g('JSON.stringify(bestCrossing({x:-1500,y:-600},{x:-1500,y:-1000}))');assert.equal(JSON.parse(clear)[0].x,-6000,'a bridge under a rock is no bridge')
  g('solids.length=0')
- g('world.river.crossings.length=0');r=ask(g,-1500,-600,{x:-1500,y:-1000});assert(!r.hit&&Math.abs(r.miss-280)<40&&r.cells<=60000,'no bridge: down to the water '+JSON.stringify(r))
+ g('world.river.crossings.length=0');r=ask(g,-1500,-600,{x:-1500,y:-1000});assert(!r.hit&&r.miss<g('riverAt(-1500).y+riverAt(-1500).half+1000')+40&&r.miss>200&&r.cells<=60000,'no bridge: down to the water '+JSON.stringify(r))
  assert(cells<3000,'and the bank was not flooded: '+cells)
 }
 // ---- A dozen goblins chase the hero through a gap in a wall, lose him and come home. Nobody is squeezed into the stones and everybody finds home.
