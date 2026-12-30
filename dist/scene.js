@@ -130,7 +130,13 @@ for(let side of [-1,1]){
  mesh(land,box,gold,side*58,64,-37,10,14,10)
  mesh(land,tip,iron,side*58,76,-37,10,10,10)
 }
+const residents=[]
+let campTime=0
 for(let p of people){
+ if(crossing?.forest&&['smith','shop','heal','guide'].includes(p.role)){
+  residents.push(campResident(T,scene,land,p,group,mesh,gem,pipe,box))
+  continue
+ }
  let n=group(land,p.x,4,p.y/.8),left=p.x<0;n.rotation.y=left?.84:-.84
  for(let i of [-1,1]){mesh(n,box,iron,i*6,9,0,9,18,11);gem(n,wood,i*12,24,1,5,12,6)}
  mesh(n,pipe,p.role==='smith'?0x3a4758:p.role==='shop'?0x774887:left?0x22635e:0x83322a,0,23,0,12,23,11)
@@ -142,22 +148,6 @@ for(let p of people){
    gem(n,0x853f22,0,37,11,8,7,6)
    mesh(n,pipe,0x583829,-13,36,-9,6,31,6).rotation.z=.32
    for(let i=0;i<3;i++)mesh(n,pipe,0xe1b873,-15-i*3,52,-9,1,18+i*4,1).rotation.z=.32
- }else if(crossing?.forest&&p.role==='smith'){
-   gem(n,iron,0,51,-2,13,8,13)
-   gem(n,0x68341f,0,36,11,9,10,6)
-   mesh(n,box,0x763e25,0,22,10,17,22,4)
-   mesh(n,pipe,wood,15,27,9,2,25,2)
-   mesh(n,box,iron,15,40,9,14,8,9)
- }else if(crossing?.forest&&p.role==='shop'){
-   gem(n,0x664337,0,53,0,15,9,14)
-   gem(n,0xcbb28e,0,49,1,16,4,15)
-   gem(n,0x783b60,0,34,1,16,6,14)
-   gem(n,gold,4,35,14,3,3,2)
-   mesh(n,box,wood,0,28,-13,20,24,10)
- }else if(crossing?.forest&&left){
-   gem(n,0x25655e,0,48,-3,15,15,14)
-   mesh(n,box,wood,0,25,11,3,25,2).rotation.z=.65
-   gem(n,0xb77b43,10,20,9,8,7,6)
  }else if(left||p.role==="shop")mesh(n,tip,0x225657,0,55,-1,14,15,14)
  else{gem(n,wood,0,38,10,9,8,6);mesh(n,pipe,wood,16,32,4,2,64,2);mesh(n,tip,snow,16,70,4,6,16,6)}
 }
@@ -627,6 +617,8 @@ if(hearth){
  hearth.intensity=14800*atmosphere.fire*flicker
 }
 fire.intensity=(lit?atmosphere.fire:1)*(10800+1300*Math.sin(time*9)+600*Math.sin(time*22));actors.forEach(f=>f(dt));flames.forEach((o,i)=>o.scale.y=27+Math.sin(time*11+i)*11)
+campTime+=Math.min(dt||0,.05)
+for(const pose of residents)pose(campTime,cx,cam,W/Z,H/Z,stillAir)
 dig?.(dt)
 heap?.()
 stream?.update(cx,cam,W/Z,H/Z)
@@ -937,4 +929,115 @@ function woodlandBeast(T,root,body,bear,group,gem,tip,mesh){
   }
  }
  return {bear,animate}
+}
+
+// VIS-04C. Fixed boots share the terrain. Each movable part is one coloured mesh.
+function campResident(T,scene,land,p,group,mesh,gem,pipe,box){
+ const smith=p.role==='smith',guide=p.role==='guide',heal=p.role==='heal',shop=p.role==='shop'
+ const [cloth,fold,trim,hair,phase]={
+  heal:[0x34756c,0x1c4548,0xc5b487,0x763c24,.6],
+  guide:[0x8f4331,0x522a28,0xad9374,0xb6ad9b,2.8],
+  smith:[0x435369,0x243044,0xa26540,0x432822,4.5],
+  shop:[0x794569,0x452c47,0xd0aa75,0x593b2d,1.7]
+ }[p.role]
+ const leather=0x543427,skin=smith?0xb47552:0xd29a72,metal=0x4f5d68
+ const width=smith?11:guide?10:8, yaw=p.x<0?.62:-.62
+ const base=group(land,p.x,1,p.y/.8)
+ base.rotation.y=yaw
+ for(const side of [-1,1]){
+  const x=side*(smith?6:5)
+  gem(base,leather,x,4,side+2,4.6,4,7)
+  mesh(base,pipe,leather,x,11,side,4,13,4)
+  mesh(base,pipe,trim,x,16,side,4.5,3,4.5)
+  gem(base,fold,x,24,side,5,12,5)
+ }
+ const root=group(scene,p.x,1,p.y/.8)
+ root.name='camp-'+p.role
+ root.rotation.y=yaw
+ const body=group(root,0,32,0),head=group(body,0,21,0)
+ const side=p.x<0?-1:1
+ const arm=group(body,side*(width+2),8,2)
+ const matte=new T.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true})
+ function batch(part){
+  const points=[],colors=[],v=new T.Vector3()
+  for(const m of [...part.children]){
+   if(!m.isMesh)continue
+   m.updateMatrix()
+   const g=m.geometry,k=m.material.color
+   for(let i=0;i<(g.index?.count??g.attributes.position.count);i++){
+    v.fromBufferAttribute(g.attributes.position,g.index?g.index.getX(i):i).applyMatrix4(m.matrix)
+    points.push(v.x,v.y,v.z);colors.push(k.r,k.g,k.b)
+   }
+   part.remove(m)
+  }
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(points,3))
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  geo.computeVertexNormals()
+  const skinMesh=new T.Mesh(geo,matte)
+  skinMesh.receiveShadow=true
+  part.add(skinMesh)
+ }
+ const hem=heal||shop?16:10
+ mesh(body,new T.CylinderGeometry(.72,1,1,10),fold,0,-hem/2,0,width+3,hem,9)
+ gem(body,cloth,0,10,0,width+1,13,8)
+ mesh(body,pipe,leather,0,2,0,width,4,8)
+ mesh(body,box,0xc59756,0,2,8,5,3,1)
+ for(const s of [-1,1]){
+  gem(body,cloth,s*width,13,0,4.8,8,5)
+  gem(body,guide||shop?trim:fold,s*6,18,-1,7,4,8)
+ }
+ gem(body,fold,-side*(width+1),5,2,3.8,8,4).rotation.x=-.35
+ gem(body,leather,-side*(width+1),-1,5,3,4,3)
+ gem(arm,fold,0,0,5,3.6,3.7,7)
+ gem(arm,leather,0,0,11,3,3.6,3.6)
+ gem(head,hair,0,6,-1,7.4,9,7)
+ gem(head,skin,0,5,2,6.4,8,6)
+ gem(head,skin,0,4,8,1.5,2,1.5)
+ for(const s of [-1,1])gem(head,0x482d25,s*2.6,6,7.2,1.7,.8,1)
+ if(guide||smith){
+  gem(head,hair,0,0,5,5.8,guide?7:5,4)
+  for(const s of [-1,1])gem(head,hair,s*2,2,7.8,3,1.4,1.5)
+ }
+ if(guide){
+  gem(head,fold,0,11,-1,8,6,8)
+  mesh(head,pipe,leather,0,9,0,8.3,3,8)
+  mesh(base,pipe,leather,side*14,32,13,1.8,64,1.8)
+  gem(base,trim,side*14,63,13,3,5,3)
+ }else if(smith){
+  mesh(body,box,0x844528,0,5,8,16,25,2)
+  for(const s of [-1,1])mesh(body,box,leather,s*6,17,6,2,8,2).rotation.x=-.45
+  mesh(arm,pipe,leather,0,4,12,1.6,24,1.6)
+  mesh(arm,box,metal,0,16,12,7,6,14)
+  mesh(arm,box,0x99a4ad,0,16,19,7,6,2)
+ }else if(heal){
+  gem(head,cloth,0,10,-3,8,7,8)
+  mesh(head,pipe,trim,0,9,-1,7.8,2,7.8)
+  gem(arm,0x61b8a0,0,5,11,3.3,4,3.3)
+  mesh(arm,pipe,0xe2b16d,0,9,11,1.6,3,1.6)
+  mesh(body,box,leather,0,11,8,3,24,1).rotation.z=.76
+  gem(body,leather,8,0,6,5,5,4)
+ }else{
+  gem(head,hair,0,8,-8,5,5,5)
+  gem(head,cloth,0,12,-1,8.2,5,8.3)
+  mesh(head,pipe,trim,0,10,-1,8.4,2,8.4)
+  gem(body,trim,0,19,6,7,3,4)
+  mesh(arm,pipe,0xe5c28c,0,3,12,2.5,15,2.5).rotation.z=1.32
+  mesh(arm,pipe,0x913932,0,3,12,2.8,3,2.8).rotation.z=1.32
+ }
+ batch(head);batch(arm);batch(body)
+ return (time,x,y,w,h,still)=>{
+  root.visible=Math.abs(p.x-x)<w/2+40&&Math.abs(p.y-y)<h*.53+65
+  if(!root.visible)return
+  const t=time*(1+phase*.038)+phase
+  const breath=still?0:Math.sin(t*1.63)
+  const gesture=still?0:Math.max(0,Math.sin(t*.78))**4
+  body.position.y=32+breath*.37
+  body.rotation.z=breath*.022
+  body.rotation.x=.045+gesture*(guide?.025:.09)
+  head.rotation.y=still?0:.17*Math.sin(t*.89)+side*gesture*(guide?.52:.32)
+  head.rotation.x=.02+gesture*(guide?-.12:.31)-breath*.025
+  arm.rotation.x=guide?0:-(heal?.18+gesture*.99:smith?.08+gesture*.38:.24+gesture*.54)
+  arm.rotation.y=guide?0:smith?side*(.24-.15*gesture):-side*(.18+gesture*.36)
+ }
 }
