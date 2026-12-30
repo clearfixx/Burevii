@@ -56,12 +56,14 @@ function patrolSpot(u,dt){
 }
 const passLand=[-354,-1180,354,pursuit.camp]
 function goHome(u){if(u.state!=='home'){u.state='home';u.homeTime=0}}
-function pursue(dt){
- const pack=mobs.filter(o=>o.pack),safe=hero.y>campLine()
+function pursue(span){
+ const pack=ofPack(),safe=hero.y>campLine()
  const noticed=!safe&&pack.some(o=>!o.dead&&D(hero.x-o.x,hero.y-o.y)<pursuit.notice)
  // A band acts together, but never sees through walls.
- const roused=new Set(mobs.filter(o=>o.band&&!o.dead&&(o.state==='fight'||D(hero.x-o.x,hero.y-o.y)<pursuit.notice&&clearSight(o.x,o.y,hero.x,hero.y))).map(o=>o.band))
- for(const u of mobs){
+ const roused=new Set(acting().filter(o=>o.band&&!o.dead&&(o.state==='fight'||D(hero.x-o.x,hero.y-o.y)<pursuit.notice&&clearSight(o.x,o.y,hero.x,hero.y))).map(o=>o.band))
+ for(const band of roused)wakeBand(band)
+ for(const u of acting()){
+  const dt=u.lag||span // those out of sight act seldom, with a longer step (crowd.js)
   if(!u.pack)u.home??=[u.x,u.y]
   if(u.dead){u.state='idle';u.walk=false;u.leg=0;u.stall=0;u.trail=null;continue}
   u.state??='idle'
@@ -152,11 +154,12 @@ function standClear(u){
  u.x=x0;u.y=y0
 }
 // The same rule for patrols of the west, which plan their own steps.
-function keepApart(u,x0,y0){
+// The detour is never longer than `most`: at the edge of his land a walker is set back, and that must not feed the next step.
+function keepApart(u,x0,y0,most=Infinity){
  u.crowded=!!neighbour(u,x0,y0)
  if(!u.crowded)return
  const dx=u.x-x0,dy=u.y-y0,o=neighbour(u,x0,y0)
- glide(u,x0,y0,dx,dy,D(dx,dy),o,()=>neighbour(u,x0,y0)||blocked(u.x,u.y)||blocksStep(u,x0,y0,hero,u))
+ glide(u,x0,y0,dx,dy,Math.min(most,D(dx,dy)),o,()=>neighbour(u,x0,y0)||blocked(u.x,u.y)||blocksStep(u,x0,y0,hero,u))
 }
 function openWay(x0,y0,x1,y1){
  const n=Math.ceil(D(x1-x0,y1-y0)/12)
@@ -207,7 +210,7 @@ function move(u,spot,dt){
   u.x=clamp(u.x,left,right)
   u.y=north?clamp(u.y,top,water-river.bank):clamp(u.y,water+river.bank,bottom)
   }
-  keepApart(u,x0,y0)
+  keepApart(u,x0,y0,step*3)
   if(blocksStep(u,x0,y0,hero,u)){u.x=x0;u.y=y0}
   const travel=D(u.x-x0,(u.y-y0)/.8)
   // Legs move only when the body does.
