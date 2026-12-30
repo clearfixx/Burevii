@@ -9,10 +9,11 @@
 
  // ---- Saved builds. They live beside the copy of the hero, never beside the real one.
  const heroOf=b=>({v:2,lab:1,a:b.attributes,eq:b.gear,bag:[],lv:b.level,xp:0,points:0,gold:0,k:9,skills:{...b.skills},...(b.starter?{starter:b.starter}:{})})
- function check(b){
+ // strict is for builds made by hand. A hero may still wear items of the first versions, which the generator no longer makes.
+ function check(b,strict=true){
   try{
    validateHero(heroOf(b),false,true)
-   for(const o of b.gear)if(o&&itemFaults(o).length)throw Error()
+   if(strict)for(const o of b.gear)if(o&&itemFaults(o).length)throw Error()
   }catch{fail('range','build')}
   return b
  }
@@ -22,7 +23,7 @@
   try{
    const list=decodeHeroData(text)
    if(!Array.isArray(list))throw Error()
-   return list.map(check)
+   return list.map(b=>check(b,false))
   }catch{fail('shelf')}
  }
  const label=name=>typeof name==='string'&&name.trim()&&name.trim().length<=40&&!/[<>"`&]/.test(name)?name.trim():fail('range','name')
