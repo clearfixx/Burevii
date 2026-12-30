@@ -29,7 +29,7 @@ function appendWoodland(T,xyz,rgb,wind,recipes){
     outcrop(x-side*43,y+32,10)
   }
   // Sparse windbreak along the inaccessible rim.
-  for(let i=0;i<17;i++)spruce(-390+48*i+rand()*21,-1220-rand()*59,110+rand()*65)
+  for(let i=0;i<17;i++)spruce(-390+48*i+rand()*21,(west?.valley?west.top-60:-1220)-rand()*59,110+rand()*65)
   for(const sign of [-1,1])for(let i=0;i<12;i++)
     spruce(sign*((west&&sign<0?45-west.left:402)+rand()*28),-1190+i*62,104+rand()*58)
   if(west){
@@ -40,16 +40,16 @@ function appendWoodland(T,xyz,rgb,wind,recipes){
     }
   }
   if(west?.north)for(const side of [-1,1])for(let i=0;i<(west.valley?71:28);i++){
-    spruce((side<0?west.left:-354)+side*(49+rand()*32),west.top+46*i,100+rand()*69)
+    spruce((side<0?west.left:worldRight(west.top))+side*(49+rand()*32),west.top+46*i,100+rand()*69)
   }
   if(west?.north){
     // The high ridge sits outside the playable plateau.
-    for(let i=0;i<28;i++){
+    for(let i=0;i<(west.valley?35:28);i++){
       const x=west.left+i*94
       winterCrag(face,x,west.top-117-Math.round(29*Math.sin(i*.68)),63+i*23%42)
       spruce(x+32,west.top-167,112+i*29%84)
     }
-    for(let i=0;i<(west.valley?33:12);i++)for(const x of [west.left-102,-260])
+    for(let i=0;i<(west.valley?33:12);i++)for(const x of [west.left-102,west.valley?453:-260])
       winterCrag(face,x,west.top+i*92,52+i*13%39)
   }
   for(const [x,y,r] of woodlandRocks){
@@ -306,7 +306,7 @@ function winterRim(face,extended,decorate=false){
       prev=row
     }
   }
-  side(-378,-1520,378,-1520,21)
+  if(!extended||!west?.valley)side(-378,-1520,378,-1520,21)
   side(378,-1520,378,490,59)
   side(378,490,-378,490,23)
   if(extended&&west?.south)return

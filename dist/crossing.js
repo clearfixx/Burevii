@@ -23,7 +23,7 @@ const crossing = (() => {
   if(west&&query.has('march'))views.ford=[-1960,-755]
   if(west&&['2','3','4'].includes(query.get('march')))Object.assign(views,{north:[-740,-1560],tower:[-1550,-2080]})
   if(west&&['3','4'].includes(query.get('march')))Object.assign(views,{timber:[-235,17],mill:[-1270,135],coal:[-2270,-105]})
-  if(west&&query.get('march')==='4')Object.assign(views,{valley:[-1630,-2420],breach:[-1540,-3250],chapel:[-1530,-3990],graves:[-2220,-3750]})
+  if(west&&query.get('march')==='4')Object.assign(views,{lake:[62,-486],east:[116,-2460],valley:[-1630,-2420],breach:[-1540,-3250],chapel:[-1530,-3990],graves:[-2220,-3750]})
   const tempest=west&&mode==='snow'&&query.get('dusk')==='1'
   if(tempest)views.watch=[259,-400]
   const view = Object.hasOwn(views,query.get('view')) ? query.get('view') : 'bank'
@@ -409,6 +409,22 @@ function paintCrossing(){
   }
   if(crossing.light)daylightGround(wash,crossing.fire)
   if(crossing.light&&crossing.pass)cabinYard(ctx,wash)
+  if(west?.valley){
+    const id=v=>v
+    for(const [r,col] of [[1.06,'#c4d3db'],[1.025,'#ecf0e9'],[1,'#789dae'],[.956,'#85bac8'],[.87,'#91c8d4']])
+      tishaBand(ctx,id,id,r,col)
+    wash(174,-540,140,109,'#346889',.73)
+    wash(106,-566,128,46,'#c7ecdf',.58)
+    for(let i=0;i<145;i++){
+      const a=rand()*6.28,r=Math.sqrt(rand())*.92
+      stroke(...tishaShore(a,r),4+rand()*23,1+rand()*6,i%4?'#eeffff':'#467ba0',.15+rand()*.39)
+    }
+    for(const a of [.37,2.8,4.2,5.46]){
+      ctx.beginPath()
+      for(let i=0;i<9;i++)ctx.lineTo(...tishaShore(a+.05*Math.sin(i*4),.98-i*.069))
+      ctx.lineWidth=2.4;ctx.strokeStyle='#d6f4f2';ctx.stroke()
+    }
+  }
   if(crossing.pass)paintRiver(ctx,wash)
   return {canvas,left,top,width,height:fullHeight}
 }

@@ -222,6 +222,7 @@ function landmarks(){
 function locationHint(){
  if(world.id)return worldHint()
  const bank=sectionAt(hero.x),dy=hero.y-bank.y
+ if(west?.valley&&hero.x>=-354&&hero.y< -1180)return 'Східний увал'
  if(west?.valley&&hero.y< -2550){
    if(D(hero.x+1530,hero.y+4130)<230)return 'Каплиця останньої варти'
    if(hero.x< -2000&&hero.y< -3450)return 'Могильники'
@@ -237,7 +238,7 @@ function locationHint(){
  if(west&&D(hero.x-bivouac[0],hero.y-bivouac[1])<100)return 'Покинутий табір'
  if(west&&hero.x< -354)return Math.abs(dy)<bank.half+13?'Західна переправа':dy<0?'Тиха варта':'Смерековий яр'
  if(hero.x< -125&&Math.abs(hero.y+290)<140)return 'Покинута хата'
- if(hero.x>85&&Math.abs(hero.y+505)<165)return 'Озеро Тиша'
+ if(west?.valley?D((hero.x-148)/210,(hero.y+521)/176)<1:hero.x>85&&Math.abs(hero.y+505)<165)return 'Озеро Тиша'
  if(hero.x< -125&&Math.abs(hero.y+940)<160)return 'Руїни дозорної вежі'
  if(Math.abs(dy)<bank.half+13)return 'Старий міст'
  return ''

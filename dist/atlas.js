@@ -5,7 +5,7 @@ if(west)places.push(['Хребет Вітрів',-760,-1290],['Завал',...se
 if(west?.ford)places.push(['Вовчий брід',west.ford,-755],['Кам’яні зуби',-2670,-1160],['Соснова коса',-2550,-610])
 if(west?.north)places.push(['Біла Варта',-1550,-2220],['Глухий бір',-2340,-1680],['Круча',-740,-2310])
 if(west?.south)places.push(['Лісопильня',-1270,5],['Вуглярні',-2360,-30])
-if(west?.valley)places.push(['Пролом',-1540,-3440],['Могильники',-2310,-3750],['Каплиця',-1530,-4130])
+if(west?.valley)places.push(['Увал',-100,-2860],['Пролом',-1540,-3440],['Могильники',-2310,-3750],['Каплиця',-1530,-4130])
 let terrainCache
 function atlas(canvas,full=false,bake=false,focus=null){
  const g=canvas.getContext('2d'),w=canvas.width,h=canvas.height,z=full?atlasScale:.4
@@ -26,7 +26,7 @@ function atlas(canvas,full=false,bake=false,focus=null){
  else{
  g.fillStyle='#547576';g.fillRect(X(-354),Y(-1180),708*z,1545*z)
  if(west){
-   g.fillRect(X(west.left),Y(west.top),(-354-west.left)*z,(west.bottom-west.top)*z)
+   g.fillRect(X(west.left),Y(west.top),((west.valley?354:-354)-west.left)*z,(west.bottom-west.top)*z)
    if(west.ford){
      path(west.march,'#dbc49e',3);path(west.spur,'#c2ab85',2)
    }
@@ -38,7 +38,7 @@ function atlas(canvas,full=false,bake=false,focus=null){
    if(west.north)for(const trail of west.north.trails)path(trail,'#e9d4ab',3)
    path(west.ridge,'#cab898',3)
    path(west.trail,'#ddc396',4)
-   for(const [x,y] of woodlandStands)if(x< -354)oval(x,y,15*z,22*z,'#284c50')
+   for(const [x,y] of woodlandStands)if(x< -354||y< -1180)oval(x,y,15*z,22*z,'#284c50')
  }
  for(let i=0;i<370;i++){let x=330*Math.sin(i*13.12),y=-1150+(i*157)%1490;oval(x,y,z*18,z*11,i%2?'#57797b':'#507073')}
  for(let i=0;i<140;i++){
@@ -52,7 +52,12 @@ function atlas(canvas,full=false,bake=false,focus=null){
    g.lineTo(X(x),Y(bank.y+side*bank.half))
  }
  g.fillStyle='#204c65';g.fill()
+ if(west?.valley){
+   tishaBand(g,X,Y,1,'#30819b')
+   tishaBand(g,X,Y,.85,'#74b8c7')
+ }else{
  oval(226,-500,143*z,145*z,'#30819b');oval(226,-500,119*z,122*z,'#63a5b3')
+ }
  path([[0,250],[0,0],[-57,-82],[23,-247],[-43,-480],[29,-650],[0,-750],[0,-865],[55,-1050]],'#ddc396',5)
  path([[-257,-320],[23,-247]],'#bea985',3);path([[-215,-945],[0,-865]],'#bea985',3)
  for(const [x] of world.river.crossings)path([[x,-796],[x,-714]],'#ac7451',46*z)

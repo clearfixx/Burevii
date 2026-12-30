@@ -241,10 +241,31 @@ if(crossing){
  for(let i of [-1,1])mesh(land,pipe,wood,x,7,y/.8,4,43,4).rotation.set(1.57,0,i*.65)
 }
 // Ice with fractured highlights
+if(west?.valley){
+ // Preserve the placement stream consumed by the old highlights.
+ for(let i=0;i<72;i++)R()
+ const shore=group(land)
+ for(let i=0;i<43;i++){
+   const a=i*2.4,[x,y]=tishaShore(a,1.017)
+   if(Math.sin(4*a)<.1)gem(shore,snow,x,1,y/.8,7+i%10,3+i%5,8+i%6)
+ }
+ for(const a of [.56,1.05,1.95,2.38,2.54,3.55,3.76,4.24,5.18,5.35]){
+   for(let i=0;i<11;i++){
+     const [x,y]=tishaShore(a+.084*Math.sin(i*8),.975+.043*Math.cos(i*7+a))
+     const h=11+6*Math.sin(i*3.7+a)+i%5,lean=.32*Math.sin(i*5+a)
+     const stalk=group(shore,x,1,y/.8)
+     stalk.rotation.z=lean
+     mesh(stalk,pipe,i%2?0xaa854f:0xc3a36c,0,h/2,0,.65,h,.65)
+     if(i%3===0)mesh(stalk,pipe,0x67412d,0,h,0,1.35,6,1.35)
+     mesh(stalk,tip,0x84794a,2,4,0,1.3,11,.65).rotation.z=-.44
+   }
+ }
+}else{
 let lake=group(land,226,5,-625)
 for(let i=0;i<3;i++)mesh(lake,pipe,[0x6d99b8,0x78c8d9,0x9de0e8][i],0,i,0,151-i*15,2,184-i*16)
 for(let i=0;i<36;i++){let r=R()*112;mesh(lake,box,0xd6fbfc,r*Math.sin(i),8,r*Math.cos(i),R()*37+9,1,2).rotation.y=i*.7}
 for(let i=0;i<18;i++)gem(lake,snow,146*Math.sin(i),6,176*Math.cos(i),14,8,16)
+}
 if(crossing?.pass)buildPass(land,group,mesh,gem,box,pipe)
 else {
 // Stream and bridge

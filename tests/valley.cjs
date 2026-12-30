@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),{load,seeded}=require('./runtime')
 const visit=m=>load({search:'?world=west&art=light&ux=hud&view=valley&march='+m,random:seeded(4)})
 const old=visit(3),g=visit(4)
-assert.equal(g('mobs.length'),118)
+assert.equal(g('mobs.length'),136)
 assert.equal(g('boxes.length'),20)
 for(const code of ['mobs.slice(0,78).map(u=>[u.x,u.y,u.kind])','boxes.slice(0,15).map(b=>[b.x,b.y,b.id])'])
  assert.equal(old('JSON.stringify('+code+')'),g('JSON.stringify('+code+')'))
@@ -30,3 +30,11 @@ function reachable(g){
 const before=reachable(visit(1)),after=reachable(g)
 console.log({before,after,ratio:after/before})
 assert(after>=4*before)
+assert(g('worldRight(-4000)===354&&worldTop(354)===west.top&&blocked(355,-4200)'))
+assert(g('findPath({x:0,y:218},{x:125,y:-4040},22).whole'))
+for(const [view,name] of [['east','Східний увал'],['lake','Озеро Тиша']]){
+ const h=load({search:'?world=west&art=light&ux=hud&march=4&view='+view})
+ assert.equal(h('locationHint()'),name)
+ assert(!h('blocked(hero.x,hero.y)'))
+}
+assert(g('Array.from({length:96},(_,i)=>tishaShore(i*Math.PI/48)).every(([x,y])=>!wet(x,y))'))

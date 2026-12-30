@@ -27,9 +27,9 @@ function run(search) {
     requestAnimationFrame:noop,URLSearchParams,console,performance}
   const state=vm.runInNewContext(source+'\nrender3d(.016);save();({hero,mobs,seed,solids,crossing})',env)
   if(search.includes("march=4")){
-    assert.equal(state.mobs.length,118)
+    assert.equal(state.mobs.length,136)
     const frame=vm.runInNewContext('(x,y,z)=>{cx=x;cam=y;Z=z;render3d(1/60)}',env)
-    for(const [x,y,z] of [[-1630,-2420,1],[-1540,-3250,2],[-2220,-3750,1],[-1530,-3990,1],[-1530,-3990,2],[0,218,1]]){
+    for(const [x,y,z] of [[62,-486,2],[116,-2460,1],[125,-4040,2],[-1630,-2420,1],[-1540,-3250,2],[-2220,-3750,1],[-1530,-3990,1],[-1530,-3990,2],[0,218,1]]){
       frame(x,y,z)
       const stats=state.crossing.landStats
       assert(stats.active>0&&stats.active<stats.total)
