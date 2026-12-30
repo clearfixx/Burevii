@@ -224,10 +224,10 @@ function comeOut(){
  hero.x=sealedGate[0];hero.y=sealedGate[1]+95
 }
 // The troll mage. While he lives, one fallen goblin of his band stands up every ten seconds.
-function chant(dt){
- for(const m of mobs){
+function chant(span){
+ for(const m of acting()){
   if(!m.raiser||m.dead){if(m.raiser)m.chant=0;continue}
-  const fallen=mobs.filter(o=>o.raisable&&o.band===m.band&&o.dead)
+  const dt=m.lag||span,fallen=ofBand(m.band).filter(o=>o.raisable&&o.dead)
   if(!fallen.length){m.chant=0;continue}
   m.chant=(m.chant||0)+dt
   if(m.chant<rules.raise)continue

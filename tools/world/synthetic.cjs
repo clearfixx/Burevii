@@ -32,7 +32,7 @@ const build=`(area,count,land,mix)=>{
   if(mix&&n%5===4){
    // Patrols that walk a square and act as a band of two.
    const path=[[x,y],[x+90,y],[x+90,y+70],[x,y+70]];if(!path.every(([a,b])=>free(a,b)&&free(a+30,b+16)&&Math.abs(b+755)>60))continue
-   for(const k of [0,1])if(mobs.length<count)mobs.push({name:'Гоблін',kind:'goblin',i:0,cd:0,dir:1,x:x+k*30,y:y+k*16,offset:[k*30,k*16],route:path,band:'b'+n,land:[west.left,west.top,-355,365]})
+   for(const k of [0,1])if(mobs.length<count)mobs.push({name:'Гоблін',kind:'goblin',i:0,cd:0,dir:1,x:x+k*30,y:y+k*16,offset:[k*30,k*16],route:path,band:'b'+n,land:[west.left,west.top,354,365]})
   }else{const o={...stock[kinds[n%4]],x,y,home:[x,y]};delete o.dead;delete o.wind;mobs.push(o)}
  }
  for(const m of mobs)fitFoe(m,true)

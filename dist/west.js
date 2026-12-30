@@ -88,8 +88,9 @@ function excursion(u,style){
  }
  return null
 }
-function westernPatrol(dt){
- for(const u of mobs){
+function westernPatrol(span){
+ for(const u of acting()){
+   const dt=u.lag||span
    if(!u.western||u.dead)continue
    const [x,y]=u.home
    const distance=D(hero.x-u.x,hero.y-u.y)
