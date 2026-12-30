@@ -21,8 +21,9 @@ const crossing = (() => {
   if(west&&query.has('march'))views.teeth=[-2550,-1040]
   if(west)views.ridgebridge=[-740,-755]
   if(west&&query.has('march'))views.ford=[-1960,-755]
-  if(west&&['2','3'].includes(query.get('march')))Object.assign(views,{north:[-740,-1560],tower:[-1550,-2080]})
-  if(west&&query.get('march')==='3')Object.assign(views,{timber:[-235,17],mill:[-1270,135],coal:[-2270,-105]})
+  if(west&&['2','3','4'].includes(query.get('march')))Object.assign(views,{north:[-740,-1560],tower:[-1550,-2080]})
+  if(west&&['3','4'].includes(query.get('march')))Object.assign(views,{timber:[-235,17],mill:[-1270,135],coal:[-2270,-105]})
+  if(west&&query.get('march')==='4')Object.assign(views,{valley:[-1630,-2420],breach:[-1540,-3250],chapel:[-1530,-3990],graves:[-2220,-3750]})
   const tempest=west&&mode==='snow'&&query.get('dusk')==='1'
   if(tempest)views.watch=[259,-400]
   const view = Object.hasOwn(views,query.get('view')) ? query.get('view') : 'bank'
@@ -263,9 +264,9 @@ function crossingMenu() {
 // World-space brushwork. One bake for both renderers, independent of R().
 function paintCrossing(){
   const canvas=document.createElement('canvas')
-  canvas.width=west?.north?1536:west?2048:1024;canvas.height=west?.north?1360:1024
+  canvas.width=west?.valley?1408:west?.north?1536:west?2048:1024;canvas.height=west?.valley?2048:west?.north?1360:1024
   const ctx=canvas.getContext('2d')
-  const left=west?.ford?-3105:west?-1305:-435,top=west?.north?-2910:west?-1540:-1160,width=west?.ford?3540:west?1740:870,height=west?.north?2550:west?1180:800
+  const left=west?.ford?-3105:west?-1305:-435,top=west?.valley?-4910:west?.north?-2910:west?-1540:-1160,width=west?.ford?3540:west?1740:870,height=west?.valley?4550:west?.north?2550:west?1180:800
   const fullHeight=crossing.forest?450-top:height
   ctx.scale(canvas.width/width,canvas.height/fullHeight);ctx.translate(-left,-top)
   let seed=9137
@@ -311,6 +312,14 @@ function paintCrossing(){
   path(0,-390,0,-709,34,39);path(0,-802,10,-1140,-31,38)
   path(0,-836,-180,-914,-12,29);path(-125,-608,18,-579,0,27)
   if(west){
+    if(west.valley){
+      for(let i=0;i<130;i++)wash(-370-rand()*2440,-2520-rand()*1980,80+rand()*135,32+rand()*70,i%3?winter.shade:'#fff8e1',.18)
+      for(const trail of west.valley.trails)for(let i=1;i<trail.length;i++)path(...trail[i-1],...trail[i],4,20)
+      for(const [x,y] of west.valley.walls)wash(x,y,50,31,'#424058',.53)
+      for(const [x,y] of west.valley.graves)wash(x,y,32,19,'#504853',.55)
+      for(const [x,y] of west.valley.relics)wash(x,y,33,22,'#5b4140',.44)
+      wash(...west.valley.chapel,155,124,'#63585e',.7)
+    }
     if(west.south){
       for(let i=0;i<98;i++)wash(-380-rand()*2450,rand()*780-405,60+rand()*95,20+rand()*49,i%3?winter.mid:'#fff2d7',.32)
       for(const trail of west.south.trails)for(let i=1;i<trail.length;i++)path(...trail[i-1],...trail[i],6,21)

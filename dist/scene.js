@@ -331,6 +331,7 @@ for(let side of [-1,1]){
  }
 }
 
+if(west?.valley)fallenField(land,group,mesh,gem,box,pipe,tip,west.valley)
 if(west?.south)timberYard(land,group,mesh,gem,box,pipe,tip,west.south)
 if(west?.north){
  // Collapsed northern watchtower. A stepped breach faces the approach.
@@ -780,9 +781,9 @@ return drawPass
 }
 function software(T){
 let el=$('scene'),g=el.getContext('2d'),map=document.createElement('canvas'),d=1
-const bakeY=west?.north?2950:1620,bakeHeight=bakeY+780
+const bakeY=west?.valley?4950:west?.north?2950:1620,bakeHeight=bakeY+780
 const origin=west?360-west.left:700
-const bakeScale=west?.ford?1:1.5
+const bakeScale=west?.valley?.65:west?.ford?1:1.5
 map.width=(origin+700)*bakeScale;map.height=bakeHeight*bakeScale
 function paint(ctx,obj,dx,dy){
 let tris=[],sun=new T.Vector3(-.36,.72,.59),normal=new T.Vector3(),edge=new T.Vector3(),col=new T.Color()
@@ -1327,4 +1328,110 @@ function timberYard(land,group,mesh,gem,box,pipe,tip,yard){
    for(const i of [-1,1])beam(kiln,0x625048,10*i,10,35,6,21,8)
    beam(kiln,0x75665e,0,21,34,29,6,10)
  }
+}
+
+// Broken curtain wall, garrison graves and the snowbound bell chapel.
+// Static meshes are baked into the same sectors as the nearby cliffs.
+function fallenField(land,group,mesh,gem,box,pipe,tip,v){
+ const frost=0xe2e9ee,blue=0xa3b6c8,iron=0x293544,wood=0x543832,red=0x842f2b,brass=0xc48a46
+ const stone=[0x5b6068,0x79838f,0x655f5e,0x505969,0x8b8881]
+ const beam=(g,k,...args)=>mesh(g,box,k,...args)
+ const pole=(g,k,...args)=>mesh(g,pipe,k,...args)
+ function banner(g,x,y,z){
+   pole(g,wood,x,y,z,2,62,2)
+   mesh(g,tip,brass,x,y+35,z,4,10,4)
+   for(let j=0;j<6;j++){
+     const len=29+(j%3)*3-2*j
+     beam(g,j===2?brass:red,x+len/2,y+25-j*4,z+Math.sin(j)*1.4,len,4.4,2).rotation.z=-.11
+   }
+ }
+ for(const [i,[x,y,n]] of v.walls.entries()){
+   const part=group(land,x,0,y/.8)
+   part.rotation.y=Math.sin(i*9)*.15
+   for(let j=0;j<n;j++){
+     const w=n>4?43:34
+     beam(part,stone[(i+j)%5],0,7+14*j,0,w,14,31).rotation.y=.07*Math.cos(i*5+j)
+     if(j%2===0)beam(part,stone[(i+j+2)%5],6,7+j*14,16,15,13,3)
+   }
+   gem(part,frost,-2,14*n,1,24,6,21)
+   gem(part,blue,12,4,22,12,7,10)
+   if(n>4)banner(part,0,n*14+22,0)
+   if(n<3)beam(part,wood,-12,13,15,6,47,6).rotation.z=.83
+ }
+ for(const [i,[x,y]] of v.graves.entries()){
+   const g=group(land,x,0,y/.8)
+   g.rotation.y=.21*Math.sin(i*6.7)
+   gem(g,blue,0,2,9,13,5,25)
+   gem(g,frost,1,4,9,12,5,23)
+   const h=17+(i*13)%17
+   const marker=group(g,0,0,-6)
+   marker.rotation.z=.27*Math.sin(4*i)
+   if(i%3){
+     beam(marker,wood,0,h/2,0,4,h,5)
+     beam(marker,wood,0,h*.7,0,18,4,5)
+     gem(marker,frost,1,h*.7+2,0,10,2,4)
+   }else{
+     beam(marker,stone[i%5],0,h/2,0,15,h,7)
+     beam(marker,iron,0,h*.63,4,2,9,1)
+     gem(marker,frost,0,h,1,10,4,6)
+   }
+ }
+ for(const [i,[x,y]] of v.relics.entries()){
+   const g=group(land,x,3,y/.8)
+   g.rotation.y=i*2.4
+   if(i%3!==1){
+     const sh=group(g)
+     sh.rotation.x=i%4?.26:1.04
+     sh.position.y=i%4?3:12
+     pole(sh,iron,0,0,0,14,4,14)
+     pole(sh,i%2?red:0x385569,0,2,0,12,2,12)
+     gem(sh,brass,0,4,0,4,3,4)
+     gem(sh,frost,4,4,-6,9,2,5)
+   }
+   if(i%3){
+     const sword=group(g,15,4,3)
+     sword.rotation.z=i%2?1.52:-.39
+     beam(sword,0x8495a0,0,7,0,4,33,2)
+     beam(sword,brass,0,23,0,15,3,4)
+     pole(sword,wood,0,30,0,2,12,2)
+     gem(sword,brass,0,37,0,3,3,3)
+   }
+ }
+ const chapel=group(land,v.chapel[0],0,v.chapel[1]/.8)
+ const roof=0x394053
+ beam(chapel,stone[3],0,8,0,155,16,150)
+ for(let j=0;j<5;j++)for(let i=-2;i<=2;i++){
+   beam(chapel,stone[(i+2+j*2)%5],i*27,22+j*14,0,27,14,127)
+ }
+ for(const side of [-1,1]){
+   for(const z of [-52,0,52]){
+     beam(chapel,stone[0],side*69,38,z,13,76,17)
+     gem(chapel,frost,side*69,77,z,11,5,13)
+   }
+   for(let j=0;j<7;j++){
+     const x=side*(j+.5)*11,y=132-(j+.5)*8
+     beam(chapel,roof,x,y,0,15,7,162).rotation.z=-side*.63
+     beam(chapel,j%3?frost:0xcbd9e1,x,y+5,0,15,5,160-j%2*3).rotation.z=-side*.63
+   }
+   beam(chapel,iron,side*44,49,64,13,30,3)
+   beam(chapel,0xeeae63,side*44,49,66,6,24,2)
+   beam(chapel,wood,side*44,51,68,8,3,2)
+ }
+ for(let j=0;j<6;j++)beam(chapel,stone[j%5],0,89+j*8,0,119-19*j,8,125)
+ beam(chapel,wood,0,35,66,36,48,6)
+ for(const sign of [-1,1]){
+   beam(chapel,stone[1],sign*21,36,68,7,54,10)
+   beam(chapel,stone[1],sign*11,67,68,31,7,10).rotation.z=-sign*.59
+   beam(chapel,iron,0,34+sign*12,70,35,4,3)
+ }
+ for(let j=0;j<3;j++)beam(chapel,stone[1],0,3+j*4,83-j*6,58-j*6,6,14)
+ const tower=group(chapel,0,116,-25)
+ beam(tower,wood,0,11,0,44,23,44)
+ for(const x of [-17,17])for(const z of [-17,17])beam(tower,wood,x,37,z,6,36,6)
+ mesh(tower,tip,brass,0,37,0,12,25,12)
+ pole(tower,brass,0,26,0,13,4,13)
+ mesh(tower,tip,roof,0,77,0,37,59,37)
+ mesh(tower,tip,frost,0,86,0,31,51,31)
+ beam(tower,iron,0,116,0,3,32,3)
+ beam(tower,iron,0,122,0,17,3,3)
 }

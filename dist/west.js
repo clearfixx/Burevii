@@ -12,7 +12,7 @@ if(west&&(crossing.journey||new URLSearchParams(location.search).has('march'))){
     [-2180,-1035],[-2460,-956],[-2670,-1160],[-2370,-1240],[-1975,-1160],[-1620,-1250],[-1330,-1050],[-960,-960]],
   spur:[[-1960,-620],[-2250,-520],[-2510,-635],[-2690,-526]]})
 }
-if(west?.ford&&!crossing.journey&&['2','3'].includes(new URLSearchParams(location.search).get('march'))){
+if(west?.ford&&!crossing.journey&&['2','3','4'].includes(new URLSearchParams(location.search).get('march'))){
  west.top=-2550
  west.north={
   walls:[[-1580,-2260,18],[-1545,-2260,18],[-1510,-2260,18],[-1475,-2260,18],[-1580,-2225,18],[-1580,-2190,18],[-1475,-2225,18]],
@@ -23,7 +23,7 @@ if(west?.ford&&!crossing.journey&&['2','3'].includes(new URLSearchParams(locatio
   ]
  }
 }
-if(west?.north&&new URLSearchParams(location.search).get('march')==='3'){
+if(west?.north&&['3','4'].includes(new URLSearchParams(location.search).get('march'))){
  west.bottom=365
  west.south={
   trails:[
@@ -35,6 +35,19 @@ if(west?.north&&new URLSearchParams(location.search).get('march')==='3'){
   ],
   mill:[-1270,5],kilns:[[-2360,-30],[-2440,30],[-2320,72]],
   logs:[[-1410,44],[-1430,105],[-1190,-24],[-567,-77]]
+ }
+}
+if(west?.south&&new URLSearchParams(location.search).get('march')==='4'){
+ west.top=-4500
+ west.valley={
+  chapel:[-1530,-4130],
+  graves:[],walls:[],relics:[],
+  trails:[
+   [[-1550,-2140],[-1660,-2220],[-1630,-2420],[-1510,-2690],[-1450,-2970],[-1540,-3250],[-1540,-3500],[-1460,-3750],[-1530,-3990]],
+   [[-1630,-2420],[-1980,-2610],[-2280,-2900],[-2430,-3220],[-2230,-3550],[-2220,-3860],[-1940,-4080],[-1720,-3970],[-1530,-3990]],
+   [[-1530,-3990],[-1170,-4200],[-860,-3980],[-610,-3720],[-750,-3380],[-620,-3010],[-850,-2720],[-760,-2320]],
+   [[-2430,-3220],[-1980,-3110],[-1540,-3250],[-1100,-3170],[-750,-3380]]
+  ]
  }
 }
 const westernLand=west // an interior switches west off until the hero comes back
@@ -78,6 +91,7 @@ function westernPass(){
  if(west.ford)expandMarch()
  if(west.north)openNorth()
  if(west.south)openTimberRoad()
+ if(west.valley)openValley()
  if(crossing.tempest){
    const lake=mobs.find(m=>m.kind==='spirit'&&!m.western)
    lake.lake=true
@@ -257,5 +271,54 @@ function openTimberRoad(){
  for(const [kind,points] of groups){
    const base=mobs.find(u=>u.western&&u.kind===kind)
    for(const [x,y] of points)mobs.push({...base,x,y,home:[x,y],might:x< -2100?1.2:1})
+ }
+}
+
+// WORLD-01C. All landmarks and obstacles share movement-plane coordinates.
+function openValley(){
+ const v=west.valley
+ const groves=[[-490,-2630],[-1120,-2650],[-1880,-2850],[-2540,-2630],[-2700,-3000],
+  [-1040,-2980],[-455,-3220],[-860,-3590],[-1180,-3710],[-1890,-3660],
+  [-2560,-3660],[-2700,-3980],[-2420,-4270],[-1980,-4370],[-1280,-4410],
+  [-680,-4350],[-470,-4070],[-980,-3920],[-2050,-3370],[-790,-3150],
+  [-1230,-2790],[-1600,-4310],[-2610,-3490],[-1250,-3990],[-1780,-2690]]
+ groves.forEach(([x,y],i)=>woodlandStands.push([x,y,88+37*i%82]))
+ woodlandRocks.push([-710,-2580,42],[-645,-2620,27],[-1070,-2840,39],[-1140,-2880,21],
+  [-1680,-2990,47],[-1760,-3030,36],[-2110,-2810,32],[-2680,-2780,44],[-2120,-3240,33],
+  [-1960,-3910,55],[-1860,-3860,30],[-1700,-3670,23],[-1340,-3560,40],[-2470,-4010,38],
+  [-660,-3950,41],[-490,-3470,52],[-965,-4290,40],[-2170,-4230,46],[-1380,-4350,35])
+ for(const sign of [-1,1])for(let i=0;i<11;i++){
+   if(i===6||i===9)continue
+   const x=-1540+sign*(78+i*36),y=-3430+Math.round(16*Math.sin(i*.72+sign))
+   v.walls.push([x,y,i===0?6:1+(i*7+(sign+1))%4])
+   solids.push([x,y,19])
+ }
+ for(const [x,y] of [[-2350,-3630],[-2110,-3770],[-2420,-3840],[-2120,-3570]]){
+   for(let i=0;i<5;i++){
+     const p=[x+i%3*43+(i>2?13:0),y-Math.floor(i/3)*61+i%3*5]
+     v.graves.push(p);solids.push([...p,10])
+   }
+ }
+ const [cx,cy]=v.chapel
+ for(const dx of [-49,0,49])for(const dy of [-42,8,48])solids.push([cx+dx,cy+dy,33])
+ for(let i=0;i<32;i++){
+   const x=-1540+(i%2?1:-1)*(67+i*53%361),y=-3140-(i*79%605)
+   v.relics.push([x,y])
+ }
+ for(const [x,y] of [[-1620,-4090],[-2440,-3720],[-1130,-3500],[-545,-2720],[-2640,-3250]]){
+   boxes.push({x,y,id:boxes.length,line:true,gold:65});solids.push([x,y,20])
+ }
+ const groups=[
+  ['knight',[[-1590,-3370],[-1490,-3400],[-1540,-3490],[-1660,-3520],[-1530,-2970],[-1400,-3030],
+   [-1700,-3980],[-1380,-4000],[-1130,-3370],[-1050,-3430],[-960,-3130],[-2010,-3120]]],
+  ['spirit',[[-1630,-3640],[-1440,-3720],[-1810,-3360],[-1290,-3300],[-2140,-3680],[-2250,-3930],
+   [-2570,-3810],[-1410,-4200],[-1760,-4220],[-1110,-4150],[-2230,-3070],[-890,-3880]]],
+  ['boar',[[-1530,-2660],[-1360,-2740],[-1920,-2630],[-2130,-2930],[-2510,-3150],[-590,-2850],
+   [-800,-2730],[-720,-3320],[-660,-3790],[-2410,-4090]]],
+  ['bear',[[-2610,-2910],[-2340,-3420],[-640,-3050],[-750,-4080],[-2230,-4370],[-520,-3680]]]
+ ]
+ for(const [kind,points] of groups){
+   const base=mobs.find(u=>u.western&&u.kind===kind)
+   for(const [x,y] of points)mobs.push({...base,x,y,home:[x,y],might:1.2})
  }
 }
