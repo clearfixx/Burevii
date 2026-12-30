@@ -454,7 +454,7 @@ if(crossing?.queue&&crossing.view==='free'){
    refreshDrops();crossing.paused=false
  }
  if(sheet==='compare')compareExample()
- if(sheet==='smith'&&new URLSearchParams(location.search).get('demo')==='forge'){s.gold=80;s.eq[0]={j:0,q:2,n:6,plus:1};s.eq[1]={j:1,q:1,n:5}}
+ if(sheet==='smith'&&new URLSearchParams(location.search).get('demo')==='forge'){s.gold=80;s.eq[0]={j:0,q:2,n:6,plus:1};s.eq[1]={j:1,q:1,n:5,wear:35}}
  if(sheet==='smith')smith()
  if(sheet==='shop'&&new URLSearchParams(location.search).get('demo')==='trade')s.gold=80
  if(sheet==='shop')shop()

@@ -77,7 +77,7 @@ function coins(n){
 }
 function temper(o){
  const level=o.plus||0,cap=forgeCap(o)
- return '<span class="temper">'+[1,2,3].map(k=>'<i aria-hidden="true" class="'+(level>=k*cap/3?'hot':'')+'"></i>').join('')+' '+level+'/'+cap+'</span>'
+ return '<span class="temper">'+Array.from({length:cap},(_,k)=>'<i aria-hidden="true" class="'+(level>k?'hot':'')+'"></i>').join('')+' '+level+'/'+cap+'</span>'
 }
 function servicePanel(mode,content){
  saleRows.clear()
@@ -98,19 +98,18 @@ function browseService(mode,notice='',scroll=0,group=0){
  offer=null
  if(mode==='store'||mode==='takeOut')return showVault(vaultPage,notice)
  if(mode==='buy')refreshWares()
- const forge=mode==='forge'
+ if(mode==='forge')return forgeBench(notice,scroll)
  const tabs=['buy','sell']
- const nav=forge?'<button onclick="repairScreen()">'+bonusArt('armor')+'Ремонт спорядження</button><p class="forgeLine">Обери споряджену річ. Що вищий рівень речі, то більше разів її можна підсилити.</p>':
-  '<div class="gearTabs">'+tabs.map(key=>'<button aria-pressed="'+(mode===key)+'" onclick="browseService(\''+key+'\')">'+services[key][2]+'</button>').join('')+'</div>'
+ const nav='<div class="gearTabs">'+tabs.map(key=>'<button aria-pressed="'+(mode===key)+'" onclick="browseService(\''+key+'\')">'+services[key][2]+'</button>').join('')+'</div>'
  const quick=new Map(),page=++salePage
  const hint=mode==='sell'?'<p class="saleHint">Лише рюкзак. Торкнися речі для огляду або «Продати» для швидкого продажу.</p>':''
  const source=serviceSource(mode)
- const filters=forge||!source.length?'':'<div class="tradeFilters">'+merchantGroups.map((label,k)=>
+ const filters=!source.length?'':'<div class="tradeFilters">'+merchantGroups.map((label,k)=>
    `<button class="sub" aria-pressed="${group===k}" onclick="browseService('${mode}','',0,${k})">${label}</button>`).join('')+'</div>'
  const rows=source.map((o,i)=>{
    if(!o||group&&merchantGroup(o)!==group)return ''
    const {price,reason}=quote(mode,o)
-   const info=forge?temper(o):tiers[o.q]+' · '+slots[o.j]
+   const info=tiers[o.q]+' · '+slots[o.j]
    const action=price?coins((mode==='sell'?'+':'')+price):services[mode][2]
    if(mode==='sell'&&!reason&&quickLoss(o)){
      quick.set(i,{item:o,price,group})
@@ -118,9 +117,9 @@ function browseService(mode,notice='',scroll=0,group=0){
        <button class="sub sellNow" onclick="sellFromRow(${i},${page})">Продати<span>${action}</span></button></div>`
    }
    return `<button class="stockRow sub" onclick="viewOffer('${mode}',${i},${group})">${merchandise(o,info)}
-     <span>${forge&&o.plus>=forgeCap(o)?'Межа':action}<small>${reason||(forge?'На ковадло':'Перегляд ›')}</small></span></button>`
+     <span>${action}<small>${reason||'Перегляд ›'}</small></span></button>`
  }).join('')
- const empty=forge?'Спочатку споряди річ із рюкзака.':source.length?'У цій категорії немає речей.':'Рюкзак порожній.'
+ const empty=source.length?'У цій категорії немає речей.':'Рюкзак порожній.'
  const feedback=notice?'<div class="receipt" role="status">'+notice+'</div>':''
  servicePanel(mode,nav+hint+filters+feedback+(rows||'<p>'+empty+'</p>'))
  saleRows=quick
@@ -168,14 +167,14 @@ function viewOffer(mode,i,group=0){
  if(!o)return
  const {price,reason}=quote(mode,o)
  offer={mode,i,o,price,group,scroll:$('panel').scrollTop}
- const after=s.eq.slice(),forge=mode==='forge'
- after[o.j]=forge?{...o,n:o.n+1}:o
- const comparison=forge&&o.plus>=forgeCap(o)?'':compareGear(o,s.eq,after,forge?'Після підсилення':'Якщо спорядити',!forge)
+ if(mode==='forge')return forgeDetail(o,price,reason)
+ const after=s.eq.slice()
+ after[o.j]=o
+ const comparison=compareGear(o,s.eq,after,'Якщо спорядити')
  const warning=mode==='sell'&&o.protected?'<p>Щоб продати річ, зніми захист у рюкзаку.</p>':mode==='sell'&&!quickLoss(o)?'<p>Після продажу повернути річ не можна.</p>':''
- const label=services[mode][2]+(price&&!(forge&&o.plus>=forgeCap(o))?' за '+coins(price):'')
+ const label=services[mode][2]+(price?' за '+coins(price):'')
  const balance=price&&!reason?'<div class="settle">Залишиться '+coins(s.gold+(mode==='sell'?price:-price))+'</div>':''
  servicePanel(mode,'<div class="offer">'+itemIdentity(o)+
-  (forge?'<p>Підсилення '+temper(o)+(o.plus>=forgeCap(o)?'':' · +'+o.n+' → +'+(o.n+1))+'</p>':'')+
   comparison+warning+(reason?'<p class="loss">'+reason+'</p>':'')+
   '<footer class="tradeActions">'+balance+'<div class="row"><button class="sub" onclick="cancelOffer()">Назад</button><button onclick="acceptOffer()" '+(reason?'disabled':'')+'>'+label+'</button></div></footer></div>')
 }
@@ -201,7 +200,10 @@ function acceptOffer(){
    else source.splice(i,0,(mode==='store'?s.storage:s.bag).pop())
    return browseService(mode,'Дію скасовано. '+saveIssue,scroll,group)
  }
- if(mode==='forge')gameSound?.cue('forge')
+ if(mode==='forge'){
+   gameSound?.cue('forge')
+   return forgeDetail(o,price,'',{power,plus:plus||0})
+ }
  else if(mode==='sell'||mode==='buy')gameSound?.cue('coin')
  const done={buy:'Куплено',sell:'Продано',forge:'Підсилено',store:'У скрині',takeOut:'У рюкзаку'}
  const notice=done[mode]+' · '+title(o)+' +'+o.n
@@ -338,7 +340,11 @@ function repairScreen(note=''){
  const token=repairQuote={gear,wear:gear.map(o=>o.wear),id:++repairSerial}
  const button=(i,n,label)=>`<button class="sub" onclick="mend(${i},${n},${token.id})" ${s.gold<n?'disabled':''}>${label} · ${coins(n)}</button>`
  const rows=gear.map((o,i)=>'<section class="repairLine">'+merchandise(o,(s.eq.includes(o)?'На герої':'Рюкзак')+' · '+(100-o.wear)+'/100')+button(i,repairCost(o),'Полагодити')+'</section>').join('')
- servicePanel('forge','<button onclick="smith()">‹ Кузня</button><h3>Ремонт</h3>'+note+(total?button(-1,total,'Усе')+rows:'Усі речі справні.'))
+ offer=null
+ servicePanel('forge',smithTabs(true)+note+(total?
+   '<p class="forgeLine">Пошкоджено речей · '+gear.length+'</p>'+button(-1,total,'Полагодити все')+
+   (total>s.gold?'<small>Для всього спорядження бракує '+coins(total-s.gold)+'</small>':'')+rows:
+   '<p class="forgeLine">Усі речі справні.</p>'))
 }
 function mend(index,price,id=repairQuote?.id){
  if(!modal||!inCamp()||hero.dead)return
@@ -373,4 +379,56 @@ function chooseDifficulty(n){
    return openPanel('Складність','<p>Зміну скасовано. '+saveIssue+'</p>')
  }
  for(const u of mobs)fitFoe(u)
+}
+
+// The quote is the only source of prices. A receipt never carries a live offer.
+function smithTabs(repair){
+ const count=damagedGear().length
+ return '<div class="gearTabs"><button aria-pressed="'+!repair+'" onclick="smith()">'+icon(0,18)+' Підсилення</button>'+
+  '<button aria-pressed="'+repair+'" onclick="repairScreen()">'+icon(2,18)+' Ремонт'+(count?' · '+count:'')+'</button></div>'
+}
+function forgeBench(notice,scroll){
+ repairQuote=null
+ const cards=s.eq.map((o,i)=>{
+  if(!o)return '<div class="die empty">'+icon(i,26)+'<small>'+slots[i]+'</small></div>'
+  const {price,reason}=quote('forge',o)
+  return `<button class="die" style="--tier:${colors[o.q]}" onclick="viewOffer('forge',${i})">
+   ${gearArt(o,48)}<span>${slots[i]} +${o.n}</span>${temper(o)}${conditionBar(o,true)}
+   ${o.plus>=forgeCap(o)?'<small>Межа</small>':'<span class="'+(reason?'loss':'')+'">'+coins(price)+'</span>'}</button>`
+ }).join('')
+ servicePanel('forge',smithTabs(false)+(notice?'<div class="receipt" role="status">'+notice+'</div>':'')+
+  '<p class="forgeLine">'+(s.eq.some(Boolean)?'Обери річ, щоб побачити зміни й ціну.':'Спочатку споряди річ із рюкзака.')+'</p><div class="smithSlots">'+cards+'</div>')
+ $('panel').scrollTop=scroll
+}
+function forgeStage(o,success){
+ return `<div aria-hidden="true" class="anvilStage${success?' struck':''}">
+ <svg viewBox="0 0 300 112" width="300" height="112">
+ <ellipse cx="150" cy="105" rx="86" ry="6" fill="#0c1118"/>
+ <path fill="#49414a" stroke="#151d28" stroke-width="3" d="M84 69H225L221 79Q177 79 179 94L195 98V104H109V98L124 94Q125 81 110 81Q82 81 64 66Z"/>
+ <path fill="#78838d" d="M104 70H205L190 78L166 81L169 97H134L139 80Z"/>
+ <path fill="#3c4754" d="M163 81L184 76L172 87L178 96H163Z"/>
+ <path fill="#ccc3ac" d="M64 65H225L222 70H72Z"/>
+ <path fill="#ed8743" d="M107 62L184 60L190 65H102Z"/>
+ <g class="smithHammer" stroke="#191921" stroke-width="2">
+ <path fill="#925233" d="M193 46L274 18L277 24L194 53Z"/>
+ <path fill="#87919a" d="M177 30L196 25L208 55L186 62Z"/>
+ <path fill="#d7c7ae" d="M184 55L206 48L208 55L186 62Z"/>
+ </g><path class="smithSparks" stroke="#ffcb63" stroke-width="3" d="M176 51L161 34M207 46L222 28M212 59L248 52M166 57L141 48M187 32L183 15"/>
+ </svg><div>${gearArt(o,54)}</div></div>`
+}
+function forgeDetail(o,price,reason,receipt){
+ const capped=(o.plus||0)>=forgeCap(o),before=s.eq.slice(),after=s.eq.slice()
+ if(receipt)before[o.j]={...o,n:receipt.power,plus:receipt.plus}
+ else after[o.j]={...o,n:o.n+1,plus:(o.plus||0)+1}
+ const changes=receipt||!capped?'<h3>'+(receipt?'Зміни героя':'Після підсилення')+'</h3>'+gearChanges(calc(before),calc(after)):''
+ const progress=receipt?'+'+receipt.power+' → +'+o.n:capped?'+'+o.n:'+'+o.n+' → +'+(o.n+1)
+ const summary=receipt?'<div class="receipt" role="status">Підсилено · Витрачено '+coins(price)+'</div>':''
+ const balance=receipt||reason?'':'<div class="settle">Залишиться '+coins(s.gold-price)+'</div>'
+ const action=receipt?(capped?'':'<button onclick="viewOffer(\'forge\','+o.j+')">Наступний крок</button>'):
+  reason?'':'<button onclick="acceptOffer()">Підсилити за '+coins(price)+'</button>'
+ servicePanel('forge',summary+forgeStage(o,!!receipt)+
+  '<div class="smithName" style="color:'+colors[o.q]+'">'+title(o)+'</div>'+
+  '<div class="smithRank">'+temper(o)+'<b>'+progress+'</b></div>'+
+  conditionBar(o)+changes+(reason||capped?'<p class="forgeLine">'+(reason||'Досягнуто межі')+'</p>':'')+
+  '<div class="smithActions">'+balance+'<div class="row"><button class="sub" onclick="'+(receipt?'smith()':'cancelOffer()')+'">До кузні</button>'+action+'</div></div>')
 }
