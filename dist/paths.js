@@ -150,14 +150,16 @@ function straighten(way){
  return kept.reverse()
 }
 // A far crossing: the river stands across the straight way, and a search would flood the whole bank before it found the bridge.
+// The river may bend: then the world tells its middle and half-width at every x.
+const riverAt=x=>world.river.section?.(x)||{y:world.river.y,half:river.half}
 function bestCrossing(a,b){
  const r=world.river
- if(!r||world.halls||(a.y-r.y)*(b.y-r.y)>=0)return null
- const side=Math.sign(a.y-r.y)*(river.half+24)
+ if(!r||world.halls||(a.y-riverAt(a.x).y)*(b.y-riverAt(b.x).y)>=0)return null
+ const side=Math.sign(a.y-riverAt(a.x).y)
  let best=null,least=Infinity
  for(const [x] of r.crossings){
-  const l=D(a.x-x,a.y-r.y)+D(b.x-x,b.y-r.y)
-  if(l<least&&!blocked(x,r.y+side)&&!blocked(x,r.y-side)){least=l;best=[{x,y:r.y+side},{x,y:r.y-side}]}
+  const {y,half}=riverAt(x),from=y+side*(half+24),to=y-side*(half+24),l=D(a.x-x,a.y-y)+D(b.x-x,b.y-y)
+  if(l<least&&!blocked(x,from)&&!blocked(x,to)){least=l;best=[{x,y:from},{x,y:to}]}
  }
  return best&&least-D(a.x-b.x,a.y-b.y)>pathing.detour?best:null
 }
