@@ -567,7 +567,7 @@ let push=slash*13-prep*7-flinch*(b?3:6)
 root.position.set(u.x,3,u.y/.8);shadow.position.set(u.x,3.3,u.y/.8);root.rotation.y=turn
 if(h){
  if(rig){
-  const deck=cave?0:smooth((61-Math.abs(u.y+755))/14)*smooth((59-Math.abs(u.x))/14)
+  const deck=cave?0:smooth((61-Math.abs(u.y+755))/14)*smooth((59-bridgeDistance(u.x))/14)
   root.position.y=.55+9*deck
   shadow.position.y=root.position.y+.12
   shadow.scale.set(19*scale,14*scale,1)

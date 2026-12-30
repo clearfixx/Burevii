@@ -3,8 +3,69 @@ const riverY=-755
 const ruinPiers=[[-264,-990,5],[-203,-990,5],[-291,-962,3],
   [-301,-933,2],[-283,-895,1],[-239,-862,1],[-163,-976,3],[-137,-949,2]]
 const shoals=[[-224,-17,11],[-92,16,8],[101,-14,10],[247,17,13]]
+// x, displacement, half-width. Keep level approaches at all three decks.
+// Sample once per movement unit so path searches only need an array lookup.
+const riverProfile=(()=>{
+  const knots=[[-3120,18,43],[-2830,-52,26],[-2610,-18,53],[-2380,56,57],
+    [-2170,-37,28],[-2080,-10,39],[-2010,0,35],[-1910,0,35],
+    [-1750,51,26],[-1480,-71,57],[-1260,15,40],[-1100,29,23],
+    [-920,-18,32],[-790,0,35],[-690,0,35],[-600,9,26],
+    [-461,50,49],[-320,31,36],[-216,-9,41],[-143,-7,27],
+    [-50,0,35],[50,0,35],[129,-24,27],[260,22,49],[440,-38,25]]
+  const samples=[]
+  for(let i=1;i<knots.length;i++){
+    const [a,b,c]=knots[i-1],[d,e,f]=knots[i]
+    for(let x=a;x<d;x++){
+      const t=(x-a)/(d-a),u=t*t*(3-2*t)
+      samples.push({y:riverY+b+(e-b)*u,half:c+(f-c)*u})
+    }
+  }
+  return samples
+})()
+function riverSection(x){
+  return riverProfile[Math.min(riverProfile.length-1,Math.max(0,Math.round(x)+3120))]
+}
 function channelWidth(x,side){
-  return 35+Math.min(1,Math.abs(x)/92)*(3*Math.sin(x*.039+side)+2*Math.sin(x*.085)+1.8*Math.cos(x*.15+side))
+  return riverSection(x).half
+}
+
+// Rapids sit in the narrows. Keep stones inside the unwalkable channel.
+const rapids=[[-2680,-.26,11],[-2657,.41,8],[-2180,.18,12],[-1745,.34,9],
+  [-1723,-.43,7],[-1140,-.23,10],[-919,.45,9],[-618,-.38,9],
+  [-601,.21,8],[-571,-.32,6],[-368,.44,11],[-344,-.12,8],[155,.36,9]]
+const bankSpurs=[[-2550,1,12],[-2330,-1,15],[-1810,-1,9],[-1480,1,13],
+  [-1300,-1,10],[-975,1,12],[-842,-1,9],[-533,1,12],[-455,-1,15],
+  [-291,1,11],[-185,-1,9],[208,-1,12],[317,1,10]]
+function riverStones(){
+  const left=west?.left??-354
+  const rocks=shoals.slice()
+  for(const [x,f,r] of rapids)if(x>=left)rocks.push([x,f*riverSection(x).half,r])
+  for(const [x,side,r] of bankSpurs)if(x>=left){
+    for(const [dx,size] of [[-1.4,.49],[0,1],[1.2,.62],[2.15,.32]]){
+      const a=x+dx*r,b=size*r
+      rocks.push([a,side*(riverSection(a).half-b*1.22-2),b])
+    }
+  }
+  return rocks
+}
+
+// Layer broken ice shelves over the snow texture, with a blue submerged lip.
+function paintShelf(ctx,x,side,length,depth,rand){
+  const points=[]
+  for(let i=0;i<=6;i++){
+    const a=x+length*i/6,b=riverSection(a)
+    const y=b.y-riverY+side*b.half
+    points.push([a,y-side*depth*(.68+rand()*.32)*[.12,.73,.92,1,.95,.81,.06][i]])
+  }
+  for(let i=6;i>=0;i--){
+    const a=points[i][0],b=riverSection(a)
+    points.push([a,b.y-riverY+side*b.half*1.04])
+  }
+  for(const [offset,color] of [[5,'#173d5366'],[2.6,'#78b4c2'],[0,'#c0dce5'],[-1.5,'#e6eef0']]){
+    ctx.beginPath()
+    for(const [a,b] of points)ctx.lineTo(a,b-side*offset)
+    ctx.closePath();ctx.fillStyle=color;ctx.fill()
+  }
 }
 
 // Bake all broad strokes and foam into the existing world-space snow map.
@@ -17,21 +78,22 @@ function paintRiver(ctx,wash){
     ctx.beginPath()
     for(const side of [-1,1])for(let i=0;i<=(west?.ford?890:west?440:220);i++){
       const x=(west?.ford?-1340:west?-440:0)+side*((west?.ford?1780:west?880:440)-i*4)
-      ctx.lineTo(x,side*channelWidth(x,side)*width)
+      ctx.lineTo(x,riverSection(x).y-riverY+side*channelWidth(x,side)*width)
     }
     ctx.closePath();ctx.fillStyle=color;ctx.fill()
   }
   function streak(x,y,w,h,color){
     ctx.fillStyle=color;ctx.beginPath()
-    ctx.moveTo(x-w,y);ctx.lineTo(x-w*.2,y-h)
-    ctx.lineTo(x+w,y-h*.36);ctx.lineTo(x+w*.19,y+h*.5)
+    const edge=dx=>riverSection(x+dx).y-riverY+y*riverSection(x+dx).half/riverSection(x).half
+    ctx.moveTo(x-w,edge(-w));ctx.lineTo(x-w*.2,edge(-w*.2)-h)
+    ctx.lineTo(x+w,edge(w)-h*.36);ctx.lineTo(x+w*.19,edge(w*.19)+h*.5)
     ctx.closePath();ctx.fill()
   }
   band(1.23,'#97b5c6');band(1.13,'#e5eff0')
   band(1.035,'#7daab7');band(.97,'#6095a4')
   band(.86,'#417c8b');band(.66,'#356675')
   for(let i=0;i<180;i++){
-    const x=rand()*(west?.ford?3560:west?1760:880)-(west?.ford?3120:west?1320:440),y=rand()*57-28
+    const x=rand()*(west?.ford?3560:west?1760:880)-(west?.ford?3120:west?1320:440),y=(rand()-.5)*riverSection(x).half*1.6
     streak(x,y,4+rand()*44,1+rand()*4,i%2?'#1c43533b':'#90c2c631')
   }
   for(const side of [-1,1])for(let i=0;i<130;i++){
@@ -39,31 +101,71 @@ function paintRiver(ctx,wash){
     streak(x,y+side*4,5+rand()*16,1+rand()*5,i%3?'#f5f6ee':'#cadce6')
     streak(x,y*.87,3+rand()*11,.6+rand()*1.3,'#c1e2dfaf')
   }
-  for(const [x,y,r] of [...shoals,[48,0,7],[-48,0,7]]){
+  for(const [start,side] of [[-2740,1],[-2430,-1],[-2150,1],[-1620,-1],[-1370,1],
+    [-1030,-1],[-890,1],[-575,-1],[-496,1],[-402,-1],[-269,1],[179,1],[264,-1]]){
+    if(start<(west?.left??-354)-30)continue
+    let x=start
+    for(let i=0;i<3;i++){
+      const span=20+rand()*19
+      paintShelf(ctx,x,side,span,riverSection(x).half*(.19+.15*rand()),rand)
+      x+=span+1+rand()*5
+    }
+  }
+  for(const [x,y,r] of [...riverStones(),[48,0,7],[-48,0,7]]){
+    streak(x+2,y,r*1.45,r*1.8,'#14354170')
+    if(r<6)continue
     for(let i=0;i<36;i++){
       const t=rand(), side=i%2?1:-1
-      streak(x-r+t*r*4,y+side*r*(.55+.43*Math.sin(t*Math.PI)+rand()*.36),
+      const a=x-r+t*r*4,b=y+side*r*(.55+.43*Math.sin(t*Math.PI)+rand()*.36)
+      if(Math.abs(b)>riverSection(a).half-3)continue
+      streak(a,b,
         1.5+rand()*6,rand()*2+.4,'#d6f1e9aa')
     }
   }
-  wash(6,0,94,48,'#162c42',.79,0)
+  for(const [x] of worlds[0].river.crossings)wash(x+6,0,94,48,'#162c42',.79,0)
   ctx.restore()
 }
 
 // A thin animated highlight layer, clipped away from the deck and rocks.
+const glintRocks=riverStones()
 function riverGlints(ctx,t){
   ctx.save()
-  for(let i=0;i<84;i++){
-    const x=((i*137+t*(10+i%8))%840)-420
-    const y=21*Math.sin(i*4.7)+1.2*Math.sin(t*1.6+i)
-    if((x< -80&&x> -208&&y>1)||Math.abs(x)<78||shoals.some(([a,b,r])=>Math.abs(x-a)<r+15&&Math.abs(y-b)<r+8))continue
+  const radius=W/Z*.5+20||420
+  for(let tile=Math.round((cx-radius)/840);tile<=Math.round((cx+radius)/840);tile++)for(let i=0;i<84;i++){
+    const x=((i*137+t*(10+i%8))%840)-420+840*tile
+    if(Math.abs(x-cx)>radius||world.river.crossings.some(([a])=>Math.abs(x-a)<78))continue
+    const y=riverSection(x).half*.58*Math.sin(i*4.7)+1.2*Math.sin(t*1.6+i)
+    if((x< -80&&x> -208&&y>1)||Math.abs(x)<78||glintRocks.some(([a,b,r])=>Math.abs(x-a)<r+15&&Math.abs(y-b)<r+8))continue
     const w=4+8*(.5+.5*Math.sin(t*1.3+i))
     ctx.globalAlpha=.09+.23*(.5+.5*Math.cos(i+t*1.7))
     ctx.fillStyle='#d0f1e6';ctx.beginPath()
-    ctx.moveTo(x-w,y+riverY);ctx.lineTo(x+w,y+riverY-.7)
-    ctx.lineTo(x+1,y+riverY+1);ctx.fill()
+    ctx.moveTo(x-w,y+riverSection(x-w).y);ctx.lineTo(x+w,y+riverSection(x+w).y-.7)
+    ctx.lineTo(x+1,y+riverSection(x+1).y+1);ctx.fill()
+  }
+  // Short foam trails widen and dissolve downstream of each submerged sill.
+  ctx.fillStyle='#e4fff9'
+  for(const [a,f,r] of rapids){
+    if(a<(west?.left??-354)||Math.abs(a-cx)>radius+50)continue
+    for(let i=0;i<12;i++){
+      const u=(i*.37+t*(.56+.04*(i%4)))%1
+      const x=a+r*(.8+3*u),bank=riverSection(x)
+      const d=f*bank.half+(i%2?1:-1)*r*(.74+.28*Math.sin(i+u*4)+.4*u)
+      if(Math.abs(d)>bank.half-4)continue
+      const w=2+u*5
+      ctx.globalAlpha=.64*Math.sin(Math.PI*u)
+      ctx.beginPath();ctx.moveTo(x,bank.y+d)
+      ctx.lineTo(x+w,riverSection(x+w).y+d-.6)
+      ctx.lineTo(x+1,bank.y+d+1.6);ctx.fill()
+    }
   }
   ctx.restore()
+}
+
+function bridgeDistance(x){
+  let distance=Math.abs(x)
+  if(west)distance=Math.min(distance,Math.abs(x-west.bridge))
+  if(west?.ford)distance=Math.min(distance,Math.abs(x-west.ford))
+  return distance
 }
 
 function buildPass(land,group,mesh,gem,box,pipe){
@@ -133,35 +235,74 @@ function buildPass(land,group,mesh,gem,box,pipe){
     if(Math.abs(i)<5)gem(arch,snow,0,i?10:13,0,6,3+rand()*2,14)
   }
 
-  const deck=group(land,0,0,riverY/.8)
-  for(let side of [-1,1]){
-    layer(block(deck,dark,side*34,4,0,10,8,133),-350)
-    for(let j=-2;j<=2;j++){
-      const post=group(deck,side*46,0,j*30)
-      post.rotation.z=rand()*.09-.045
-      layer(mesh(post,pipe,timber[1],0,19,0,4,40,4),170)
-      layer(mesh(post,pipe,iron,0,31,0,4.4,3.6,4.4),180)
-      layer(gem(post,snow,0,39,0,5,2.5,5),190)
-      if(j!==2){
-        layer(block(deck,timber[2],side*46,29,j*30+15,4,4,31),140)
-        if(j!==side)layer(block(deck,snow,side*46,31.5,j*30+13,4,2,23),160)
+  // Each span has its own seed. Extending the map must not change earlier spans.
+  function span(x,style){
+    let state=3571+Math.abs(x)
+    const roll=()=> (state=state*16807%2147483647)/2147483647
+    const deck=group(land,x,0,riverY/.8)
+    deck.name='crossing-'+style
+    const stonework=style==='ridge',rope=style==='ford'
+    const wood=rope?[0x554940,0x776554,0x635448]:stonework?[0x563b31,0x68483a,0x755445]:[0x815641,0x956a4d,0x724937]
+    const n=rope?13:stonework?15:17,step=130/n
+    layer(block(deck,dark,0,4,0,88,5,130),-350)
+    for(let i=0;i<n;i++){
+      const z=(i-(n-1)/2)*step,h=9.4+roll()*.38
+      const plank=group(deck,roll()*2-1,0,z)
+      plank.rotation.y=(roll()-.5)*.012
+      block(plank,wood[Math.floor(roll()*3)],0,h-2.5,0,92+roll()*5,5,step-.55)
+      for(const side of [-1,1]){
+        const grain=layer(block(plank,roll()<.43?0x937052:0x594034,side*(3+roll()*32),h+.06,
+          (roll()-.5)*step*.65,4+roll()*18,.16,.26+roll()*.38),8)
+        grain.rotation.y=(roll()-.5)*.13
+        if(roll()<.54)layer(gem(plank,snow,side*40,h+.24,0,4+roll()*9,1.15,step*.64),12)
       }
     }
+    for(const side of [-1,1]){
+      const edge=side*48,count=rope?2:stonework?4:3,dz=120/count
+      layer(block(deck,dark,edge,8,0,6,7,128),90)
+      for(let j=0;j<=count;j++){
+        const z=j*dz-60,end=j===0||j===count
+        const top=(rope?27:stonework?42:35)+(end?4:0)+roll()*2
+        const post=group(deck,edge,0,z)
+        post.rotation.z=side*.018
+        if(end||stonework&&j===2){
+          for(let k=0;k<(stonework?3:1);k++){
+            const base=layer(gem(post,stone[(k+j)%4],side*4,3+k*7,0,12-k,6,11-k),100+k)
+            base.rotation.y=(roll()-.5)*.16
+          }
+          if(stonework)layer(gem(post,snow,side*6,21,0,8,2.7,8),130)
+        }
+        layer(mesh(post,pipe,wood[0],0,top/2,0,4,top,4),170)
+        const tie=rope||!stonework&&end
+        for(let k=0;k<(tie?3:1);k++)
+          layer(block(post,tie?[0x967044,0xc09b63,0x765235][k]:iron,0,(rope?20:29)+k*1.65,0,9,
+            tie?1.55:3.6,9),180).rotation.y=k*.15
+        layer(gem(post,snow,0,top,0,5+roll(),2.5,5),190)
+        if(j===count)continue
+        if(rope){
+          for(let k=0;k<5;k++){
+            const y=t=>21-6*Math.sin(t*Math.PI/5)
+            const rise=y(k+1)-y(k)
+            layer(block(deck,0xb28c59,edge,(y(k)+y(k+1))/2,z+(k+.5)*dz/5,
+              2.3,2.3,Math.hypot(dz/5,rise)+.55),140).rotation.x=-Math.atan2(rise,dz/5)
+          }
+        }else{
+          layer(block(deck,wood[2],edge,29,z+dz/2,5,5,dz+1),140)
+          if(stonework)layer(block(deck,wood[1],edge,20,z+dz/2,4,4,Math.hypot(dz,17)),120).rotation.x=(j%2?1:-1)*Math.atan2(17,dz)
+          const len=dz*(.48+roll()*.46)
+          layer(block(deck,snow,edge,32.3,z+len/2+2,5.3,2.3,len),160)
+        }
+      }
+    }
+    return deck
   }
-  for(let i=-8;i<=8;i++){
-    const z=i*7.6
-    block(deck,timber[(i+8)%4],rand()*2-1,7,z,92+rand()*4,5,7.35)
-    layer(block(deck,dark,rand()*40-20,9.6,z+rand()*4-2,12+rand()*29,.3,.55),8)
-    if(i%3)layer(block(deck,snow,(i%2?1:-1)*39,10,z,6+rand()*8,1.4,7),12)
-  }
-  if(west){
-    const second=deck.clone()
-    second.position.x=west.bridge
-    land.add(second)
-    if(west.ford){const third=deck.clone();third.position.x=west.ford;land.add(third)}
-  }
-  for(const [x,y,r] of shoals){
-    gem(deck,stone[0],x,1,y/.8,r,r*.7,r*.8)
-    gem(deck,snow,x-1,r*.53,y/.8,r*.75,r*.27,r*.6)
+  const deck=span(0,'old')
+  if(west)span(west.bridge,'ridge')
+  if(west?.ford)span(west.ford,'ford')
+  for(const [x,y,r] of riverStones()){
+    const z=(y+riverSection(x).y-riverY)/.8
+    const h=r*(.38+.37*rand()),angle=rand()*1.6-.8
+    gem(deck,stone[Math.floor(rand()*3)],x,1,z,r,h,r*.78).rotation.y=angle
+    if(r>7)gem(deck,snow,x-1,h*.77,z-.5,r*.79,h*.31,r*.59).rotation.y=angle
   }
 }

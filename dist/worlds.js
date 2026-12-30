@@ -68,6 +68,8 @@ if(west)worlds[0].gates.push({x:sealedGate[0],y:sealedGate[1]+30,line:true,to:2,
 if(west)worlds[0].river.crossings.push([west.bridge,40])
 if(west?.ford)worlds[0].river.crossings.push([west.ford,40])
 const river={half:35,bank:37}
+if(crossing?.pass)worlds[0].river.section=riverSection
+const sectionAt=x=>world.river.section?.(x)||{y:world.river.y,half:river.half}
 // ?preview=2&lv=15 — a disposable hero in a location that has no scene yet. The real save is never read or written.
 const preview=crossing?null:(q=>worlds[q.get('preview')-1]?{place:q.get('preview')-1,lv:Math.min(rules.cap,Math.max(1,Math.round(+q.get('lv'))||15))}:null)(new URLSearchParams(globalThis.location?.search||''))
 const saveKey=preview?'bur1_preview':'bur1'
@@ -126,12 +128,16 @@ function restoreDown(){
 }
 
 // River and gates.
-const wet=(x,y)=>!!world.river&&Math.abs(y-world.river.y)<river.half&&!world.river.crossings.some(([a,w])=>Math.abs(x-a)<=w)
-function stayDry(oldY){
+function wet(x,y){
+ if(!world.river)return false
+ const bank=sectionAt(x)
+ return Math.abs(y-bank.y)<bank.half&&!world.river.crossings.some(([a,w])=>Math.abs(x-a)<=w)
+}
+function stayDry(oldY,oldX=hero.x){
  if(!wet(hero.x,hero.y))return
- if(Math.abs(oldY-world.river.y)>=river.half){hero.y=oldY;return}
- const [a,w]=world.river.crossings.reduce((p,q)=>Math.abs(q[0]-hero.x)-q[1]<Math.abs(p[0]-hero.x)-p[1]?q:p)
- hero.x=clamp(hero.x,a-w,a+w)
+ if(!wet(hero.x,oldY)){hero.y=oldY;return}
+ if(!wet(oldX,hero.y)){hero.x=oldX;return}
+ hero.x=oldX;hero.y=oldY
 }
 function gatePanel(g){
  const next=worlds[g.to],level=rules.zones[zoneOf(g.to)].min,weak=s.lv<level
