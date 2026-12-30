@@ -169,3 +169,38 @@ html.compact,#fieldMenu,#techniques{
 #panel .trainingRow button{margin:0;padding:6px 10px;font:700 16px Georgia,serif}
 #panel .rankBenefit{display:block;margin-top:5px;font-size:14px;font-variant-numeric:tabular-nums}
 #panel .weaponHint{color:#efb485;margin-top:4px}
+
+/* Данилова кузня */
+#panel .forge .gearTabs button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;padding:7px 3px;font-size:clamp(14px,4vw,17px)}
+.smithSlots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#panel .forge .die{display:flex;flex-flow:column;align-items:center;justify-content:center;gap:6px;padding:9px 3px;margin:0;min-width:0;width:100%;font:600 14px Georgia,serif;color:var(--tier,#969a99);background:var(--grain),radial-gradient(ellipse at 50% 0,#49352d,#111923 80%);border:1px solid #715947;box-shadow:inset 0 -2px #0d141b;border-radius:4px;overflow-wrap:anywhere}
+#panel .forge .die.empty{background:#10182188;border-color:#3b4247;min-height:78px}
+.forge .die:active{border-color:var(--tier)}
+#panel .forge .temper{gap:2px;font:12px system-ui;max-width:100%;align-items:center}
+#panel .forge .temper i{display:block;width:7px;height:11px;transform:skew(-10deg);border:0;background:#49535d;flex-shrink:1}
+#panel .forge .temper .hot{background:linear-gradient(#ffe29e,#d46a27)}
+#panel .forge .die .wearTrack{width:76%;margin:0}
+.forge .coinSum{color:#ffd68c}
+.forge .loss .coinSum{color:#ffa592}
+.anvilStage{height:112px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#a53e1f77,transparent 68%),linear-gradient(#101822,#302326);border-bottom:1px solid #795437}
+.anvilStage>svg{display:block;width:100%;max-width:300px;margin:auto}
+.anvilStage>div{position:absolute;top:6px;left:50%;transform:translateX(-65%)}
+.smithHammer{transform-origin:270px 22px;transform:rotate(18deg)}
+.smithSparks{opacity:0;transform-origin:192px 60px}
+.smithName{text-align:center;font:bold 20px Georgia,serif;overflow-wrap:anywhere;margin:7px auto}
+.smithRank{display:flex;justify-content:center;align-items:center;gap:16px;color:#ffda99}
+#panel .forge .smithActions{position:sticky;bottom:0;padding:7px 0;background:var(--grain),#16212b;border-top:1px solid #78573a}
+#panel .forge .smithActions button{flex:1;min-width:0;margin:0;min-height:46px;padding:6px}
+#panel .forge .smithActions button+button{flex:1.6}
+@media(max-width:355px){.smithSlots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){
+ .struck .smithHammer{animation:smithHit .68s ease-in-out}
+ .struck .smithSparks{animation:smithFire .38s .3s ease-out}
+ @keyframes smithHit{0%{transform:rotate(30deg)}45%{transform:rotate(0)}75%{transform:rotate(22deg)}}
+ @keyframes smithFire{0%{opacity:1;transform:scale(.25)}100%{opacity:0;transform:scale(1.55)}}
+}
+#panel .forge .smithActions button:not(.sub) .coinSum{color:inherit}
+#panel .forge .die .coinSum{font-size:13px}
+#panel .forge .gearTabs button svg{flex-shrink:0}
+#panel .forge .smithRank .temper{gap:4px;font-size:15px}
+#panel .forge .smithRank .temper i{width:9px;height:16px}
