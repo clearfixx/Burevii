@@ -123,14 +123,25 @@ for(let side of [-1,1]){
   const post=mesh(land,pipe,wood,side*(61+j*19),12,-35,5,25+j%3*6,5)
   if(crossing?.forest){
    post.rotation.z=.09*Math.sin(j*4+side)
-   gem(land,snow,post.position.x,25+j%3*3,-35,5,2,5)
+   if(crossing.pass){
+    const x=post.position.x
+    post.position.y=post.scale.y/2
+    if(j<6&&j%3!==1)mesh(land,box,snow,x+side*9,19,-33,14+j,2.5,5).rotation.z=.05*side
+    if(j===1||j===4)mesh(land,box,0x664636,x+side*9,12,-31,23,3,3).rotation.z=side*(j===1?.5:-.5)
+   }
+   gem(land,snow,post.position.x,crossing.pass?post.scale.y:25+j%3*3,-35,5,2,5)
    if(j%3===0)mesh(land,pipe,0xb68e61,post.position.x,17,-35,6,4,6)
   }
  }
  if(crossing?.forest)mesh(land,box,wood,side*118,7,-35,130,4,4)
  mesh(land,box,oak,side*118,16,-35,130,5,4)
  mesh(land,pipe,wood,side*58,32,-37,3,64,3)
- mesh(land,box,gold,side*58,64,-37,10,14,10)
+ mesh(land,box,crossing?.pass?0xffbc68:gold,side*58,64,-37,10,14,10)
+ if(crossing?.pass){
+   mesh(land,box,iron,side*58,56,-37,14,3,14)
+   for(const dx of [-5,5])mesh(land,box,iron,side*58+dx,64,-32,1.7,15,2)
+   gem(land,snow,side*58,80,-37,6,3,6)
+ }
  mesh(land,tip,iron,side*58,76,-37,10,10,10)
 }
 const residents=[]
@@ -156,6 +167,11 @@ for(let p of people){
 }
 // Broken roof, log walls and boarded windows
 let hut=group(land,-257,4,-400)
+if(crossing?.pass){
+ hut.rotation.y=-.11
+ fieldstone(hut,mesh,box,true)
+ mesh(hut,box,0x4e505e,0,1,0,112,9,86)
+}
 for(let j=0;j<7;j++){
  mesh(hut,box,j%2?wood:oak,0,j*8,0,110,8,85)
 }
@@ -164,13 +180,35 @@ for(let side of [-1,1]){
  mesh(hut,box,oak,side*35,31,47,30,5,3).rotation.z=.4
  const slope=group(hut,side*32,68,0)
  slope.rotation.z=-side*.55
- mesh(slope,box,wood,0,0,0,77,7,106)
- mesh(slope,box,snow,0,6,0,76,5,105)
- for(let z of [-51,51])mesh(slope,box,oak,0,-4,z,79,9,6)
+ mesh(slope,box,wood,crossing?.pass?side*38:0,0,0,77,7,106)
+ if(crossing?.pass){
+   slope.position.set(0,87,0)
+   for(let j=0;j<10;j++){
+     const z=-47+j*10.5
+     const plank=mesh(slope,box,[0x54413b,0x735548,0x62483b][j%3],side*39,3,z,72+5*Math.cos(j*7),2,10)
+     plank.userData.bakeOrder=160
+   }
+   roofDrift(slope,side,true,mesh)
+   mesh(hut,box,0x392d29,side*49,25,43,6,51,5)
+   mesh(hut,box,0x835b40,side*35,23,48,28,4,3).rotation.z=-.28
+   for(let j=0;j<6;j++)mesh(hut,box,j%2?oak:wood,0,54+j*6,side*41,100-j*16,6,4)
+ }else mesh(slope,box,snow,0,6,0,76,5,105)
+ for(let z of [-51,51])mesh(slope,box,oak,crossing?.pass?side*38:0,-4,z,79,9,6)
 }
-mesh(hut,pipe,snow,0,92,0,6,107,6).rotation.x=Math.PI/2
+const ridgeCap=mesh(hut,pipe,snow,0,92,0,6,107,6)
+ridgeCap.rotation.x=Math.PI/2
+if(crossing?.pass)ridgeCap.userData.bakeOrder=395
 mesh(hut,box,iron,0,20,44,25,44,4)
 mesh(hut,box,0x695765,-26,76,-19,18,60,18)
+if(crossing?.pass){
+ for(let j=0;j<5;j++)mesh(hut,box,j%2?0x51413b:0x684b3a,j*4.5-9,19,47,4,38,4)
+ mesh(hut,box,oak,0,21,50,31,5,3).rotation.z=-.52
+ for(let i=0;i<4;i++)
+   mesh(hut,box,i%2?0x545466:0x625e68,-26,81+i*7,-19,18+i%2,7,18).userData.bakeOrder=510+i
+ mesh(hut,box,iron,-26,107,-19,22,4,22).userData.bakeOrder=550
+ mesh(hut,box,0x1d2028,-26,110,-19,13,2,12).userData.bakeOrder=560
+ gem(hut,snow,-33,110,-19,4,2,9).userData.bakeOrder=570
+}
 if(crossing){
  if(!crossing.pass){
  const house=hut.clone()
