@@ -15,6 +15,7 @@ const crossing = (() => {
   const views = {bank:[0,-610], bridge:[0,-755], ruins:[-131,-855],grove:[83,-852],hut:[-132,-558]}
   const west=query.get('world')==='west'&&['light','evening','snow'].includes(mode)
   if(west)Object.assign(views,{boar:[-457,-485],bear:[-842,-1139],ridge:[-702,-1100],west:[-740,-622],ashes:[-737,-926],camp:[-747,-446],bend:[-520,-618],edge:[-64,-174],forge:[-64,278],free:[0,218],gate:[230,-172]})
+  if(west)views.rim=[270,348]
   if(west)views.cabin=[-280,-229]
   if(west)views.saddle=[-700,-1160]
   if(west&&query.has('march'))views.teeth=[-2550,-1040]
@@ -371,6 +372,10 @@ function paintCrossing(){
       stroke(a,b,r*(.08+rand()*.16),r*.09,'#566881',.46)
       stroke(a-1,b-1,r*.13,r*.06,'#f3f6ed',.69)
     }
+  }
+  if(crossing.pass)for(const [x,y,r] of rimSpurs){
+    wash(x+6,y-5,2.4*r,r*1.25,'#435c7a',.5)
+    wash(x-5,y+3,r*1.7,r*.61,'#fffaec',.58)
   }
   if(crossing.light)daylightGround(wash,crossing.fire)
   if(crossing.pass)paintRiver(ctx,wash)

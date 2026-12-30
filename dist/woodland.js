@@ -68,6 +68,10 @@ function appendWoodland(T,xyz,rgb,wind){
       if(shelf)wind.tips.push([shelf[0],.8*shelf[2]-.6*shelf[1],shelf[1],Math.abs(x*7+y*13)%17])
     }
   }
+  if(crossing?.pass){
+    winterRim(face,!!west,true)
+    for(const [x,y,r] of rimSpurs)winterCrag(face,x,y,r)
+  }
   function outcrop(x,y,size){
     const z=y/.8, angle=rand()*6, height=.48+rand()*.57
     const base=[],rim=[],cap=[]
@@ -287,5 +291,108 @@ function winterCrag(face,x,y,r){
   for(let i=0;i<5;i++){
     const a=(i-2)*.58+next()*.2,w=r*(.07+next()*.1)
     fan(x+.82*r*Math.sin(a),y/.8+.96*r*Math.cos(a),w,w*.78,w*.82,5,tones)
+  }
+}
+
+// Small outcrops break up the transition beyond the walkable camp.
+const rimSpurs=[[367,336,10],[383,350,18],[372,378,27],[346,390,16],
+  [211,394,14],[187,392,22],[151,383,9],[49,400,27],[-84,389,19],
+  [-97,381,8],[-230,390,25],[-360,388,22],[377,192,20],[367,176,10],
+  [382,89,26],[373,-80,16],[-379,305,22],[-368,280,11],[-376,31,18]]
+
+// Continuous rim in world X/Z. Each cross-section is shared by its two
+// neighbours. Rock, snow and the outer cliff meet edge to edge rather than
+// drawing intersecting shells at almost identical depths.
+function winterRim(face,extended,decorate=false){
+  let seed=7807,first,prev
+  const rand=()=> (seed=seed*16807%2147483647)/2147483647
+  // Move the skyline beyond the viewport. The central rings are low snow
+  // saddles between outcrops, with a second wooded slope behind them.
+  const bands=[-12,6,23,38,55,76,101,136,184,245,330,440,600,850]
+  const colors=[0xcbdbe5,0xcadbe5,0xc6dbe7,0xd4e3e9,0xe2e9ec,0xd2dee7,
+    0xb4cad9,0xb8cddc,0xc7d8e4,0xb2c7d8,0xa5bfd1,0x9ebacd,0xa0bcd1]
+  function join(a,b){
+    for(let j=0;j<bands.length-1;j++){
+      const slope=(a[j+1][1]+b[j+1][1]-a[j][1]-b[j][1])/(2*(bands[j+1]-bands[j]))
+      const ink=Math.abs(slope)>.85?0x64748a:Math.abs(slope)>.6?0x93a8be:colors[j]
+      face(a[j],b[j],a[j+1],ink)
+      face(a[j+1],b[j],b[j+1],ink)
+    }
+  }
+  // Vegetation has a separate sequence so detailing cannot shift the terrain.
+  let detail=9251
+  const roll=()=> (detail=detail*16807%2147483647)/2147483647
+  function dress(row){
+    for(const j of [3,6,8,9,10,11]){
+      const [x,h,z]=row[j]
+      if(extended&&x< -354&&z< -475&&z> -1750)continue
+      const south=z>485
+      if(j===3||j===6){
+        if(roll()<.37){
+          const r=11+roll()*23
+          winterCrag((a,b,c,k)=>{
+            const lift=v=>[v[0],v[1]+h-r*.18,v[2]]
+            face(lift(a),lift(b),lift(c),k)
+          },x,z*.8,Math.round(r))
+        }
+        if(!south||j===3||roll()<.35)continue
+      }
+      const grove=Math.sin(x*.022+z*.019)+Math.sin(z*.061-x*.014)
+      if(roll()>.58+.24*grove)continue
+      const height=(south&&j<8?48:70)+roll()*(j<8?42:89)
+      distantFir(face,x,h-4,z,height,roll,j>=10)
+    }
+  }
+  function side(ax,az,bx,bz,count){
+    for(let i=0;i<count;i++){
+      const t=(i+(i?rand()*.4:0))/count
+      const x=ax+(bx-ax)*t,z=az+(bz-az)*t
+      const rise=Math.max(0,Math.sin(x*.033+z*.027)+.5*Math.cos(x*.052-z*.043))
+      const bulge=rand()*12+8*Math.sin(x*.04-z*.064)
+      const row=bands.map((d,j)=>{
+        const offset=j?d+bulge+rand()*6:-16+bulge*.65
+        const px=extended&&az===-1520&&bz===-1520&&x<0?x:x*(1+offset/378)
+        const pz=z+(z+515)*offset/1005
+        const high=rise*(j===3||j===4?26:10)
+        const y=j===0?-2:j===1?1.8+rand()*3:j<6?6+high+rand()*7:
+          15+9*Math.sin(px*.022+pz*.017)+6*Math.cos(pz*.037)+rand()*5
+        return [px,y,pz]
+      })
+      if(!first)first=row
+      if(prev)join(prev,row)
+      if(decorate)dress(row)
+      prev=row
+    }
+  }
+  side(-378,-1520,378,-1520,21)
+  side(378,-1520,378,490,59)
+  side(378,490,-378,490,23)
+  side(-378,490,-378,extended?-488:-1520,extended?29:58)
+  if(!extended)join(prev,first)
+  else join(prev,prev.map(([x,y])=>[x,y,-488]))
+}
+
+// Distant firs retain individual drooping boughs and broken snow cover.
+// Four triangles per branch, baked in the existing sector.
+function distantFir(face,x,y,z,h,roll,far){
+  const dark=far?0x4e6678:0x223f47,light=far?0xabc3d4:0xd2e3e9
+  const lean=(roll()-.5)*.17,width=.18+roll()*.14,twist=roll()*6
+  const point=(a,r,v)=>[x+h*(lean*v+r*Math.sin(a)),y+h*v,z+h*r*Math.cos(a)]
+  for(let i=0;i<4;i++){
+    const a=i*Math.PI/2
+    face(point(a,.037,0),point(a+Math.PI/2,.037,0),point(a,0,.88),0x534340)
+  }
+  for(let i=0;i<5;i++){
+    const t=.17+i*.16
+    for(let j=0;j<7;j++){
+      const a=twist+j*2*Math.PI/7+i*2.15,r=width*(1-i*.175)*(.74+roll()*.46)
+      const drop=.03+roll()*.09,peak=point(a,0,t+.22)
+      const tip=point(a,r,t-drop)
+      face(point(a-.72,r*.57,t+.04),tip,peak,dark)
+      face(tip,point(a+.72,r*.57,t+.04),peak,dark)
+      const snow=point(a,r*(.75+.18*roll()),t+.04-drop*.85)
+      face(point(a-.67,r*.5,t+.08),snow,peak,light)
+      face(snow,point(a+.67,r*.5,t+.08),peak,far?0x94afc5:0xb4cddb)
+    }
   }
 }
