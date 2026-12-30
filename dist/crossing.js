@@ -14,7 +14,7 @@ const crossing = (() => {
   if (!['day', 'base', 'hero', 'forest', 'pass', 'light', 'evening', 'snow'].includes(mode)) return null
   const views = {bank:[0,-610], bridge:[0,-755], ruins:[-131,-855],grove:[83,-852],hut:[-132,-558]}
   const west=query.get('world')==='west'&&['light','evening','snow'].includes(mode)
-  if(west)Object.assign(views,{boar:[-457,-485],bear:[-842,-1139],ridge:[-702,-1100],west:[-740,-622],ashes:[-737,-926],camp:[-747,-446],edge:[-64,-174],forge:[-64,278],free:[0,218],gate:[230,-172]})
+  if(west)Object.assign(views,{boar:[-457,-485],bear:[-842,-1139],ridge:[-702,-1100],west:[-740,-622],ashes:[-737,-926],camp:[-747,-446],bend:[-520,-618],edge:[-64,-174],forge:[-64,278],free:[0,218],gate:[230,-172]})
   const tempest=west&&mode==='snow'&&query.get('dusk')==='1'
   if(tempest)views.watch=[259,-400]
   const view = Object.hasOwn(views,query.get('view')) ? query.get('view') : 'bank'
@@ -308,7 +308,10 @@ function paintCrossing(){
     path(-740,-890,-943,-958,9,19)
     for(let i=0;i<140;i++)stroke(-400-rand()*850,-400-rand()*740,45+rand()*60,12,winter.shade,.13)
   }
-  for(const y of [-709,-801])for(let i=0;i<(west?96:48);i++)wash(left+i*19,y,43,18,winter.shade,.32)
+  for(const side of [-1,1])for(let i=0;i<(west?.ford?190:west?96:48);i++){
+    const x=left+i*19,bank=crossing.pass?riverSection(x):{y:-755,half:35}
+    wash(x,bank.y+side*(bank.half+11),43,18,winter.shade,.32)
+  }
   wash(...crossing.fire,58,44,'#ffc883',.82)
   if(crossing.forest){
     for(const [x,y,h] of woodlandStands){

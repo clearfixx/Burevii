@@ -24,14 +24,11 @@ function atlas(canvas,full=false,bake=false,focus=null){
  g.fillStyle='#547576';g.fillRect(X(-354),Y(-1180),708*z,1545*z)
  if(west){
    g.fillRect(X(west.left),Y(west.top),(-354-west.left)*z,(west.bottom-west.top)*z)
-   path([[west.left,-755],[-354,-755]],'#204c65',70*z)
    if(west.ford){
      path(west.march,'#dbc49e',3);path(west.spur,'#c2ab85',2)
-     path([[west.ford,-796],[west.ford,-714]],'#ac7451',46*z)
    }
    path(west.ridge,'#cab898',3)
    path(west.trail,'#ddc396',4)
-   path([[west.bridge,-796],[west.bridge,-714]],'#ac7451',46*z)
    for(const [x,y] of woodlandStands)if(x< -354)oval(x,y,15*z,22*z,'#284c50')
  }
  for(let i=0;i<370;i++){let x=330*Math.sin(i*13.12),y=-1150+(i*157)%1490;oval(x,y,z*18,z*11,i%2?'#57797b':'#507073')}
@@ -39,11 +36,17 @@ function atlas(canvas,full=false,bake=false,focus=null){
  let x=(i%2?1:-1)*(295+44*Math.sin(i*47)),y=-1150+i*10.7;if(west&&x<0&&worldLeft(y)< -354)x+=west.left+354
  g.fillStyle=i%3?'#284c50':'#3b6161';g.beginPath();g.moveTo(X(x),Y(y)-9);g.lineTo(X(x)-6,Y(y)+5);g.lineTo(X(x)+6,Y(y)+5);g.fill()
  }
- path([[-354,-755],[354,-755]],'#204c65',70*z)
+ const start=west?west.left:-354,n=Math.ceil((354-start)/6)
+ g.beginPath()
+ for(const side of [-1,1])for(let i=0;i<=n;i++){
+   const x=start+(354-start)*(side<0?i:n-i)/n,bank=sectionAt(x)
+   g.lineTo(X(x),Y(bank.y+side*bank.half))
+ }
+ g.fillStyle='#204c65';g.fill()
  oval(226,-500,143*z,145*z,'#30819b');oval(226,-500,119*z,122*z,'#63a5b3')
  path([[0,250],[0,0],[-57,-82],[23,-247],[-43,-480],[29,-650],[0,-750],[0,-865],[55,-1050]],'#ddc396',5)
  path([[-257,-320],[23,-247]],'#bea985',3);path([[-215,-945],[0,-865]],'#bea985',3)
- path([[0,-796],[0,-714]],'#ac7451',46*z)
+ for(const [x] of world.river.crossings)path([[x,-796],[x,-714]],'#ac7451',46*z)
  }
  for(let [x,y] of tents){g.fillStyle='#deb785';g.fillRect(X(x)-5,Y(y)-4,10,8)}
  for(let [name,x,y] of world.spots||places){

@@ -61,7 +61,7 @@ function installSound(host){
      if(crossing?.fire)distance=Math.min(distance,D(hero.x-crossing.fire[0],hero.y-crossing.fire[1]))
      near=Math.max(0,1-distance/185)
    }
-   const water=!cave&&world.river?Math.max(0,1-Math.abs(hero.y-world.river.y)/195):0
+   const water=!cave&&world.river?Math.max(0,1-Math.abs(hero.y-(world.river.section?.(hero.x)?.y??world.river.y))/195):0
    const target={wind:cave?0:storm?.37:.16,river:water*water*(storm?.22:.36),fire:near*near*.82,cave:cave?.69:0}
    for(const k in beds)if(beds[k].last!==target[k]){
      beds[k].gain.setTargetAtTime(target[k],context.currentTime,.19)

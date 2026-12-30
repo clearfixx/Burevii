@@ -642,12 +642,13 @@ function run(search) {
     assert(blocked(-264,-990)&&blocked(-203,-990),'arch supports')
     for(const [x,y] of [[0,-610],[0,-755],[-131,-855],[83,-852],[-132,-558]])
       assert(!blocked(x,y),'spawn blocked '+[x,y])
+    const profile=vm.runInNewContext('riverSection',env)
     const glints=vm.runInNewContext('riverGlints',env)
     const sample=t=>{
       const coords=[]
       glints({save:noop,restore:noop,fill:noop,beginPath:noop,lineTo:noop,
         moveTo(x,y){coords.push([x,y])}},t)
-      assert(coords.length>0&&coords.every(([x,y])=>Math.abs(x)>49&&Math.abs(y+755)<34))
+      assert(coords.length>0&&coords.every(([x,y])=>Math.abs(x)>49&&Math.abs(y-profile(x).y)<profile(x).half))
       return coords
     }
     assert.notDeepEqual(sample(0),sample(1))

@@ -103,7 +103,7 @@ for(const search of ['','?art=pass&view=bank'])for(const name of [...SOLO,'Си�
       if(t<5)toward(hero.x+100*Math.cos(a),hero.y+100*Math.sin(a));else{keys={};hero.x=350;hero.y=300;vx=vy=0}
       const x=m.x,y=m.y;hero.hp=1e6;tick(1/60);t+=1/60
       const moved=D(m.x-x,m.y-y);if(moved>20)snapped=true;else jump=Math.max(jump,moved)
-      if(m.y>-9)bad='camp';if(m.y<-718.1&&m.y>-791.9)bad='river'
+      if(m.y>-9)bad='camp';const bank=sectionAt(m.x);if(Math.abs(m.y-bank.y)<bank.half+1.9)bad='river'
       if(!Number.isFinite(m.x+m.y))bad='NaN'
       if(t>5&&m.state==='idle')home=t-5
     }`)

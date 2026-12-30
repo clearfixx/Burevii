@@ -255,10 +255,11 @@ let ease=1-Math.exp(-dt*(len?19:35))
 vx+=((len?x/len*speed:0)-vx)*ease;vy+=((len?y/len*speed:0)-vy)*ease
 hero.walk=D(vx,vy)>5
 let oldX=hero.x,oldY=hero.y;hero.x=clamp(hero.x+vx*dt,worldLeft(oldY),worldRight(oldY));hero.y=clamp(hero.y+vy*dt,worldTop(hero.x),365);if(hero.x<worldLeft(hero.y))hero.y=oldY
-stayDry(oldY)
+stayDry(oldY,oldX)
 for(let [px,py,r] of solids){
 let dx=hero.x-px,dy=hero.y-py,l=D(dx,dy)
 if(l<r){hero.x=px+dx*r/(l||1);hero.y=py+dy*r/(l||1);if(goal&&!goal.max&&!goal.line)goal=goal.next||null}}
+stayDry(oldY,oldX)
 // Mob contact may block a step, never displace the player.
 if(hero.x!==oldX||hero.y!==oldY)for(const u of mobs){
  if(!u.dead&&blocksStep(hero,oldX,oldY,u,u)){
@@ -381,7 +382,7 @@ if(render3d){
 render3d(dt);c.clearRect(0,0,W,H);c.save();c.translate(W/2,H*.53);c.scale(Z,Z);c.translate(-cx,-cam)
 if(west)haunting(c,performance.now()/1000)
 if(!world.halls&&crossing?.light)drawAir(c,performance.now()/1000)
-if(!world.halls&&crossing?.pass&&Math.abs(cam-riverY)<H/Z*.55+35)riverGlints(c,performance.now()/1000)
+if(!world.halls&&crossing?.pass&&Math.abs(cam-riverY)<H/Z*.55+150)riverGlints(c,performance.now()/1000)
 if(!world.halls)tracks();if(goal){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.ellipse(goal.x,goal.y,16,12,0,0,7);c.stroke()}
 for(let u of [hero,...mobs]){
 let h=u===hero,y=u.y-(h?68:u.raiser||u.kind==='troll'?78:u.kind==='bear'?82:u.i?94:53);if(!world.halls&&!h&&crossing?.mode==="snow"&&!u.wind&&u!==goal&&D(u.x-hero.x,u.y-hero.y)>165)continue

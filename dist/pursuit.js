@@ -200,9 +200,10 @@ function move(u,spot,dt){
   // The river and the camp hold everyone on their own side.
   if(world.halls)stayInside(u,x0,y0)
   else{
-  const water=world.river.y,north=spot[1]<water
+  const north=spot[1]<sectionAt(spot[0]).y
   u.x=clamp(u.x,-354,354)
-  u.y=north?clamp(u.y,-1180,water-river.bank):clamp(u.y,water+river.bank,pursuit.camp)
+  const {y:water,half}=sectionAt(u.x),margin=half+2
+  u.y=north?clamp(u.y,-1180,water-margin):clamp(u.y,water+margin,pursuit.camp)
   }
   keepApart(u,x0,y0)
   if(blocksStep(u,x0,y0,hero,u)){u.x=x0;u.y=y0}

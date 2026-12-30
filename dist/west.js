@@ -31,7 +31,7 @@ function lakeSpawn(u,random=Math.random,preview=false){
 function westernPass(){
  registerRemains()
  registerGate()
- woodlandStands.push([-441,-636,134],[-610,-455,153],[-858,-519,143],[-960,-677,156],
+ woodlandStands.push([-441,-610,134],[-610,-455,153],[-858,-519,143],[-960,-677,156],
    [-462,-1035,162],[-547,-835,117],[-827,-1058,142],[-959,-836,126])
  woodlandRocks.push([-517,-487,32],[-675,-676,23],[-866,-616,32],[-648,-1034,36],[-833,-871,26])
  woodlandStands.push([-927,-1135,120],[-587,-1146,139],[-834,-1365,128],[-442,-1337,144])
@@ -97,8 +97,9 @@ function westernPatrol(dt){
    if(distance>380&&u.intent==='rest'&&!u.waypoint)continue
    const bear=u.kind==='bear',style=patrolStyle[u.kind]
    if(u.wind||u.swing>0){u.walk=false;u.pivot=0;continue}
+   const bank=sectionAt(hero.x)
    const chase=!hero.dead&&distance<(bear?128:157)&&D(hero.x-x,hero.y-y)<(bear?155:194)&&
-     (hero.y+755)*(y+755)>0&&Math.abs(hero.y+755)>35
+     (hero.y-bank.y)*(y-sectionAt(x).y)>0&&Math.abs(hero.y-bank.y)>bank.half
    const departing=u.intent==='rest'
    if(chase){
      u.intent='chase'
@@ -159,7 +160,7 @@ function westernPatrol(dt){
 
 // Append after existing encounters to preserve respawn and cache IDs.
 function expandMarch(){
- const groves=[[-1100,-667],[-1230,-448],[-1510,-492],[-1740,-652],[-2100,-449],[-2260,-657],
+ const groves=[[-1100,-640],[-1230,-448],[-1510,-492],[-1740,-652],[-2100,-449],[-2260,-590],
   [-2470,-457],[-2710,-682],[-1150,-910],[-1250,-1270],[-1475,-945],[-1650,-1085],
   [-1850,-1340],[-2090,-880],[-2300,-1140],[-2430,-1340],[-2600,-900],[-2710,-1300]]
  groves.forEach(([x,y],i)=>woodlandStands.push([x,y,93+(i*43)%68]))
