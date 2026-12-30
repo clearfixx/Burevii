@@ -1,22 +1,29 @@
 // ART-02. Local +Z is forward. The feet and pelvis share a root so a
 // planted foot can counter the pelvis sway independently of the spine.
 function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
-  const skin=0xbd7049, light=0xd59266, shadow=0x914932, leather=0x563728
+  const skin=0xb97654, light=0xda9d73, shadow=0x884739, leather=0x563728
   const fur=0x38282a, bronze=0xc29555, wool=0x394052, steel=0x586978
-  body.scale.x=1.13
-  const chest=group(body,0,32,0), head=group(chest,0,23,0)
+  const hip=37,segment=17,waist=group(body,0,hip-31,0)
+  body.scale.x=.97
+  const chest=group(body,0,hip+1,0), head=group(chest,0,23,0)
+  head.scale.set(.81,.81,.83)
+  head.name='barbarian-head'
   const legs=[], arms=[]
   const matte=new T.MeshStandardMaterial({vertexColors:true,roughness:.95})
   // Each row defines height, transverse radius, depth, centre and pigment.
   function shape(parent,x,y,z,rows,n=9){
     const pos=[],rgb=[],index=[]
-    rows.forEach(([height,w,d,offset,color],i)=>{
+    rows.forEach(([height,w,d,offset,color,tuft=0],i)=>{
       const c=new T.Color(color)
       for(let j=0;j<n;j++){
         const angle=j*2*Math.PI/n
-        pos.push(w*Math.sin(angle),height,offset+d*Math.cos(angle))
-        const k=.94+.06*Math.cos(angle-.75)
-        rgb.push(c.r*k,c.g*k,c.b*k)
+        // Broad pigment shifts in local coordinates stay fixed as joints rotate.
+        const stroke=Math.sin(3*angle+.31*height+x)*.6+Math.cos(2*angle-.22*height+z)*.4
+        const nap=tuft*(.55*Math.cos(j*Math.PI)+.45*stroke)
+        pos.push((w+nap*.38)*Math.sin(angle),height+nap,offset+(d+nap*.38)*Math.cos(angle))
+        const flesh=color===skin||color===light||color===shadow
+        const k=.95+.06*Math.cos(angle-.75)+stroke*(flesh?.065:.14)+nap*.14
+        rgb.push(c.r*k,c.g*k,c.b*(k-.045*stroke))
         if(i){
           const a=(i-1)*n+j,b=(i-1)*n+(j+1)%n
           index.push(a,b,a+n,b,b+n,a+n)
@@ -33,34 +40,59 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     parent.add(obj);obj.position.set(x,y,z)
     return obj
   }
-  shape(body,0,0,0,[[24,8,6,0,wool],[29,10,7,0,wool],[34,8,6,0,leather]])
-  shape(body,0,0,0,[[28.5,10.2,7.5,0,fur],[29.3,10.7,7.9,0,0x976040],[31.7,10.5,7.9,0,leather],[32.6,10.3,7.7,0,0x945939],[33,10,7.5,0,fur]])
-  mesh(body,box,bronze,0,31,8,5,3.3,1.3)
-  mesh(body,box,fur,0,31,8.7,2.8,1.55,.35)
-  const torso=[shape(chest,0,0,0,[[-2,8,6,0,shadow],[5,8.4,6.4,0,skin],[12,12.4,8,0,skin],
-    [17,14.4,8.3,.3,light],[20,11.6,6.4,0,skin],[23,4.2,4.4,-.4,shadow]],12)]
+  shape(waist,0,0,0,[[26.5,8,6,0,wool],[29,10,7,0,wool],[34,8,6,0,leather]])
+  shape(waist,0,0,0,[[28.5,10.2,7.5,0,fur],[29.3,10.7,7.9,0,0x976040],[31.7,10.5,7.9,0,leather],[32.6,10.3,7.7,0,0x945939],[33,10,7.5,0,fur]])
+  mesh(waist,box,bronze,0,31,8,5,3.3,1.3)
+  mesh(waist,box,fur,0,31,8.7,2.8,1.55,.35)
+  const torso=[shape(chest,0,0,0,[[-2,8,6,0,shadow],[4,8.6,6.4,0,skin],[8,10.5,7,0,skin],[12,12.1,7.6,0,skin],
+    [17,13.5,7.8,.3,light],[20,11.6,6.4,0,skin],[23,4.2,4.4,-.4,shadow]],16)]
+  // Taper from the shoulder blades into the waist, leaving the spine recessed.
+  for(const side of [-1,1]){
+    torso.push(shape(chest,side*5,0,-4.8,[
+      [5,1.8,1.2,.6,shadow],[10,4.8,2.6,0,skin],[15,6.4,3.6,.2,skin],
+      [18,5.6,3.4,0,light],[20,4.6,2.4,0,skin],[23,1.5,1,1.2,skin]
+    ],12))
+  }
   shape(head,0,0,0,[[-4,4,4,0,shadow],[2,3.7,4,0,skin],[4,5.3,5,1,light],
-    [9,5.6,5.5,1,skin],[12,4,4,0,skin]])
-  shape(head,0,0,0,[[6,5.9,5,-1,fur],[10,6.3,6.7,0,0x693727],[13,4.5,5,-1,0x86462c],[14,2,2,-1,0x75402a]])
-  shape(head,0,0,0,[[-1,2.5,2.2,4.5,fur],[2,4.7,3.2,4,0x623221],[5,5,2.8,3.6,fur]])
-  shape(head,0,0,0,[[8,6.3,6.5,.1,0x842b25],[9.7,6.4,6.6,.1,0xb7452c]])
-  shape(head,0,0,-6,[[-4,2.4,2,-2,fur],[5,4,3,-1,0x64331e],[10,3,2,0,fur]])
-  mesh(head,box,skin,0,5.6,6.3,1.8,2.8,2)
+    [8.8,5.6,5.4,.9,skin],[10.8,4.3,4,0,shadow]])
+  const hair=group(head)
+  shape(hair,0,0,0,[[6,5.9,5,-1,fur],[9.5,6.1,6.7,-.3,0x4b3026],[12,5.5,6,-1,0x754631],[13.5,3,4,-2.6,0x543326]])
+  shape(head,0,0,0,[[-2,2,1.8,5.4,fur],[0,3.6,2.4,5,0x583322],[3,5,3.4,3.9,0x462a21],[5,5,2.8,3.6,fur]])
+  // Swept strands follow the crown, with a darker band at the roots.
+  for(const side of [-1,0,1]){
+    shape(hair,side*2.45,0,0,[[8.9,1.6,5.6,.3,fur],[10.4,2,6.5,-.25,0x623822],
+      [12.6,2,5.6,-1.7,side?0x71442c:0x895337],[14-side*side*.6,1,3.6,-3,0x513024]],8)
+  }
+  shape(hair,0,0,0,[[8.6,6.1,6.4,.1,0x51251f],[9.6,6.2,6.5,.1,0x923727]])
+  shape(hair,0,0,-6,[[-4,2.4,2,-2,fur],[5,4,3,-1,0x64331e],[10,3,2,0,fur]])
+  shape(head,0,0,6,[[4.4,1.3,1,1,shadow],[5.3,1.1,1.4,.9,light],[7.5,.65,.6,0,skin]],7)
+  const locks=group(hair,0,8,-6)
+  shape(locks,0,0,0,[[-12,1.4,1,-4,fur],[-7,2.8,2,-3,0x583424],[-3,2,2,-2,fur],[0,2.7,2,0,0x71432d]])
+  for(const side of [-1,1]){
+    shape(head,side*5.3,0,0,[[3,.6,1,0,shadow],[6,1.2,1.5,0,skin],[7,.7,1,0,light]],7)
+    shape(head,side*3.35,0,4.1,[[3.1,1,1,0,shadow],[5,1.95,1.95,.12,light],[6.1,1.65,1.25,0,skin]],8)
+    shape(head,side*2.2,0,5.8,[[-1.2+side*.35,.8,.7,.45,fur],[1.6,2,1.7,.3,0x553425],[3.8,2.4,1.35,0,0x382421]],8)
+    shape(head,side*1.8,0,6.6,[[2.5,.95,.55,0,fur],[3.7,2.15,1.35,0,0x382522],[4.6,1.35,.75,0,0x65402b]],7).rotation.z=side*.16
+    mesh(head,box,0x281c19,side*2.3,6,5.85,1.7,.65,.9)
+    for(let j=0;j<2;j++)torso.push(shape(chest,side*2.6,0,5.35+j*.69,[[3+j*4,1.9,.8,0,skin],[5+j*4,2.8,1.5,0,0xc57d53],[7+j*4,2.2,1.2,0,skin]],8))
+  }
   for(const side of [-1,1]){
     mesh(head,box,fur,side*2.4,7,5.8,3.2,.85,1).rotation.z=side*.13
-    torso.push(shape(chest,side*6.1,0,5,[[12,4,2,0,shadow],[14,6,4,0,skin],[18,6.5,3.6,0,light],[20,3,1,0,skin]]))
-    const arm=group(chest,side*13,17,0), elbow=group(arm,0,-11,0),hand=group(elbow,0,-11,0)
-    shape(arm,0,0,0,[[-12,3,3,0,shadow],[-7,4.4,4.7,.3,skin],[-4,4.2,4,0,skin],
-      [0,5.7,5.8,0,light],[4,3,3,0,skin],[4.5,1,1,0,skin]])
+    torso.push(shape(chest,side*5.7,0,4.7,[[12,3,1.9,0,shadow],[13,5.3,3,0,skin],[15,6.2,4.1,0,skin],[18,6.3,3.6,0,light],[20,3,1,0,skin]],12))
+    const arm=group(chest,side*12.4,17,0), elbow=group(arm,0,-11,0),hand=group(elbow,0,-11,0)
+    shape(arm,0,0,0,[[-12,3,3,0,shadow],[-9,3.9,4.1,.45,skin],[-6,4.3,4.9,.6,light],[-3.5,4.2,4.4,.15,skin],
+      [0,5,5.1,0,light],[4,3,3,0,skin],[4.5,1,1,0,skin]])
     shape(elbow,0,0,0,[[-10,3,3,0,fur],[-9,3.4,3.5,0,bronze],[-8,3.6,3.6,0,leather],
-      [-6.8,3.95,4,0,0x895239],[-6.1,4,4,0,fur],[-4,4.2,4.2,0,0x70412d],[-3.6,4.2,4.2,0,bronze],[-3,4,4,0,shadow],[1,3,3,0,skin]])
+      [-6.8,3.95,4,0,0x895239],[-6.1,4,4,0,fur],[-4,4.2,4.2,0,0x70412d],[-3.6,4.2,4.2,0,bronze],[-3,4.2,4.2,0,fur],[-2.55,4.7,4.7,0,0x987456,.6],[-1.45,4.5,4.6,0,0xc5a884,.75],[-.8,3.6,3.7,0,shadow],[1,3,3,0,skin]],14)
     shape(hand,0,0,0,[[-3,2,2.7,.6,shadow],[0,3,3.7,0,skin],[2,2.6,3,0,light]])
     arms.push({arm,elbow,hand})
-    const thigh=group(body,side*5.2,31,0), shin=group(thigh,0,-15,0), foot=group(shin,0,-15,0)
-    shape(thigh,0,0,0,[[-16,3.6,4,0,fur],[-10,4.4,5,0,wool],[-4,5.3,6,0,wool],[1,4,5,0,wool]])
-    shape(shin,0,0,0,[[-15,3.3,3.6,0,fur],[-11,3.6,4,0,leather],[-8,3.95,4.4,-.3,0x74452f],[-6.6,4,4.5,-.4,fur],[-6,4.3,4.7,-.5,0x875338],
-      [-5,4.8,5.2,0,0xa88c6d],[-3.5,4.7,5,0,0xd0b393],[-3,4.5,4.9,0,fur],[1,3.4,4,0,wool]])
-    shape(foot,0,0,0,[[-4,4,6.7,2.6,fur],[-2.8,4.2,6.8,2.6,leather],[0,3.7,6,2,leather],[2,3.5,3.8,0,fur]])
+    const thigh=group(body,side*5.1,hip,0), shin=group(thigh,0,-segment,0), foot=group(shin,0,-segment,0)
+    shape(thigh,0,0,0,[[-18,3.5,4,0,fur],[-15,3.8,4.3,.4,0x484956],[-10,4.3,4.8,0,wool],[-4,5.3,6,0,wool],[1,4,5,0,wool]])
+    // Split leather panels follow each thigh independently.
+    shape(thigh,side*.7,0,5.6,[[-9+side,1.5,.4,-1.1,fur],[-7,3.5,.6,-.55,0x634033],[-2,4.6,.9,.3,leather],[0,4.5,.7,0,0x80543a]],8)
+    shape(shin,0,0,0,[[-17,3.1,3.4,0,fur],[-15,3.3,3.6,0,0x84583c],[-14,3.4,3.7,0,fur],[-11,3.6,4,0,leather],[-8,3.95,4.4,-.3,0x74452f],[-6.6,4,4.5,-.4,fur],[-6,4.3,4.7,-.5,0x875338],
+      [-5.4,4.8,5.2,0,0x87674f,.95],[-4,5,5.2,0,0xc1a17f,.75],[-3,4.5,4.9,0,fur,.35],[1,3.4,4,0,wool]],14)
+    shape(foot,0,0,0,[[-4,3.65,6.1,2.35,fur],[-2.8,3.8,6.25,2.35,leather],[0,3.7,6,2,leather],[2,3.5,3.8,0,fur]])
     foot.name=side<0?'boot-L':'boot-R'
     legs.push({thigh,shin,foot,side})
   }
@@ -69,15 +101,53 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
   axe.rotation.z=Math.PI-.83
   const sword=group(axe),axeHead=group(axe)
   sword.name='training-sword'
-  mesh(sword,pipe,leather,0,0,0,1.65,18,1.65).rotation.x=Math.PI/2
+  // Weapon profiles run along local +Z. The axe cutting side is local +Y.
+  function haft(parent,rows,n=10){
+    return shape(parent,0,0,0,rows,n).rotateX(Math.PI/2)
+  }
+  haft(sword,[[-12,1,1,0,bronze],[-10,2.6,2.6,0,bronze],[-8,1.5,1.5,0,fur],
+    [6,1.45,1.45,0,leather],[8,2,2,0,bronze]])
   mesh(sword,box,bronze,0,0,8,3,16,3)
-  mesh(sword,box,0xb8ccd1,0,0,26,2,5,34)
-  mesh(sword,box,steel,1,0,26,.6,1,33)
-  mesh(sword,box,bronze,0,0,-10,4,4,4)
+  haft(sword,[[9,1.45,3.2,0,steel],[12,1.2,3,0,0xb3c6ce],[34,.9,2.5,0,0x8da3b3],
+    [38,.7,2,0,0xc5d2da],[43,.08,.08,0,0xe8ecea]],4)
   sword.visible=false
-  mesh(axeHead,pipe,leather,0,0,8,1.55,44,1.55).rotation.x=Math.PI/2
-  mesh(axeHead,box,steel,0,0,26,5,10,9)
-  shape(axeHead,0,0,26,[[1,3,4,0,steel],[7,2.4,7,-1,steel],[11,1.4,10,-2,0xa4b7bc],[13,.45,10,-2,0xe0ece8]],8)
+  haft(axeHead,[[-14,1.8,1.8,0,steel],[-12,2,2,0,bronze],[-11,1.6,1.6,0,fur],
+    [-7,1.55,1.55,0,leather],[5,1.55,1.55,0,leather],[6,1.6,1.6,0,bronze],
+    [7,1.4,1.4,0,0x764228],[20,1.7,1.7,0,0x9c6035],[22,2,2,0,steel],[31,1.6,1.6,0,steel]])
+  shape(axeHead,0,0,26,[[-6,2,2.6,0,0x9cacb5],[-5,2.6,3.3,0,steel],
+    [-2,2.2,3.1,0,0x344554],[1,3,4.6,0,steel],[5,2.2,4.6,0,0x465969]],8)
+  // Curved beard and bevel, centred on the existing trail contact at (0,13,24).
+  const profiles=[
+    [[12,7,9],[16,7,11.5],[21,4,12.8],[24,2,13],[29,3,12.6],[34,.6,11.4],[36,-1,10]],
+    [[9,5,8],[14,6,11],[18,3,12],[24,1,13],[30,1,12.6],[35,-2,11],[38,-4,9]],
+    [[14,8,11],[19,5,12],[24,2,13],[30,3,12],[35,6,11],[41,8,10]],
+    [[7,10,11],[13,9,12],[19,6,12.5],[24,2,13],[30,3,12],[35,5,9]]
+  ]
+  function forgeEdge(parent,sections,baseTint,bevel){
+    const cheeks=[],pigment=[],faces=[]
+    sections.forEach(([z,base,edge],i)=>{
+      const width=i===0||i===sections.length-1?.55:1.95
+      const ring=[[-width,base,baseTint],[width,base,baseTint],[1.25,edge-2.6,bevel],
+        [.18,edge,0xe1e7df],[-.18,edge,0xe1e7df],[-1.25,edge-2.6,bevel]]
+      ring.forEach(([x,y,tint],j)=>{
+        cheeks.push(x,y,z);pigment.push(...new T.Color(tint).toArray())
+        if(i){
+          const a=(i-1)*6+j,b=(i-1)*6+(j+1)%6
+          faces.push(a,b,b+6,a,b+6,a+6)
+        }
+      })
+    })
+    const last=cheeks.length/3-6
+    for(let i=1;i<5;i++)faces.push(0,i+1,i,last,last+i,last+i+1)
+    const steelHead=new T.BufferGeometry()
+    steelHead.setAttribute('position',new T.Float32BufferAttribute(cheeks,3))
+    steelHead.setAttribute('color',new T.Float32BufferAttribute(pigment,3))
+    steelHead.setIndex(faces);steelHead.computeVertexNormals()
+    const cuttingEdge=new T.Mesh(steelHead,matte)
+    cuttingEdge.name='bearded-axe';parent.add(cuttingEdge)
+    return cuttingEdge
+  }
+  const plainEdge=forgeEdge(axeHead,profiles[0],0x344554,0x758997)
   kit.push([0,mesh(axeHead,box,bronze,0,4,26,6,2,9)])
   // Bake each attachment into one vertex-coloured mesh per moving joint.
   const fittings=[]
@@ -150,7 +220,9 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     for(let k=0;k<3;k++)shape(draft,0,2+k*3,0,[[0,11+k,8.8,0,edge],[.55,11+k,8.9,0,metal],[2.6,10.7+k,8.3,0,dark]],14)
     const mantle=[0,0x593728,0xb8b4a4,0x342f3e][id]
     for(const side of [-1,1])for(let j=0;j<5;j++){
-      shape(draft,side*(5+j*2),20-j*.6,2,[[0,3,6,0,dark],[2,4,6,0,mantle],[4+(j%2),2,4,0,mantle]],7)
+      const length=id===3?6+j*1.4:id===2?5+j%3:3
+      shape(draft,side*(5+j*2),20-j*.6,0,[[-length,1.25,2.4,-7,dark],[0,3,7,-2,metal],
+        [2,4,7,0,mantle],[4+(j%2),2,4,0,id===2?0xe0d5bb:mantle,.55]],8)
     }
     for(const side of [-1,1]){
       put(box,edge,side*4.5,14,10,10,1.4,1,side*.45)
@@ -159,9 +231,12 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     put(box,edge,0,12,11,3.8,3.8,1,.785)
     put(box,gem,0,12,11.6,2.4,2.4,1,.785)
   })
-  fitting(body,1,(id,{metal,edge},put,draft)=>{
-    shape(draft,0,0,0,[[20,13,9,0,edge],[21,13,9,0,mail],[26,12,9,0,dark],[29,11,8,0,metal]],12)
-    for(const side of [-1,1])put(box,metal,side*10,24,4,5,11,7,side*.16)
+  fitting(waist,1,(id,{metal,edge},put,draft)=>{
+    shape(draft,0,0,0,[[22,12,8.6,0,edge],[22.8,12,8.6,0,mail],[26,11.6,8.5,0,dark],[30,10.6,8,0,metal]],12)
+    for(const side of [-1,1]){
+      const hem=id===3?17+side*2:id===2?21:19
+      shape(draft,side*9,0,3,[[hem,1.7,2,0,edge],[hem+1,3,3.6,0,metal],[26,3.8,4,0,metal],[30,2,3,0,dark]],8)
+    }
   })
   for(const [i,{arm,elbow}] of arms.entries()){
     const side=i?1:-1
@@ -172,13 +247,14 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
         shape(draft,side*1.1,k*2.7-6,0,[[0,r,r,0,edge],[.58,r,r,0,metal],[2.7,r-.9,r-1,0,metal],[4,r-3,r-3,0,dark]],12)
         put(box,edge,side*2,k*2.7-4.6,r-.45,1,1,1,.78)
       }
-      if(id!==1)for(let k=0;k<2;k++)put(spike,id===2?edge:metal,side*(5+k*2),4-k*2,-2,2,10,2,-side*(id===2?.45:1.1))
+      if(id===2)for(let k=0;k<2;k++)put(spike,edge,side*(5+k*2),4-k*2,-2,2,10,2,-side*.45)
+      if(id===3)for(let k=0;k<3;k++)put(spike,k===0?edge:metal,side*(5+k),3-k*2,-5,2.2,14-k,2,-side*.68,-1.05)
     })
     fitting(elbow,1,(id,{metal,edge},put,draft)=>{
       shape(draft,0,0,0,[[-10,3.7,4,0,edge],[-8,4,4,0,metal],[-4,4.8,4.8,0,metal],[-3,4.8,4.8,0,edge]])
     })
     fitting(legs[i].shin,3,(id,{metal,edge},put,draft)=>{
-      shape(draft,0,0,0,[[-15,4,4,0,dark],[-11,4.2,4.7,0,metal],[-5,5.2,5.5,0,metal],[-3,5.4,5.5,0,edge],[-1,4,4,0,metal]])
+      shape(draft,0,0,0,[[-17,4,4,0,dark],[-11,4.2,4.7,0,metal],[-5,5.2,5.5,0,metal],[-3,5.4,5.5,0,edge],[-1,4,4,0,metal]])
       put(box,edge,0,-8,5,1.6,9,1)
     })
     fitting(legs[i].foot,3,(id,{metal,edge},put,draft)=>{
@@ -195,11 +271,13 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     put(box,gem,-8.5,-6,3,2,4,4,0,.785)
     put(box,edge,-8,-6,3,1,20,1.5)
   })
-  fitting(body,4,(id,{edge,gem},put)=>{
+  fitting(waist,4,(id,{edge,gem},put)=>{
     put(box,edge,0,31,9,6,6,2,.785)
     put(box,gem,0,31,10.2,4,4,1,.785)
   })
-  fitting(axe,0,(id,{edge,metal,gem},put)=>{
+  fitting(axeHead,0,(id,{edge,metal,gem},put,draft)=>{
+    forgeEdge(draft,profiles[id],metal,edge)
+    for(const side of [-1,1])put(box,gem,side*2.55,2,26,1,3,3,0,.785)
     for(const z of [10,16,21])put(pipe,edge,0,0,z,1.9,2,1.9,0,Math.PI/2)
     put(pipe,metal,0,0,-11,2.4,5,2.4,0,Math.PI/2)
     put(box,gem,0,0,-14,3,3,2,.785)
@@ -208,11 +286,11 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
   const upper=new T.Vector3(),lower=new T.Vector3(),inverse=new T.Quaternion()
   function plant({thigh,shin,foot,side},x,y,z,fall){
     along.set(x,y,z).sub(thigh.position)
-    const half=Math.min(14.999,along.length()/2)
+    const half=Math.min(segment-.001,along.length()/2)
     along.normalize()
     pole.set(side*.16,0,1)
     pole.addScaledVector(along,-pole.dot(along)).normalize()
-    const bend=Math.sqrt(225-half*half)
+    const bend=Math.sqrt(segment*segment-half*half)
     upper.copy(along).multiplyScalar(half).addScaledVector(pole,bend).normalize()
     lower.copy(along).multiplyScalar(half).addScaledVector(pole,-bend).normalize()
     thigh.quaternion.setFromUnitVectors(downAxis,upper)
@@ -221,6 +299,8 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     foot.rotateY(side*(.1+.32*fall))
   }
   return {chest,blade,pose(p){
+    plainEdge.visible=family(s.eq[0])<=0
+    hair.visible=family(s.eq[5])<=0
     for(const skin of torso)skin.visible=family(s.eq[1])<=0
     for(const update of fittings)update()
     sword.visible=weaponType(s.eq)==='sword'
@@ -229,24 +309,29 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     else blade.position.set(0,13,24)
     const {phase,gait,forward,lateral,walk,shift,dip,down,breath,back,strike,follow,
       armBack,reach,crouch,recoil}=p
-    const sway=shift*.65, bob=-1.6*gait*Math.sin(phase)**2
-    body.position.set(sway,bob-dip+7*down,-6*down)
-    chest.position.set(0,32+.32*breath,4.2*strike-back-1.2*recoil)
+    // Load the rear foot, then carry the hips through the cut.
+    const transfer=2.1*strike+1.1*follow-1.75*back
+    const sway=shift*.57, bob=-2.7*gait*Math.sin(phase)**2
+    locks.rotation.x=.1*breath+.22*gait*Math.cos(phase)+.32*strike
+    body.position.set(sway,bob-dip+7*down,transfer-6*down)
+    waist.rotation.y=.11*back-.09*strike-.055*follow
+    waist.rotation.z=.024*walk
+    chest.position.set(0,hip+1+.27*breath,2.9*strike-.45*back-1.2*recoil)
     head.rotation.set(-.32*chest.rotation.x,-.55*chest.rotation.y,-.45*chest.rotation.z)
     for(const leg of legs){
       const t=((phase+(leg.side<0?Math.PI:0))/(2*Math.PI)+.25)%1
       // Constant velocity relative to the pelvis throughout stance.
       const swing=Math.max(0,2*t-1)
-      const stride=11*gait*(t<.5?1-4*t:-Math.cos(Math.PI*swing))
-      const lift=5.5*gait*Math.sin(Math.PI*swing)**2
-      const spread=leg.side*(7+3*down)
-      plant(leg,spread-sway+stride*lateral/body.scale.x,4+lift-bob+dip,forward*stride-leg.side*2,down)
+      const stride=13*gait*(t<.5?1-4*t:-Math.cos(Math.PI*swing))
+      const lift=5.8*gait*Math.sin(Math.PI*swing)**2*(1.24-.48*swing)
+      const spread=leg.side*(6.4+3*down)
+      plant(leg,spread+(stride*lateral-sway)/body.scale.x,4+lift-bob+dip,forward*stride-transfer-leg.side*(1.7-1.4*gait),down)
     }
     for(const [i,{arm,elbow,hand}] of arms.entries()){
       const right=i===1, side=right?1:-1
-      arm.rotation.set(.12-side*.5*walk-(right?1.39*armBack+.79*reach-.34*follow:.69*back-.39*strike)-.35*down,
+      arm.rotation.set(.12-side*(right?.36:.51)*walk-(right?1.39*armBack+.79*reach-.34*follow:.69*back-.39*strike)-.35*down,
         right?-.16*reach-.2*follow:.06,side*(.22+.44*down)+(right?.54*armBack-.26*reach:-.25*strike))
-      elbow.rotation.x=-.51-.15*gait-(right?.48*armBack-.3*reach:.35*back+.25*recoil)
+      elbow.rotation.x=-.51-.15*gait+.12*side*walk-(right?.48*armBack-.3*reach:.35*back+.25*recoil)
       hand.rotation.x=.19+(right?.25*armBack+.11*reach+.29*follow:0)
       if(right){
         hand.rotation.y=.7*reach

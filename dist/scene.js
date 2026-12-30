@@ -450,8 +450,11 @@ function pose(dt){
  const rise=ease((u.spawn||0)/.8)
  const crouch=ease(age/.21)*(1-down)+rise
  const stride=travel<30&&!u.dead?travel:0
- phase=(phase+stride*(rig?Math.PI/22:.096))%(2*Math.PI)
- gait+=(Math.min(1,stride/Math.max(.001,dt*98))-gait)*(1-Math.exp(-dt*17))
+ // Keep support speed equal to travel even with a partial joystick deflection.
+ const intensity=Math.min(1,stride/Math.max(.001,dt*98))
+ const amplitude=rig&&stride?Math.max(.45,Math.sqrt(intensity)):intensity
+ gait+=(amplitude-gait)*(1-Math.exp(-dt*17))
+ phase=(phase+stride*(rig?Math.PI/(26*Math.max(.45,gait)):.096))%(2*Math.PI)
  const cycle=Math.sin(phase)*gait,walk=cycle*forward,lift=-Math.cos(phase)*gait
  const breath=Math.sin(time*2.65)
  const wind=u.wind&&!u.dead?1-u.wind/u.duration:0
