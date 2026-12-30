@@ -26,6 +26,7 @@ function combatOverlay(){
     const distance=D(u.x-hero.x,u.y-hero.y)
     if(u.dead||crossing.mode==='snow'&&!world.halls&&!u.wind&&u!==goal&&distance>165)return
     const x=X(u.x),y=Y(u.y-(u.raiser||u.kind==='troll'?78:u.kind==='bear'?83:u.i?94:u.crowned?76:53))
+    if(x<0||x>W||y<0||y>H)return
     const active=u===focus||(!focus&&u===goal)
     const title=active||u.raiser||u.thief||u.crowned||u.i||u.leader?u.name+' · '+Math.ceil(u.hp):''
     const level=title&&u.lv?String(u.lv):''
