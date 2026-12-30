@@ -331,6 +331,7 @@ for(let side of [-1,1]){
  }
 }
 
+if(west?.south)timberYard(land,group,mesh,gem,box,pipe,tip,west.south)
 if(west?.north){
  // Collapsed northern watchtower. A stepped breach faces the approach.
  const stoneColors=[0x536171,0x687582,0x485768,0x798590]
@@ -1278,4 +1279,52 @@ function homesteadSupplies(parent,group,mesh,gem,box,pipe,kind){
  for(const z of [-3,2])mesh(barrel,box,0x71472c,0,22.1,z,14,.45,.7)
  mesh(barrel,pipe,0x49332a,4,22.5,0,1.5,1,1.5)
  gem(barrel,0xd6e3e7,-4,22.5,-3,5,1.1,4)
+}
+
+// A broken saw shed, stacked trunks and charcoal ovens. Static sector geometry.
+function timberYard(land,group,mesh,gem,box,pipe,tip,yard){
+ const snow=0xe2e9ec,wood=0x583b2d,bark=0x422f2a,iron=0x34414b
+ const beam=(g,c,...v)=>mesh(g,box,c,...v)
+ const shed=group(land,yard.mill[0],0,yard.mill[1]/.8)
+ shed.rotation.y=-.09
+ for(const x of [-70,0,70])for(const z of [-44,44]){
+   const broken=x===70&&z>0
+   beam(shed,wood,x,broken?17:36,z,9,broken?34:72,9)
+   gem(shed,0x5b626a,x,5,z,12,8,12)
+   if(!broken)beam(shed,bark,x,57,z*.73,6,39,6).rotation.x=-Math.sign(z)*.74
+ }
+ for(let j=0;j<9;j++)beam(shed,j%2?wood:0x714c35,0,9+j*7,-45,151-j%3,6,6)
+ beam(shed,bark,0,86,0,177,9,9)
+ for(const side of [-1,1])for(let i=0;i<15;i++){
+   if(side>0&&i>=10&&i!==12)continue
+   const x=-80+i*11.5,z=side*30,y=78+Math.sin(i*4)*1.2
+   beam(shed,i%3?0x674332:wood,x,y,z,11.8,5,69).rotation.x=side*.39
+   if(i!==12||side<0)beam(shed,i%3?snow:0xcddfe8,x,y+4,z,11.7,4,65+Math.sin(i)*4).rotation.x=side*.39
+ }
+ beam(shed,0x906343,0,22,27,115,9,24)
+ for(const x of [-43,43])beam(shed,bark,x,10,27,11,21,16)
+ const blade=mesh(shed,pipe,iron,18,27,27,17,3,17)
+ blade.rotation.x=Math.PI/2
+ for(let i=0;i<8;i++)mesh(shed,tip,0x839299,18+17*Math.sin(i*.785),27+17*Math.cos(i*.785),27,3,7,2).rotation.z=-i*.785
+ for(const [x,y] of yard.logs){
+   const rack=group(land,x,0,y/.8)
+   rack.rotation.y=x%3*.1
+   for(let j=0;j<3;j++)for(let i=0;i<3-j;i++){
+     const z=(i-1+j*.5)*13,h=7+j*11,len=80+Math.sin(i*5+j)*7
+     mesh(rack,pipe,bark,0,h,z,7,len,7).rotation.z=1.57
+     for(const side of [-1,1])mesh(rack,pipe,0xc39261,side*len/2,h,z,5.8,1,5.8).rotation.z=1.57
+     if(!i||i===2-j)gem(rack,snow,0,h+6,z,38,3,6)
+   }
+ }
+ for(const [x,y] of yard.kilns){
+   const kiln=group(land,x,0,y/.8)
+   kiln.rotation.y=x%7*.13
+   gem(kiln,0x393638,0,5,0,38,33,38)
+   gem(kiln,0x9babb5,0,28,-4,28,12,26)
+   gem(kiln,snow,0,32,-5,24,10,22)
+   mesh(kiln,pipe,0x423739,0,41,0,8,15,8)
+   beam(kiln,0x211e23,0,9,35,15,18,6)
+   for(const i of [-1,1])beam(kiln,0x625048,10*i,10,35,6,21,8)
+   beam(kiln,0x75665e,0,21,34,29,6,10)
+ }
 }
