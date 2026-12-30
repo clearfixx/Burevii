@@ -94,7 +94,10 @@ function run(search) {
     if(!search.includes('preview'))game('setBook(2);passInside(2);render3d(.016)')
     assert(scene.getObjectByName('recipe-book').visible)
     assert(scene.getObjectByName('mage'))
-    assert.equal(scene.children.filter(o=>o.isInstancedMesh).length,4)
+    // Regional batches: more than one region, one material, a bounded number of draw calls.
+    const batches=scene.children.filter(o=>o.isInstancedMesh)
+    assert(batches.length>4&&batches.length<=90,batches.length)
+    assert.equal(new Set(batches.map(o=>o.material)).size,1)
     game('cx=150;cam=-1115;draw(.016);setBook(3);render3d(.016)')
     assert(!scene.getObjectByName('recipe-book').visible)
     scene.updateMatrixWorld(true)

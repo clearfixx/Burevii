@@ -1,5 +1,5 @@
 const places=[['Табір Вільних',0,158],['Стежка',-57,-82],['Хата',-257,-320],['Улоговина',-105,-550],['Озеро Тиша',223,-500],['Міст',0,-755],['Руїни',-215,-945],['Брама',55,-1050]]
-const atlasView=()=>west?.ford?[-512,.26]:west?[-512,.51]:[-408,.59]
+const atlasView=frame=>frame?[-408,.5]:west?.ford?[-512,.26]:west?[-512,.51]:[-408,.59]
 let [atlasY,atlasScale]=atlasView()
 if(west)places.push(['Хребет Вітрів',-760,-1290],['Завал',...sealedGate],['Намети',...bivouac],['Переправа',-740,-755],['Згарище',...ashes])
 if(west?.ford)places.push(['Вовчий брід',west.ford,-755],['Кам’яні зуби',-2670,-1160],['Соснова коса',-2550,-610])
@@ -13,7 +13,7 @@ function atlas(canvas,full=false,bake=false,focus=null){
  if(!full&&!bake){
   if(!terrainCache){
    terrainCache=document.createElement('canvas')
-   terrainCache.width=west?.ford?1536:west?816:544;terrainCache.height=880
+   terrainCache.width=west?.ford?1536:west||world.frame?816:544;terrainCache.height=880
    atlas(terrainCache,false,true)
   }
   g.drawImage(terrainCache,X(west?west.center:0)-terrainCache.width/2,Y(atlasY)-440)
@@ -117,12 +117,12 @@ function showMap(index=-1,swap=false){
  if((modal&&!swap)||hero.dead)return
  const entry=fieldEntries()[index],focus=entry?.[4]
  const caption=focus?'<b>'+entry[0]+'</b> · '+entry[3]+'<button id="fieldGo">'+journalMark('pin')+'Вирушити до цілі</button>':'Торкнися карти, щоб вирушити до вибраного місця.'
- openPanel(world.name,fieldTabs(false)+'<div class="fieldChart"><canvas id="atlas" width="'+(west?880:490)+'" height="980" style="width:min(100%,'+(west?51:29)+'dvh);height:auto;cursor:crosshair"></canvas></div>'+
+ openPanel(world.name,fieldTabs(false)+'<div class="fieldChart"><canvas id="atlas" width="'+(west||world.frame?880:490)+'" height="980" style="width:min(100%,'+(west||world.frame?51:29)+'dvh);height:auto;cursor:crosshair"></canvas></div>'+
    '<div class="fieldKey"><span style="color:#67e6fa">● Герой</span><span style="color:#ff9680">● Ворог</span><span style="color:#8df2b5">● Мешканець</span>'+(west?'<span style="color:#ffdc78">⚑ Ціль</span>':'')+'</div>'+
    '<div class="fieldNote">'+caption+'</div><small>Схованки · '+foundHere()+'/'+boxes.filter(b=>b.id).length+'</small>')
  let el=$('atlas');atlas(el,true,false,focus)
  if(focus)$('fieldGo').onclick=()=>{hide();if(crossing)crossing.paused=false;walkTo(focus)}
- el.onclick=e=>{let b=el.getBoundingClientRect(),y=clamp(((e.clientY-b.top)/b.height-.5)*980/atlasScale+atlasY,west?west.top:-1180,365),x=clamp(((e.clientX-b.left)/b.width-.5)*el.width/atlasScale+(west?west.center:0),worldLeft(y),y< -1180?-355:354);hide();if(crossing)crossing.paused=false;walkTo({x,y})}
+ el.onclick=e=>{let b=el.getBoundingClientRect(),y=clamp(((e.clientY-b.top)/b.height-.5)*980/atlasScale+atlasY,west?west.top:-1180,365),x=clamp(((e.clientX-b.left)/b.width-.5)*el.width/atlasScale+(west?west.center:0),worldLeft(y),worldRight(y));hide();if(crossing)crossing.paused=false;walkTo({x,y})}
 }
 let prints=[],lastPrint=null,foot=1
 function tracks(){
