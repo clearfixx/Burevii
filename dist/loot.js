@@ -12,16 +12,16 @@ const lootProfiles={
  // What the simulations of CORE-05.6 suggest instead: docs/ECONOMY_BALANCE.md. Also only an experiment.
  proposal:{name:'Пропозиція',
   chance:{ordinary:.15,strong:.25,elite:.45,miniboss:1,boss:1},count:{boss:[2,3]},
-  quality:[52,32,14,1.6,.35,.05],
+  quality:[52,31.5,14,1.75,.7,.05],
   luck:{ordinary:1,strong:1.15,elite:1.4,miniboss:2,boss:3}}
 }
 // The workshop changes these on a copy of the hero. A new page always starts from here.
 const lootDefault='development'
 const lootSettings={profile:lootDefault,amount:1,minQuality:0}
 
-// Every unique item there is. `only` binds it to its owners in all profiles, `release` binds it once loot is scarce.
+// Every unique item there is. `only` binds it to its owners in all profiles.
 const uniques={
- tooth:{slot:0,release:['Сивогрив']},cuirass:{slot:1},gate:{slot:2},trail:{slot:3},silence:{slot:4},crown:{slot:5},
+ tooth:{slot:0,only:['Сивогрив']},cuirass:{slot:1},gate:{slot:2},trail:{slot:3},silence:{slot:4},crown:{slot:5},
  storm:{slot:4,storm:true,only:['Вінець Бурі']}
 }
 // Tables of single enemies: `always` replaces the roll, `uniques` come up in half of the unique drops of their owner.
@@ -33,8 +33,8 @@ function lootRank(u){
  const base={bear:1,troll:1,knight:2,thief:2,leader:3,crown:3,mage:3,guardian:4}[foeKeys[u.name]]||0
  return lootRanks[base<3&&u.might?base+1:base]
 }
-function owns(id,name,profile=lootSettings.profile){
- const u=uniques[id],only=u.only||(profile!=='development'?u.release:null)
+function owns(id,name){
+ const only=uniques[id].only
  return !only||only.includes(name)
 }
 
@@ -65,7 +65,7 @@ function itemFaults(o){
  if(o.weapon!=null&&!(o.weapon==='sword'&&o.j===0&&o.q!==5))bad.push('weapon')
  if(o.wear!=null&&!int(o.wear,0,100))bad.push('wear')
  if(o.wearCarry!=null&&!int(o.wearCarry,0,9))bad.push('wear')
- if(o.plus!=null&&!int(o.plus,0,3))bad.push('plus')
+ if(o.plus!=null&&!int(o.plus,0,forgeCap(o)))bad.push('plus')
  return bad
 }
 // Whatever the request leaves out is rolled; whatever contradicts the rules is refused, never silently mended.
@@ -130,7 +130,11 @@ function stormEye(){
 }
 function enemyReward(enemy){
  if(enemy.crowned)return stormEye()
- return roll(enemy.loot??(enemy.leader?2:enemy.i))
+ const o=roll(enemy.loot??(enemy.leader?2:enemy.i))
+ // A relic that belongs to somebody else gives way to one of the free relics.
+ if(o.q!==5||owns(Object.keys(uniques)[o.j],enemy.name))return o
+ const free=Object.keys(uniques).filter(id=>!uniques[id].only)
+ return generateItem({level:o.level,ilvl:o.ilvl??o.level,unique:free[Math.floor(rand()*free.length)]})
 }
 
 // A scarce profile: chance by rank, then quality by rank, difficulty and the gap between enemy and hero.

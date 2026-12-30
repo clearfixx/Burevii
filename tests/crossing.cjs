@@ -131,9 +131,9 @@ function run(search) {
       inspectGear(1,false);toggleProtection(1,false)
       verify(!keptItem.protected);verify.equal(inventoryRows(3).length,0)
       viewOffer('sell',1);keptItem.protected=true;acceptOffer()
-      verify.equal(s.gold,9);verify.equal(s.bag[1],keptItem)
-      inspectGear(1,false);toggleProtection(1,false);act(1,2);verify.equal(s.gold,9);viewOffer("sell",1);acceptOffer()
-      verify.equal(s.gold,39);verify.equal(s.bag.length,1)
+      verify.equal(s.gold,8);verify.equal(s.bag[1],keptItem)
+      inspectGear(1,false);toggleProtection(1,false);act(1,2);verify.equal(s.gold,8);viewOffer("sell",1);acceptOffer()
+      verify.equal(s.gold,38);verify.equal(s.bag.length,1)
     `,env)
     return
   }
@@ -168,7 +168,7 @@ function run(search) {
       viewOffer(demoForge?'forge':'buy',0)
       verify($('panel').innerHTML.includes('Залишиться'))
       acceptOffer()
-      verify.equal(s.gold,demoForge?68:60)
+      verify.equal(s.gold,demoForge?53:60)
       if(demoForge)verify.equal(s.eq[0].plus,2)
       else verify.equal(s.bag.length,1)
     `,env)
@@ -184,7 +184,7 @@ function run(search) {
       verify.equal(s.bag.length,0)
       s.gold=100
       browseService('buy','',0,1)
-      verify.equal(($('panel').innerHTML.match(/stockRow/g)||[]).length,2)
+      verify.equal(($('panel').innerHTML.match(/stockRow/g)||[]).length,stock.filter(o=>o.j===0).length)
       viewOffer('buy',6,1)
       verify($('panel').innerHTML.includes('Залишиться'))
       verify.equal(s.gold,100)
@@ -209,11 +209,11 @@ function run(search) {
       for(let n=0;n<4;n++){viewOffer('forge',0);acceptOffer()}
       verify.equal(heardCues.join(','),'coin,forge,forge,forge')
       verify.equal(blade.n,8);verify.equal(blade.plus,3)
-      verify.equal(s.gold,44)
+      verify.equal(s.gold,23)
       verify($('panel').innerHTML.includes('3/3'))
       s.bag.push(blade);s.eq[0]=null
       viewOffer('sell',0);acceptOffer();acceptOffer()
-      verify.equal(s.gold,68)
+      verify.equal(s.gold,47)
       verify.equal(heardCues.join(','),'coin,forge,forge,forge,coin')
       interact(boxes[1]);hide();interact(boxes[1])
       verify.equal(heardCues.slice(5).join(','),'chest,coin')

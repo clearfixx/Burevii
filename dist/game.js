@@ -230,7 +230,7 @@ if(crossing?.queue&&b===hero){
  else if(n>0)fury.value=Math.min(100,fury.value+5)
 }
 fx.push({x:b.x+rand()*24-12,y:b.y-60,t:.8,contact:meleeContact(a,b,crit,blocked),txt:(blocked?'Блок ':crit?'✦ ':'')+'−'+n,col:blocked?'#99e6ff':crit?'#ffc059':b===hero?'#ff9683':'#ffe397'})
-if(!b.hp){b.wind=0;b.dead=b===hero?3:b.delay;if(!crossing?.queue||b===hero)stop();else if(goal===b)goal=null;if(b===hero){s.deaths++;a.hp=a.max;for(let o of mobs)o.wind=0;alertPack=false;save()}else if(b.raised){save()}else{if(b.crowned)hunt.won=true;s.k++;s.boss+=b.leader?1:b.i;gain(foeReward(foeKeys[b.name],s.lv));markDown(b);save();if(crossing?.queue)collectDrop(b);else b.reward=.85}}}
+if(!b.hp){b.wind=0;b.dead=b===hero?3:b.delay;if(!crossing?.queue||b===hero)stop();else if(goal===b)goal=null;if(b===hero){s.deaths++;a.hp=a.max;for(let o of mobs)o.wind=0;alertPack=false;save()}else if(b.raised){save()}else{if(b.crowned)hunt.won=true;s.k++;s.boss+=b.leader?1:b.i;if(crossing?.queue){const purse=coinsFrom(b);s.gold+=purse;fx.push({x:b.x,y:b.y-84,t:1.1,txt:'+'+purse+' зол.',col:'#ffd873'})}gain(foeReward(foeKeys[b.name],s.lv));markDown(b);save();if(crossing?.queue)collectDrop(b);else b.reward=.85}}}
 function tick(dt){time+=dt;if(crossing?.queue)advanceDrops();let a=calc();fx=fx.filter(f=>(f.t-=dt)>0)
 for(let u of [hero,...mobs]){for(let k of ['flash','swing','spawn'])u[k]=Math.max(0,(u[k]||0)-dt*(k==='swing'&&u.pace||1))
 if(u.reward>0&&(u.reward-=dt)<=0){drop(u);return}

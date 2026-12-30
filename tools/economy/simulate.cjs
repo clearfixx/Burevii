@@ -8,8 +8,8 @@ const minutes=+arg('minutes',40),seeds=+arg('seeds',5),[part,parts]=arg('part','
 const LEVELS=[1,10,21,40,60],DIFFICULTY=['Мандрівник','Ветеран','Буревій']
 // What-if switches live only here: price multiplies repairs, wear thins every loss, limit is the wear that sends the hero home.
 // visit and read are the seconds spent per stop at the smith and per rare or better item; cap is the queue that sends the hero home.
-// profile is a loot profile of dist/loot.js; coins is gold from every victory: that many times (8 + level / 5), more for a heavier enemy and a higher difficulty. A what-if: the game has no such gold.
-function journey({lv,difficulty,quality,place,queue,seed,price=1,wear=1,limit=50,visit=0,read=0,cap=Infinity,profile='development',coins=0}){
+// profile is a loot profile of dist/loot.js; plus is how many times the smith has worked on every piece ('cap': as many as he can); worn is the wear of his gear at the start. coins multiplies the gold that enemies carry (dist/gold.js); 0 is the game before CORE-05.7, as the older surveys measured it.
+function journey({lv,difficulty,quality,place,queue,seed,price=1,wear=1,limit=50,visit=0,read=0,cap=Infinity,profile='development',coins=0,plus=0,worn=0}){
  const base={a:[0,0,0,0,0,0],eq:Array(6).fill(null),bag:[],storage:[],lv,xp:0,points:0,gold:0,k:9,deaths:0,boss:0,v:2,skills:{},found:[],quests:{book:lv>=10?4:0},difficulty,place:0}
  const g=load({store:{'bur.hero.1':JSON.stringify(base)},search:'?journey=1',random:seeded(seed*7919+13)})
  return JSON.parse(g(`(()=>{
@@ -18,10 +18,11 @@ function journey({lv,difficulty,quality,place,queue,seed,price=1,wear=1,limit=50
   const spread=previewHero(LV,0);s.a=spread.a;s.points=0
   s.skills=LV>1?{axe:Math.ceil((LV-1)/2),stamina:Math.max(1,Math.floor((LV-1)/2))}:{}
   s.eq=[0,1,2,3,4,5].map(j=>({j,q:Q,n:Math.max(1,Math.round(itemPower(LV)*rules.item.quality[Q])),level:LV,...(Q&&Q!==5?{pre:[4,3,3,4,0,3][j]}:{}),...(Q>=2&&Q!==5?{post:[4,1,1,1,0,1][j]}:{}),...(Q===4?{set:0}:{})}))
+  for(const o of s.eq){const k=${plus==='cap'?'forgeCap(o)':plus};if(k){o.plus=k;o.n+=k}if(${worn})o.wear=${worn}}
   if(${price}!==1){const cost=repairCost;repairCost=o=>Math.ceil(cost(o)*${price})}
   if(${wear}!==1){const wearOut=wearGear;let part=0;wearGear=n=>{part+=${wear};if(part>=1){part--;wearOut(n)}}}
   gain=n=>{out.xp+=n}
-  lootSettings.profile='${profile}'
+  lootSettings.profile='${profile}';const purse=coinsFrom;coinsFrom=u=>{const g=Math.round(${coins}*purse(u));out.coins+=g;return g}
   const take=collectDrop;collectDrop=enemy=>{const n=pendingDrops.length;take(enemy);for(const o of pendingDrops.slice(n))out.loot[o.q]++}
   hide();if(crossing)crossing.paused=false
   for(const m of mobs)fitFoe(m,true)
@@ -30,8 +31,7 @@ function journey({lv,difficulty,quality,place,queue,seed,price=1,wear=1,limit=50
   const out={seconds:0,kills:0,items:0,income:0,repair:0,unpaid:0,trips:0,wearTrips:0,bagTrips:0,deaths:0,walk:0,wearGained:0,hits:0,queueMax:0,condition:0,best:0,idle:0,stuck:0,xp:0,loot:[0,0,0,0,0,0],sold:0,paid:0,capTrips:0,menu:0,coins:0,ranks:{}}
   const realHit=hit;hit=(a,b,n,...r)=>{const was=b.dead,w=s.eq.reduce((x,o)=>x+(o.wear||0)+(o.wearCarry||0)/10,0);realHit(a,b,n,...r)
    if(b===hero&&n>0){out.hits++;out.wearGained+=(s.eq.reduce((x,o)=>x+(o.wear||0)+(o.wearCarry||0)/10,0)-w)/6;if(!was&&hero.dead)out.deaths++}
-   else if(b!==hero&&!was&&b.dead&&!b.raised){out.kills++;out.ranks[lootRank(b)]=(out.ranks[lootRank(b)]||0)+1
-    if(${coins}){const g=Math.max(1,Math.round(${coins}*(8+s.lv/5)*Math.sqrt(rules.foes[foeKeys[b.name]][4])*[1,1.25,1.6][DIFF]));s.gold+=g;out.coins+=g}}}
+   else if(b!==hero&&!was&&b.dead&&!b.raised){out.kills++;out.ranks[lootRank(b)]=(out.ranks[lootRank(b)]||0)+1}}
   const worn=()=>Math.max(...s.eq.map(o=>o.wear||0))
   const worthOf=o=>quote('sell',o).price
   let to=null,going=false,resting=false,why='',mark=[0,0,0],nudge=0,wait=0,limit=${limit}
@@ -150,8 +150,17 @@ for(const profile of ['development','release','proposal'])for(const difficulty o
  for(const lv of [40,50,60])profiles.push({label:'комплект',lv,quality:4,place:'pass',...base})
 }
 for(const lv of [10,20,30,40,60])for(const [label,price] of [['без монет',1],['ремонт ×0,4',.4]])profiles.push({label,lv,difficulty:0,quality:2,place:'pass',queue:true,...human,profile:'proposal',price})
+// Fifth survey, CORE-05.7: the game with coins, in the profile it has and in the scarce one that is meant for the release.
+const gold=[]
+for(const profile of ['development','proposal'])for(const difficulty of [0,1,2])for(const lv of [1,10,20,30,40,60])for(const place of lv<10?['pass']:['pass','caves'])
+ gold.push({label:'золото',lv,difficulty,quality:lv<10?1:2,place,queue:true,...human,profile,coins:1})
+// Sixth survey, the final check: does a hero with more than three forgings break the repairs and the income.
+const forged=[]
+for(const profile of ['development','proposal'])for(const difficulty of [0,2])for(const lv of [10,30,60])for(const plus of [0,3,'cap'])
+ forged.push({label:'кузня',lv,difficulty,quality:4,place:'pass',queue:true,...human,profile,coins:1,plus})
+for(const difficulty of [0,1,2])for(const lv of [1,10,20,30,60])forged.push({label:'розбите спорядження, 0 золота',lv,difficulty,quality:lv<10?1:4,place:'pass',queue:true,...human,profile:'proposal',coins:1,worn:100})
 if(require.main===module){
- const cases=process.argv.includes('--profiles')?profiles:process.argv.includes('--compare')?compare:process.argv.includes('--trials')?trials:module.exports.cases
+ const cases=process.argv.includes('--forged')?forged:process.argv.includes('--gold')?gold:process.argv.includes('--profiles')?profiles:process.argv.includes('--compare')?compare:process.argv.includes('--trials')?trials:module.exports.cases
  const rows=[]
  cases.forEach((c,i)=>{
   if(i%parts!==part)return

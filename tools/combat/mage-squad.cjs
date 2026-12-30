@@ -4,10 +4,11 @@ const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i<0?d:process.argv
 const LEVELS=[10,15,20,25,30,40],WAYS={
  'фронт, найближчий':[0,-800,false],'фронт, до мага':[0,-800,true],
  'бічний хід, найближчий':[440,-950,false],'бічний хід, до мага':[440,-950,true]}
-function fight({lv,difficulty,quality,way,seed}){
+// plus: how many times the smith has worked on every piece; 'cap' for as many as he can.
+function fight({lv,difficulty,quality,way,seed,plus=0}){
  const [x,y,mage]=WAYS[way],g=load({search:'?art=light&world=west&ux=hud&view=free&lv='+lv,random:seeded(seed*7919+13)})
  return JSON.parse(g(`(()=>{hide();crossing.paused=false;gain=()=>{};collectDrop=()=>{};s.quests={book:2};clearRubble();s.difficulty=${difficulty}
-  for(const o of s.eq)if(o){o.q=${quality};o.n=Math.round(itemPower(s.lv)*rules.item.quality[${quality}]);if(${quality}<2)delete o.post;if(!${quality})delete o.pre}
+  for(const o of s.eq)if(o){o.q=${quality};o.n=Math.round(itemPower(s.lv)*rules.item.quality[${quality}]);if(${quality}<2)delete o.post;if(!${quality})delete o.pre;const k=${plus==='cap'?'forgeCap(o)':plus};if(k){o.plus=k;o.n+=k}}
   const d=gates().find(g=>g.to===2);hero.x=d.x;hero.y=d.y+40;passGate(2);hide()
   const squad=mobs.filter(m=>m.band==='trolls'),boss=squad[0];for(const m of mobs)if(!squad.includes(m))m.dead=1e6
   hero.x=${x};hero.y=${y};hero.hp=calc().hp;hero.spawn=0;let t=0,low=1,raised=0,mageAt=0,after=0

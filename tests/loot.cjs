@@ -3,13 +3,13 @@ const assert=require('node:assert/strict'),{createHash}=require('node:crypto'),{
 const open=(search='?journey=1',seed=5)=>{const g=load({search,random:seeded(seed)});g('hide();if(crossing)crossing.paused=false;s.k=9;s.lv=20');return g}
 const parse=(g,code)=>JSON.parse(g('JSON.stringify('+code+')'))
 
-// 1. Development is the default and gives exactly the loot of the game before the engine was split off.
+// 1. Development is the default and gives the loot of the game before the engine was split off; only a tooth of Сивогрив on a stranger became another relic (CORE-05.7).
 {
  const h=createHash('sha256')
  for(const search of ['?journey=1','?preview=1&lv=20']){const g=load({search,random:seeded(77)});assert.equal(g('lootSettings.profile'),'development')
   for(const d of [0,1,2])for(const lv of [1,20,60]){g(`s.difficulty=${d};s.lv=${lv};s.k=9`);h.update(g("JSON.stringify(mobs.flatMap(m=>Array.from({length:60},()=>enemyReward(m))))"))}
   g('s.k=1');h.update(g('JSON.stringify(enemyReward(mobs[0]))'))}
- assert.equal(h.digest('hex').slice(0,16),'80f0413b35710221')
+ assert.equal(h.digest('hex').slice(0,16),'4df7d67120cbb8c7')
  const g=open();g("for(const m of mobs.filter(m=>!m.dead).slice(0,12))hit(hero,m,1e9)");assert.equal(g('pendingDrops.length'),12)
  g("lootSettings.amount=3;for(const m of mobs.filter(m=>!m.dead).slice(0,4))hit(hero,m,1e9)");assert.equal(g('pendingDrops.length'),24)
  g("lootSettings.amount=1;lootSettings.minQuality=3");for(const o of parse(g,"Array.from({length:500},()=>roll(0))"))assert.ok(o.q>=3)
@@ -42,7 +42,7 @@ const parse=(g,code)=>JSON.parse(g('JSON.stringify('+code+')'))
  const g=open();for(const profile of ['development','release'])for(const name of ['Вовк','Троль-маг','Вартовий криги','Сивогрив','Гоблін-злодій']){
   const got=parse(g,`(()=>{lootSettings.profile='${profile}';const u={name:'${name}',lv:20,loot:1};const out=[];for(let i=0;i<15000;i++)for(const o of lootFrom(u))if(o.q===5)out.push([o.j,!!o.storm]);return out})()`)
   assert.ok(got.length>3&&got.every(([,storm])=>!storm),profile+' '+name+' '+got.length)
-  if(profile==='release')assert.equal(got.some(([j])=>j===0),name==='Сивогрив',name)
+  assert.equal(got.some(([j])=>j===0),name==='Сивогрив',name)
  }
  for(const profile of ['development','release'])assert.deepEqual(parse(g,`(lootSettings.profile='${profile}',lootFrom({name:'Вінець Бурі',crowned:true,lv:20}).map(o=>[o.j,o.q,o.storm]))`),[[4,5,true]])
  assert.deepEqual([g("owns('storm','Вовк')"),g("owns('storm','Вінець Бурі')")],[false,true])
@@ -64,7 +64,7 @@ const parse=(g,code)=>JSON.parse(g('JSON.stringify('+code+')'))
  const bare=make({slot:1,quality:3,prefix:null,suffix:null});assert.deepEqual([bare.pre,bare.post],[undefined,undefined])
  for(const [code,x] of [['prefix',{slot:0,quality:2,prefix:0}],['suffix',{slot:3,quality:2,suffix:0}],['prefix',{slot:1,quality:0,prefix:0}],['suffix',{slot:0,quality:1,suffix:0}],['prefix',{unique:'gate',prefix:0}],
   ['set',{quality:3,set:1,slot:1}],['set',{quality:4,set:4,slot:1}],['unique',{unique:'storm',slot:0}],['unique',{unique:'none'}],['unique',{unique:'toString'}],['weapon',{slot:1,weapon:'sword',quality:1}],['weapon',{slot:0,weapon:'bow',quality:1}],['weapon',{slot:0,quality:5,weapon:'sword'}],
-  ['quality',{quality:6,slot:1,prefix:null,suffix:null}],['level',{level:61}],['slot',{slot:6,quality:0}],['wear',{wear:101}],['plus',{plus:4}],['power',{power:0}],['magic',{magic:1}]])
+  ['quality',{quality:6,slot:1,prefix:null,suffix:null}],['level',{level:61}],['slot',{slot:6,quality:0}],['wear',{wear:101}],['plus',{plus:6}],['power',{power:0}],['magic',{magic:1}]])
   assert.throws(()=>g(`generateItem(${JSON.stringify(x)},1)`),e=>e.code===code,code+' '+JSON.stringify(x))
 }
 console.log('loot passed')
