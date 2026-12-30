@@ -7,7 +7,9 @@ const slots=['Зброя','Броня','Щит','Взуття','Аксесуар
 let s={a:[0,0,0,0,0,0],eq:Array(6).fill(null),bag:[],lv:1,xp:0,points:0,gold:0,k:0,deaths:0,boss:0,v:2}
 if(crossing?.queue)s.skills={}
 let refunded=0
-const journeyKey=crossing?.journey?'bur.hero.'+crossing.journey:null
+// ?lab=1 plays a copy: other keys, so the real hero is only ever read.
+const journeySpace=crossing?.lab?'bur.lab':'bur'
+const journeyKey=crossing?.journey?journeySpace+'.hero.'+crossing.journey:null
 let journeyRaw,journeyFailed=false
 let savedAt=0,saveIssue='',copyIssue=false
 function journeyStatus(){
@@ -19,10 +21,11 @@ function journeyStatus(){
 if(journeyKey)try{
  journeyRaw=localStorage[journeyKey]
  // Keep bur1 untouched. Only the dedicated legacy slot receives future saves.
- const recovery=journeyRaw==null?localStorage['bur.copy.'+crossing.journey]:null
+ const recovery=journeyRaw!=null?null:localStorage[journeySpace+'.copy.'+crossing.journey]??
+   (crossing.lab?localStorage['bur.hero.'+crossing.journey]??localStorage['bur.copy.'+crossing.journey]:null)
  const importing=crossing.journey==='legacy'&&journeyRaw==null&&recovery==null
  if(importing||journeyRaw!=null||recovery!=null){
-   const restored=validateHero(decodeHeroData(importing?localStorage.bur1:journeyRaw??recovery),importing)
+   const restored=validateHero(decodeHeroData(importing?localStorage.bur1:journeyRaw??recovery),importing,crossing.lab)
    if(importing){
      refunded=migrate(restored)
      restored.skills??={}
@@ -32,6 +35,7 @@ if(journeyKey)try{
    embers=s.embers||'new'
  }
 }catch{journeyFailed=true}
+if(crossing?.lab)s.lab=1
 if(!crossing)try{
  const raw=localStorage[saveKey],kept=JSON.parse(raw||'null'),old=preview&&!kept?.arrival?previewHero():kept
  if(old){
@@ -50,15 +54,23 @@ function save(){
      const played=Date.now()
      const snapshot={...s,hunt,embers,pendingDrops,played}
      saveIssue='Некоректні дані героя. Попередні збереження залишено без змін.'
-     validateHero(snapshot)
+     validateHero(snapshot,false,crossing.lab)
      saveIssue=''
      const next=JSON.stringify(snapshot)
-     localStorage[journeyKey]=next
+     try{localStorage[journeyKey]=next}
+     catch(e){
+       // Out of room: the older recovery copy gives way to the hero himself. The slot still holds the previous save meanwhile.
+       const copyKey=journeySpace+'.copy.'+crossing.journey,copy=localStorage[copyKey]
+       if(!['QuotaExceededError','NS_ERROR_DOM_QUOTA_REACHED'].includes(e?.name)||copy==null||localStorage[journeyKey]==null)throw e
+       delete localStorage[copyKey]
+       try{localStorage[journeyKey]=next}
+       catch(e){try{localStorage[copyKey]=copy}catch{}throw e}
+     }
      journeyRaw=next
      savedAt=played
      // Primary storage always takes priority over the recovery copy.
      try{
-       localStorage['bur.copy.'+crossing.journey]=next
+       localStorage[journeySpace+'.copy.'+crossing.journey]=next
        copyIssue=false
      }catch{copyIssue=true}
      return true
@@ -130,18 +142,17 @@ function refreshDrops(){
   $('dropCount').textContent='Здобич · '+pendingDrops.length
 }
 function collectDrop(enemy){
-  const reward=enemyReward(enemy)
-  if(!reward)return
-  pendingDrops.push(reward)
-  markDrop(reward,enemy)
+  const found=lootFrom(enemy).filter(Boolean)
+  if(!found.length)return
+  found.forEach((o,i)=>{pendingDrops.push(o);markDrop(o,i?{x:enemy.x+[0,28,-28][i%3],y:enemy.y+9*(i>>1)}:enemy)})
   if(journeyKey)save()
   refreshDrops()
   if(!stillAir)$('pouch').animate?.([
     {transform:'rotate(0)'},{transform:'translateY(-5px) rotate(-16deg)'},
     {transform:'rotate(12deg)'},{transform:'rotate(-6deg)'},{transform:'rotate(0)'}
   ],{duration:560,easing:'ease-out'})
-  dropNotices.push(reward)
-  if(dropNotices.length===1)showDropNotice()
+  dropNotices.push(...found)
+  if(dropNotices.length===found.length)showDropNotice()
 }
 const dropNotices=[]
 let noticeUntil=0
@@ -181,6 +192,7 @@ function packDrops(){
   for(const o of taken)groundDrops.delete(o)
   s.bag.push(...taken)
   refreshDrops()
+  save()
   pendingDrops.length?reviewDrops():hide()
 }
 
@@ -203,7 +215,7 @@ if(i<0&&crossing?.queue){
   pendingDrops.splice(index,1)
   refreshDrops()
 }
-if(!t&&!allows(i<0?loot:s.bag[i]))return;let o=i<0?loot:s.bag.splice(i,1)[0];if(!t){if(s.eq[o.j])s.bag.push(s.eq[o.j]);s.eq[o.j]=o}if(t===1)s.bag.push(o);hero.hp=Math.min(hero.hp,calc().hp);loot=null;if(i<0&&t===3&&crossing?.queue&&pendingDrops.length)return reviewDrops();i<0?hide():update()}
+if(!t&&!allows(i<0?loot:s.bag[i]))return;let o=i<0?loot:s.bag.splice(i,1)[0];if(!t){if(s.eq[o.j])s.bag.push(s.eq[o.j]);s.eq[o.j]=o}if(t===1)s.bag.push(o);hero.hp=Math.min(hero.hp,calc().hp);loot=null;if(i<0&&t===3&&crossing?.queue&&pendingDrops.length){save();return reviewDrops()}i<0?hide():update()}
 let draft
 function stats(a=s.a.slice()){if(crossing?.queue)return openCharacter();if(hero.dead)return;draft=a;let left=s.points-a.reduce((n,x,i)=>n+x-s.a[i],0);openPanel('Буревій · рівень '+s.lv,`<small>${s.xp}/${need()} XP · Перемог ${s.k} · Загибелей ${s.deaths}</small><p><b>Доступно очок · ${left}</b> · Розподіл незворотний</p>${a.map((x,i)=>`<div class="row stat"><div>${attr[i]} · <b>${x}</b><br><small>${desc[i]}</small></div><button onclick="draft[${i}]++;stats(draft)" ${left?'':'disabled'}>＋</button>${left>=10?`<button class="sub" onclick="draft[${i}]+=10;stats(draft)">＋10</button>`:''}</div>`).join('')}<p><button onclick="commit(${left})" ${left===s.points?'disabled':''}>Підтвердити</button><button class="sub" onclick="stats()">Скасувати</button></p>${compare(calc(),calc(s.eq,a),true)}`)}
 function commit(n){s.points=n;s.a=draft;hide()}
@@ -226,12 +238,12 @@ if(crossing?.queue&&b===hero){
  else if(n>0)fury.value=Math.min(100,fury.value+5)
 }
 fx.push({x:b.x+rand()*24-12,y:b.y-60,t:.8,contact:meleeContact(a,b,crit,blocked),txt:(blocked?'Блок ':crit?'✦ ':'')+'−'+n,col:blocked?'#99e6ff':crit?'#ffc059':b===hero?'#ff9683':'#ffe397'})
-if(!b.hp){b.wind=0;b.dead=b===hero?3:b.delay;if(!crossing?.queue||b===hero)stop();else if(goal===b)goal=null;if(b===hero){s.deaths++;a.hp=a.max;for(let o of mobs)o.wind=0;alertPack=false;save()}else if(b.raised){save()}else{if(b.crowned)hunt.won=true;s.k++;s.boss+=b.leader?1:b.i;gain(foeReward(foeKeys[b.name],s.lv));markDown(b);save();if(crossing?.queue)collectDrop(b);else b.reward=.85}}}
+if(!b.hp){b.wind=0;b.dead=b===hero?3:b.delay;if(!crossing?.queue||b===hero)stop();else if(goal===b)goal=null;if(b===hero){s.deaths++;a.hp=a.max;for(let o of mobs)o.wind=0;alertPack=false;save()}else if(b.raised){save()}else{if(b.crowned)hunt.won=true;s.k++;s.boss+=b.leader?1:b.i;if(crossing?.queue){const purse=coinsFrom(b);s.gold+=purse;fx.push({x:b.x,y:b.y-84,t:1.1,txt:'+'+purse+' зол.',col:'#ffd873'})}gain(foeReward(foeKeys[b.name],s.lv));markDown(b);save();if(crossing?.queue)collectDrop(b);else b.reward=.85}}}
 function tick(dt){time+=dt;if(crossing?.queue)advanceDrops();let a=calc();fx=fx.filter(f=>(f.t-=dt)>0)
 for(let u of [hero,...mobs]){for(let k of ['flash','swing','spawn'])u[k]=Math.max(0,(u[k]||0)-dt*(k==='swing'&&u.pace||1))
 if(u.reward>0&&(u.reward-=dt)<=0){drop(u);return}
-if(u.dead&&(u.dead-=dt)<=0){u.dead=0;u.raised=false;if(u.lake)lakeSpawn(u);u.spawn=.8;u.fury=0;if(u===hero)u.hp=a.hp;else fitFoe(u,true);if(u.pack){let i=mobs.filter(m=>m.pack).indexOf(u);u.x=world.pack.x+[0,-52,52][i];u.y=world.pack.y+(i?47:0);u.walk=false;u.wind=u.swing=0}else if(u.home){[u.x,u.y]=u.home;if(u.western){resetPatrol(u);u.wind=u.swing=u.cd=0;u.stride=0}}if(u===hero){vx=vy=0;const wild=crossing&&!world.id;hero.x=wild?0:world.home[0];cx=hero.x*.94;cam=hero.y=wild?-610:world.home[1];stop();say('Ти повернувся до вогню')}}}
-if(hero.dead || mobs.some(o=>o.reward>0)){for(let u of [hero,...mobs])cooldown(u,dt);return}
+if(u.dead&&(u.dead-=dt)<=0){u.dead=0;u.raised=false;if(u.lake)lakeSpawn(u);u.spawn=.8;u.fury=0;if(u===hero)u.hp=a.hp;else fitFoe(u,true);if(u.pack){let i=mobs.filter(m=>m.pack).indexOf(u);u.x=world.pack.x+[0,-52,52][i];u.y=world.pack.y+(i?47:0);u.walk=false;u.wind=u.swing=0}else if(u.home){[u.x,u.y]=u.home;if(u.western){resetPatrol(u);u.wind=u.swing=u.cd=0;u.stride=0}}if(u===hero){vx=vy=0;const wild=crossing&&!crossing.journey&&crossing.view!=='free'&&!world.id;hero.x=wild?0:world.home[0];cx=hero.x*.94;cam=hero.y=wild?-610:world.home[1];stop();say('Ти повернувся до вогню')}}}
+if(hero.dead || mobs.some(o=>o.reward>0)){for(let u of [hero,...mobs])cooldown(u,dt);for(let u of mobs){u.walk=false;u.gait=0};return}
 pursue(dt)
 chant(dt)
 if(west)westernPatrol(dt)
@@ -242,7 +254,7 @@ if(len){hero.heading=Math.atan2(x,y/.8);hero.dir=Math.sign(x)||hero.dir}
 let ease=1-Math.exp(-dt*(len?19:35))
 vx+=((len?x/len*speed:0)-vx)*ease;vy+=((len?y/len*speed:0)-vy)*ease
 hero.walk=D(vx,vy)>5
-let oldX=hero.x,oldY=hero.y;hero.x=clamp(hero.x+vx*dt,worldLeft(oldY),oldY< -1180?-355:354);hero.y=clamp(hero.y+vy*dt,worldTop(hero.x),365);if(hero.x<worldLeft(hero.y))hero.y=oldY
+let oldX=hero.x,oldY=hero.y;hero.x=clamp(hero.x+vx*dt,worldLeft(oldY),worldRight(oldY));hero.y=clamp(hero.y+vy*dt,worldTop(hero.x),365);if(hero.x<worldLeft(hero.y))hero.y=oldY
 stayDry(oldY)
 for(let [px,py,r] of solids){
 let dx=hero.x-px,dy=hero.y-py,l=D(dx,dy)
@@ -250,6 +262,12 @@ if(l<r){hero.x=px+dx*r/(l||1);hero.y=py+dy*r/(l||1);if(goal&&!goal.max&&!goal.li
 // Mob contact may block a step, never displace the player.
 if(hero.x!==oldX||hero.y!==oldY)for(const u of mobs){
  if(!u.dead&&blocksStep(hero,oldX,oldY,u,u)){
+  // He slips past a body in his way, but only by his own step.
+  const dx=hero.x-oldX,dy=hero.y-oldY
+  const shut=()=>mobs.some(o=>!o.dead&&blocksStep(hero,oldX,oldY,o,o))||blocked(hero.x,hero.y)
+  const slips=len&&glide(hero,oldX,oldY,dx,dy,D(dx,dy),u,shut)
+  if(len)pressOut(dx,dy,dt)
+  if(slips)break
   hero.x=oldX;hero.y=oldY
   if(goal&&!goal.max&&!goal.line)goal=goal.next||null
   break
@@ -257,7 +275,7 @@ if(hero.x!==oldX||hero.y!==oldY)for(const u of mobs){
 }
 stayInside(hero,oldX,oldY)
 gameSound?.move(D(hero.x-oldX,(hero.y-oldY)/.8))
-let nearby=mobs.filter(o=>!o.dead&&D(o.x-hero.x,o.y-hero.y)<70)
+let nearby=mobs.filter(o=>!o.dead&&contact(o))
 let m=nearby[0]
 if(!m)fury.queued=null
 hero.hp=Math.min(a.hp,hero.hp+dt*a.regen*(m?.25:1))
@@ -267,7 +285,8 @@ hero.pool=Math.min(a.raw.leechCap,(hero.pool||0)+a.raw.leechCap*dt)
 if(strike(hero,a.raw.wind,1/a.rate,dt)){
 hero.pace=.4/(1/a.rate-a.raw.wind) // the follow-through fills the rest of the interval
 barbarianStrike(m,a)}
-if(!m.dead)for(let foe of nearby){
+for(let foe of nearby){
+if(foe.dead)continue // the others keep their pace when a companion falls
 let calm=(foe.fury||0)<=rules.fury.after
 foe.fury=(foe.fury||0)+dt
 if(calm&&foe.fury>rules.fury.after)say(foe.name+' лютішає!')
@@ -418,7 +437,8 @@ if(refunded){try{draw(0)}catch{}
 openPanel('Нові правила бою','<p>Твій рівень і речі збережено. Очки характеристик повернуто: <b>'+refunded+'</b>. Розподіли їх заново.</p><p><small>Темп атак, швидкість і вампіризм тепер дають лише речі. Вороги ростуть разом із тобою.</small></p><button onclick="hide();stats()">Розподілити</button><button class="sub" onclick="hide()">Пізніше</button>',false);save()}
 if(crossing&&document.querySelector)crossingMenu()
 if(document.querySelector)gameSound=installSound(document.querySelector("#fieldMenu")||document.querySelector(crossing?"body > nav":"body > footer"))
-function loop(t){let dt=Math.min(.05,(t-last)/1000);last=t;if(!modal&&!crossing?.menuOpen){if(impact>0){let slow=Math.min(dt,impact);impact-=slow;dt-=slow*.69}if(!crossing?.paused)tick(dt);draw(dt);if(!modal)crossing?.sample?.(t)}requestAnimationFrame(loop)}
+// Slow frames are played in short steps, so the clock of the fight does not depend on the frame rate.
+function loop(t){let dt=Math.min(.2,(t-last)/1000);last=t;if(!modal&&!crossing?.menuOpen){if(impact>0){let slow=Math.min(dt,impact);impact-=slow;dt-=slow*.69}if(!crossing?.paused)for(let n=Math.ceil(dt/.034-1e-6),k=n;k>0&&!modal&&!crossing?.menuOpen;k--)tick(dt/n);draw(dt);if(!modal)crossing?.sample?.(t)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop)
 
 // Direct links for reviewing each live sheet in the disposable camp.

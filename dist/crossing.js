@@ -5,7 +5,7 @@ const crossing = (() => {
   const campaign=/^(?:[123]|legacy)$/.test(journey)&&!query.has('art')&&!query.has('preview')
   if(campaign){
     const weather=globalThis.bureviiPrefs?.weather
-    return {journey,west:true,day:true,light:true,pass:true,forest:true,articulated:true,sectors:true,
+    return {journey,lab:query.get('lab')==='1',west:true,day:true,light:true,pass:true,forest:true,articulated:true,sectors:true,
       queue:true,combat:true,compact:true,zoom:1,paused:false,view:'journey',start:[0,218],
       hut:[-139,-650],fire:[-65,-590],backend:'2D',tempest:weather==='storm',
       mode:weather==='storm'||weather==='snow'?'snow':weather==='evening'?'evening':'light'}
