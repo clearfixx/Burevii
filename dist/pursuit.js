@@ -23,6 +23,18 @@ function strike(u,windup,interval,dt){
  u.cd=Math.max(0,Math.max(.04,interval-windup)-t)
  return true
 }
+// Within reach means within sight: no blow lands through a cave wall, a tent or the rubble. Low props do not cover anyone.
+function contact(u,range=pursuit.range){
+ const dx=u.x-hero.x,dy=u.y-hero.y,l=D(dx,dy)
+ if(l>=range)return false
+ if(world.halls&&!clearSight(hero.x,hero.y,u.x,u.y))return false
+ for(const [x,y,r] of solids){
+  if(r<34||D(x-hero.x,y-hero.y)>range+r)continue
+  const t=clamp(((x-hero.x)*dx+(y-hero.y)*dy)/(l*l||1),0,1)
+  if(D(hero.x+dx*t-x,hero.y+dy*t-y)<r*.7)return false
+ }
+ return true
+}
 function cooldown(u,dt){u.cd=Math.max(0,(u.cd||0)-dt)}
 // Without a target only the recovery runs. The windup is cancelled, nothing is saved up.
 function disengage(u,dt){cooldown(u,dt);u.wind=0;u.resumed=false}
@@ -60,7 +72,7 @@ function pursue(dt){
   const spot=u.pack?packSpot(pack.indexOf(u)):u.route?patrolSpot(u,dt):u.home
   const d=D(hero.x-u.x,hero.y-u.y)
   if(safe){if(u.state!=='idle')goHome(u)}
-  else if(d<pursuit.range){u.state='fight';u.anchor=[u.x,u.y]} // re-engaging restarts the leash
+  else if(contact(u)){u.state='fight';u.anchor=[u.x,u.y]} // re-engaging restarts the leash
   else if(u.state==='fight')u.state='chase'
   else if(u.state==='idle'&&(u.pack&&noticed||roused.has(u.band))){u.state='chase';u.anchor=[u.x,u.y]}
   const engaged=u.state==='fight'||u.state==='chase'

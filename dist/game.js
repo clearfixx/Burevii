@@ -263,7 +263,7 @@ if(hero.x!==oldX||hero.y!==oldY)for(const u of mobs){
 }
 stayInside(hero,oldX,oldY)
 gameSound?.move(D(hero.x-oldX,(hero.y-oldY)/.8))
-let nearby=mobs.filter(o=>!o.dead&&D(o.x-hero.x,o.y-hero.y)<70)
+let nearby=mobs.filter(o=>!o.dead&&contact(o))
 let m=nearby[0]
 if(!m)fury.queued=null
 hero.hp=Math.min(a.hp,hero.hp+dt*a.regen*(m?.25:1))
@@ -273,7 +273,8 @@ hero.pool=Math.min(a.raw.leechCap,(hero.pool||0)+a.raw.leechCap*dt)
 if(strike(hero,a.raw.wind,1/a.rate,dt)){
 hero.pace=.4/(1/a.rate-a.raw.wind) // the follow-through fills the rest of the interval
 barbarianStrike(m,a)}
-if(!m.dead)for(let foe of nearby){
+for(let foe of nearby){
+if(foe.dead)continue // the others keep their pace when a companion falls
 let calm=(foe.fury||0)<=rules.fury.after
 foe.fury=(foe.fury||0)+dt
 if(calm&&foe.fury>rules.fury.after)say(foe.name+' лютішає!')
@@ -424,7 +425,8 @@ if(refunded){try{draw(0)}catch{}
 openPanel('Нові правила бою','<p>Твій рівень і речі збережено. Очки характеристик повернуто: <b>'+refunded+'</b>. Розподіли їх заново.</p><p><small>Темп атак, швидкість і вампіризм тепер дають лише речі. Вороги ростуть разом із тобою.</small></p><button onclick="hide();stats()">Розподілити</button><button class="sub" onclick="hide()">Пізніше</button>',false);save()}
 if(crossing&&document.querySelector)crossingMenu()
 if(document.querySelector)gameSound=installSound(document.querySelector("#fieldMenu")||document.querySelector(crossing?"body > nav":"body > footer"))
-function loop(t){let dt=Math.min(.05,(t-last)/1000);last=t;if(!modal&&!crossing?.menuOpen){if(impact>0){let slow=Math.min(dt,impact);impact-=slow;dt-=slow*.69}if(!crossing?.paused)tick(dt);draw(dt);if(!modal)crossing?.sample?.(t)}requestAnimationFrame(loop)}
+// Slow frames are played in short steps, so the clock of the fight does not depend on the frame rate.
+function loop(t){let dt=Math.min(.2,(t-last)/1000);last=t;if(!modal&&!crossing?.menuOpen){if(impact>0){let slow=Math.min(dt,impact);impact-=slow;dt-=slow*.69}if(!crossing?.paused)for(let n=Math.ceil(dt/.034-1e-6),k=n;k>0&&!modal&&!crossing?.menuOpen;k--)tick(dt/n);draw(dt);if(!modal)crossing?.sample?.(t)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop)
 
 // Direct links for reviewing each live sheet in the disposable camp.
