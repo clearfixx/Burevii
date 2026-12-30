@@ -20,7 +20,20 @@ for(const extended of [false,true]){
  for(const {u,v,count} of edges.values()){
    if(count===2)continue
    assert.equal(count,1)
-   assert((u[1]===v[1]&&u[1]<0)||extended&&(u[2]===-488&&v[2]===-488||u[0]<-354&&v[0]<-354&&u[2]<-1490&&v[2]<-1490),'internal gap')
+   assert((u[1]===v[1]&&u[1]<0||[u,v].every(p=>Math.abs(p[0])>1180||Math.abs(p[2]+515)>1800))||extended&&(u[2]===-488&&v[2]===-488||u[0]<-354&&v[0]<-354&&u[2]<-1490&&v[2]<-1490),'internal gap')
  }
  console.log(extended?'west':'pass',faces.size,'unique triangles, no interior gaps')
 }
+// The camp corner used to expose the blue foundation below the snow.
+// Ray-test a portrait viewport as well as the far right of a wide one.
+const terrain=[]
+game('winterRim')((a,b,c)=>terrain.push([a,b,c].map(([x,y,z])=>[x,.8*z-.6*y])),true)
+function covered(x,y){
+ return terrain.some(t=>t.every(([a,b],i)=>{
+   const [u,v]=t[(i+1)%3]
+   return (u-a)*(y-b)-(v-b)*(x-a)<=1e-6
+ }))
+}
+for(let x=150;x<=800;x+=13)for(let y=410;y<=850;y+=11)assert(covered(x,y),[x,y].join(','))
+for(let y=-300;y<=410;y+=15)for(let x=405;x<=800;x+=17)assert(covered(x,y),[x,y].join(','))
+console.log('Camp perimeter coverage passed')

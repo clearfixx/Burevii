@@ -373,6 +373,10 @@ function paintCrossing(){
       stroke(a-1,b-1,r*.13,r*.06,'#f3f6ed',.69)
     }
   }
+  if(crossing.pass)for(const [x,y,r] of rimSpurs){
+    wash(x+6,y-5,2.4*r,r*1.25,'#435c7a',.5)
+    wash(x-5,y+3,r*1.7,r*.61,'#fffaec',.58)
+  }
   if(crossing.light)daylightGround(wash,crossing.fire)
   if(crossing.pass)paintRiver(ctx,wash)
   return {canvas,left,top,width,height:fullHeight}
