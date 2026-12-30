@@ -26,6 +26,41 @@ function run(search) {
     location:{search},localStorage:storage,innerWidth:393,innerHeight:852,devicePixelRatio:3,
     requestAnimationFrame:noop,URLSearchParams,console,performance}
   const state=vm.runInNewContext(source+'\nrender3d(.016);save();({hero,mobs,seed,solids,crossing})',env)
+  if(search.includes("poolTest=1")){
+    const frame=vm.runInNewContext('(x,y,z)=>{cx=x;cam=y;Z=z;render3d(1/60)}',env)
+    const roots=()=>scene.children.filter(o=>o.userData.fieldEnemy)
+    const shadows=()=>scene.children.filter(o=>o.name==='field-shadow')
+    const camp=roots().length
+    assert(camp<state.mobs.length)
+    const a=state.mobs.find(u=>u.kind==='bear')
+    assert(a)
+    const b={...a,x:20000,y:0,dead:0,walk:false,heading:1}
+    state.mobs.push(b)
+    frame(b.x,0,2)
+    const rig=roots()[0],shadow=shadows()[0]
+    assert(rig&&shadow)
+    frame(30000,0,2)
+    assert.equal(roots().length+shadows().length,0)
+    const other={...b,x:30000,heading:-1,wind:.2,duration:.5}
+    state.mobs.push(other)
+    frame(other.x,0,1)
+    assert.equal(roots()[0],rig)
+    assert.equal(shadows()[0],shadow)
+    assert.equal(rig.rotation.y,-1)
+    assert.equal(shadow.position.x,other.x)
+    other.dead=other.delay=5
+    frame(other.x,0,1)
+    assert(rig.visible)
+    other.dead=4
+    frame(other.x,0,1)
+    assert.equal(roots().length+shadows().length,0)
+    other.dead=0;other.spawn=.8
+    frame(other.x,0,2)
+    assert.equal(roots()[0],rig)
+    assert(rig.scale.x>0&&rig.scale.x<1)
+    console.log('VIS-06 camp',camp,'of',state.mobs.length-2)
+    return
+  }
   if(search.includes("march=1")){
     assert(scene);assert.equal(state.crossing.backend,"WebGL")
     vm.runInNewContext("hero.x=cx=-1960;hero.y=cam=-755;render3d(.016);draw(.016)",env)
@@ -836,6 +871,7 @@ function run(search) {
   }
   return result
 }
+run('?world=west&art=light&view=free&ux=hud&poolTest=1')
 const normal=run('')
 assert.deepEqual(normal.location,[0,80])
 assert.equal(normal.reads,1)

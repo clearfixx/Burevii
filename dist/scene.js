@@ -583,8 +583,9 @@ function pose(dt){
  arms[0].rotation.set(-.28-.45*walk-.68*back+.34*strike-.38*recoil-.44*down,
   .08,-.15-.36*strike-.64*down)
 }
-return dt=>{
-if((west||cave)&&!h&&(Math.abs(cx-u.x)>W/(2*Z)+110||Math.abs(cam-u.y)>H*.55/Z+145)){root.visible=shadow.visible=false;return}
+let fresh=false
+function update(dt){
+if(cave&&!h&&(Math.abs(cx-u.x)>W/(2*Z)+110||Math.abs(cam-u.y)>H*.55/Z+145)){root.visible=shadow.visible=false;return}
 for(let [j,o] of kit){let item=s.eq[j];o.visible=!!item
  if(item&&o.userData.item!==item){
  let tint=collections[family(item)]?.metal??[0x939da4,0x438776,0x4d8bc2,0x9866b3,0x709b56,0xe5a44c][item.q]
@@ -598,6 +599,7 @@ let scale=(cave&&!h?(u.kind==="goblin"?.81:1.29):1)*(b?1.48:u.leader?1.42:1)*(1-
 root.scale.setScalar(scale);shadow.scale.set(24*scale,19*scale,1)
 let target=h?mobs.find(m=>!m.dead&&D(m.x-u.x,m.y-u.y)<75):hero
 let theta=(u.pack||u.western)&&u.walk?u.heading:target&&D(target.x-u.x,target.y-u.y)<90?Math.atan2(target.x-u.x,(target.y-u.y)/.8):u.heading||0
+if(fresh)turn=theta
 if(!u.dead){
  const delta=Math.atan2(Math.sin(theta-turn),Math.cos(theta-turn))
  const limit=dt*(beastPose?.bear?5:7)
@@ -643,12 +645,12 @@ if(h){
  return
 }
 if(wolfPose){
- wolfPose(dt,time,fall,prep,slash,flinch)
+ wolfPose(dt,time,fall,prep,slash,flinch,u,fresh)
  return
 }
 if(beastPose){
  if(beastPose.bear)shadow.scale.set(32*scale,26*scale,1)
- beastPose.animate(u,dt,time,fall,prep,slash,flinch)
+ beastPose.animate(u,dt,time,fall,prep,slash,flinch,fresh)
  return
 }
 if(crossing?.articulated&&legs.length===4){
@@ -669,9 +671,56 @@ body.position.set(0,12*fall+Math.abs(step)*3+Math.sin(time*3)*(u.kind==="spirit"
 body.rotation.set(fall*1.58-.16*flinch+slash*.3-prep*.23,(u.pack?.14:1)*(prep*.86-slash*.83),.14*flinch)
 legs.forEach((l,i)=>l.rotation.x=(legs.length===4?(i===0||i===3?1:-1):i%2?1:-1)*step*.62)
 arms.forEach((a,i)=>{a.rotation.x=(i?1:-1)*step*.46-(i||b?prep*2+slash*1.22:.3);a.rotation.z=i?prep*.81:-.2})
-}}
+}
+if(h||cave)return update
+if(lit&&renderer.info)root.traverse(o=>{if(o.isMesh)o.receiveShadow=true})
+root.userData.fieldEnemy=true
+shadow.name='field-shadow'
+return {
+ release(){
+  scene.remove(root,shadow)
+  u=null
+ },
+ bind(next){
+  u=next
+  if(!root.parent)scene.add(root,shadow)
+  phase=patrolWeight=gait=0
+  fresh=true
+ },
+ draw(dt){update(dt);fresh=false}
+}
+}
 const dig=west?makeDigger(T,scene,group,mesh,gem,box,pipe):null
-let actors=[hero,...mobs].map(model),oldW,oldH,oldZ
+const drawHero=model(hero)
+let oldW,oldH,oldZ
+// One pool per scene. Reuse only identical meshes and coat variants.
+const active=new Map(),spares=new Map()
+function drawField(dt){
+ drawHero(dt)
+ const xLimit=W/(2*Z)+110,yLimit=H*.55/Z+145
+ const visible=u=>Math.abs(cx-u.x)<=xLimit&&Math.abs(cam-u.y)<=yLimit&&
+  (!u.dead||(u.delay||3)-u.dead<1/1.55)
+ for(const [u,actor] of active){
+  if(visible(u))continue
+  actor.release()
+  actor.pool.push(actor)
+  active.delete(u)
+ }
+ for(const u of mobs){
+  if(!visible(u))continue
+  let actor=active.get(u)
+  if(!actor){
+   const key=[u.kind,!!u.i,!!u.pack,!!u.leader,!!u.lake,u.name==='Ведмідь'].join('/')
+   if(!spares.has(key))spares.set(key,[])
+   const pool=spares.get(key)
+   actor=pool.pop()||model(u)
+   actor.pool=pool
+   actor.bind(u)
+   active.set(u,actor)
+  }
+  actor.draw(dt)
+ }
+}
 if(lit&&renderer.info){
  for(const obj of scene.children)if(obj.isGroup)obj.traverse(part=>{
   if(part.isMesh)part.receiveShadow=true
@@ -685,7 +734,7 @@ if(hearth){
  const flicker=stillAir?1:1+.055*Math.sin(time*6.7)+.033*Math.sin(time*11.3)
  hearth.intensity=14800*atmosphere.fire*flicker
 }
-fire.intensity=(lit?atmosphere.fire:1)*(10800+1300*Math.sin(time*9)+600*Math.sin(time*22));actors.forEach(f=>f(dt));flames.forEach((o,i)=>o.scale.y=27+Math.sin(time*11+i)*11)
+fire.intensity=(lit?atmosphere.fire:1)*(10800+1300*Math.sin(time*9)+600*Math.sin(time*22));drawField(dt);flames.forEach((o,i)=>o.scale.y=27+Math.sin(time*11+i)*11)
 campTime+=Math.min(dt||0,.05)
 if(lit)crossing.forgeTime=campTime
 for(const pose of residents)pose(campTime,cx,cam,W/Z,H/Z,stillAir)
@@ -761,7 +810,7 @@ ready=true}
 g.fillStyle='#739bb0';g.fillRect(0,0,W,H);g.save();g.translate(W/2,H*.53);g.scale(Z,Z);g.translate(-cx,-cam);g.drawImage(map,-origin,-1620,origin+700,2400)
 if(crossing?.light)canvasAir(g,cx,cam,W/Z,H/Z)
 staticMesh.visible=false
-for(let o of scene.children)if(o.isMesh&&o.material.transparent){o.visible=false;g.fillStyle='#26384c48';g.beginPath();g.ellipse(o.position.x,o.position.z*.8,o.scale.x,o.scale.y*.8,0,0,7);g.fill()}
+for(let o of scene.children)if(o.visible&&o.isMesh&&o.material.transparent){o.visible=false;g.fillStyle='#26384c48';g.beginPath();g.ellipse(o.position.x,o.position.z*.8,o.scale.x,o.scale.y*.8,0,0,7);g.fill()}
 paint(g,scene,0,0);staticMesh.visible=true;g.restore()
 }}
 }
@@ -869,7 +918,9 @@ function winterWolf(T,root,body,u,group,gem,tip,mesh){
   part.scale.y=Math.hypot(dy,dz)*.59
  }
  let amount=0,phase=0
- return (dt,time,fall,prep,bite,hit)=>{
+ return (dt,time,fall,prep,bite,hit,current,reset)=>{
+  if(current)u=current
+  if(reset)amount=phase=0
   const walking=u.walk&&!u.dead&&!u.spawn
   amount+=((walking?1:0)-amount)*(1-Math.exp(-dt*21))
   if(amount<.001||u.dead||u.spawn)amount=0
@@ -977,7 +1028,8 @@ function woodlandBeast(T,root,body,bear,group,gem,tip,mesh){
  if(!bear)for(let i=0;i<5;i++)
    mesh(torso,tip,back,0,36+Math.sin(i*.7)*4,12-i*5,3.7,11-i,4).rotation.x=-.72
  let weight=0
- function animate(u,dt,time,fall,prep,impact,hit){
+ function animate(u,dt,time,fall,prep,impact,hit,reset){
+  if(reset)weight=0
   const moving=u.walk&&!u.dead&&!u.spawn
   weight+=((moving?1:0)-weight)*(1-Math.exp(-dt*18))
   if(weight<.001||u.dead||u.spawn)weight=0
