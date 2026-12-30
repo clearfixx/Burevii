@@ -13,11 +13,14 @@ function partitionLand(xyz,rgb,sun,bend){
   for(let i=0;i<xyz.length;i+=9){
     const id=key(i)
     if(!bins.has(id))bins.set(id,{id,length:0,left:Infinity,right:-Infinity,top:Infinity,bottom:-Infinity})
-    bins.get(id).length+=9
+    const b=bins.get(id)
+    b.length+=9
+    // Linear RGB. Keep HDR pigments in float, never clamp them.
+    for(let j=i;j<i+9;j++)if(rgb[j]<0||rgb[j]>1)b.hdr=true
   }
   for(const b of bins.values()){
     b.position=new Float32Array(b.length)
-    b.color=new Float32Array(b.length)
+    b.color=b.hdr?new Float32Array(b.length):new Uint16Array(b.length)
     if(bend)b.bend=new Uint8Array(b.length/3)
     b.offset=0
   }
@@ -26,7 +29,7 @@ function partitionLand(xyz,rgb,sun,bend){
     if(bend)for(let k=0;k<3;k++)b.bend[b.offset/3+k]=bend[i/3+k]
     for(let j=i;j<i+9;j++){
       b.position[b.offset]=xyz[j]
-      b.color[b.offset++]=rgb[j]
+      b.color[b.offset++]=b.hdr?rgb[j]:Math.round(rgb[j]*65535)
     }
     for(let j=i;j<i+9;j+=3){
       const x=xyz[j],y=xyz[j+1],z=xyz[j+2]
@@ -44,21 +47,43 @@ function streamLand(T,scene,renderer,bins,wind){
   const material=new T.MeshStandardMaterial({vertexColors:true,flatShading:true})
   if(wind)bindForestWind(material,wind)
   const stats={total:bins.length,active:0,triangles:0,loads:0,releases:0}
+  let retained=0,unpacked=0
+  for(const b of bins){
+    b.bytes=b.position.byteLength+b.color.byteLength+(b.bend?.byteLength||0)
+    retained+=b.bytes
+    unpacked+=b.length*8+(b.bend?.byteLength||0)
+  }
+  Object.assign(stats,{retained,unpacked,residentBytes:0,scans:0})
+  let lastX,lastY,lastW,lastH,slack=0
   function update(x,y,width,height){
+    // Max distance the viewport may move before any load or release is possible.
+    if(width===lastW&&height===lastH){
+      const moved=Math.max(Math.abs(x-lastX),Math.abs(y-lastY))
+      if(!moved||moved<slack)return
+    }
+    lastX=x;lastY=y;lastW=width;lastH=height
+    stats.scans++
+    slack=Infinity
     const l=x-width/2,r=x+width/2,t=y-height*.53,d=y+height*.47
     for(const b of bins){
       // Hysteresis prevents repeated GPU uploads on small reversals.
       const margin=b.mesh?176:80
-      const needed=b.right>=l-margin&&b.left<=r+margin&&b.bottom>=t-margin&&b.top<=d+margin
+      const gap=Math.max(l-b.right,b.left-r,t-b.bottom,b.top-d)
+      const needed=gap<=margin
+      slack=Math.min(slack,needed?176-gap:gap-80)
       if(needed===Boolean(b.mesh))continue
       if(needed){
         const geo=new T.BufferGeometry()
         geo.setAttribute('position',new T.BufferAttribute(b.position,3))
-        geo.setAttribute('color',new T.BufferAttribute(b.color,3))
+        geo.setAttribute('color',new T.BufferAttribute(b.color,3,!b.hdr))
         if(b.bend)geo.setAttribute('treeBend',new T.BufferAttribute(b.bend,1,true))
         geo.computeVertexNormals()
-        geo.computeBoundingSphere()
-        if(b.bend)geo.boundingSphere.radius+=10
+        if(!b.sphere){
+          geo.computeBoundingSphere()
+          if(b.bend)geo.boundingSphere.radius+=10
+          b.sphere=geo.boundingSphere
+        }else geo.boundingSphere=b.sphere
+        stats.residentBytes+=b.bytes+geo.attributes.normal.array.byteLength
         b.mesh=new T.Mesh(geo,material)
         b.mesh.name='land:'+b.id
         b.mesh.castShadow=b.mesh.receiveShadow=true
@@ -67,6 +92,7 @@ function streamLand(T,scene,renderer,bins,wind){
         renderer.shadowMap.needsUpdate=true
       }else{
         scene.remove(b.mesh)
+        stats.residentBytes-=b.bytes+b.mesh.geometry.attributes.normal.array.byteLength
         b.mesh.geometry.dispose()
         b.mesh=null
         stats.active--;stats.releases++;stats.triangles-=b.length/9
