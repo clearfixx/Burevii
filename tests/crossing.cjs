@@ -622,7 +622,12 @@ function run(search) {
   }
   if(state.crossing?.light){
     assert.ok(scene.fog.near>1055 && scene.fog.far>scene.fog.near)
-    assert.equal(scene.children.filter(o=>o.isLight).length,3)
+    assert.equal(scene.children.filter(o=>o.isLight).length,4)
+    const lights=scene.children.filter(o=>o.isPointLight)
+    const hearth=lights.find(o=>o.position.z>0)
+    assert(hearth.intensity>12000 && hearth.distance>=200)
+    assert.equal(hearth.position.z*.8,158)
+    assert(lights.some(o=>o.position.z<0 && o.intensity>0))
     assert.equal(scene.children.find(o=>o.isPointLight).color.getHex(),0xff943d)
   }else assert.equal(scene.fog,null)
   const land=scene.children.find(o=>o.geometry?.attributes.color)
