@@ -29,7 +29,7 @@ function daylightGround(wash,fire){
   if(crossing.tempest||crossing.mode==='evening'){
     wash(-185,-690,370,112,'#f79759',.54,-.35)
     wash(176,-851,355,141,'#705182',.45,-.35)
-    for(const x of [-160,-100])wash(x,-612,38,23,'#ff9839',.89,0)
+
     wash(...fire,91,68,'#ff973e',.85)
     return
   }
@@ -43,7 +43,7 @@ function daylightGround(wash,fire){
   wash(-187,-942,238,112,'#ffebc5',.30,-.41)
   wash(174,-937,298,120,'#8596be',.28,-.41)
   wash(18,-842,260,49,'#f8ebcf',.26,-.41)
-  for(const x of [-160,-100])wash(x,-612,27,13,'#ffb25b',.47,0)
+
   wash(...fire,65,48,'#ffbd64',.55)
 }
 
@@ -110,6 +110,7 @@ function forestGust(t){
   return storm?.25+.75*airGust(t):.06+.32*airGust(t*.48)
 }
 function drawAir(ctx,seconds){
+  if(crossing.pass&&crossing.hut)chimneyAir(ctx,stillAir?1.4:seconds)
   if(!stillAir&&crossing.snowTips)fallingPowder(ctx,seconds,crossing.snowTips)
   if(crossing.forgeTime!=null&&Math.abs(cx+142)<W/Z*.5+95&&Math.abs(cam-267)<H/Z*.55+95)forgeAir(ctx,crossing.forgeTime)
   const dusk=crossing.tempest||crossing.mode==='evening'
@@ -117,7 +118,7 @@ function drawAir(ctx,seconds){
   ctx.save()
   if(dusk){
     ctx.globalCompositeOperation='screen'
-    for(const [x,y,r] of [[0,144,88],[-160,-622,38],[-100,-622,38],[-65,-602,76]]){
+    for(const [x,y,r] of [[0,144,88],...((crossing.pass&&crossing.hut)?[-31,31].map(x=>[...cabinPoint(x,30,45),26]):[]),[-65,-602,76]]){
       const glow=ctx.createRadialGradient(x,y,1,x,y,r)
       glow.addColorStop(0,'#ffb44cb0')
       glow.addColorStop(.38,'#fa712247')
@@ -229,4 +230,57 @@ function fallingPowder(ctx,t,tips){
   }
  }
  ctx.restore()
+}
+
+// Local coordinates of the occupied cabin, projected by the game camera.
+function cabinPoint(x,h,z){
+  const c=Math.cos(.18),s=Math.sin(.18)
+  return [crossing.hut[0]+x*c+z*s,crossing.hut[1]+.8*(z*c-x*s)-.6*h]
+}
+function chimneyAir(ctx,t){
+  const [x,y]=cabinPoint(-29,119,-13)
+  if(Math.abs(x-cx)>W/(2*Z)+145||Math.abs(y-cam)>H*.55/Z+96)return
+  const storm=crossing.mode==='snow',night=crossing.tempest||crossing.mode==='evening'
+  const count=globalThis.bureviiPrefs?.quality==='low'?7:13
+  ctx.save()
+  for(let i=0;i<count;i++){
+    const age=(t*.29+i/count)%1,wind=forestGust(t-age/.29)
+    const px=x+age*age*(21+wind*88)+Math.sin(t*1.4-age*7)*age*7
+    const py=y-age*(storm?54:85)+age*age*wind*19
+    const radius=4+age*21
+    const cloud=ctx.createRadialGradient(px,py,0,px,py,radius)
+    cloud.addColorStop(0,night?'#cad0d6':'#596579')
+    cloud.addColorStop(1,night?'#cad0d600':'#59657900')
+    ctx.globalAlpha=(13/count)*.38*(1-age)**1.2*Math.min(1,age*22)
+    ctx.fillStyle=cloud
+    ctx.fillRect(px-radius,py-radius,radius*2,radius*2)
+  }
+  ctx.restore()
+}
+
+// The sash divides each pool of light into four panes on the packed snow.
+function cabinYard(ctx,wash){
+  const dusk=crossing.tempest||crossing.mode==='evening'
+  ctx.save()
+  const [x,y]=crossing.hut
+  ctx.translate(x,y);ctx.scale(1,.8);ctx.rotate(-.18)
+  if(dusk)for(const side of [-1,1]){
+    ctx.save()
+    ctx.translate(side*31,48)
+    ctx.transform(1,0,side*.24,1,0,0)
+    const pool=ctx.createLinearGradient(0,0,0,48)
+    pool.addColorStop(0,'#ffc369e0');pool.addColorStop(.7,'#ffa84182');pool.addColorStop(1,'#ffa84100')
+    ctx.fillStyle=pool
+    for(const pane of [-1,1])for(const [a,b] of [[0,18],[21,48]]){
+      ctx.beginPath()
+      ctx.moveTo(pane,a);ctx.lineTo(pane*(9+a*.19),a)
+      ctx.lineTo(pane*(9+b*.19),b);ctx.lineTo(pane,b);ctx.fill()
+    }
+    ctx.restore()
+  }
+  ctx.restore()
+  for(const side of [-1,1]){
+    const p=cabinPoint(side*35,0,63)
+    wash(...p,31,23,'#ffa349',dusk?.67:.17,0)
+  }
 }
