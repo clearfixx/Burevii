@@ -112,11 +112,12 @@ function run(search) {
       vm.runInNewContext('s.eq.forEach(o=>o.set='+set+');render3d(.016)',env)
       const seen=new Set()
       scene.traverseVisible(o=>{if(o.name.startsWith('outfit-')){
-        assert.equal(+o.name.split('-')[1],set)
+        if(set)assert.equal(+o.name.split('-')[1],set)
+        else assert.equal(o.name,'outfit-steel-2')
         assert(o.geometry.attributes.position.array.every(Number.isFinite))
         seen.add(o.name)
       }})
-      assert.equal(seen.size,set?6:0)
+      assert.equal(seen.size,set?6:1)
     }
     return
   }
