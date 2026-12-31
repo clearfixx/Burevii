@@ -3,7 +3,7 @@ const path=require('node:path'),fs=require('node:fs')
 const {load,seeded}=require(path.join(__dirname,'../../tests/runtime.js'))
 const SEARCH='?art=light&world=west&march=4&view=free&ux=hud'
 const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i<0?d:process.argv[i+1]}
-const DIFFICULTY=['Мандрівник','Ветеран','Буревій'],LEVELS=[1,5,10,15,20,30],GEAR=['слабке','середнє','сильне']
+const DIFFICULTY=['Мандрівник','Ветеран','Буревій'],LEVELS=[1,5,10,15,20,25,30],GEAR=['слабке','середнє','сильне']
 
 // Three attribute points and one training point a level. A share per attribute: might, vigour, agility, perception, resilience, will.
 const BUILDS={

@@ -1,25 +1,25 @@
 // CORE-08.2. Fights of heroes of six levels in three kinds of gear on three difficulties, by the real tick() of the game.
 // node tools/audit/combat.cjs [--fights 20] [--part 0/1]     → docs/data/combat-balance.json
 const {game,arg,write,spread,middle,round,DIFFICULTY,LEVELS,GEAR,BUILDS,BASE}=require('./common.cjs')
-// kind of enemy, might and how many of them stand together. Taken from the lists of west.js.
+// kind of enemy, might, the land that bounds their level (none: always equal to the hero). Taken from the lists of west.js.
 const FOES={
  'Іклан':['fang'],'Вепр':['boar'],'Дух':['spirit'],'Вартовий':['knight'],'Ведмідь':['bear'],
  'Вепр ×1,2':['boar',1.2],'Дух ×1,2':['spirit',1.2],'Вартовий ×1,2':['knight',1.2],'Ведмідь ×1,2':['bear',1.2],
- 'Два вартові ×1,2':['knight,knight',1.2],'Пролом: 4 вартові й дух ×1,2':['knight,knight,knight,knight,spirit',1.2],
- 'Зграя Сивогрива':['pack'],'Вартовий криги':['guardian'],'Дзвонар':['bell',1.65],'Сиволап':['silver',1.55]
+ 'Два вартові ×1,2':['knight,knight',1.2],'Пролом: 4 вартові й дух ×1,2':['knight,knight,knight,knight,spirit',1.2,'valley'],
+ 'Зграя Сивогрива':['pack'],'Вартовий криги':['guardian'],'Дзвонар':['bell',null,'chapel'],'Сиволап':['silver',null,'grove']
 }
 // Runs inside the game: one enemy or a group on open ground, everything else is taken off the map.
 const STAGE=`
  var everyone=mobs,spot=[0,0],kinds={boar:'Вепр',spirit:'Крижаний дух',knight:'Вартовий руїн',bear:'Бурий ведмідь'}
  for(let y=-1500;y>-4300&&!spot[0];y-=40)for(let x=-2700;x<300&&!spot[0];x+=40){let free=true;for(let a=-280;a<=280&&free;a+=20)for(let b=-280;b<=280&&free;b+=20)if(D(a,b)<=280&&blocked(x+a,y+b))free=false;if(free)spot=[x,y]}
- collectDrop=()=>{};save=()=>true;gain=()=>{};world.pack.x=spot[0];world.pack.y=spot[1]
+ collectDrop=()=>{};save=()=>true;gain=()=>{};if(typeof regionOf==='function')regionOf=u=>u.native&&regions.find(r=>r.id===u.native);world.pack.x=spot[0];world.pack.y=spot[1]
  var fight=(h,difficulty,foe,limit,style)=>{
   Object.assign(s,JSON.parse(JSON.stringify(h)),{k:9,points:0,difficulty,gold:0,xp:0,deaths:0,down:{}})
-  rewind();const [what,might]=foe,base=n=>everyone.find(u=>u.name===n)
+  rewind();const [what,might,native]=foe,base=n=>everyone.find(u=>u.name===n)
   const make=what==='pack'?everyone.filter(u=>u.pack).map(u=>({...u})):what==='fang'||what==='guardian'?[{...base(what==='fang'?'Іклан':'Вартовий криги'),x:spot[0],y:spot[1]}]:
    what==='bell'?[{...west.bell.keeper}]:what==='silver'?[{...everyone.find(u=>u.silver)}]:what.split(',').map(k=>({...everyone.find(u=>u.western&&u.name===kinds[k])}))
   mobs=make.map((u,i)=>{const r=make.length>1?52:0,t=i*2*Math.PI/make.length,x=spot[0]+r*Math.cos(t),y=spot[1]+r*Math.sin(t)
-   return {...u,might:might||undefined,dead:0,cd:0,wind:0,swing:0,spawn:0,fury:0,trail:null,state:'idle',land:[-9e3,-9e3,9e3,9e3],...(u.pack?{}:{x,y,home:[x,y]}),...(u.western?{intent:'rest',wait:1,waypoint:null}:{})}})
+   return {...u,...(might?{might}:what==='bell'||what==='silver'?{}:{might:undefined}),native,dead:0,cd:0,wind:0,swing:0,spawn:0,fury:0,trail:null,state:'idle',land:[-9e3,-9e3,9e3,9e3],...(u.pack?{}:{x,y,home:[x,y]}),...(u.western?{intent:'rest',wait:1,waypoint:null}:{})}})
   for(const u of mobs){fitFoe(u,true);u.delay=1e6}
   scatterBodies();fx=[];hero.x=spot[0]-230;hero.y=spot[1];hero.dead=0;hero.cd=hero.wind=hero.pool=hero.swing=hero.spawn=0;fury.value=0;fury.queued=null;vx=vy=0;goal=joy=null;hero.hp=calc().hp
   const r={time:0,taken:0,raw:0,struck:0,blocked:0,evaded:0,crits:0,blows:0,leech:0,regen:0,dealt:0,wear:0,repair:0,kills:0},old=[hit,miss,barbarianStrike]

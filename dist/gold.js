@@ -10,7 +10,7 @@ const goldRules={
 }
 function coinsFrom(u){
  const c=goldRules.coins,weight=rules.foes[foeKeys[u.name]]?.[4]||1
- return Math.max(1,Math.round((c.base+s.lv*c.growth)*Math.sqrt(weight)*(u.might||1)*c.difficulty[s.difficulty||0]*(c.place[world.id]||1)))
+ return Math.max(1,Math.round((c.base+spoilsLevel(u)*c.growth)*Math.sqrt(weight)*(u.might||1)*c.difficulty[s.difficulty||0]*(c.place[world.id]||1)))
 }
 function pieceValue(lv){
  const [a,b,c]=goldRules.piece
