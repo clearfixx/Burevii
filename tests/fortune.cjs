@@ -24,7 +24,7 @@ const rate=(seconds,count=20000,code='plain')=>g.json(`(()=>{const q=[0,0,0,0,0,
 }
 // ---- 4. Rank, difficulty and lands left behind.
 {
- const base=(code,seconds=30)=>g(`fortuneBase(fortuneRules.kinds[5],${code},${seconds})`),one=base('plain');near(base("{...plain,name:'Вартовий криги'}"),one*4,1e-9);near(base("{...plain,name:'Вартовий руїн'}"),one*1.4,1e-9)
+ const base=(code,seconds=30)=>g(`fortuneBase(fortuneRules.kinds[5],${code},${seconds})`),one=base('plain');near(base("{...plain,name:'Вартовий криги'}"),one*4,1e-9);near(base("{...plain,name:'Вартовий руїн'}"),one*1.4,1e-9);near(base("{...plain,name:'Вартовий руїн',might:1.2}"),one*1.4,1e-9,'a stronger guard is no miniboss');near(base("{...plain,name:'Дзвонар'}"),one*3,1e-9)
  g('s.difficulty=2');near(base('plain'),one*1.3,1e-9);g('s.difficulty=0');const camp=g("mobs.findIndex(u=>u.region==='camp')");g('s.lv=30');near(base(`mobs[${camp}]`),one*.25,1e-9,'free levels at the camp are over');g('s.lv=20')
  g('lootSettings.amount=0');assert.deepEqual(rate(60,300),[0,0,0]);g('lootSettings.amount=1');assert.equal(g("(()=>{let n=0;for(let i=0;i<900;i++){toil=75;n+=fortuneFrom({...plain,raised:true}).length}return n})()"),0,'the raised leave nothing')
 }
