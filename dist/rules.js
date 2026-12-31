@@ -12,7 +12,7 @@ const rules=Object.freeze({
  atk:12,hp:100,hpLevel:4,hpItem:4,
  might:1.9,vigor:1.3,evade:1.8,pen:1.8,deft:.7,percep:3.6,critPower:3.6,resist:1.4,guard:.42,will:2.7,
  // Tempo, speed and life steal come from gear only.
- rate:[.8,2.5,110],speed:[120,80,60],leechCap:20,
+ rate:[.8,2.5,110],speed:[120,80,60],leechCap:20,beltWear:false,
  pierce:[60,60],crit:[5,55,60],power:150,block:[60,60],blockCut:.5,
  dodge:55,armorCap:.75,mitigation:[45,2],
  regen:[1.5,40,200],
@@ -144,12 +144,14 @@ function migrate(save){
 
 // Wear is missing durability in whole points. Legacy items begin intact.
 function condition(o){const w=(o.wear||0)/100;return 1-w*(.4+.35*w)}
+// Belts do not wear out: rules.beltWear=true brings that back, together with their repair.
+const wears=o=>o.j!==6||rules.beltWear
 function wearGear(damage){
  if(!(damage>0))return
  // Carry tenths across hits and saves. Only whole wear points affect stats.
  const loss=Math.min(24,3+Math.round(55*damage/calc().hp))
  let changed=false
- for(const o of s.eq)if(o&&o.wear!==100){
+ for(const o of s.eq)if(o&&wears(o)&&o.wear!==100){
    const sum=loss+(o.wearCarry||0)
    o.wear=Math.min(100,(o.wear||0)+Math.floor(sum/10))
    o.wearCarry=o.wear===100?0:sum%10

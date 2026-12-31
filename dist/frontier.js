@@ -287,10 +287,11 @@ function conditionBar(o,compact=false){
  return compact?bar:'<div class="condition">Річ · рівень '+gearLevel(o)+'<br>Міцність '+left+'/100 · сила '+Math.round(condition(o)*100)+'%'+bar+'</div>'
 }
 function repairCost(o){
+ if(!wears(o))return 0
  return Math.ceil((o.wear||0)*(15+gearLevel(o)*3.3)*(1+o.q*.55)/100)
 }
 function damagedGear(){
- return [...s.eq,...s.bag].filter(o=>o?.wear>0)
+ return [...s.eq,...s.bag].filter(o=>o?.wear>0&&wears(o))
 }
 let repairQuote=null,repairSerial=0
 function repairScreen(note=''){
