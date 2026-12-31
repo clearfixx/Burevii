@@ -11,7 +11,7 @@ const fortuneRules={
  // Lands left far behind: free levels, loss for each further one, what always remains.
  stale:[3,.08,.25],
  belt:{pace:.5,victory:.001,missing:5,quality:[50,30,15,5]},
- potion:{ordinary:.05,strong:.09,elite:.25,miniboss:1,boss:1,best:.75}
+ potion:{ordinary:.015,strong:.025,elite:.08,miniboss:1,boss:.6,best:.75}
 }
 const FORTUNE_UNIT=1e4 // debts are kept in the save as whole numbers
 let toil=0 // seconds of moving and fighting since the last victory
