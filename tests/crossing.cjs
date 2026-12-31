@@ -505,6 +505,9 @@ function run(search) {
       hit(hero,bear,999)
       verify(bear.dead&&pendingDrops.length===1)
       bear.dead=.01;tick(1/60)
+      verify(bear.dead>0&&bear.hp===0)
+      hero.x=0;hero.y=218;tick(1/60)
+      verify.equal(bear.dead,0)
       verify.equal(bear.hp,bear.max)
       verify.equal(pendingDrops.length,1)
     `,env)
@@ -616,6 +619,7 @@ function run(search) {
       showMap()
       const mapEl=$('atlas')
       mapEl.width=880
+      mapEl.height=980
       mapEl.getBoundingClientRect=()=>({left:0,top:0,width:880,height:980})
       mapEl.onclick({clientX:440+(-740-west.center)*atlasScale,clientY:490+(-895-atlasY)*atlasScale})
       let lastNode=goal
