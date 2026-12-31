@@ -22,6 +22,7 @@ const OUTFIT=`
    if(wear)o.wear=wear})
   return h}`
 const STAGE=`
+ var leechNow=null;if(modern){const plain=heroStats;heroStats=(...a)=>{const v=plain(...a);if(leechNow!=null)v.leech=leechNow;return v}}
  var everyone=mobs,spot=[0,0],kinds={boar:'Вепр',spirit:'Крижаний дух',knight:'Вартовий руїн',bear:'Бурий ведмідь'}
  for(let y=-1500;y>-4300&&!spot[0];y-=40)for(let x=-2700;x<300&&!spot[0];x+=40){let free=true;for(let a=-280;a<=280&&free;a+=20)for(let b=-280;b<=280&&free;b+=20)if(D(a,b)<=280&&blocked(x+a,y+b))free=false;if(free)spot=[x,y]}
  collectDrop=()=>{};save=()=>true;gain=()=>{};regionOf=u=>u.native&&regions.find(r=>r.id===u.native);world.pack.x=spot[0];world.pack.y=spot[1]
@@ -63,7 +64,7 @@ function series(g,{lv,kit,difficulty=0,foes,dress={},rules={},fights=12,seed=1})
  g(`var tester=outfit(${lv},${kit},${JSON.stringify(dress)})`)
  const runs=[];for(let i=0;i<fights;i++){g.reseed(seed*1000+i);runs.push(g.json(`stand(tester,${difficulty},${JSON.stringify(foes)},${JSON.stringify(rules)})`))}
  const sum=k=>runs.reduce((n,r)=>n+(+r[k]||0),0),time=sum('fight')||1,healed=sum('leech')+sum('regen')+sum('potion')
- return {n:fights,win:round(runs.filter(r=>r.win).length/fights),deaths:sum('dead'),time:spread(runs.map(r=>r.time),1),rounds:spread(runs.map(r=>r.rounds),0),kill:spread(runs.filter(r=>r.win).map(r=>r.fight),1),lost:spread(runs.map(r=>r.share)),least:spread(runs.map(r=>r.least)),
+ return {n:fights,win:round(runs.filter(r=>r.win).length/fights),deaths:sum('dead'),time:spread(runs.map(r=>r.time),1),rounds:spread(runs.map(r=>r.rounds),0),kill:spread(runs.filter(r=>r.win).map(r=>r.fight),1),lost:spread(runs.map(r=>r.share)),kills:spread(runs.map(r=>r.kills),0),least:spread(runs.map(r=>r.least)),
   hp:runs[0].hp,dps:round(sum('dealt')/time,1),harm:round(sum('taken')/time,2),leech:round(sum('leech')/time,2),regen:round(sum('regen')/time,2),potion:round(sum('potion')/time,2),flasks:round(sum('flasks')/fights,2),
   cover:round(sum('taken')?healed/sum('taken'):null),wear:round(sum('wear')/fights,1),repair:round(sum('repair')/fights)}
 }

@@ -141,7 +141,7 @@
   }),
   // What a form may offer: every list and limit comes from the game itself.
   catalog(){
-   const affix=list=>list.map(([name,stat,value,slotsOf],id)=>({id,name,stat,value,slots:slotsOf.slice()}))
+   const affix=list=>list.map(([name,stat,value,slotsOf,qualities],id)=>({id,name,stat,value,slots:slotsOf.slice(),...(qualities?{qualities:qualities.slice()}:{})}))
    return {
     limits:{level:[1,rules.cap],ilvl:[1,100],attribute:[0,999],skill:[1,100],wear:[0,100],plus:[0,forgeCap({level:rules.cap})],amount:[0,20],minQuality:[0,5],count:[1,100],gold:[0,1e9]},
     attributes:attr.map((name,id)=>({id,name,about:desc[id]})),

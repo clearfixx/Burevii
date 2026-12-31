@@ -12,10 +12,13 @@ const rules=Object.freeze({
  atk:12,hp:100,hpLevel:4,hpItem:4,
  might:1.9,vigor:1.3,evade:1.8,pen:1.8,deft:.7,percep:3.6,critPower:3.6,resist:1.4,guard:.42,will:2.7,
  // Tempo, speed and life steal come from gear only.
- rate:[.8,2.5,110],speed:[120,80,60],leech:[14,60],leechCap:.03,
+ rate:[.8,2.5,110],speed:[120,80,60],leechCap:20,
  pierce:[60,60],crit:[5,55,60],power:150,block:[60,60],blockCut:.5,
  dodge:55,armorCap:.75,mitigation:[45,2],
  regen:[1.5,40,200],
+ // CORE-11. Shares of recovery that work in a fight: what every body has, and what gear, will and training add.
+ // A fight lasts until nobody has stood within reach for `calm` seconds.
+ battle:{natural:0,gained:.15,calm:4},
  item:{base:4,level:.6,quality:[1,1.06,1.12,1.18,1.18,1.25],spread:.15},
  set:{hpPct:8,atkPct:8,haste:45},
  // Learned skills: limit and the rank that gives half of it. No tempo, speed or life steal: those are gear only.
@@ -56,7 +59,8 @@ function heroStats(lv,a,eq){
   if(!o)return
   if(j===6)return // a belt carries flasks and gives no numbers
   add(['atk','item','block','speed','crit','armor'][j],o.n*condition(o))
-  for(const [,k,n] of mods(o))add(k,n*affixScale(o)*condition(o))
+  // Life steal is a plain percentage of the thing itself and does not grow with its level.
+  for(const [,k,n] of mods(o))add(k,n*(k==='leech'?1:affixScale(o))*condition(o))
  })
  if(eq.some(o=>o?.q===4)){
    for(let id=0;id<collections.length;id++){
@@ -77,10 +81,10 @@ function heroStats(lv,a,eq){
   power:R.power+R.critPower*p+g('power'),
   block:R.block[0]*share(R.guard*r+g('block'),R.block[1]),
   regen:exact*(R.regen[0]+R.regen[1]*share(R.will*w+g('regen'),R.regen[2]))/100,
-  leech:R.leech[0]*share(g('leech'),R.leech[1]),
+  leech:Math.min(R.leechCap,g('leech')),
   dodge:R.dodge*share(evade,mitigation(lv))}
  // Ratings against enemies of another level. Hidden from the stat lists.
- Object.defineProperty(stats,'raw',{value:{armor,evade,wind:.35/rate,leechCap:exact*R.leechCap}})
+ Object.defineProperty(stats,'raw',{value:{armor,evade,wind:.35/rate,natural:exact*R.regen[0]/100,leech:g('leech')}})
  return stats
 }
 const strikeDamage=(a,foe,crit)=>Math.max(1,Math.round(a.atk*(crit?a.power/100:1)*(1-absorbed(foe.armor*(1-a.pierce/100),foe.lv))))

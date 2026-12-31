@@ -6,7 +6,7 @@ for(const {from,key,save} of old){
  const text=JSON.stringify(save),slot=key==='bur1'?'legacy':'1',store={[key]:text},open=(seed,extra='')=>load({store,search:'?journey='+slot+extra,dev:!!extra,random:seeded(seed)})
  const g=open(1);assert.equal(g('journeyFailed'),false,from);g('hide();crossing.paused=false')
  const now=JSON.parse(g('JSON.stringify({...s,pendingDrops})'))
- assert.deepEqual([now.eq.length,now.eq.pop().belt,now.potions],[7,'worn',Array(4).fill('minor')]);assert.deepEqual(items(now),items(save),from);assert.deepEqual([now.lv,now.gold,now.k],[save.lv,save.gold,save.k])
+ assert.deepEqual([now.eq.length,now.eq.pop().belt,now.potions],[7,'worn',Array(4).fill('minor')]);const was=items(save).map(o=>JSON.parse(g(`(()=>{const o=${JSON.stringify(o)};renewItem(o);return JSON.stringify(o)})()`)));assert.deepEqual(items(now),was,from);was.forEach((o,i)=>{const {post,leech,...a}=o,{post:_,...b}=items(save)[i];assert.deepEqual(a,b,'only life steal may change')});assert.deepEqual([now.lv,now.gold,now.k],[save.lv,save.gold,save.k])
  assert.equal(now.points+now.a.reduce((n,x)=>n+x,0),save.points+save.a.reduce((n,x)=>n+x,0))
  assert.ok(items(save).length>=15&&save.eq.some(o=>o?.plus===3)||from==='65e6c66',from)
  // Every screen opens; an item forged three times keeps its strength and may go further when its level allows.

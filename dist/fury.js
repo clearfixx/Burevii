@@ -23,10 +23,10 @@ function barbarianStrike(target,a){
    if(enemy.dodge&&rand()*100<enemy.dodge){miss(hero,enemy);continue}
    const cr=rand()*100<a.crit
    const n=Math.max(1,Math.round(strikeDamage(a,enemy,cr)*(move?.factor??1)))
+   // What the blow really took: nothing from the fallen, and never more than was left.
+   const had=enemy.dead?0:enemy.hp
    hit(hero,enemy,n,cr)
-   const heal=Math.min(hero.pool||0,n*a.leech/100)
-   hero.pool=(hero.pool||0)-heal
-   hero.hp=Math.min(a.hp,hero.hp+heal)
+   stealLife(enemy,had-enemy.hp,a,id||'strike')
  }
 }
 function shieldSurface(item){

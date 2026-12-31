@@ -9,7 +9,7 @@ const parse=(g,code)=>JSON.parse(g('JSON.stringify('+code+')'))
  for(const search of ['?journey=1','?preview=1&lv=20']){const g=load({smallMap:true,search,random:seeded(77)});assert.equal(g('lootSettings.profile'),'development')
   for(const d of [0,1,2])for(const lv of [1,20,60]){g(`s.difficulty=${d};s.lv=${lv};s.k=9`);h.update(g("JSON.stringify(mobs.flatMap(m=>Array.from({length:60},()=>enemyReward(m))))"))}
   g('s.k=1');h.update(g('JSON.stringify(enemyReward(mobs[0]))'))}
- assert.equal(h.digest('hex').slice(0,16),'4df7d67120cbb8c7')
+ assert.equal(h.digest('hex').slice(0,16),'e5afdea6f8ba1ec7') // CORE-11: life steal left ordinary things and shields
  const g=open();g("for(const m of mobs.filter(m=>!m.dead).slice(0,12))hit(hero,m,1e9)");assert.equal(g('pendingDrops.length'),12)
  g("lootSettings.amount=3;for(const m of mobs.filter(m=>!m.dead).slice(0,4))hit(hero,m,1e9)");assert.equal(g('pendingDrops.length'),24)
  g("lootSettings.amount=1;lootSettings.minQuality=3");for(const o of parse(g,"Array.from({length:500},()=>roll(0))"))assert.ok(o.q>=3)

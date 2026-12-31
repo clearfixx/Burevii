@@ -37,8 +37,8 @@ function chances(){
 }
 function recovery(fps){
  const g=fresh(2);return JSON.parse(g(`arena([]);const v=calc();hero.hp=1;play(10,${fps});const calm=(hero.hp-1)/10/v.regen
-  arena(['Гоблін']);mobs[0].hp=mobs[0].max=1e12;mobs[0].atk=0;s.eq[0]={...s.eq[0],n:1e5};hero.hp=1;const w=calc();var stolen=0,b=barbarianStrike;barbarianStrike=(m,a)=>{const h=hero.hp;b(m,a);stolen+=hero.hp-h;impact=0};for(let i=0;i<20;i++){hero.hp=1;play(1,${fps})}
-  JSON.stringify([calm,stolen/20/w.raw.leechCap])`))
+  arena(['Гоблін']);mobs[0].hp=mobs[0].max=1e12;mobs[0].atk=0;s.eq[0]={...s.eq[0],q:4,set:0,post:4,leech:10};var stolen=0,due=0,b=barbarianStrike;barbarianStrike=(m,a)=>{hero.hp=1;const h=hero.hp,was=m.hp;b(m,a);stolen+=hero.hp-h;due+=(was-m.hp)*a.leech/100;impact=0};play(20,${fps})
+  JSON.stringify([calm,stolen/due])`))
 }
 // Raised goblins must not become a mine: leave and return while the mage keeps raising.
 function farm(rounds=12){

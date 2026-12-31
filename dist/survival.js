@@ -2,6 +2,50 @@
 // The tables beltKinds and potionKinds stand in save-format.js, because the title screen checks saves without the game.
 const potionRules={instant:.4,over:3,wait:potionWaitMax}
 
+// ---- Life steal. Only weapons (0) and trinkets (4), only set pieces (4) and uniques (5): bounds in whole percent of the damage done.
+const leechRange={4:[5,10],5:[8,15]}
+const steals=o=>(o.j===0||o.j===4)&&(o.q===4&&suffix[o.post]?.[1]==='leech'||o.q===5&&!o.storm&&o.j===0)
+// The same thing always gets the same number, on every device and at every loading.
+function thingSeed(o){return lootSeed([o.j,o.q,o.n-(o.plus||0),o.level||1,o.ilvl||0,o.pre??'',o.set??'',o.weapon||''].join())}
+function leechRoll(o){const [low,high]=leechRange[o.q];return low+Math.floor(thingSeed(o)()*(high-low+1))}
+const leechOf=o=>steals(o)?o.leech??leechRoll(o):0
+// Things of the time before these rules. Forbidden life steal becomes a property the slot may have, chosen by its slot alone:
+// recovery on a shield, power of critical blows on a weapon or a trinket. Quality, level, strength, forging and set are not touched.
+const leechHeirs={0:3,2:1,4:3}
+function renewItem(o){
+ if(!o)return false
+ if(steals(o)){if(o.leech!=null)return false;o.leech=leechRoll(o);return true}
+ delete o.leech
+ if(suffix[o.post]?.[1]!=='leech')return false
+ o.post=leechHeirs[o.j]??null
+ if(o.post==null)delete o.post
+ return true
+}
+function renewItems(h){
+ let count=0
+ for(const list of [h.eq,h.bag,h.storage,h.pendingDrops])for(const o of list||[])if(renewItem(o))count++
+ return count
+}
+// Called for every landed blow with the health it really took. source: which blow it was.
+let blowSerial=0
+function stealLife(enemy,dealt,a,source){
+ blowSerial++
+ if(!(dealt>0)||!(a.leech>0)||hero.dead)return 0
+ const healed=healHero(dealt*a.leech/100,a.hp)
+ if(healed>0)emitSurvival('lifestealHeal',{amount:healed,damage:dealt,percent:a.leech,enemy:{name:enemy.name,x:enemy.x,y:enemy.y},hero:{x:hero.x,y:hero.y},source:{blow:blowSerial,move:source,weapon:weaponType(s.eq)}})
+ return healed
+}
+// Where the percentage comes from: worn things with their wear counted, and bonuses of sets.
+function getLifestealStats(){
+ const v=calc(),sources=[]
+ s.eq.forEach((o,slot)=>{
+  if(!o)return
+  for(const [name,key,n] of mods(o))if(key==='leech')sources.push({kind:'item',slot,name:title(o),property:name,percent:n*condition(o),whole:n})
+ })
+ collections.forEach((set,id)=>{const count=pieces(s.eq,id);bonuses(id).forEach(([key,n],i)=>{if(key==='leech'&&count>=2*(i+1))sources.push({kind:'set',set:id,name:set.name,percent:n,whole:n})})})
+ return {percent:v.leech,sum:v.raw.leech,cap:rules.leechCap,sources}
+}
+
 // ---- Events. A listener that fails must never spoil a fight.
 const survivalEvents=['potionUsed','potionHeal','potionAcquired','potionDiscarded','potionSelected','beltChanged','lifestealHeal']
 const survivalListeners=new Map()
@@ -141,5 +185,5 @@ function canWearBelt(o){
  return reason?refuse(reason):{ok:true}
 }
 const survival={on:onSurvival,events:survivalEvents.slice(),reasons:survivalReasons,getBeltState,getPotionTypes,getPotionCooldown,getActivePotion,
- selectPotion,canUsePotion,usePotion,discardPotion,canWearBelt}
+ selectPotion,canUsePotion,usePotion,discardPotion,canWearBelt,getLifestealStats}
 globalThis.survival=survival

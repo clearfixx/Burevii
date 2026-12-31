@@ -21,13 +21,14 @@ const HERO=`(lv,kind,B)=>{
  const n=3*(lv-1),sum=B.a.reduce((x,y)=>x+y,0),a=B.a.map(x=>Math.floor(n*x/sum));let left=n-a.reduce((x,y)=>x+y,0)
  for(let i=0;left>0;i=(i+1)%6)if(B.a[i]){a[i]++;left--}
  const skills={};B.skills.slice(0,lv<3?1:lv<6?2:3).forEach((id,i,l)=>skills[id]=1+Math.floor((lv-1)/l.length)+(i<(lv-1)%l.length?1:0))
- const fit=(list,want,j)=>list[want][3].includes(j)?want:affixFits(list,j).at(-1)
+ const fit=(list,want,j)=>{const x=list[want];return x[3].includes(j)&&(!x[4]||x[4].includes(q))?want:affixFits(list,j,q).at(-1)}
  const q=kind===0?0:kind===1||lv<5?2:4,level=kind===0?Math.max(1,lv-3):lv
  const eq=kind===0&&lv===1?Array(6).fill(null):[0,1,2,3,4,5].map(j=>{
   const o={j,q,n:Math.max(1,Math.round(itemPower(level)*rules.item.quality[q])),level}
   if(q){o.pre=fit(prefix,(B.pre||[4,3,3,4,0,3])[j],j);o.post=fit(suffix,(B.post||[4,1,1,5,0,1])[j],j)}
   if(q===4){o.set=B.set||0;o.plus=forgeCap(o);o.n+=o.plus}
   if(!j&&B.weapon)o.weapon=B.weapon
+  if(typeof renewItem==='function')renewItem(o)
   return o})
  return {a,eq,skills,lv,starter:B.weapon||'axe'}
 }`

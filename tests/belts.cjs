@@ -21,7 +21,7 @@ for(const {from,key,save} of [...old,{from:'plain',key:KEY,save:six({bag:[{j:1,q
  g('wait(1.5)');near(g('hero.hp'),44.5,.3);assert.equal(g('usePotion().reason'),'cooldown');near(g('getPotionCooldown().left'),3.5,.03);g('wait(1.6)');near(g('hero.hp'),55,1e-6)
  g('wait(5)');near(g('hero.hp'),55,1e-6);assert.equal(g('getPotionCooldown().ready'),true)
  const sum=g('seen.filter(e=>e.type==="potionHeal").reduce((n,e)=>n+e.amount,0)');near(sum,35,1e-6);assert.deepEqual([...new Set(g.json('seen.map(e=>e.type)'))],['potionUsed','potionHeal'])
- g('hero.hp=calc().hp-10;usePotion();wait(4)');assert.equal(g('hero.hp'),g('calc().hp'));g('wait(2)');assert.equal(g('usePotion().reason'),'healthy');assert.equal(g('potionCount("minor")'),2,'a healthy hero spends nothing')
+ g('hero.hp=calc().hp-10');near(g('usePotion().healed'),10,1e-9,'not a point over the top');assert.equal(g('hero.hp'),g('calc().hp'));g('wait(4)');assert.equal(g('hero.hp'),g('calc().hp'));g('wait(2)');assert.equal(g('usePotion().reason'),'healthy');assert.equal(g('potionCount("minor")'),2,'a healthy hero spends nothing')
  // The blow in progress and the queued technique are not touched.
  g('hero.hp=30;hero.wind=.2;hero.cd=.3;fury.value=60;fury.queued="cleave"');assert.equal(g('usePotion().ok'),true);assert.deepEqual(g.json('[hero.wind,hero.cd,fury.queued,fury.value]'),[.2,.3,'cleave',60])
 }

@@ -7,7 +7,7 @@ const {fight}=require('../tools/combat/mage-squad.cjs')
 {
  const table=FPS.map(pace);for(const r of table){const [own,foe]=r.expected.split(' / ').map(Number);assert.ok(Math.abs(r.hero-own)<=1.2&&Math.abs(r.foe-foe)<=1.2,JSON.stringify(r));assert.ok(Math.abs(r['walk 2 s']-table[2]['walk 2 s'])<=16)}
  const even=FPS.map(f=>outcomes(f,Array(5).fill('Троль'),24,10));for(const [win,time] of even){assert.ok(Math.abs(win-even[2][0])<=.1);assert.ok(Math.abs(time-even[2][1])<=.6)}
- for(const f of FPS){const [calm,stolen]=recovery(f);assert.ok(Math.abs(calm-1)<.04,'regeneration '+f);assert.ok(stolen>.85&&stolen<=1.02,'life steal '+f+' '+stolen)}
+ for(const f of FPS){const [calm,stolen]=recovery(f);assert.ok(Math.abs(calm-1)<.04,'regeneration '+f);assert.ok(Math.abs(stolen-1)<1e-6,'life steal '+f+' '+stolen)}
 }
 // A slow frame is played in short steps, a long pause is not played back.
 {
