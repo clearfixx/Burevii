@@ -97,6 +97,9 @@ function westernPass(){
  if(west.south)openTimberRoad()
  if(west.valley){
    openValley()
+   west.coal={seen:false,step:0,ovens:west.south.kilns.map(([x,y],i)=>({
+     x,y,line:true,kiln:true,rank:[1,0,2][i],name:['Сосна','Сокира','Сани'][i]
+   }))}
    const keeper=mobs.find(u=>u.x===-1410&&u.y===-4200)
    Object.assign(keeper,{bell:true,name:'Дзвонар',might:1.65})
    west.bell={keeper,silent:false,paid:false}
@@ -403,4 +406,36 @@ function tieRibbon(){
  s.gold+=gold
  gameSound?.cue('coin')
  openPanel('Останній передзвін','<p>Ти затягуєш вузол. З півночі долинає один короткий удар. Десь на схилі з ялини осипається сніг. Потім стає тихо.</p><b>+'+gold+' '+coinArt()+'</b><button onclick="hide()">Закрити</button>',false)
+}
+
+// The charcoal burners marked the vents with signs their children could read.
+function coalEntry(){
+ const {step,ovens}=west.coal
+ const clue='«Спершу те, чим рубають. Потім те, що рубають. Насамкінець те, на чому везуть».'
+ return ['Жар під снігом',75,step===3?'Виконано':'Старі вуглярні · '+step+'/3',
+   step===3?'Три стовпи диму показують дорогу до теплого прихистку.':clue,
+   step===3?null:ovens.find(p=>p.rank===1)]
+}
+function inspectKiln(p,open=false){
+ const coal=west?.coal
+ if(!coal?.ovens.includes(p)||hero.dead||D(hero.x-p.x,hero.y-p.y)>=57)return
+ coal.seen=true
+ let line='На заслінці видряпано знак. Під попелом ще жевріє вугілля.'
+ if(open&&p.rank===coal.step){
+   coal.step++
+   gameSound?.cue('chest')
+   line=['У щілині засвітилося вугілля. З димаря потягло димом.',
+     'За заслінкою лежить дитяча рукавичка. На манжеті вишито три димарі.',
+     'З-під заслінки випадає гаманець і клаптик берести. «Хто розпалить усі три, тому й плата. У завірюху наші діти по диму дорогу додому знаходять».'][p.rank]
+   if(coal.step===3){
+     s.gold+=coalEntry()[1]
+     gameSound?.cue('coin')
+     line+='<br><b>+'+coalEntry()[1]+' '+coinArt()+'</b>'
+   }
+ }else if(p.rank<coal.step)line='У печі тихо потріскує жар.'
+ else if(open)line='Заслінка не піддається. Поглянь на знаки інших печей.'
+ const [title,,state,clue]=coalEntry()
+ openPanel('Піч «'+p.name+'»','<p>'+line+'</p><p><b>'+title+' · '+state+'</b></p><p>'+clue+'</p>'+
+   (p.rank>=coal.step&&!open?'<button onclick="inspectKiln(west.coal.ovens['+coal.ovens.indexOf(p)+'],true)">Відкрити заслінку</button>':'')+
+   '<button class="sub" onclick="hide()">Відійти</button>',false)
 }
