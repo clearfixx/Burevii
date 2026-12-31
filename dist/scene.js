@@ -623,7 +623,8 @@ else if(h){
   chest.add(part);part.position.y-=21
  }
 }
-let forward=1,lateral=0
+let forward=1,lateral=0,rest=0
+const winterPose=h&&rig&&lit&&west?.valley?new T.Vector3():null
 function pose(dt){
  const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)}
  const dx=u.x-lastX,dz=(u.y-lastY)/.8,travel=D(dx,dz)
@@ -645,6 +646,7 @@ function pose(dt){
  const intensity=Math.min(1,stride/Math.max(.001,dt*98))
  const amplitude=rig&&stride?Math.max(.45,Math.sqrt(intensity)):intensity
  gait+=(amplitude-gait)*(1-Math.exp(-dt*17))
+ const before=phase
  phase=(phase+stride*(rig?Math.PI/(26*Math.max(.45,gait)):.096))%(2*Math.PI)
  const cycle=Math.sin(phase)*gait,walk=cycle*forward,lift=-Math.cos(phase)*gait
  const breath=Math.sin(time*2.65)
@@ -667,8 +669,23 @@ function pose(dt){
  chest.rotation.set(.11*gait+.28*crouch-.18*back+.26*strike+.09*follow-.23*recoil+.018*breath,
   -.16*walk+.68*back-.39*strike-.32*follow,.045*walk-.11*back+.13*recoil)
  if(rig){
-  rig.pose({phase,gait,forward,lateral,walk,shift,dip,down,breath,back,strike,follow,
+  let glance=0
+  if(winterPose&&!stillAir){
+    const busy=u.dead||u.spawn||u.swing||u.wind||u.flash||u.pivot
+    rest=busy||stride?0:rest+dt
+    const look=Math.max(0,rest-6)%12
+    glance=look<4?.42*Math.sin(look*Math.PI/2)*Math.sin(look*Math.PI/4)**2:0
+    chest.rotation.y+=glance*.42
+    chest.rotation.z+=glance*.09
+    if(!busy&&crossing.mode==='snow'){
+      const brace=.14*forestGust(performance.now()/1000)
+      chest.rotation.x-=brace*Math.sin(turn)
+      chest.rotation.z+=brace*Math.cos(turn)
+    }
+  }
+  rig.pose({glance,phase,gait,forward,lateral,walk,shift,dip,down,breath,back,strike,follow,
    armBack,reach,crouch,recoil})
+  if(winterPose)winterContact(rig,winterPose,before,phase,stride,turn,travel)
   return
  }
  legs.forEach((leg,i)=>{

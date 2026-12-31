@@ -298,7 +298,7 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     foot.quaternion.copy(thigh.quaternion).multiply(shin.quaternion).invert()
     foot.rotateY(side*(.1+.32*fall))
   }
-  return {chest,blade,pose(p){
+  return {chest,blade,head,legs,pose(p){
     plainEdge.visible=family(s.eq[0])<=0
     hair.visible=family(s.eq[5])<=0
     for(const skin of torso)skin.visible=family(s.eq[1])<=0
@@ -317,7 +317,7 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     waist.rotation.y=.11*back-.09*strike-.055*follow
     waist.rotation.z=.024*walk
     chest.position.set(0,hip+1+.27*breath,2.9*strike-.45*back-1.2*recoil)
-    head.rotation.set(-.32*chest.rotation.x,-.55*chest.rotation.y,-.45*chest.rotation.z)
+    head.rotation.set(-.32*chest.rotation.x,-.55*chest.rotation.y+(p.glance||0),-.45*chest.rotation.z)
     for(const leg of legs){
       const t=((phase+(leg.side<0?Math.PI:0))/(2*Math.PI)+.25)%1
       // Constant velocity relative to the pelvis throughout stance.
