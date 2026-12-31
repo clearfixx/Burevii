@@ -7,7 +7,7 @@ const tools=[...read('index.html').matchAll(/<script data-dev src="([^"]+)"/g)].
 const seeded=n=>()=>(n=n*16807%2147483647)/2147483647
 function load({store={},random=Math.random,search='',now=1e12,open=false,dev=false}={}){
   const noop=()=>{},ctx=new Proxy({},{get:(o,k)=>o[k]??(()=>({addColorStop:noop,width:40}))}),elements={},clock={now}
-  const el=()=>({style:{setProperty:noop},classList:{toggle:noop},getContext:()=>ctx,width:220,height:220,innerHTML:'',textContent:''})
+  const el=()=>({setAttribute:noop,style:{setProperty:noop},classList:{toggle:noop},getContext:()=>ctx,width:220,height:220,innerHTML:'',textContent:''})
   const math=Object.create(Math);math.random=random
   const env={Math:math,Date:{now:()=>clock.now},document:{getElementById:id=>elements[id]??=el(),createElement:el},location:{search,pathname:'/',assign(to){env.left=to},reload(){env.reloads=(env.reloads||0)+1}},URLSearchParams,localStorage:store,
     innerWidth:393,innerHeight:852,devicePixelRatio:1,performance,requestAnimationFrame:noop,console:{...console,warn:noop},createScene(){throw Error('2D')}}

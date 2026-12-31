@@ -19,7 +19,7 @@ function run(search) {
   }
   const noop=()=>{}
   const ctx=new Proxy({createLinearGradient:()=>({addColorStop:noop}),measureText:t=>({width:t.length*7}),createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop})
-  const canvas=()=>({style:{setProperty(k,v){this[k]=v}},getContext:()=>ctx,width:220,height:220})
+  const canvas=()=>({setAttribute:noop,style:{setProperty(k,v){this[k]=v}},getContext:()=>ctx,width:220,height:220})
   const storage={get bur1(){reads++;return ''}, set bur1(value){writes++}}
   const elements={}
   const env={THREE:{...three,WebGLRenderer:Renderer},document:{getElementById:id=>elements[id]??=canvas(),createElement:canvas},
