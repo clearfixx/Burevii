@@ -13,17 +13,17 @@ function edges(){
  const g=load({search:'?journey=1',random:seeded(1)});g('hide()')
  return JSON.parse(g(`(()=>{const bad=[],top={},low={};let n=0
   const spreads=[[0,0,0,0,0,0],...[0,1,2,3,4,5].map(i=>[0,1,2,3,4,5].map(j=>i===j?177:0)),...[0,1,2,3,4,5].map(i=>[0,1,2,3,4,5].map(j=>i===j?999:0)),[30,30,30,29,29,29],[999,999,999,999,999,999]]
-  const fits=(list,j)=>[null,...affixFits(list,j)]
+  const fits=(list,j,q)=>[null,...affixFits(list,j,q)]
   const suits=[Array(6).fill(null)]
   for(const lv of [1,30,60])for(const set of [null,0,1,2,3])for(const wear of [0,100])for(const plus of [0,9])for(let k=0;k<6;k++)suits.push([0,1,2,3,4,5].map(j=>{
-   const p=fits(prefix,j),x=fits(suffix,j);return {j,q:set==null?3:4,...(set==null?{}:{set}),level:lv,ilvl:Math.min(100,lv+7),n:Math.round(itemPower(lv+7)*1.18*1.15)+plus,plus,wear,pre:p[k%p.length]??undefined,post:x[k%x.length]??undefined}}))
+   const q=set==null?3:4,p=fits(prefix,j,q),x=fits(suffix,j,q);return {j,q:set==null?3:4,...(set==null?{}:{set}),level:lv,ilvl:Math.min(100,lv+7),n:Math.round(itemPower(lv+7)*1.18*1.15)+plus,plus,wear,pre:p[k%p.length]??undefined,post:x[k%x.length]??undefined}}))
   for(const lv of [1,60])suits.push([0,1,2,3,4,5].map(j=>({j,q:5,level:lv,n:Math.round(itemPower(lv+7)*1.25*1.15)+9,...(j===4?{storm:true}:{})})))
   suits.push([0,1,2,3,4,5].map(j=>({j,q:5,level:60,n:99999})))
   const foes=Object.keys(foeKeys)
   for(const lv of [1,10,60])for(const a of spreads)for(const eq of suits){n++
    const was=s;s={...s,lv,a,eq,skills:lv===60?{axe:100,sword:100,parry:100,stamina:100,recovery:100}:{}};const v=calc()
    for(const k in v){top[k]=Math.max(top[k]??-Infinity,v[k]);low[k]=Math.min(low[k]??Infinity,v[k]);if(!Number.isFinite(v[k])||v[k]<0)bad.push([k,v[k],lv,a.join()])}
-   if(v.hp<1||v.armor>75||v.dodge>55||v.block>60||v.crit>60+20||v.pierce>60||v.rate>2.5||v.leech>14)bad.push(['limit',lv,a.join(),JSON.stringify(v)])
+   if(v.hp<1||v.armor>75||v.dodge>55||v.block>60||v.crit>60+20||v.pierce>60||v.rate>2.5||v.leech>rules.leechCap)bad.push(['limit',lv,a.join(),JSON.stringify(v)])
    if(n%7===0)for(const z of [0,4])for(const name of foes){const f=foeStats(foeKeys[name],lv,z);for(const x of [strikeDamage(v,f,false),strikeDamage(v,f,true),takenDamage(v,f,false),takenDamage(v,f,true),evasion(v,f)])if(!Number.isFinite(x)||x<0)bad.push(['fight',name,x])}
    s=was}
   return JSON.stringify({n,bad:bad.slice(0,5),count:bad.length,top,low})})()`))

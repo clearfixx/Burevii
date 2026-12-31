@@ -1,8 +1,9 @@
 const tiers=['Звичайна','Добротна','Рідкісна','Епічна','Комплектна','Унікальна']
 // Values are written for item level 30. The fourth entry lists allowed slots:
+// A fifth entry, where there is one, lists allowed qualities.
 // 0 weapon, 1 armour, 2 shield, 3 boots, 4 trinket, 5 helmet. Order is part of the save format: only append.
 const prefix=[['Сталев','armor',9,[1,2,5]],['Морозн','atk',3,[0,4]],['Спритн','speed',20,[1,3]],['Гартован','hp',30,[1,2,4,5]],['Стрімк','haste',45,[0,3,4]]]
-const suffix=[['сокола','crit',30,[0,4]],['припливу','regen',12,[1,2,5]],['тиші','pierce',30,[0,4]],['люті','power',22,[0,4,5]],['крові','leech',22,[0,2,4]],['тіні','evade',16,[1,3,5]]]
+const suffix=[['сокола','crit',30,[0,4]],['припливу','regen',12,[1,2,5]],['тиші','pierce',30,[0,4]],['люті','power',22,[0,4,5]],['крові','leech',10,[0,4],[4]],['тіні','evade',16,[1,3,5]]]
 const relics=['Зуб Сивогрива','Кіраса першої варти','Брама зими','Слід хуртовини','Серце Тиші','Корона інею']
 function title(o){
  if(o.belt)return beltKinds[o.belt].name
@@ -19,8 +20,8 @@ function mods(o){
  if(o.storm)return heard(o,[['Подих зими','regen',18],['Попутний вітер','speed',40]])
  let list=[]
  if(o.pre!=null)list.push(prefix[o.pre])
- if(o.post!=null)list.push(suffix[o.post])
- if(o.q===5)list.push([['Жага','leech',45],['Міць','hp',60],['Заслін','block',45],['Ривок','speed',45],['Зоря','crit',60],['Пробій','pierce',60]][o.j])
+ if(o.post!=null)list.push(suffix[o.post][1]==='leech'?[suffix[o.post][0],'leech',leechOf(o)]:suffix[o.post])
+ if(o.q===5)list.push([['Жага','leech',leechOf(o)],['Міць','hp',60],['Заслін','block',45],['Ривок','speed',45],['Зоря','crit',60],['Пробій','pierce',60]][o.j])
  return heard(o,list)
 }
 // A muted affix is left out: that is how a card finds what the affix is worth.
@@ -29,7 +30,7 @@ const collections=[
  {name:'Варта перевалу'},
  {name:'Гнів Андилара',metal:0x93221e,edge:0xcc8851,gem:0x42cfa7,
   names:['Сікач Андилара','Багряний панцир','Щит кривавої клятви','Залізні пазурі','Серце горнила','Рогата личина Андилара','Клинок Андилара'],
-  perks:[['atkPct',5,'+5% шкоди'],['power',18,'+18 до сили криту'],['leech',35,'+35 до вампіризму']]},
+  perks:[['atkPct',5,'+5% шкоди'],['power',18,'+18 до сили криту'],['leech',5,'+5% вампіризму']]},
  {name:'Ікла Кригохребта',metal:0x32577c,edge:0x94b9d5,gem:0x7cc8de,
   names:['Льодоруб велета','Панцир мерзлоти','Крижаний бастіон','Крок льодовика','Осколок полюса','Вінець Кригохребта','Лезо мерзлоти'],
   perks:[['hpPct',6,'+6% здоров’я'],['block',25,'+25 до блокування'],['regen',40,'+40 до відновлення']]},

@@ -25,8 +25,8 @@ const plain=o=>JSON.parse(JSON.stringify(o))
   const foe=game("(key,lv,z)=>foeStats(key,lv,z)"),blow=game('(lv,a,eq,f)=>{const h=heroStats(lv,a,eq);return [strikeDamage(h,f,false),strikeDamage(h,f,true),takenDamage(h,f,false),takenDamage(h,f,true),evasion(h,f)]}')
   expected.heroes.forEach((x,i)=>{
     const y=stats(x.lv,x.a,x.eq),e=x.stats
-    for(const k of ['hp','atk','pierce','rate','speed','crit','power','block','regen','leech'])close(y[k],e[k],i+k)
-    close(y.raw.armor,e.armor,i+'armor');close(y.raw.evade,e.evade,i+'evade');close(y.raw.wind,e.wind,i+'wind');close(y.raw.leechCap,e.leechCap,i+'cap')
+    for(const k of ['hp','atk','pierce','rate','speed','crit','power','block','regen'])close(y[k],e[k],i+k)
+    close(y.raw.armor,e.armor,i+'armor');close(y.raw.evade,e.evade,i+'evade');close(y.raw.wind,e.wind,i+'wind')
     const b=blow(x.lv,x.a,x.eq,foe(x.key,x.lv,x.zone));assert.deepEqual([...b.slice(0,4)],[...x.strike,...x.taken],'blow '+i);close(b[4],x.dodge,i+'dodge')
   })
   for(const x of expected.foes){
@@ -103,16 +103,15 @@ const PACK=['Сивогрив','Вовк'],many=(f,n=20)=>Array.from({length:n},
   assert.equal(many(k=>duel('s.lv=60',PACK,k),8).filter(x=>x.win).length,0,'level 60 without points and gear')
   console.log('level 1 loses to the pack; endgame lowest health',Math.min(...strong.map(x=>x.low)).toFixed(2))
 }
-// 7. Life steal is capped, a long fight enrages the enemy, enemies follow the hero's level.
+// 7. Life steal works on every strike (tests/lifesteal.cjs has the rest), a long fight enrages the enemy, enemies follow the hero's level.
 {
   const game=load({random:()=>.99})
   game(`s.k=5;s.lv=30;mobs=mobs.filter(o=>o.name==='Вартовий руїн');var m=mobs[0];fitFoe(m,true);m.hp=m.max=1e12;prefix[4][2]=1000;s.eq[0]={j:0,q:5,n:9000,level:30,pre:4,post:4};hero.x=m.x+48;hero.y=m.y
     var max=calc().hp,blow1=0,blow2=0,real=hit;hit=(a,b,n,c,d)=>{if(b===hero){blow1||=n;blow2=n}real(a,b,n,c,d)}
     hero.hp=max;for(let i=0;i<30;i++)tick(1/60);hero.hp=1;var gained=0;var stolen=0;for(let i=0;i<600;i++){m.wind=0;m.atk=0;hero.hp=1;tick(1/60);const g=hero.hp-1;gained+=Math.max(0,g);if(g>max*.005)stolen++};fitFoe(m,true);m.hp=m.max=1e12
     for(let i=0;i<60*80;i++){hero.hp=max;tick(1/60)}`)
-  // Ten seconds: at most 3 % of health per second plus one stored second, and regeneration (1.5 % a second, a quarter of it in combat).
   assert.ok(game('stolen')>=7,'life steal works on every strike: '+game('stolen'))
-  assert.ok(game('gained')<=game('max')*(.03*11+.02*10),'healed '+game('gained')/game('max'));assert.ok(game('blow2')>game('blow1')*1.5)
+  assert.ok(game('blow2')>game('blow1')*1.5)
   game("hero.x=300;hero.y=200;var hp0=m.max,part=(m.hp=m.max*.5)/m.max;s.lv=31;for(let u of mobs)fitFoe(u)");assert.equal(game('m.lv'),31);close(game('m.hp/m.max'),.5,'share')
 }
 // Only the pack leader uses the intermediate loot table.
@@ -124,7 +123,7 @@ for(const [name,table] of [['Сивогрив',2],['Вартовий криги'
 // 8. Hero and item sheets open with the new numbers.
 for(const search of ['','?art=light&ux=hud']){
   const game=load({search})
-  game("s.points=9;s.lv=30;s.bag=[{j:0,q:3,n:23,level:30,min:0,pre:4,post:4},{j:3,q:3,n:23,level:30,min:0,pre:2,post:5},{j:1,q:5,n:25,level:30}];stats()")
+  game("s.points=9;s.lv=30;s.bag=[{j:0,q:4,set:0,n:23,level:30,min:0,pre:4,post:4,leech:7},{j:3,q:3,n:23,level:30,min:0,pre:2,post:5},{j:1,q:5,n:25,level:30}];stats()")
   assert.match(game.elements.panel.innerHTML,/Ухилення/);assert.doesNotMatch(game.elements.panel.innerHTML,/NaN|undefined/)
   for(const i of [0,1,2]){game(`item(${i})`);const html=game.elements.panel.innerHTML;assert.doesNotMatch(html,/NaN|undefined|\+0[^,\d]/,'item '+i);if(!i)assert.match(html,/Атак\/с(<.span><b>| )\+\d/)}
 }

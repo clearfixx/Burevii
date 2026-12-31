@@ -16,7 +16,8 @@ function oldSaves(){
  const rows=[]
  const all=[...fixtures.map(f=>({name:f.from,key:f.key,save:f.save})),...[1,5,20,30,45,60].flatMap(lv=>[0,2].flatMap(difficulty=>[0,2].map(place=>({name:[lv,difficulty,place].join('/'),key:KEY,save:hero({lv,difficulty,place,a:[lv-1,lv-1,0,0,lv-1,0],bag:Array.from({length:12},(_,i)=>thing(i,{level:Math.min(lv,20)})),found:[1,4],quests:{book:lv%5},down:{'0:3':1.8e12+20e3},...(place?{arrival:{from:0,hp:30}}:{})})}))))]
  for(const {name,key,save} of all){
-  const slot=key==='bur1'?'legacy':'1',store={[key]:JSON.stringify(save)},sum=h=>JSON.stringify([items(h),h.lv,h.gold,h.k,h.found||[],h.quests?.book||0,h.points+h.a.reduce((x,y)=>x+y,0)])
+  const slot=key==='bur1'?'legacy':'1',store={[key]:JSON.stringify(save)},sum=h=>JSON.stringify([items(h).map(({post,leech,...o})=>o), // forbidden life steal is replaced at loading: tests/lifesteal.cjs
+   h.lv,h.gold,h.k,h.found||[],h.quests?.book||0,h.points+h.a.reduce((x,y)=>x+y,0)])
   const first=open(store,{slot});let ok=!first('journeyFailed')&&first('mobs.length')===137&&sum(first.json('{...s,pendingDrops}'))===sum(save)
   for(const wide of [false,true,false,true]){first('save()');const g=open(store,{slot,wide});ok&&=!g('journeyFailed')&&sum(g.json('{...s,pendingDrops}'))===sum(save)&&g('mobs.length')===(wide?137:34)}
   check(ok,'old save '+name);rows.push({name,ok})

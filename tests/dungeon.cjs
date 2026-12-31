@@ -112,20 +112,20 @@ function checkSmithServices(game){
   game("hero.x=20;hero.y=-800;for(let i=0;i<5;i++)tick(1/60)");assert.ok(game("mobs.filter(m=>m.band==='trolls').every(m=>m.state!=='idle')"))
 }
 // 7. Difficulty: the errand suits level 10, the trolls do not.
-function fight(lv,pick,seed,quality=2){
+function fight(lv,pick,seed,quality=2,drinks=false){
   const game=load('?preview=3&lv='+lv,seeded(seed))
   game(`s.k=5;for(const o of s.eq){o.q=${quality};o.n=Math.round(itemPower(s.lv)*rules.item.quality[${quality}])};drop=()=>{};gain=()=>{};mobs=mobs.filter(${pick});var t=0,low=1,max=calc().hp;hero.hp=max;hero.spawn=0
     ;[hero.x,hero.y]=mobs[0].raiser?[120,-870]:[mobs[0].x+(mobs[0].x>0?-50:50),mobs[0].y]
     while(!hero.dead&&t<300&&mobs.some(m=>!m.dead)){const n=mobs.filter(m=>!m.dead).sort((a,b)=>D(a.x-hero.x,a.y-hero.y)-D(b.x-hero.x,b.y-hero.y))[0]
-      keys={};if(D(n.x-hero.x,n.y-hero.y)>66){keys[n.x>hero.x?'KeyD':'KeyA']=1;keys[n.y>hero.y?'KeyS':'KeyW']=1};tick(1/60);t+=1/60;low=Math.min(low,hero.hp/max)}`)
+      keys={};if(D(n.x-hero.x,n.y-hero.y)>66){keys[n.x>hero.x?'KeyD':'KeyA']=1;keys[n.y>hero.y?'KeyS':'KeyW']=1};if(${drinks}&&t===0){s.eq[6]=makeBelt();s.potions=Array(s.eq[6].n).fill(bestPotion(s.lv));s.potion=s.potions[0]}if(${drinks}&&hero.hp<max*.55)usePotion();tick(1/60);t+=1/60;low=Math.min(low,hero.hp/max)}`)
   return {win:!game('hero.dead')&&game('mobs.every(m=>m.dead)'),low:game('low')}
 }
 {
-  const rate=(lv,pick,q,n=14)=>{const l=Array.from({length:n},(_,i)=>fight(lv,pick,i*7919+13,q));return [l.filter(x=>x.win).length/n,l.reduce((a,x)=>a+x.low,0)/n]}
+  const rate=(lv,pick,q,n=14,drinks)=>{const l=Array.from({length:n},(_,i)=>fight(lv,pick,i*7919+13,q,drinks));return [l.filter(x=>x.win).length/n,l.reduce((a,x)=>a+x.low,0)/n]}
   const thieves="m=>m.band==='thieves'",guard="m=>m.band==='trolls'"
   assert.equal(rate(10,thieves,2)[0],1);assert.equal(rate(10,"m=>m.kind==='troll'&&!m.band",2)[0],1)
   for(const q of [0,2,4])assert.equal(rate(10,guard,q)[0],0,'level 10 beats the trolls with quality '+q)
-  assert.equal(rate(24,guard,2)[0],1)
+  assert.equal(rate(24,guard,2,14,true)[0],1,'at level 24, with the belt and the flasks of that level')
   console.log('troll guard, wins at 14 / 16 / 20 with good gear:',[14,16,20].map(l=>Math.round(100*rate(l,guard,2)[0])+' %').join(' / '))
 }
 // 8. Death inside brings the hero to the cave entrance.

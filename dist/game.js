@@ -45,6 +45,7 @@ if(!crossing)try{
  }
 }catch{}
 outfitBelt(s)
+renewItems(s)
 function save(){
  if(journeyKey){
    try{
@@ -223,6 +224,11 @@ if(!t&&!allows(i<0?loot:s.bag[i]))return;let o=i<0?loot:s.bag.splice(i,1)[0];if(
 let draft
 function stats(a=s.a.slice()){if(crossing?.queue)return openCharacter();if(hero.dead)return;draft=a;let left=s.points-a.reduce((n,x,i)=>n+x-s.a[i],0);openPanel('Буревій · рівень '+s.lv,`<small>${s.xp}/${need()} XP · Перемог ${s.k} · Загибелей ${s.deaths}</small><p><b>Доступно очок · ${left}</b> · Розподіл незворотний</p>${a.map((x,i)=>`<div class="row stat"><div>${attr[i]} · <b>${x}</b><br><small>${desc[i]}</small></div><button onclick="draft[${i}]++;stats(draft)" ${left?'':'disabled'}>＋</button>${left>=10?`<button class="sub" onclick="draft[${i}]+=10;stats(draft)">＋10</button>`:''}</div>`).join('')}<p><button onclick="commit(${left})" ${left===s.points?'disabled':''}>Підтвердити</button><button class="sub" onclick="stats()">Скасувати</button></p>${compare(calc(),calc(s.eq,a),true)}`)}
 function commit(n){s.points=n;s.a=draft;hide()}
+// Health a second: all of it in peace, only a part of it in a fight.
+function recovery(a){
+ const B=rules.battle,own=Math.min(a.regen,a.raw.natural)
+ return hero.strife>0?own*B.natural+(a.regen-own)*B.gained:a.regen
+}
 function need(){return experience(s.lv)}
 function gain(xp){
 if(s.lv>=rules.cap){s.xp=0;return}
@@ -293,10 +299,10 @@ gameSound?.move(D(hero.x-oldX,(hero.y-oldY)/.8))
 let nearby=bodiesNear(hero.x,hero.y,pursuit.range).filter(o=>!o.dead&&contact(o))
 let m=nearby[0]
 if(!m)fury.queued=null
-hero.hp=Math.min(a.hp,hero.hp+dt*a.regen*(m?.25:1))
+hero.strife=m?rules.battle.calm:Math.max(0,(hero.strife||0)-dt)
+hero.hp=Math.min(a.hp,hero.hp+dt*recovery(a))
 for(let u of [hero,...timed()])if(!m||u!==hero&&!nearby.includes(u))disengage(u,u.clockLag||dt)
 if(m){
-hero.pool=Math.min(a.raw.leechCap,(hero.pool||0)+a.raw.leechCap*dt)
 if(strike(hero,a.raw.wind,1/a.rate,dt)){
 hero.pace=.4/(1/a.rate-a.raw.wind) // the follow-through fills the rest of the interval
 barbarianStrike(m,a)}

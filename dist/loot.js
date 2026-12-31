@@ -54,7 +54,7 @@ function lootSeed(seed){
   return ((t^t>>>14)>>>0)/4294967296
  }
 }
-const affixFits=(list,j)=>list.map((x,i)=>x[3].includes(j)?i:-1).filter(i=>i>=0)
+const affixFits=(list,j,q)=>list.map((x,i)=>x[3].includes(j)&&(q==null||!x[4]||x[4].includes(q))?i:-1).filter(i=>i>=0)
 // Everything a finished item must satisfy. An empty list means a sound item.
 function itemFaults(o){
  const bad=[],int=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b
@@ -67,6 +67,8 @@ function itemFaults(o){
  if(o.ilvl!=null&&!int(o.ilvl,1,100))bad.push('ilvl')
  if(o.pre!=null&&!(o.q>=1&&o.q<=4&&prefix[o.pre]?.[3].includes(o.j)))bad.push('prefix')
  if(o.post!=null&&!(o.q>=2&&o.q<=4&&suffix[o.post]?.[3].includes(o.j)))bad.push('suffix')
+ if(o.post!=null&&suffix[o.post]?.[4]&&!suffix[o.post][4].includes(o.q))bad.push('suffix')
+ if(steals(o)?!int(o.leech,...leechRange[o.q]):o.leech!=null)bad.push('leech')
  if(o.set!=null&&!(o.q===4&&int(o.set,0,collections.length-1)))bad.push('set')
  if(o.storm&&!(o.q===5&&o.j===uniques.storm.slot))bad.push('unique')
  if(o.weapon!=null&&!(o.weapon==='sword'&&o.j===0&&o.q!==5))bad.push('weapon')
@@ -80,7 +82,7 @@ function itemFaults(o){
 function generateItem(spec={},random=rand){
  if(typeof random!=='function')random=lootSeed(random)
  const fail=code=>{throw Object.assign(Error('item: '+code),{code})}
- const known=['slot','level','ilvl','quality','power','weapon','prefix','suffix','set','unique','wear','plus','belt']
+ const known=['slot','level','ilvl','quality','power','weapon','prefix','suffix','set','unique','wear','plus','belt','leech']
  for(const key of Object.keys(spec))if(!known.includes(key))fail(key)
  const relic=spec.unique!=null?(Object.hasOwn(uniques,spec.unique)?uniques[spec.unique]:fail('unique')):null
  if(relic&&(spec.quality!=null&&spec.quality!==5||spec.slot!=null&&spec.slot!==relic.slot))fail('unique')
@@ -89,7 +91,7 @@ function generateItem(spec={},random=rand){
   if(spec.belt!=null&&!Object.hasOwn(beltKinds,String(spec.belt)))fail('belt')
   const o=makeBelt(spec.belt??beltFor(level),level,spec.quality??0)
   if(spec.wear)o.wear=spec.wear
-  const faults=['power','weapon','prefix','suffix','set','plus'].filter(k=>spec[k])
+  const faults=['power','weapon','prefix','suffix','set','plus','leech'].filter(k=>spec[k])
   if(spec.slot!=null&&spec.slot!==6)faults.push('slot')
   faults.push(...itemFaults(o));if(faults.length)fail(faults[0])
   return o
@@ -100,7 +102,7 @@ function generateItem(spec={},random=rand){
  const o={j,q,...(ilvl!==level?{ilvl}:{}),n:spec.power??Math.max(1,Math.round(natural)),level,stat:[0,1,4,2,5,3][j],min:Math.max(0,q-2)}
  const pick=(list,want)=>{
   if(want!==undefined)return want
-  const fit=affixFits(list,j);return fit[Math.floor(random()*fit.length)]
+  const fit=affixFits(list,j,q);return fit[Math.floor(random()*fit.length)]
  }
  if(spec.weapon==='sword')o.weapon='sword'
  else if(spec.weapon!=null&&(spec.weapon!=='axe'||j!==0))fail('weapon')
@@ -112,6 +114,8 @@ function generateItem(spec={},random=rand){
  if(pre!=null)o.pre=pre
  if(post!=null)o.post=post
  if(relic?.storm)o.storm=true
+ if(steals(o)){const [low,high]=leechRange[q];o.leech=spec.leech??low+Math.floor(random()*(high-low+1))}
+ else if(spec.leech!=null)fail('leech')
  if(spec.wear)o.wear=spec.wear
  if(spec.plus){o.plus=spec.plus;o.n+=spec.plus}
  const faults=itemFaults(o)

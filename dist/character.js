@@ -107,7 +107,7 @@ function trained(v,eq){
  v.block=Math.min(rules.block[0],v.block+K.parry*part('parry'))
  const grown=1+K.stamina*part('stamina')/100
  v.regen=v.regen*grown+v.hp*grown*K.recovery*part('recovery')/100
- v.raw.leechCap*=grown
+ v.raw.natural*=grown
  v.hp=Math.round(v.hp*grown)
  return v
 }
