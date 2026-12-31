@@ -42,6 +42,11 @@ const rate=(seconds,count=20000,code='plain')=>g.json(`(()=>{const q=[0,0,0,0,0,
  h("s.potions[3]=null;var got=null;for(let i=0;i<5000&&!got;i++)got=potionFrom({...u0,lv:20})");assert(['major','regular'].includes(h('got')));assert.equal(h('s.potions[3]'),h('got'));assert.deepEqual(h.json('events.map(e=>[e.count,e.source])'),[[1,'loot']])
  h("s.lv=9;s.potions.fill(null);for(let i=0;i<900;i++)potionFrom({...u0,lv:9})");assert(h.json('s.potions').every(p=>p==='minor'),'nothing he may not drink yet')
 }
+// ---- 6b. A real victory hands the special thing over, next to the ordinary ones, and saves it at once.
+{
+ const store={},h=open(store,37);h("s.k=50;const gift=generateItem({slot:3,quality:4,set:1,level:1},1);const before=fortuneFrom;fortuneFrom=e=>{before(e);return [gift]};hit(hero,mobs.find(u=>!u.pack&&!u.dead),1e7)")
+ const gift=h.json('gift');assert.equal(h.json('pendingDrops').filter(o=>JSON.stringify(o)===JSON.stringify(gift)).length,1);assert.deepEqual(JSON.parse(store[KEY]).pendingDrops,h.json('pendingDrops'))
+}
 // ---- 7. In the save: together with the victory, whole numbers, and a reload throws nothing anew.
 {
  const store={},h=open(store,31);h("s.k=50;toil=60;hit(hero,mobs.find(u=>!u.pack&&!u.dead),1e7)");const kept=JSON.parse(store[KEY]);assert.equal(kept.fortune.length,3);assert(kept.fortune.every(Number.isSafeInteger)&&kept.fortune.some(n=>n>0));const again=open(store,99);assert.deepEqual(again.json('s.fortune'),kept.fortune);assert.equal(again('toil'),0);assert.deepEqual(again.json('pendingDrops'),kept.pendingDrops)
