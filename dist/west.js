@@ -543,7 +543,7 @@ function roadPosts(){
 function readPost(p){
  if(hero.dead||D(hero.x-p.x,hero.y-p.y)>=57)return
  openPanel(p.name,'<p>Обери напрямок</p>'+p.roads.map((r,i)=>
-   '<button class="sub" onclick="followPost('+p.index+','+i+')">'+r.arrow+'　'+r.title+'</button>'
+   '<button class="sub" onclick="followPost('+p.index+','+i+')">'+r.arrow+'　'+r.title+regionBadge(regionInfo(r.x,r.y))+'</button>'
  ).join('')+'<button onclick="hide()">Залишитися</button>',false)
 }
 function followPost(index,i){
