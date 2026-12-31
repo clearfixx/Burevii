@@ -54,8 +54,8 @@ function game({search=SEARCH,seed=1,store={},patch}={}){
  return g
 }
 function write(name,data){
- const file=path.join(__dirname,'../../docs/data',name)
+ const file=path.join(process.env.AUDIT_DIR||path.join(__dirname,'../../docs/data'),name)
  fs.writeFileSync(arg('out',file),JSON.stringify(data,(k,v)=>typeof v==='number'?round(v,4):v,1).replace(/\n {3,}/g,' ').replace(/ +([\]}])/g,'$1')+'\n')
 }
-const BASE='cf652011'
+const BASE=process.env.AUDIT_BASE||'cf652011'
 module.exports={load,seeded,game,arg,write,middle,round,spread,SEARCH,DIFFICULTY,LEVELS,GEAR,BUILDS,HERO,BASE}

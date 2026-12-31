@@ -1,0 +1,31 @@
+{
+ "pace": 1.75,
+ "pairs": [
+  0.125,
+  0.1667,
+  0.25,
+  0.5,
+  0.0833,
+  0.1667
+],
+ "purse": [
+  { "profile": "development", "left": 143109, "repairs": 40121
+},
+  { "profile": "proposal", "left": 4273, "repairs": 43475
+}
+],
+ "rows": [
+  { "lv": 5, "bot": { "net": 6444.6, "coins": 4909.9972, "loot": 3499.3077, "repair": 2542.2321, "development": 11694.7}, "player": 3682.6286, "piece": 1242.5, "excess": 2.9639, "sparePerHour": 2440.1286, "forgeSet": 1800, "forgeHours": 0.4888, "ideas": { "repairDouble": { "perHour": 1452.704, "share": 0.5953, "breaks": false}, "coinsHalf": { "perHour": 1402.8564, "share": 0.5749}, "lootSaleHalf": { "perHour": 999.8022, "share": 0.4097}, "reforge": { "price": 149.1, "tries": 6, "perItem": 894.6, "perSet": 5665.8}, "sockets": { "price": 621.25, "perSet": 0}, "enchant": { "price": 372.75, "perSet": 2236.5}, "respec": { "perPoint": 24.85, "all": 298.2}}, "band": { "from": 3, "hours": 0.5652, "income": 2081.4864, "forge": 0.8648, "reforgeOne": 0.4298, "sockets": 0, "enchant": 1.0745, "respec": 0.1433, "all": 2.5123}
+},
+  { "lv": 10, "bot": { "net": 8990.39, "coins": 7520.9651, "loot": 5843.8536, "repair": 3927.9075, "development": 17745.22}, "player": 5137.3657, "piece": 2370, "excess": 2.1677, "sparePerHour": 2767.3657, "forgeSet": 3426, "forgeHours": 0.6669, "ideas": { "repairDouble": { "perHour": 2244.5186, "share": 0.8111, "breaks": false}, "coinsHalf": { "perHour": 2148.8472, "share": 0.7765}, "lootSaleHalf": { "perHour": 1669.6724, "share": 0.6033}, "reforge": { "price": 284.4, "tries": 6, "perItem": 1706.4, "perSet": 10807.2}, "sockets": { "price": 1185, "perSet": 3555}, "enchant": { "price": 711, "perSet": 4266}, "respec": { "perPoint": 47.4, "all": 1279.8}}, "band": { "from": 5, "hours": 1.7681, "income": 9083.2907, "forge": 0.3772, "reforgeOne": 0.1879, "sockets": 0.3914, "enchant": 0.4697, "respec": 0.1409, "all": 1.567}
+},
+  { "lv": 15, "bot": { "net": 12341.84, "coins": 10375.2737, "loot": 7720.3791, "repair": 5224.2986, "development": 23145.05}, "player": 7052.48, "piece": 3682.5, "excess": 1.9151, "sparePerHour": 3369.98, "forgeSet": 5322, "forgeHours": 0.7546, "ideas": { "repairDouble": { "perHour": 2985.3135, "share": 0.8859, "breaks": false}, "coinsHalf": { "perHour": 2964.3639, "share": 0.8796}, "lootSaleHalf": { "perHour": 2205.8226, "share": 0.6546}, "reforge": { "price": 441.9, "tries": 6, "perItem": 2651.4, "perSet": 16792.2}, "sockets": { "price": 1841.25, "perSet": 5523.75}, "enchant": { "price": 1104.75, "perSet": 6628.5}, "respec": { "perPoint": 73.65, "all": 3093.3}}, "band": { "from": 10, "hours": 2.7588, "income": 19456.1109, "forge": 0.2735, "reforgeOne": 0.1363, "sockets": 0.2839, "enchant": 0.3407, "respec": 0.159, "all": 1.1934}
+},
+  { "lv": 20, "bot": { "net": 12731.24, "coins": 11704.7277, "loot": 8458.0592, "repair": 6568.9798, "development": 23713.43}, "player": 7274.9943, "piece": 5180, "excess": 1.4044, "sparePerHour": 2094.9943, "forgeSet": 14760, "forgeHours": 2.0289, "ideas": { "repairDouble": { "perHour": 3753.7028, "share": 1.7917, "breaks": false}, "coinsHalf": { "perHour": 3344.2079, "share": 1.5963}, "lootSaleHalf": { "perHour": 2416.5883, "share": 1.1535}, "reforge": { "price": 621.6, "tries": 6, "perItem": 3729.6, "perSet": 23620.8}, "sockets": { "price": 2590, "perSet": 15540}, "enchant": { "price": 1554, "perSet": 9324}, "respec": { "perPoint": 103.6, "all": 5905.2}}, "band": { "from": 15, "hours": 3.741, "income": 27215.8547, "forge": 0.5423, "reforgeOne": 0.137, "sockets": 0.571, "enchant": 0.3426, "respec": 0.217, "all": 1.8099}
+},
+  { "lv": 25, "bot": { "net": 18148.55, "coins": 13919.579, "loot": 12863.136, "repair": 9088.82, "development": 29203.655}, "player": 10370.6, "piece": 6862.5, "excess": 1.5112, "sparePerHour": 3508.1, "forgeSet": 19560, "forgeHours": 1.8861, "ideas": { "repairDouble": { "perHour": 5193.6114, "share": 1.4805, "breaks": false}, "coinsHalf": { "perHour": 3977.0226, "share": 1.1337}, "lootSaleHalf": { "perHour": 3675.1817, "share": 1.0476}, "reforge": { "price": 823.5, "tries": 6, "perItem": 4941, "perSet": 31293}, "sockets": { "price": 3431.25, "perSet": 20587.5}, "enchant": { "price": 2058.75, "perSet": 12352.5}, "respec": { "perPoint": 137.25, "all": 9882}}, "band": { "from": 20, "hours": 5.5767, "income": 57833.211, "forge": 0.3382, "reforgeOne": 0.0854, "sockets": 0.356, "enchant": 0.2136, "respec": 0.1709, "all": 1.1641}
+},
+  { "lv": 30, "bot": { "net": 21812.365, "coins": 15990.3838, "loot": 14868.638, "repair": 8551.7986, "development": 34236.22}, "player": 12464.2086, "piece": 8730, "excess": 1.4277, "sparePerHour": 3734.2086, "forgeSet": 46860, "forgeHours": 3.7596, "ideas": { "repairDouble": { "perHour": 4886.7421, "share": 1.3086, "breaks": false}, "coinsHalf": { "perHour": 4568.6811, "share": 1.2235}, "lootSaleHalf": { "perHour": 4248.1823, "share": 1.1376}, "reforge": { "price": 1047.6, "tries": 6, "perItem": 6285.6, "perSet": 39808.8}, "sockets": { "price": 4365, "perSet": 26190}, "enchant": { "price": 2619, "perSet": 15714}, "respec": { "perPoint": 174.6, "all": 15190.2}}, "band": { "from": 25, "hours": 8.1872, "income": 102047.1302, "forge": 0.4592, "reforgeOne": 0.0616, "sockets": 0.2566, "enchant": 0.154, "respec": 0.1489, "all": 1.0803}
+}
+]
+}

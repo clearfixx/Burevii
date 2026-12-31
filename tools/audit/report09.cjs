@@ -1,0 +1,30 @@
+// CORE-09. Tables of the comparison before and after, from docs/data/core09, for the documents between the marks.
+const fs=require('node:fs'),path=require('node:path'),root=path.join(__dirname,'../../docs'),data=f=>JSON.parse(fs.readFileSync(path.join(root,'data',f),'utf8')),has=f=>fs.existsSync(path.join(root,'data',f))
+const {DIFFICULTY,GEAR,LEVELS,middle}=require('./common.cjs')
+const B=data('core09/before.json'),E=data('core09/expedition-economy.json'),C=data('core09/combat-balance.json'),P=data('core09/progression.json'),O=data('progression.json'),S=data('core09/gold-sinks.json')
+const f=(x,n=1)=>x==null||!Number.isFinite(x)?'—':x.toFixed(n).replace('.',','),pc=x=>x==null?'—':Math.round(x*100)+' %',k=x=>f(x/1000),ends=(s,g=x=>f(x,0))=>s?`${g(s.median)} (${g(s.min)}…${g(s.max)})`:'—'
+const table=(head,rows)=>['| '+head.join(' | ')+' |','|'+head.map((_,i)=>i?'---:':'---').join('|')+'|',...rows.map(r=>'| '+r.join(' | ')+' |')].join('\n')
+const places=[...new Set(E.rows.map(r=>r.place))],pick=(R,place,lv,difficulty,gear=1,mode='clear')=>R.find(r=>r.place===place&&r.lv===lv&&r.difficulty===difficulty&&r.gear===gear&&r.mode===mode)
+const heads=LEVELS.map(l=>'Рівень '+l),duel=(R,foe,lv,gear,d)=>R.find(r=>r.foe===foe&&r.lv===lv&&r.gear===gear&&r.difficulty===d&&(!r.table||r.table==='герої')),cell=r=>`${pc(r.win)} · ${r.kill?f(r.kill.median):'—'} с · ${pc(r.lostHealth.median)}`
+const fights=(R,foe)=>table(['Спорядження','Складність',...heads],[0,1,2].flatMap(g=>[0,1,2].map(d=>[GEAR[g],DIFFICULTY[d],...LEVELS.map(l=>cell(duel(R,foe,l,g,d)))])))
+const hours=(R,profile,lv)=>{const v=R.grow.filter(r=>r.profile===profile).map(r=>r.marks[lv]/3600);return {median:middle(v),min:Math.min(...v),max:Math.max(...v)}}
+const T={
+ home:()=>table(['Куди','Складність',...heads],places.flatMap(p=>[0,2].map(d=>[p,DIFFICULTY[d],...LEVELS.map(l=>pick(B.rows,p,l,d).returned+' → '+pick(E.rows,p,l,d).returned)]))),
+ xp:()=>table(['Куди',...heads],places.map(p=>[p,...LEVELS.map(l=>k(pick(B.rows,p,l,0).xpHour.median)+' → '+k(pick(E.rows,p,l,0).xpHour.median))])),
+ gearhome:()=>table(['Куди','Спорядження',...heads],places.flatMap(p=>[0,1,2].map(g=>[p,GEAR[g],...LEVELS.map(l=>pick(E.rows,p,l,0,g).returned+' / '+pick(E.rows,p,l,2,g).returned)]))),
+ pass:()=>table(['Куди',...heads],places.map(p=>[p,...LEVELS.map(l=>pick(E.rows,p,l,0,1,'pass').returned+' / '+pick(E.rows,p,l,2,1,'pass').returned)])),
+ back:()=>table(['Куди','Рівень','Ворогів у поході: було','стало','на зворотному шляху: було','стало','Час, с: було','стало'],[['Старі вуглярні',10],['Глухий бір',15],['Біла Варта',20],['Пролом',25],['Долина полеглих',25],['Долина полеглих',30]].map(([p,l])=>{const a=pick(B.rows,p,l,0),b=pick(E.rows,p,l,0);return [p,l,ends(a.kills),ends(b.kills),ends(a.backKills),ends(b.backKills),ends(a.time),ends(b.time)]})),
+ grow:()=>table(['Рівень','CORE-08, год','CORE-09, щедрий профіль, год','CORE-09, рідкісний профіль, год','Оцінка для гравця (×1,5–2), год'],[2,3,5,10,15,20,25,30].map(l=>{const m=x=>f(x,2),a=hours(P,'development',l),b=hours(P,'proposal',l);return [l,ends(hours(O,'development',l),m),ends(a,m),ends(b,m),f(Math.min(a.median,b.median)*1.5)+'–'+f(Math.max(a.median,b.median)*2)]})),
+ journey:()=>table(['Профіль','Seed','Годин до 30','Перемог','Загибелей','Походів','Ремонт','Лишилося золота','Разів без грошей на ремонт'],P.grow.map(r=>[r.profile,r.seed,f(r.hours),r.kills,r.deaths,r.trips,r.repairs,r.gold,r.unpaid])),
+ bell_before:()=>fights(B.fights,'Дзвонар'),bell_after:()=>fights(C.rows,'Дзвонар'),silver_before:()=>fights(B.fights,'Сиволап'),silver_after:()=>fights(C.rows,'Сиволап'),
+ breach:()=>table(['Спорядження','Складність',...heads],[0,1,2].flatMap(g=>[0,1,2].map(d=>[GEAR[g],DIFFICULTY[d],...LEVELS.map(l=>{const x=R=>duel(R,'Пролом: 4 вартові й дух ×1,2',l,g,d);return pc(x(B.fights).win)+' → '+pc(x(C.rows).win)})]))),
+ dance:()=>table(['Рівень','Спорядження','Стоїть: перемоги · втрати','Відступає: перемоги · час · втрати'],LEVELS.flatMap(lv=>[0,1].map(g=>{const r=s=>C.rows.find(r=>r.table==='танець'&&r.lv===lv&&r.gear===g&&r.foe==='Сиволап'&&r.style===s),a=r('stand'),b=r('dance');return [lv,GEAR[g],pc(a.win)+' · '+pc(a.lostHealth.median),pc(b.win)+' · '+(b.kill?f(b.kill.median,0)+' с':'—')+' · '+pc(b.lostHealth.median)]}))),
+ net:()=>table(['Куди',...heads],places.map(p=>[p,...LEVELS.map(l=>k(pick(B.rows,p,l,0).profiles.proposal.netHour.median)+' → '+k(pick(E.rows,p,l,0).profiles.proposal.netHour.median))])),
+ spare:()=>table(['Рівень','Чисто за годину: бот','гравець (÷1,75)','Частина комплекту','Надлишок, разів','із монет, бот','із продажу, бот','ремонт, бот'],S.rows.map(r=>[r.lv,f(r.bot.net,0),f(r.player,0),f(r.piece,0),f(r.excess),f(r.bot.coins,0),f(r.bot.loot,0),f(r.bot.repair,0)])),
+ band:()=>table(['Рівні','Годин гравця','Дохід за відрізок','Підсилення комплекту','Перековування однієї речі','Сокети','Зачарування','Перерозподіл','Усе разом'],S.rows.map(r=>[r.band.from+'–'+r.lv,f(r.band.hours),f(r.band.income,0),...['forge','reforgeOne','sockets','enchant','respec','all'].map(x=>pc(r.band[x]))])),
+ ideas:()=>table(['Рівень','Ремонт ×2','Монети ÷2','Продаж ÷2','Перековування, комплект','Сокети, комплект','Зачарування, комплект','Перерозподіл усіх очок','Наявне підсилення комплекту'],S.rows.map(r=>[r.lv,'−'+f(r.ideas.repairDouble.perHour,0)+'/год','−'+f(r.ideas.coinsHalf.perHour,0)+'/год','−'+f(r.ideas.lootSaleHalf.perHour,0)+'/год',...[r.ideas.reforge.perSet,r.ideas.sockets.perSet,r.ideas.enchant.perSet,r.ideas.respec.all,r.forgeSet].map(x=>f(x,0)+' · '+f(x/r.player)+' год')]))
+}
+for(const file of ['REGIONAL_PROGRESSION.md','MINIBOSS_BALANCE.md','GOLD_SINKS.md','CORE_09_REPORT.md']){const p=path.join(root,file);if(!fs.existsSync(p))continue
+ fs.writeFileSync(p,fs.readFileSync(p,'utf8').replace(/<!--t:(\w+)-->[\s\S]*?<!--\/t-->/g,(_,n)=>{if(!T[n])throw Error('no table '+n);return `<!--t:${n}-->\n${T[n]()}\n<!--/t-->`}))}
+if(process.argv.includes('--show'))for(const n of process.argv.slice(process.argv.indexOf('--show')+1))console.log('\n'+n+'\n'+T[n]())
+module.exports=T

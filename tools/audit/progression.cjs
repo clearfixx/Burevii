@@ -33,7 +33,8 @@ const GROW=`
 function grow(profile,to,seed,maxHours=60){
  const g=world();g(GROW);g.reseed(seed);g(`newborn('${profile}')`)
  // Close places first; farther ones as the hero gets stronger. After two deaths in one place he takes a nearer one for a while.
- const order=[[-57,-200],[-560,20],PLACES['Лісопильня'],PLACES['Східний увал'],PLACES['Глухий бір'],PLACES['Долина полеглих']]
+ const lands=g("typeof regions!=='undefined'"),names=lands?['Лісопильня','Старі вуглярні','Хребет Вітрів','Глухий бір','Біла Варта','Пролом','Долина полеглих']:['Лісопильня','Східний увал','Глухий бір','Долина полеглих']
+ const order=[[-57,-200],[-560,20],...names.map(n=>PLACES[n])]
  let reach=0,visits=0,trips=0;const log=[]
  for(;;){
   const lv=g('s.lv'),hours=g('clock')/3600;if(lv>=to||hours>maxHours)break
