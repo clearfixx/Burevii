@@ -152,7 +152,7 @@ function run(search) {
     assert(!html.includes('onclick="act('))
     env.verify=assert
     vm.runInNewContext(`
-      verify(!s.eq.some(Boolean)&&!s.bag.length)
+      verify(!s.eq.slice(0,6).some(Boolean)&&!s.bag.length)
       const snapshot=JSON.stringify(s)
       compareExample()
       verify.equal(JSON.stringify(s),snapshot)

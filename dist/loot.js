@@ -59,7 +59,8 @@ const affixFits=(list,j)=>list.map((x,i)=>x[3].includes(j)?i:-1).filter(i=>i>=0)
 function itemFaults(o){
  const bad=[],int=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b
  if(!o||typeof o!=='object')return ['item']
- if(!int(o.j,0,5))bad.push('slot')
+ if(!int(o.j,0,6))bad.push('slot')
+ if(o.j===6?!Object.hasOwn(beltKinds,String(o.belt))||o.q>3||o.n!==beltKinds[o.belt].cells||(o.level||1)<beltKinds[o.belt].from:o.belt!=null)bad.push('belt')
  if(!int(o.q,0,5))bad.push('quality')
  if(!int(o.n,1,99999))bad.push('power')
  if(o.level!=null&&!int(o.level,1,rules.cap))bad.push('level')
@@ -79,11 +80,20 @@ function itemFaults(o){
 function generateItem(spec={},random=rand){
  if(typeof random!=='function')random=lootSeed(random)
  const fail=code=>{throw Object.assign(Error('item: '+code),{code})}
- const known=['slot','level','ilvl','quality','power','weapon','prefix','suffix','set','unique','wear','plus']
+ const known=['slot','level','ilvl','quality','power','weapon','prefix','suffix','set','unique','wear','plus','belt']
  for(const key of Object.keys(spec))if(!known.includes(key))fail(key)
  const relic=spec.unique!=null?(Object.hasOwn(uniques,spec.unique)?uniques[spec.unique]:fail('unique')):null
  if(relic&&(spec.quality!=null&&spec.quality!==5||spec.slot!=null&&spec.slot!==relic.slot))fail('unique')
  const level=spec.level??s.lv,ilvl=spec.ilvl??level
+ if(spec.belt!=null||spec.slot===6){
+  if(spec.belt!=null&&!Object.hasOwn(beltKinds,String(spec.belt)))fail('belt')
+  const o=makeBelt(spec.belt??beltFor(level),level,spec.quality??0)
+  if(spec.wear)o.wear=spec.wear
+  const faults=['power','weapon','prefix','suffix','set','plus'].filter(k=>spec[k])
+  if(spec.slot!=null&&spec.slot!==6)faults.push('slot')
+  faults.push(...itemFaults(o));if(faults.length)fail(faults[0])
+  return o
+ }
  const q=relic?5:spec.quality??lootQuality(lootProfiles.release.quality,1,random)
  const j=relic?relic.slot:spec.slot??Math.floor(random()*6)
  const natural=itemPower(ilvl)*rules.item.quality[q]*(1+rules.item.spread*(random()+random()-1))

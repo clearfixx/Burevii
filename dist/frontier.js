@@ -77,7 +77,7 @@ function quote(mode,o){
  let reason=''
  if(mode==='sell'&&!inCamp())reason='Лише в таборі'
  else if(mode==='sell'&&o.protected)reason='Під захистом'
- else if(mode==='forge'&&o.plus>=forgeCap(o))reason='Досягнуто межі'
+ else if(mode==='forge'&&(o.plus||0)>=forgeCap(o))reason='Досягнуто межі'
  else if((mode==='buy'||mode==='takeOut')&&s.bag.length>=36)reason='Рюкзак повний'
  else if(mode==='store'&&s.storage.length>=36)reason='Сховище повне'
  else if(mode!=='sell'&&s.gold<price)reason='Бракує '+(price-s.gold)+' зол.'
@@ -353,7 +353,7 @@ function forgeBench(notice,scroll){
   const {price,reason}=quote('forge',o)
   return `<button class="die" style="--tier:${colors[o.q]}" onclick="viewOffer('forge',${i})">
    ${gearArt(o,48)}<span>${slots[i]} +${o.n}</span>${temper(o)}${conditionBar(o,true)}
-   ${o.plus>=forgeCap(o)?'<small>Межа</small>':'<span class="'+(reason?'loss':'')+'">'+coins(price)+'</span>'}</button>`
+   ${(o.plus||0)>=forgeCap(o)?'<small>Межа</small>':'<span class="'+(reason?'loss':'')+'">'+coins(price)+'</span>'}</button>`
  }).join('')
  servicePanel('forge',smithTabs(false)+(notice?'<div class="receipt" role="status">'+notice+'</div>':'')+
   '<p class="forgeLine">'+(s.eq.some(Boolean)?'Обери річ, щоб побачити зміни й ціну.':'Спочатку споряди річ із рюкзака.')+'</p><div class="smithSlots">'+cards+'</div>')
