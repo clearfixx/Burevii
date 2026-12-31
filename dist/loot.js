@@ -24,8 +24,14 @@ const uniques={
  tooth:{slot:0,only:['Сивогрив']},cuirass:{slot:1},gate:{slot:2},trail:{slot:3},silence:{slot:4},crown:{slot:5},
  storm:{slot:4,storm:true,only:['Вінець Бурі']}
 }
-// Tables of single enemies: `always` replaces the roll, `uniques` come up in half of the unique drops of their owner.
+// CORE-10.1. What a named enemy of a story certainly leaves, in every profile and on every difficulty. The weights go by the
+// quality number of an item: 2 rare, 3 epic, 4 a piece of a set, 5 unique. docs/MINIBOSS_LOOT.md
+const trophyQuality=[0,0,65,25,2,8]
+// Tables of single enemies: `always` replaces the roll, `uniques` come up in half of the unique drops of their owner,
+// `trophy` is the quality of the first thing he leaves. Something only he owns is added to `uniques` here and there.
 const lootTables={
+ 'Дзвонар':{trophy:trophyQuality,uniques:[]},
+ 'Сиволап':{trophy:trophyQuality,uniques:[]},
  'Вінець Бурі':{always:['storm']},
  'Сивогрив':{uniques:['tooth']}
 }
@@ -139,27 +145,36 @@ function enemyReward(enemy){
  return generateItem({level:o.level,ilvl:o.ilvl??o.level,unique:free[Math.floor(rand()*free.length)]})
 }
 
+// A unique thing of this enemy: his own ones in half of the cases, otherwise any that is not bound to somebody else.
+function uniqueFrom(enemy,spec,random){
+ const own=(lootTables[enemy.name]?.uniques||[]).filter(id=>owns(id,enemy.name))
+ const pool=own.length&&random()<.5?own:Object.keys(uniques).filter(id=>!uniques[id].storm&&owns(id,enemy.name))
+ return generateItem({...spec,unique:pool[Math.floor(random()*pool.length)]},random)
+}
+// The level is that of his land, as with everything else, so the hero who won can always wear it.
+function trophyFrom(enemy,random){
+ const level=spoilsLevel(enemy),spec={ilvl:Math.min(100,level+challengeRules().levels),...wornFrom(level)}
+ const q=Math.max(lootQuality(lootTables[enemy.name].trophy,1,random),lootSettings.minQuality)
+ return q===5?uniqueFrom(enemy,spec,random):generateItem({...spec,quality:q},random)
+}
+
 // A scarce profile: chance by rank, then quality by rank, difficulty and the gap between enemy and hero.
 function scarceItem(enemy,P,random){
  const gap=(enemy.lv||s.lv)-s.lv,near=clamp(1+.02*gap,.5,1.4)
  const q=Math.max(lootQuality(P.quality,P.luck[lootRank(enemy)]*challengeRules().quality*near,random),lootSettings.minQuality)
  const from=enemy.region?spoilsLevel(enemy):s.lv+clamp(gap,-5,3),worn=enemy.region?wornFrom(from):{}
  const ilvl=Math.min(100,Math.max(1,from+challengeRules().levels))
- if(q<5)return generateItem({ilvl,...worn,quality:q},random)
- const own=(lootTables[enemy.name]?.uniques||[]).filter(id=>owns(id,enemy.name))
- const pool=own.length&&random()<.5?own:Object.keys(uniques).filter(id=>!uniques[id].storm&&owns(id,enemy.name))
- return generateItem({ilvl,...worn,unique:pool[Math.floor(random()*pool.length)]},random)
+ return q<5?generateItem({ilvl,...worn,quality:q},random):uniqueFrom(enemy,{ilvl,...worn},random)
 }
 // The one entrance for the game: what this enemy leaves behind, an array that may be empty.
 function lootFrom(enemy,random=rand){
  if(enemy.raised)return []
  const P=lootProfiles[lootSettings.profile],whole=x=>Math.floor(x)+(x%1&&random()<x%1?1:0)
- // A named enemy falls once in a campaign and never leaves the hero with empty hands.
- const least=['bell','silver'].includes(foeKeys[enemy.name])?1:0
- if(P.always)return Array.from({length:Math.max(least,whole(lootSettings.amount))},()=>enemyReward(enemy))
- if(s.k===1)return [firstWeapon()]
+ // A named enemy falls once in a campaign and never leaves the hero with empty hands: his first thing has a table of its own.
+ const least=lootTables[enemy.name]?.trophy?1:0,things=(count,make)=>Array.from({length:Math.max(least,count)},(_,i)=>i<least?trophyFrom(enemy,random):make())
+ if(P.always)return things(whole(lootSettings.amount),()=>enemyReward(enemy))
+ if(s.k===1&&!least)return [firstWeapon()]
  if(lootTables[enemy.name]?.always)return Array.from({length:Math.max(1,whole(lootSettings.amount))},()=>stormEye(spoilsLevel(enemy)))
  const rank=lootRank(enemy),[low,high]=P.count?.[rank]||[1,1]
- const count=Math.max(least,whole(P.chance[rank]*(low+Math.floor(random()*(high-low+1)))*lootSettings.amount))
- return Array.from({length:count},()=>scarceItem(enemy,P,random))
+ return things(whole(P.chance[rank]*(low+Math.floor(random()*(high-low+1)))*lootSettings.amount),()=>scarceItem(enemy,P,random))
 }
