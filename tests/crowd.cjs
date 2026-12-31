@@ -6,7 +6,7 @@ const allAwake="rally=()=>{for(const u of mobs)u.lag=u.tier=0;Object.assign(crow
 
 // ---- Today's maps: everybody awake, always.
 {
- const g=load({search:'?journey=1',random:seeded(3)});g('hide();crossing.paused=false');run(g,2)
+ const g=load({smallMap:true,search:'?journey=1',random:seeded(3)});g('hide();crossing.paused=false');run(g,2)
  assert.equal(g('crowded()'),false);assert.equal(g('crowd.near===mobs&&crowd.due===mobs'),true)
  assert.equal(g('mobs.every(u=>!u.lag&&!u.tier)'),true)
 }

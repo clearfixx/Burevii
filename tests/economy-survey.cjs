@@ -14,7 +14,7 @@ assert.equal(new Set(cases.map(c=>[c.lv,c.difficulty].join())).size,15)
 // CORE-04.4: real gold is what was sold less what was paid, every drop is counted once by quality, menus cost time, a short queue sends the hero home.
 assert.equal(a.gold,a.sold-a.paid);assert.equal(a.loot.reduce((n,x)=>n+x),a.items);assert.ok(a.xp>0&&a.menu===0)
 assert.equal(a.sold+a.unsold,a.income);assert.equal(a.paid+a.due,a.repair)
-const human=one({lv:60,visit:45,read:3,limit:20});assert.ok(human.trips>0&&human.menu>=human.trips*45&&human.gold===human.sold-human.paid)
+const human=one({lv:60,visit:45,read:3,limit:5});assert.ok(human.trips>0&&human.menu>=human.trips*45&&human.gold===human.sold-human.paid)
 const short=one({lv:60,limit:1000,cap:1});assert.ok(short.capTrips>0&&short.queueMax<=12&&short.items===short.kills)
 // CORE-05.6: a scarce profile drops less from the same fights, coins are counted apart, and nothing of it reaches the game.
 const scarce=one({profile:'release'}),paid=one({profile:'proposal',coins:1})

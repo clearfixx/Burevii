@@ -12,7 +12,8 @@ if(west&&(crossing.journey||new URLSearchParams(location.search).has('march'))){
     [-2180,-1035],[-2460,-956],[-2670,-1160],[-2370,-1240],[-1975,-1160],[-1620,-1250],[-1330,-1050],[-960,-960]],
   spur:[[-1960,-620],[-2250,-520],[-2510,-635],[-2690,-526]]})
 }
-if(west?.ford&&!crossing.journey&&['2','3','4'].includes(new URLSearchParams(location.search).get('march'))){
+const passStage=crossing?.journey?'4':new URLSearchParams(location.search).get('march')
+if(west?.ford&&['2','3','4'].includes(passStage)){
  west.top=-2550
  west.north={
   walls:[[-1580,-2260,18],[-1545,-2260,18],[-1510,-2260,18],[-1475,-2260,18],[-1580,-2225,18],[-1580,-2190,18],[-1475,-2225,18]],
@@ -23,7 +24,7 @@ if(west?.ford&&!crossing.journey&&['2','3','4'].includes(new URLSearchParams(loc
   ]
  }
 }
-if(west?.north&&['3','4'].includes(new URLSearchParams(location.search).get('march'))){
+if(west?.north&&['3','4'].includes(passStage)){
  west.bottom=365
  west.south={
   trails:[
@@ -37,7 +38,7 @@ if(west?.north&&['3','4'].includes(new URLSearchParams(location.search).get('mar
   logs:[[-1410,44],[-1430,105],[-1190,-24],[-567,-77]]
  }
 }
-if(west?.south&&new URLSearchParams(location.search).get('march')==='4'){
+if(west?.south&&passStage==='4'){
  west.top=-4500
  west.valley={
   chapel:[-1530,-4130],

@@ -6,7 +6,7 @@ const parse=(g,code)=>JSON.parse(g('JSON.stringify('+code+')'))
 // 1. Development is the default and gives the loot of the game before the engine was split off; only a tooth of Сивогрив on a stranger became another relic (CORE-05.7).
 {
  const h=createHash('sha256')
- for(const search of ['?journey=1','?preview=1&lv=20']){const g=load({search,random:seeded(77)});assert.equal(g('lootSettings.profile'),'development')
+ for(const search of ['?journey=1','?preview=1&lv=20']){const g=load({smallMap:true,search,random:seeded(77)});assert.equal(g('lootSettings.profile'),'development')
   for(const d of [0,1,2])for(const lv of [1,20,60]){g(`s.difficulty=${d};s.lv=${lv};s.k=9`);h.update(g("JSON.stringify(mobs.flatMap(m=>Array.from({length:60},()=>enemyReward(m))))"))}
   g('s.k=1');h.update(g('JSON.stringify(enemyReward(mobs[0]))'))}
  assert.equal(h.digest('hex').slice(0,16),'4df7d67120cbb8c7')

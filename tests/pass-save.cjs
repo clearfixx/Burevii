@@ -1,10 +1,10 @@
 const {load}=require('./runtime'),assert=require('node:assert/strict')
 const store={},search='?journey=1&march=4'
-let g=load({store,search})
+let g=load({store,search,smallMap:true})
 assert.equal(g('mobs.length'),34)
 g('s.quests={book:1};save()')
 function reload(){
- g=load({store,search,expandedTest:true})
+ g=load({store,search:'?journey=1'})
  assert.equal(g('mobs.length'),137)
  assert.equal(g('s.quests.book'),1)
 }

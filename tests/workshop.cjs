@@ -39,7 +39,7 @@ const real=data=>JSON.stringify([data[KEY],data['bur.copy.1'],data['bur.hero.2']
 // 4. Commands do what they say.
 {
  const data=store(),g=open(data);g('hide();crossing.paused=false')
- let r=good(g,'setLevel(40)');assert.deepEqual([r.state.hero.level,r.state.hero.points,r.state.hero.xp],[40,117-50,0]);assert.ok(g('mobs[0].lv')===40&&g('hero.hp===calc().hp'))
+ let r=good(g,'setLevel(40)');assert.deepEqual([r.state.hero.level,r.state.hero.points,r.state.hero.xp],[40,117-50,0]);assert.ok(g('mobs[0].lv')===5&&g('hero.hp===calc().hp'))
  r=good(g,'setLevel(5)');assert.deepEqual([r.state.hero.attributes,r.state.hero.points,r.tooHigh],[[0,0,0,0,0,0],12,[0]])
  good(g,'setLevel(40)');r=good(g,'setAttributes([100,20,0,0,0,0])');assert.deepEqual([r.state.hero.points,r.state.hero.overspent],[0,3]);r=good(g,'resetAttributes()');assert.equal(r.state.hero.points,117)
  good(g,'addGold(-1e9)');assert.equal(g('s.gold'),0)

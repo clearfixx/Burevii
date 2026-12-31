@@ -48,5 +48,5 @@ assert(g('regionInfo(0,216).experience<.5&&regionInfo(-740,-1310).experience===1
 // ---- No regions in the caves, in today's campaign and on the smaller field maps: everything as it was.
 g("s.quests={book:2};clearRubble();{const d=gates().find(g=>g.to===2);hero.x=d.x;hero.y=d.y+40};passGate(2);hide()")
 assert.equal(g('regionInfo()'),null);assert(g('mobs.every(u=>!u.region&&u.lv===12)'));g('comeOut()');assert.equal(g('mobs.every(u=>u.region)'),true)
-for(const search of ['?journey=1','?art=light&world=west&march=3&view=free&ux=hud&lv=20','']){const o=load({search,random:seeded(4)});o('s.lv=20;for(const u of mobs)fitFoe(u,true)');assert(o('mobs.every(u=>!u.region&&u.lv===20)'),search);assert.equal(o('regionInfo(0,0)'),null);assert.equal(o('victoryXp(mobs[0])'),o("foeReward(foeKeys[mobs[0].name],20)"));assert.equal(o('spoilsLevel(mobs[0])'),20)}
+for(const search of ['?art=light&world=west&march=3&view=free&ux=hud&lv=20','']){const o=load({search,random:seeded(4)});o('s.lv=20;for(const u of mobs)fitFoe(u,true)');assert(o('mobs.every(u=>!u.region&&u.lv===20)'),search);assert.equal(o('regionInfo(0,0)'),null);assert.equal(o('victoryXp(mobs[0])'),o("foeReward(foeKeys[mobs[0].name],20)"));assert.equal(o('spoilsLevel(mobs[0])'),20)}
 console.log('Regional levels passed')

@@ -1,11 +1,8 @@
 // CORE-08.5. The four stories WORLD-02A–D as they are now, and what would happen to them in a real campaign with saves.
-// The campaign on the extended map does not exist yet: here one condition of west.js is lifted in the test copy only.
 // node tools/audit/migration.cjs     → docs/data/world-migration.json
 const {game,load,seeded,write,BASE}=require('./common.cjs')
-const LOCK="if(west?.ford&&!crossing.journey&&["
-const open=text=>{if(text.split(LOCK).length!==2)throw Error('west.js has changed: the campaign lock is not where it was');return text.replace(LOCK,'if(west?.ford&&[')}
 const HERO={a:[6,6,0,0,6,0],eq:Array(6).fill(null),bag:[],storage:[],lv:12,xp:0,points:15,gold:0,k:40,deaths:0,boss:0,v:2,skills:{},found:[1,4],quests:{book:4},difficulty:0,place:0}
-const campaign=(store,now)=>{const g=load({store,search:'?journey=1&march=4',random:seeded(5),patch:open,now});g('hide();crossing.paused=false');g.json=c=>JSON.parse(g('JSON.stringify('+c+')'));return g}
+const campaign=(store,now)=>{const g=load({store,search:'?journey=1&march=4',random:seeded(5),now});g('hide();crossing.paused=false');g.json=c=>JSON.parse(g('JSON.stringify('+c+')'));return g}
 const session=()=>{const g=game({search:'?art=light&world=west&march=4&view=free&ux=hud&lv=12'});return g}
 // All deeds of the four stories. Each one is a single visit of the hero.
 const DEEDS=`
@@ -68,12 +65,12 @@ function saves(){
  const st={'bur.hero.1':JSON.stringify(HERO)};let h=campaign(st,now);h(DEEDS);h('for(const u of mobs)slay(u);save()')
  out.allDown={marks:Object.keys(JSON.parse(st['bur.hero.1']).down).length,bytes:st['bur.hero.1'].length,opens:!campaign(st,now+1e3)('journeyFailed'),dead:campaign(st,now+1e3)('mobs.filter(u=>u.dead).length')}
  // The same slot opened again on today's small map.
- const back=load({store:st,search:'?journey=1',random:seeded(5),now:now+1e3});out.backToSmallMap={opens:!back('journeyFailed'),level:back('s.lv'),mobs:back('mobs.length'),dead:back('mobs.filter(u=>u.dead).length')}
+ const back=load({smallMap:true,store:st,search:'?journey=1',random:seeded(5),now:now+1e3});out.backToSmallMap={opens:!back('journeyFailed'),level:back('s.lv'),mobs:back('mobs.length'),dead:back('mobs.filter(u=>u.dead).length')}
  return out
 }
 function ids(){
  const g=session(),here=g.json('boxes.map(b=>b.id)'),others=g.json('worlds.slice(1).flatMap(w=>(w.boxes||[]).filter(b=>b.id).map(b=>({world:w.name,id:b.id})))')
- const small=load({search:'?journey=1',random:seeded(4)}),same=small("JSON.stringify([mobs.map(m=>[m.name,m.kind,m.western]),boxes.map(b=>[b.id,b.x,b.y])])")===g("(()=>{const n="+small('mobs.length')+",k="+small('boxes.length')+";return JSON.stringify([mobs.slice(0,n).map(m=>[m.name,m.kind,m.western]),boxes.slice(0,k).map(b=>[b.id,b.x,b.y])])})()")
+ const small=load({smallMap:true,search:'?journey=1',random:seeded(4)}),same=small("JSON.stringify([mobs.map(m=>[m.name,m.kind,m.western]),boxes.map(b=>[b.id,b.x,b.y])])")===g("(()=>{const n="+small('mobs.length')+",k="+small('boxes.length')+";return JSON.stringify([mobs.slice(0,n).map(m=>[m.name,m.kind,m.western]),boxes.slice(0,k).map(b=>[b.id,b.x,b.y])])})()")
  return {chests:here.length,clashes:others.filter(o=>here.includes(o.id)),nextFree:Math.max(...here,...others.map(o=>o.id))+1,orderKept:same,today:{mobs:small('mobs.length'),boxes:small('boxes.length')}}
 }
 module.exports={randomOrders,reach,saves,ids,session,campaign,DEEDS,ALL,REWARD}

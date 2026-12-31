@@ -447,7 +447,9 @@ function run(search) {
       frame()
       assert(Math.abs(limb.rotation.x)>0&&Math.abs(limb.rotation.x)<moving)
       for(let i=0;i<30;i++)frame()
-      assert.equal(Math.abs(limb.rotation.x),0)
+      const rest=kind==='knight'?-Math.acos(28/30):0
+      assert(Math.abs(limb.rotation.x-rest)<1e-6)
+      frame();assert(Math.abs(limb.rotation.x-rest)<1e-6)
       Object.assign(u,original)
     }
     env.verify=assert

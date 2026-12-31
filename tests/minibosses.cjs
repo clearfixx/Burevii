@@ -25,7 +25,7 @@ assert.equal(g('foeWindup(silver)'),.95);assert.equal(g('foeInterval(silver)'),2
 const HERO={a:[30,30,0,0,27,0],eq:Array(6).fill(null),bag:[],storage:[],lv:30,xp:0,points:0,gold:0,k:40,deaths:0,boss:0,v:2,skills:{},found:[],quests:{book:4},difficulty:0,place:0}
 for(const pause of [0,5e3,40e3,3600e3]){
  const store={'bur.hero.1':JSON.stringify(HERO)};let now=1.8e12
- const open=()=>{const g=load({store,search:'?journey=1&march=4',random:seeded(5),now,expandedTest:true});g("hide();crossing.paused=false;var run=t=>{for(let i=0;i<t*10;i++)tick(.1)};var named=()=>mobs.filter(u=>u.bell||u.silver)");return g}
+ const open=()=>{const g=load({store,search:'?journey=1&march=4',random:seeded(5),now});g("hide();crossing.paused=false;var run=t=>{for(let i=0;i<t*10;i++)tick(.1)};var named=()=>mobs.filter(u=>u.bell||u.silver)");return g}
  let g=open();assert.equal(g('named().length'),2);assert.equal(g('named().every(u=>!u.dead&&!u.might)'),true)
  g('for(const u of named()){hero.x=u.x+40;hero.y=u.y;hit(hero,u,1e7)}');const paid=g('[s.k,s.gold,s.lv,s.xp,pendingDrops.length].join()');assert(g('pendingDrops.length>=2'))
  for(let i=0;i<3;i++){now+=pause;g=open();assert.equal(g('[s.k,s.gold,s.lv,s.xp,pendingDrops.length].join()'),paid);assert(g('west.bell.silent&&west.tracking.won'))
@@ -36,7 +36,7 @@ for(const pause of [0,5e3,40e3,3600e3]){
 }
 // Saves made before this change, with the victory already in them, stay valid and silent.
 {
- const store={'bur.hero.1':JSON.stringify({...HERO,quests:{book:4,bell:{silent:true,paid:true},silver:{won:true,paid:true}}})},g=load({store,search:'?journey=1&march=4',random:seeded(5),expandedTest:true})
+ const store={'bur.hero.1':JSON.stringify({...HERO,quests:{book:4,bell:{silent:true,paid:true},silver:{won:true,paid:true}}})},g=load({store,search:'?journey=1&march=4',random:seeded(5)})
  assert(g('!journeyFailed&&mobs.filter(u=>u.bell||u.silver).every(u=>u.dead>0)'))
 }
 console.log('Named enemies passed')

@@ -11,7 +11,7 @@ assert(g('boxes.slice(-5).every(b=>findPath(hero,b,45).whole)'))
 assert(g('findPath({x:0,y:218},{x:-1530,y:-3990},22).whole&&findPath({x:-1530,y:-3990},{x:0,y:218},22).whole'))
 assert(g('[[hero.x,hero.y],[-1540,-3250],[-1530,-3990],[-2220,-3750]].every(p=>!blocked(...p))'))
 assert(g('blocked(-1530,-4130)&&blocked(-1220,-4501)&&!blocked(-1540,-3430)'))
-assert.equal(load({search:'?journey=1&march=4'})('west.top'),-1390)
+assert.equal(load({search:'?journey=1&march=4'})('west.top'),-4500)
 function reachable(g){
  return g(`(()=>{
  const step=8,q=[[0,216]],seen=new Set(['0,216'])
