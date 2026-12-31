@@ -1551,6 +1551,54 @@ function fallenField(land,group,mesh,gem,box,pipe,tip,v){
      gem(sword,brass,0,37,0,3,3,3)
    }
  }
+ // Low silhouettes beside the evacuation road. All parts share the terrain bake.
+ const sled=group(land,-1350,0,-2110/.8)
+ sled.rotation.y=-.38
+ for(const side of [-1,1]){
+   const x=side*14
+   beam(sled,wood,x,3,0,4,6,65)
+   beam(sled,wood,x,8,-36,4,5,15).rotation.x=.83
+   beam(sled,iron,x,5,-37,4.5,2,16).rotation.x=.83
+   for(const z of [-20,19])beam(sled,wood,x,10,z,4,11,5)
+ }
+ for(let j=0;j<7;j++)beam(sled,j%2?0x976444:0x764631,0,14,j*8-24,37,3,7)
+ const bale=group(sled,-2,23,6)
+ bale.rotation.y=.13
+ beam(bale,0x8b4536,0,0,0,26,15,28)
+ for(const x of [-8,8])beam(bale,0xd1a068,x,0,0,2,16,29)
+ gem(bale,frost,4,8,5,14,3,11)
+ gem(sled,frost,-7,16,-19,14,3,10)
+ for(let j=0;j<3;j++){
+   const sack=group(sled,28+j*11,5,12+j*j*6)
+   sack.rotation.y=j*1.9
+   gem(sack,j===1?0x927055:0xbc9161,0,0,0,9,8,13)
+   gem(sack,wood,0,2,-11,4,3,3)
+   gem(sack,frost,2,6,3,7,2,8)
+ }
+ // A split spruce. Pale splinters point along the fallen trunk.
+ const snag=group(land,-2160,0,-1720/.8)
+ snag.rotation.y=.26
+ pole(snag,wood,-33,10,0,10,22,10)
+ for(let j=0;j<5;j++)mesh(snag,tip,j%2?0xd4a066:0x97603a,-39+j*3,23,j%2*6-3,3,10+j*7%13,3).rotation.z=-.29
+ pole(snag,0x533831,12,6,0,7,74,7).rotation.z=1.53
+ pole(snag,0xc79562,-25,7,0,6,2,6).rotation.z=1.53
+ for(let j=0;j<4;j++){
+   const x=-13+j*16
+   beam(snag,wood,x+6,8,0,3,3,26).rotation.y=j%2?.69:-.65
+   gem(snag,frost,x,13,0,12,3,6)
+ }
+ // The same chevron as the tower, on a broken standard below the breach.
+ const stand=group(land,-1622,0,-2990/.8)
+ stand.rotation.z=-.34
+ pole(stand,wood,0,23,0,2,53,2)
+ mesh(stand,tip,brass,0,52,0,4,10,4)
+ watchPennant(stand,mesh,box,0,43,3)
+ const buckler=group(land,-1600,6,-2978/.8)
+ buckler.rotation.x=.48
+ pole(buckler,iron,0,0,0,14,4,14)
+ pole(buckler,red,0,2,0,12,2,12)
+ gem(buckler,brass,0,4,0,5,4,5)
+ gem(buckler,frost,-6,5,-4,8,3,6)
  const chapel=group(land,v.chapel[0],0,v.chapel[1]/.8)
  const roof=0x394053
  beam(chapel,stone[3],0,8,0,155,16,150)

@@ -23,7 +23,7 @@ const crossing = (() => {
   if(west&&query.has('march'))views.ford=[-1960,-755]
   if(west&&['2','3','4'].includes(query.get('march')))Object.assign(views,{north:[-740,-1560],tower:[-1550,-2080]})
   if(west&&['3','4'].includes(query.get('march')))Object.assign(views,{timber:[-235,17],mill:[-1270,135],coal:[-2270,-105]})
-  if(west&&query.get('march')==='4')Object.assign(views,{returning:[0,-99],skins:[-145,160],brook:[-1090,-1700],flight:[-133,-2400],sign:[-235,17],shrine:[-1630,-2420],caravan:[-38,-2482],blind:[-2660,-1680],guard:[-1530,-2140],lake:[95,-486],east:[116,-2460],valley:[-1630,-2420],breach:[-1540,-3250],chapel:[-1530,-3990],graves:[-2220,-3750]})
+  if(west&&query.get('march')==='4')Object.assign(views,{returning:[0,-99],skins:[-145,160],brook:[-1090,-1700],flight:[-133,-2400],sign:[-235,17],shrine:[-1630,-2420],caravan:[-38,-2482],blind:[-2660,-1680],guard:[-1530,-2140],sled:[-1350,-2040],tracks:[-2160,-1650],standard:[-1622,-2920],lake:[95,-486],east:[116,-2460],valley:[-1630,-2420],breach:[-1540,-3250],chapel:[-1530,-3990],graves:[-2220,-3750]})
   const tempest=west&&mode==='snow'&&query.get('dusk')==='1'
   if(tempest)views.watch=[259,-400]
   const view = Object.hasOwn(views,query.get('view')) ? query.get('view') : 'bank'
@@ -356,6 +356,26 @@ function paintCrossing(){
   if(west){
     for(let i=1;i<west.ridge.length;i++)path(...west.ridge[i-1],...west.ridge[i],0,21)
     wash(-700,-1240,131,48,winter.shade,.54)
+    if(west.valley){
+      // Paired runner grooves taper into drifted snow. No extra surface meshes.
+      wash(-1350,-2110,49,47,'#3a3841',.68)
+      wash(-2160,-1720,72,22,'#3a343a',.65,.21)
+      wash(-1608,-2984,39,23,'#423545',.55)
+      for(let j=0;j<29;j++){
+        const x=-1350+j*3+j*j*.045,y=-2110-j*6
+        for(const side of [-1,1]){
+          wash(x+side*14,y+side*4,9,3.4,'#505e73',.55-j*.014,-1.1+j*.01)
+          wash(x+side*14+3,y+side*4,9,2,'#fff9dc',.44-j*.012,-1.1+j*.01)
+        }
+      }
+      // Offset pairs of pads crossing the trail towards the broken fir.
+      for(let j=0;j<17;j++){
+        const x=-2260+j*8+(j%2?5:-5),y=-1488-j*13+12*Math.sin(j*.55)
+        wash(x,y+3,6,5,'#fff5dc',.7)
+        wash(x,y,5,6,'#374054',.77)
+        for(const dx of [-2,2])wash(x+dx+2,y-5,2.4,3,'#404354',.74)
+      }
+    }
     wash(...ashes,111,83,'#42363a',.94)
     wash(...bivouac,97,67,'#78624a',.51)
     wash(...bivouac,38,32,'#211f25',.96)
