@@ -291,10 +291,12 @@ function winterMarks(){
    const age=time-p.t
    if(!p.boot||age<0||D(hero.x-p.x,hero.y-p.y)<11)continue
    c.save();c.translate(p.x,p.y);c.scale(1,.8);c.rotate(-p.dir)
+   if(!render3d?.bootLayer){
    c.globalAlpha=.46*(1-age/life)
    oval(1,2,3.7,5.1,'#f5fcff')
    oval(0,2,3.3,4.5,'#465f76')
    oval(0,-4,2.9,2.1,'#52687b')
+   }
    if(!stillAir&&age<.32){
      const t=age/.32
      c.globalAlpha=.85*(1-t)

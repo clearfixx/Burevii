@@ -861,6 +861,7 @@ if(lit&&renderer.info){
   if(part.isMesh)part.receiveShadow=true
  })
 }
+const bootLayer=renderer.info&&lit&&west?.valley&&!cave&&crossing.articulated?bootDecals(T,scene):null
 const drawPass=dt=>{
 if(oldW!==W||oldH!==H||oldZ!==Z){oldW=W;oldH=H;oldZ=Z;renderer.setSize(W,H,false)
 Object.assign(camera,{left:-W/2/Z,right:W/2/Z,top:H*.53/Z,bottom:-H*.47/Z});camera.updateProjectionMatrix()}
@@ -890,9 +891,11 @@ if(west?.north&&renderer.shadowMap){
  }
 }
 stream?.update(cx,cam,W/Z,H/Z)
+bootLayer?.()
 renderer.render(scene,camera)
 if(crossing?.perf)crossing.calls=renderer.info?.render?.calls
 }
+drawPass.bootLayer=!!bootLayer
 drawPass.renderer=renderer
 return drawPass
 }
@@ -2151,4 +2154,38 @@ function passGuard(T,body,group,mesh,gem,pipe,box,tip,spirit,bell,lake,look=0){
      shin.rotation.x=2*bend
    }
  }}
+}
+
+// One depth-tested batch for the sole and heel. Per-instance alpha fades each step independently.
+function bootDecals(T,scene){
+ const capacity=96,geometry=new T.CircleGeometry(1,12)
+ const tint=new T.InstancedBufferAttribute(new Float32Array(capacity*2*4),4)
+ geometry.setAttribute('color',tint)
+ const mesh=new T.InstancedMesh(geometry,new T.MeshBasicMaterial({
+   vertexColors:true,transparent:true,depthWrite:false
+ }),capacity*2)
+ mesh.frustumCulled=false
+ mesh.count=0
+ const pose=new T.Object3D(),ink=new T.Color(0x405970)
+ scene.add(mesh)
+ return ()=>{
+   const life=crossing.mode==='snow'?3:7
+   let i=0
+   for(let j=prints.length-1;j>=0&&i<capacity*2;j--){
+     const p=prints[j],age=time-p.t
+     if(!p.boot||age<0||age>=life)continue
+     pose.rotation.set(-Math.PI/2,p.dir,0,'YXZ')
+     for(let k=0;k<2;k++){
+       const offset=k?-4:2
+       pose.position.set(p.x+offset*Math.sin(p.dir),.46,p.y/.8+offset*Math.cos(p.dir))
+       pose.scale.set(k?2.6:3.1,k?1.9:4.3,1)
+       pose.updateMatrix()
+       mesh.setMatrixAt(i,pose.matrix)
+       tint.setXYZW(i++,ink.r,ink.g,ink.b,.42*(1-age/life))
+     }
+   }
+   mesh.count=i
+   mesh.visible=i>0
+   if(i)tint.needsUpdate=mesh.instanceMatrix.needsUpdate=true
+ }
 }

@@ -85,3 +85,8 @@
 .backupHero{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:4px;padding:10px 0;border-top:1px solid #90745155}
 .backupHero strong{grid-column:1/-1}
 #restorePanel[hidden]{display:none}#restorePanel #confirmHero{background:var(--grain),#6c3024;color:#fff1ca}#restorePanel #cancelHero{background:transparent}
+.saveRow{display:flex;gap:7px;align-items:center;margin:9px 0}
+.saveRow .slot{flex:1;min-width:0;margin:0;gap:7px}
+.saveRow .slot span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+.sheet .eraseHero{display:grid;place-items:center;flex:none;width:46px;height:48px;margin:0;padding:0;color:#edb798;border:1px solid #ae795b;background:var(--grain),#482827}
+.sheet .eraseHero:is(:hover,:focus-visible){color:#ffe6bb;background-color:#773b32}
