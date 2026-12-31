@@ -79,7 +79,7 @@ function night(hours=8){
    const r={hours:t/3600,dead:!!hero.dead,least,kills:fallen.length,xp:earned.xp,levels:earned.xp/experience(${lv}),coins:s.gold,repair:s.eq.reduce((n,o)=>n+repairCost(o),0),development:spoils('development').value,proposal:spoils('proposal').value,piece:pieceValue(${lv})};hero.dead=0;return r})()`)})}
  return {hours,rows}
 }
-module.exports={grow,curve,afk,night}
+module.exports={GROW,grow,curve,afk,night}
 if(require.main===module){
  const what=arg('what','all'),seeds=+arg('seeds',3),to=+arg('to',30),only=arg('profile',''),out={base:BASE}
  if(what==='all'||what==='curve')out.curve=curve()
