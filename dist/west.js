@@ -98,6 +98,9 @@ function westernPass(){
  if(west.valley){
    openValley()
    west.posts=roadPosts()
+   west.homeLights=[[-58,-30],[58,-30],[-50,-181],[61,-268],[-347,30]]
+   for(const [x,y] of west.homeLights.slice(2))solids.push([x,y,9])
+   for(const x of [-210,-187,-164,-141])solids.push([x,97,12])
    west.brooks=[
      [[-1210,-1870],[-1160,-1810],[-1174,-1755],[-1090,-1700],[-1100,-1630],[-1000,-1595],[-948,-1497]],
      [[-1700,-3010],[-1660,-3058],[-1570,-3050],[-1540,-3096],[-1440,-3110],[-1380,-3170],[-1342,-3155]]
