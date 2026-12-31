@@ -1,0 +1,92 @@
+{
+ "base": "cf652011",
+ "oldSaves": {
+  "count": 27,
+  "failed": 0
+},
+ "stories": {
+  "count": 200,
+  "reloads": 4164,
+  "steps": 11804,
+  "bad": []
+},
+ "writes": [
+  { "deed": "bell", "writes": 2, "torn": 0
+},
+  { "deed": "bear", "writes": 2, "torn": 0
+},
+  { "deed": "mill", "writes": 3, "torn": 0
+},
+  { "deed": "cache", "writes": 3, "torn": 0
+},
+  { "deed": "kilns", "writes": 15, "torn": 0
+},
+  { "deed": "caravan", "writes": 9, "torn": 0
+},
+  { "deed": "ribbon", "writes": 2, "torn": 0
+}
+],
+ "caches": {
+  "count": 19,
+  "twice": 0,
+  "empty": 0
+},
+ "items": {
+  "count": 24,
+  "steps": 250,
+  "reloads": 292,
+  "made": 2279,
+  "late": 0
+},
+ "tabs": [
+  { "name": "дві розширені", "ok": true
+},
+  { "name": "стара мала й нова розширена", "ok": true
+},
+  { "name": "нова розширена й стара мала", "ok": true
+},
+  { "name": "різні герої", "ok": true
+}
+],
+ "recovery": [
+  { "name": "основного запису немає — береться копія", "ok": true
+},
+  { "name": "пошкоджений запис не затирається", "ok": true
+},
+  { "name": "чужі значення в історіях не ламають гру", "ok": true
+},
+  { "name": "місце скінчилося: старий запис цілий, пізніше все дописується", "ok": true
+},
+  { "name": "резервна копія зберігає всі історії", "ok": true
+}
+],
+ "queue": {
+  "rows": [ { "items": 100, "chars": 9252, "withCopy": 18504, "share": 0, "saveMs": 0.3}, { "items": 1000, "chars": 77552, "withCopy": 155104, "share": 0.03, "saveMs": 0.7}, { "items": 5000, "chars": 381108, "withCopy": 762216, "share": 0.15, "saveMs": 3.7}, { "items": 10000, "chars": 760552, "withCopy": 1521104, "share": 0.29, "saveMs": 7.2}, { "items": 20000, "chars": 1519441, "withCopy": 3038882, "share": 0.58, "saveMs": 17.8}
+],
+  "perItem": 76,
+  "fits": 34260
+},
+ "places": [
+  { "name": "спуск у підземелля", "ok": true
+},
+  { "name": "рівень під землею", "ok": true
+},
+  { "name": "історії не губляться, коли збережено під землею", "ok": true
+},
+  { "name": "після виходу вороги земель лишаються у своїх межах", "ok": true
+},
+  { "name": "іменні лишаються полеглими", "ok": true
+},
+  { "name": "смерть під землею повертає героя живим", "ok": true
+},
+  { "name": "перезавантаження після підземелля", "ok": true
+},
+  { "name": "брама Чорнолісу зачинена в кампанії", "ok": true
+}
+],
+ "death": {
+  "places": 11,
+  "ok": true
+},
+ "faults": []
+}

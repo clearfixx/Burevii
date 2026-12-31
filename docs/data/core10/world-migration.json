@@ -1,0 +1,88 @@
+{
+ "base": "core-10",
+ "orders": {
+  "count": 200,
+  "seeds": "1…200",
+  "bad": [],
+  "steps": { "min": 21, "max": 139
+}
+},
+ "reach": [
+  { "name": "скриня 1", "from": 23, "there": 23, "back": 23
+},
+  { "name": "скриня 2", "from": 23, "there": 23, "back": 23
+},
+  { "name": "скриня 3", "from": 23, "there": 23, "back": 23
+},
+  { "name": "скриня 4", "from": 23, "there": 23, "back": 23
+},
+  { "name": "скриня 5", "from": 23, "there": 23, "back": 23
+},
+  { "name": "скриня 6", "from": 23, "there": 23, "back": 23
+},
+  { "name": "скриня 7", "from": 23, "there": 23, "back": 23
+},
+  { "name": "скриня 8", "from": 23, "there": 23, "back": 23
+},
+  { "name": "скриня 9", "from": 23, "there": 23, "back": 23
+},
+  { "name": "скриня 10", "from": 23, "there": 23, "back": 23
+},
+  { "name": "скриня 11", "from": 23, "there": 23, "back": 23
+},
+  { "name": "скриня 12", "from": 23, "there": 23, "back": 23
+},
+  { "name": "скриня 13", "from": 23, "there": 23, "back": 23
+},
+  { "name": "скриня 14", "from": 23, "there": 23, "back": 23
+},
+  { "name": "скриня 15", "from": 23, "there": 23, "back": 23
+},
+  { "name": "скриня 16", "from": 23, "there": 23, "back": 23
+},
+  { "name": "скриня 17", "from": 23, "there": 23, "back": 23
+},
+  { "name": "скриня 18", "from": 23, "there": 23, "back": 23
+},
+  { "name": "скриня 19", "from": 23, "there": 23, "back": 23
+},
+  { "name": "Сосна", "from": 23, "there": 23, "back": 23
+},
+  { "name": "Сокира", "from": 23, "there": 23, "back": 23
+},
+  { "name": "Сани", "from": 23, "there": 23, "back": 23
+},
+  { "name": "Розбитий віз", "from": 23, "there": 23, "back": 23
+},
+  { "name": "Старший варти", "from": 23, "there": 23, "back": 23
+},
+  { "name": "Купець Северин", "from": 23, "there": 23, "back": 23
+},
+  { "name": "Дзвонар", "from": 23, "there": 23, "back": 23
+},
+  { "name": "Сиволап", "from": 23, "there": 23, "back": 23
+}
+],
+ "saves": {
+  "opens": { "mobs": 137, "boxes": 20, "level": 12, "found": [ 1, 4], "valid": true
+},
+  "repeated": { "payments": [ 590, 0, 0, 0], "note": "золото за чотири історії та їхні скрині, чотири завантаження сторінки поспіль"
+},
+  "forgotten": { "bell": true, "coal": true, "bear": true, "caravan": true
+},
+  "namedEnemies": { "Сиволап": { "reloadAfter5s": { "dead": true, "counted": true}, "reloadAfterHour": { "dead": true, "counted": true}}, "Дзвонар": { "reloadAfter5s": { "dead": true, "counted": true}, "reloadAfterHour": { "dead": true, "counted": true}}
+},
+  "allDown": { "marks": 135, "bytes": 3317, "opens": true, "dead": 137
+},
+  "backToSmallMap": { "opens": true, "level": 13, "mobs": 34, "dead": 34
+}
+},
+ "ids": {
+  "chests": 20,
+  "clashes": [],
+  "nextFree": 30,
+  "orderKept": true,
+  "today": { "mobs": 34, "boxes": 9
+}
+}
+}
