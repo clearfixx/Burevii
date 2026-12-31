@@ -5,7 +5,7 @@ const things=(n,o={})=>Array.from({length:n},(_,i)=>({j:i%6,q:i%5,n:9+i%9,level:
 const open=(store,seed=1,now=1e12)=>{const g=load({store,search:'?journey=1',random:seeded(seed),now});g(setup);return g}
 
 // 1. Random play: twelve heroes, four of them with a storage that refuses every fourth write.
-for(let k=1;k<=12;k++){const r=run(k,250,{fail:k>8?.25:0});assert.ok(r.reloads>3&&r.made>50);if(k<=8)assert.deepEqual(Object.keys(r.late).filter(x=>x!=='hurt'),[],'not saved at once '+JSON.stringify(r.late))}
+for(let k=1;k<=12;k++){const r=run(k,340,{fail:k>8?.25:0});assert.ok(r.reloads>3&&r.made>50);if(k<=8)assert.deepEqual(Object.keys(r.late).filter(x=>x!=='hurt'),[],'not saved at once '+JSON.stringify(r.late))}
 // 2. Full bag and a long queue: everything waits, nothing is thrown away, order holds, wearing from the queue does not overfill the bag.
 {
  const b=box();b.data[KEY]=JSON.stringify(hero({bag:things(36),pendingDrops:things(2000).map((o,i)=>({...o,uid:'q'+i}))}))

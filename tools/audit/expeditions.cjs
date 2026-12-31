@@ -6,6 +6,13 @@ const PLACES={'Лісопильня':[-1370,49],'Старі вуглярні':[-
 const PROFILES=['development','proposal','release'],STOP=45,READ=3,DRAWS=10
 const BOT=`
  save=()=>true;var fallen=[],earned={xp:0};gain=n=>{earned.xp+=n};collectDrop=u=>{fallen.push({name:u.name,might:u.might,leader:u.leader,i:u.i,lv:u.lv,loot:u.loot,region:u.region})}
+ // CORE-11: he drinks the strongest flask he may when less than thirst of his health is left. drinks=false: he never does.
+ var modern=typeof potionKinds!=='undefined',thirst=.45,drinks=true,healed={potion:0,flasks:0,leech:0,regen:0,taken:0}
+ if(modern){const step0=stepPotions,strike0=barbarianStrike,hit0=hit
+  stepPotions=(...a)=>{const was=hero.hp;step0(...a);healed.potion+=hero.hp-was}
+  barbarianStrike=(...a)=>{const was=hero.hp;strike0(...a);healed.leech+=hero.hp-was}
+  hit=(a,b,n,...x)=>{const was=b.hp;hit0(a,b,n,...x);if(b===hero)healed.taken+=was-Math.max(0,b.hp)}}
+ var drink=()=>{if(!modern||!drinks||hero.dead||hero.hp>calc().hp*thirst||s.potionWait>0)return;const type=Object.keys(potionKinds).filter(t=>potionKinds[t].level<=s.lv&&potionCount(t)).at(-1);if(!type)return;const was=hero.hp;if(usePotion(type).ok){healed.flasks++;healed.potion+=hero.hp-was}}
  var chasing=()=>mobs.filter(u=>!u.dead&&D(u.x-hero.x,u.y-hero.y)<240&&(u.intent==='chase'||u.state==='chase'||u.state==='fight'))
  // Would he survive this one with everybody who stands close enough to join? The game's own numbers.
  var bearable=u=>{const v=calc(),crew=u.pack?mobs.filter(o=>o.pack&&!o.dead):mobs.filter(o=>!o.dead&&D(o.x-u.x,o.y-u.y)<120);let t=0,harm=0
@@ -13,12 +20,13 @@ const BOT=`
   return t*harm*(crew.length>1?.6:1)-t*v.regen*.25<hero.hp*.8}
  var begin=(h,difficulty)=>{
   Object.assign(s,JSON.parse(JSON.stringify(h)),{k:9,points:0,difficulty,gold:0,xp:0,deaths:0,down:{},found:[],bag:[],storage:[]})
+  if(modern){outfitBelt(s);s.potionWait=0;stopPotion();s.fortune=[0,0,0];toil=0}
   rewind();for(const u of mobs)fitFoe(u,true)
   fallen=[];earned.xp=0;hero.dead=0;hero.x=rand()*200-100;hero.y=195+rand()*40;hero.cd=hero.wind=hero.pool=hero.swing=hero.spawn=0;hero.hp=calc().hp}
  var step=out=>{
   if(modal)hide()
   if(!fury.queued&&fury.value>=30){const near=mobs.filter(m=>!m.dead&&D(m.x-hero.x,m.y-hero.y)<78&&contact(m,78)).length;if(near)chooseStrike(near>1&&fury.value>=45?'whirl':near===1?'cleave':'')}
-  tick(1/30);out.time+=1/30;out.least=Math.min(out.least,hero.hp/calc().hp)}
+  drink();const h0=hero.hp,k0=healed.potion+healed.leech-healed.taken;tick(1/30);if(!hero.dead)healed.regen+=hero.hp-h0-(healed.potion+healed.leech-healed.taken-k0);out.time+=1/30;out.least=Math.min(out.least,hero.hp/calc().hp)}
  // clear: fights whoever stands within reach of the road. pass: only those who attack.
  var travel=(to,mode,limit)=>{
   const out={time:0,least:1,taps:0,rest:0,most:0,dead:false,deadAt:null,back:0,backKills:0},legs=[to,[0,190]];let leg=0,foe=null,resting=false,mark=[hero.x,hero.y,0],aside=0

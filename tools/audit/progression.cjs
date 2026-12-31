@@ -16,7 +16,8 @@ const GROW=`
     if(s.lv===3)s.skills.stamina=1;if(s.lv===6)s.skills.recovery=1
     while(practice()>0){const id=['axe','stamina','recovery'].filter(id=>s.skills[id]).sort((a,b)=>s.skills[a]-s.skills[b])[0];s.skills[id]++}
     for(const u of mobs)fitFoe(u)}}
-  collectDrop=u=>{fallen.push(u.name);pendingDrops.push(...lootFrom(u).filter(Boolean))}}
+  collectDrop=u=>{fallen.push(u.name);pendingDrops.push(...lootFrom(u).filter(Boolean))}
+  if(modern){for(const u of mobs)fitFoe(u,true)}}
  var run={time:0}
  // At the camp: try on, sell, repair, forge.
  var home=()=>{const all=[...s.bag,...pendingDrops];let fine=0,sold=0,spent=0

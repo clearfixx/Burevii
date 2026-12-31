@@ -37,9 +37,11 @@ const OPS={
  drink:"if(!hero.dead){hide();hero.hp=Math.min(hero.hp,30);usePotion(s.potions.find(p=>p&&s.lv>=potionKinds[p].level)||'minor')}",
  discard:"discardPotion("+pick+"17))",
  choose:"selectPotion(['minor','regular','major','superior']["+pick+"4)])",
+ buy:"if(!hero.dead&&!outside){hero.x=0;hero.y=120;buyPotion(['minor','regular','major']["+pick+"3)],1+"+pick+"5))}",
+ fill:"if(!hero.dead&&!outside){hero.x=0;hero.y=120;fillBelt('minor')}",
  chest:"if(!hero.dead){hide();interact(boxes[1+"+pick+"(boxes.length-1))])}",
 }
-const LOSES={sell:1,throwOut:1,dropThrow:1},GAINS={kill:5,killMany:45},DRINKS={drink:1,discard:1},POURS={kill:1,killMany:9}
+const LOSES={sell:1,throwOut:1,dropThrow:1},GAINS={kill:5,killMany:45},DRINKS={drink:1,discard:1},POURS={kill:1,killMany:9,buy:5,fill:16}
 function run(seed,steps,{fail=0,crash=.5}={}){
  const b=box(),r=seeded(seed*7919+1),late={},out={reloads:0,made:0,ops:0,late,maxBehind:0}
  b.data[KEY]=JSON.stringify({a:[20,20,0,0,10,0],eq:[0,1,2,3,4,5].map(j=>({j,q:j<3?4:2,...(j<3?{set:1}:{}),n:20,level:20,uid:'e'+j})),bag:[],storage:[],lv:20,xp:0,points:7,gold:500,k:9,deaths:0,boss:0,v:2,skills:{},quests:{book:2}})
@@ -62,7 +64,7 @@ function run(seed,steps,{fail=0,crash=.5}={}){
   const lost=before.filter(x=>!after.includes(x)),got=after.filter(x=>!before.includes(x))
   if(lost.length>(LOSES[op]||0))throw Error('lost '+lost+' after '+op);if(got.length>(GAINS[op]||0))throw Error('gained after '+op)
   if(op==='sell'&&lost.length!==+(g('s.gold')>goldBefore))throw Error('sale does not match the purse')
-  const poured=g('flasksIn()')-flasks;if(poured<-(DRINKS[op]||0)||poured>(POURS[op]||0))throw Error('flasks '+poured+' after '+op);if(g('s.potions.length!==beltCells(s.eq[6])'))throw Error('cells after '+op)
+  const poured=g('flasksIn()')-flasks;if((op==='buy'||op==='fill')&&(poured>0)!==(g('s.gold')<goldBefore))throw Error('flasks and gold do not match after '+op);if(poured<-(DRINKS[op]||0)||poured>(POURS[op]||0))throw Error('flasks '+poured+' after '+op);if(g('s.potions.length!==beltCells(s.eq[6])'))throw Error('cells after '+op)
   if(g('s.bag.length>36||s.storage.length>36'))throw Error('overfull after '+op)
   out.made+=got.length;hist.push(g('state()'));hist.lastOp=op
   if(!fail&&g('state()')!==stateBefore&&g('state()')!==g('kept()'))late[op]=(late[op]||0)+1

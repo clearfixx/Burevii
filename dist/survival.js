@@ -55,7 +55,10 @@ function onSurvival(type,listener){
  survivalListeners.get(type).add(listener)
  return ()=>{survivalListeners.get(type).delete(listener)}
 }
+let survivalHeld=null
+const holdSurvival=list=>{survivalHeld=list}
 function emitSurvival(type,data){
+ if(survivalHeld)return void survivalHeld.push([type,data])
  for(const f of [...survivalListeners.get(type)||[]])try{f({type,time,...data})}catch(e){console.warn(e)}
 }
 
@@ -63,7 +66,7 @@ function emitSurvival(type,data){
 const survivalReasons={
  dead:'Герой лежить.',noBelt:'Спершу вдягни пояс.',empty:'Такого зілля в поясі немає.',cooldown:'Ще не минула перезарядка.',healthy:'Здоров’я повне.',
  level:'Для цього зілля замалий рівень.',unknown:'Немає такого зілля.',cell:'Немає такої комірки.',beltSmall:'У новий пояс не вмістяться всі зілля.',
- beltNotEmpty:'Спершу звільни пояс від зіль.',beltFull:'Пояс повний.',storage:'Не вдалося зберегти. Дію скасовано.',range:'Неправильна кількість.'
+ beltNotEmpty:'Спершу звільни пояс від зіль.',beltFull:'Пояс повний.',storage:'Не вдалося зберегти. Дію скасовано.',range:'Неправильна кількість.',far:'Рута продає зілля лише в таборі.',gold:'Бракує золота.'
 }
 const refuse=reason=>({ok:false,reason,message:survivalReasons[reason]})
 
@@ -164,6 +167,37 @@ function discardPotion(cell){
  return {ok:true,potion:type,cell}
 }
 
+// ---- Рута sells flasks. All or nothing: gold leaves the purse only together with flasks that have found their cells.
+const healerHere=()=>!hero.dead&&inCamp()&&people.some(u=>u.role==='heal')
+function getPotionPrice(type,quantity=1){
+ return Object.hasOwn(potionKinds,type??'')?potionKinds[type].price*quantity:null
+}
+// What a purchase would cost and why it may be refused. Changes nothing.
+function quotePotions(type,quantity=1){
+ if(!Object.hasOwn(potionKinds,type??''))return refuse('unknown')
+ const each=potionKinds[type].price,free=(s.potions||[]).filter(p=>!p).length
+ const info={potion:type,quantity,each,total:each*quantity,gold:s.gold,free,affordable:Math.min(free,Math.floor(s.gold/each))}
+ const reason=hero.dead?'dead':!healerHere()?'far':!s.eq[6]?'noBelt':s.lv<potionKinds[type].level?'level':
+  !Number.isInteger(quantity)||quantity<1?'range':!free||quantity>free?'beltFull':info.total>s.gold?'gold':null
+ return reason?{...info,...refuse(reason)}:{ok:true,...info}
+}
+function buyPotion(type=s.potion,quantity=1){
+ const quote=quotePotions(type,quantity)
+ if(!quote.ok)return quote
+ const cells=s.potions.slice(),chosen=s.potion,gold=s.gold
+ s.gold-=quote.total
+ const held=[]
+ // The event waits for the save: nobody is told about flasks that were taken back.
+ holdSurvival(held);const put=addPotions(type,quantity,'healer');holdSurvival(null)
+ if(put!==quantity||save()===false){s.gold=gold;s.potions=cells;s.potion=chosen;return {...quote,...refuse('storage')}}
+ for(const [event,data] of held)emitSurvival(event,data)
+ return {...quote,gold:s.gold,bought:put}
+}
+// Every free cell with one kind. If the purse is too thin nothing is bought; `affordable` says how many would do.
+function fillBelt(type=s.potion){
+ return buyPotion(type,Math.max(1,(s.potions||[]).filter(p=>!p).length))
+}
+
 // ---- What an interface asks. Always copies: a screen cannot change the hero by accident.
 function getPotionTypes(){
  return Object.entries(potionKinds).map(([id,p])=>({id,...p,open:s.lv>=p.level,count:potionCount(id)}))
@@ -185,5 +219,5 @@ function canWearBelt(o){
  return reason?refuse(reason):{ok:true}
 }
 const survival={on:onSurvival,events:survivalEvents.slice(),reasons:survivalReasons,getBeltState,getPotionTypes,getPotionCooldown,getActivePotion,
- selectPotion,canUsePotion,usePotion,discardPotion,canWearBelt,getLifestealStats}
+ selectPotion,canUsePotion,usePotion,discardPotion,canWearBelt,getLifestealStats,getPotionPrice,quotePotions,buyPotion,fillBelt}
 globalThis.survival=survival

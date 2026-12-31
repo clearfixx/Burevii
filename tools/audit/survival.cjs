@@ -35,7 +35,7 @@ const STAGE=`
   for(const u of mobs){fitFoe(u,true);u.delay=1e6}
   scatterBodies();goal=joy=null;hero.x=spot[0]-away;hero.y=spot[1]}
  // foes: a list met one after another; pause: seconds of rest between them; drink: health below which he reaches for a flask.
- var stand=(h,difficulty,foes,{limit=180,pause=0,rounds=1,drink=.45,flasks=0,belt=null}={})=>{
+ var stand=(h,difficulty,foes,{limit=180,pause=0,rounds=1,drink=.45,flasks=0,belt=null,tank=1}={})=>{
   Object.assign(s,JSON.parse(JSON.stringify(h)),{k:9,points:0,difficulty,gold:0,xp:0,deaths:0,down:{},bag:[],storage:[]});rewind()
   if(modern){const kind=belt||beltFor(s.lv);s.eq[6]=flasks?makeBelt(kind,beltKinds[kind].from):null;s.potions=[];s.potionWait=0;stopPotion()
    if(flasks){const type=bestPotion(s.lv);s.potions=Array(Math.min(flasks,beltKinds[kind].cells)).fill(type);s.potion=type}}
@@ -47,7 +47,7 @@ const STAGE=`
   if(modern)stepPotions=(...x)=>{const was=hero.hp;own(...x);drunk+=hero.hp-was}
   const step=()=>{const was=hero.hp,stolen=r.leech;hurt=drunk=0;tick(1/30);r.time+=1/30;if(!hero.dead){r.regen+=hero.hp-was+hurt-(r.leech-stolen)-drunk;r.potion+=drunk;r.least=Math.min(r.least,hero.hp/calc().hp)}}
   for(let k=0;k<rounds&&!hero.dead&&r.time<limit;k++){
-   bring(foes[k%foes.length],k?140:230);let since=0
+   bring(foes[k%foes.length],k?140:230);if(tank>1)for(const u of mobs)u.hp=u.max*=tank;let since=0
    while(!hero.dead&&r.time<limit&&mobs.some(m=>!m.dead)){
     const alive=mobs.filter(m=>!m.dead).sort((p,q)=>D(p.x-hero.x,p.y-hero.y)-D(q.x-hero.x,q.y-hero.y)),to=alive[0],touch=contact(to,70)
     if(!goal&&!contact(to,64))goal=to
