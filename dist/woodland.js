@@ -365,6 +365,8 @@ function forestPainter(T,xyz,rgb,wind,rand,recipes,getSeed,packed){
   }
   const greens=[0x214348,0x254e50,0x335856,0x305055]
   const ice=[0xc0d7df,0xdce8ea,0xcadfe5,0xb5cad9]
+  const deepFir=[0x152f38,0x193f42,0x234346,0x224850]
+  const shadedSnow=[0x91afbe,0xb6cdd4,0x9fbcc8,0x87a2ba]
   function spruce(x,y,h){
     const startSeed=recipes&&getSeed()
     const first=(packed?cursor:xyz.length)/3
@@ -386,18 +388,23 @@ function forestPainter(T,xyz,rgb,wind,rand,recipes,getSeed,packed){
       recipes.push([x,y,h,startSeed,true,faces])
       return
     }
+    // Keep recipe counts and wind weights intact. Feather the forest edge.
+    const grove=typeof west!=='undefined'&&west?.valley?
+      Math.max(0,Math.min(1,(-1940-x)/200,(-1390-y)/160,(2550+y)/200)):0
+    const dark=grove>Math.abs(Math.sin(x*3+y))*.84
+    const needles=dark?deepFir:greens,caps=dark?shadedSnow:ice
     const point=(a,d,v)=>[x+h*(lean*v+Math.sin(a)*d),h*v,z+h*Math.cos(a)*d]
     for(let j=0;j<6;j++){
       const a=j*Math.PI/3,b=a+Math.PI/3
       face(point(a,.034,0),point(b,.034,0),point(a,0,.88),0x543b32)
     }
     for(let i=0;i<levels;i++){
-      const t=i/levels, height=.2+t*.79, span=width*(1-.79*t)
+      const t=i/levels, height=.2+t*.79, span=width*(1-.79*t)*(1+grove*.19)
       const count=9-i%3
       for(let j=0;j<count;j++){
         const a=twist+j*2*Math.PI/count+i*2.41, arc=Math.PI/count
         const r=span*(.77+.35*rand()), drop=.03+.07*rand()
-        const ink=greens[(j+i)%4]
+        const ink=needles[(j+i)%4]
         const high=point(a,0,Math.min(1.03,height+.22))
         const left=point(a-arc*1.4,r*.55,height+.026)
         const right=point(a+arc*1.4,r*.55,height+.026)
@@ -413,7 +420,7 @@ function forestPainter(T,xyz,rgb,wind,rand,recipes,getSeed,packed){
         const end=point(a+arc*1.26,r*.49,height+.067)
         const ridge=point(a,r*.1,Math.min(1.04,height+.215))
         if(i===2&&(!shelf||cap[0]>shelf[0]))shelf=cap
-        face(start,cap,ridge,ice[(j+i)%4]);face(cap,end,ridge,ice[(j+i+1)%4])
+        face(start,cap,ridge,caps[(j+i)%4]);face(cap,end,ridge,caps[(j+i+1)%4])
         const lip=point(a,r*cover,height-.006-drop*cover)
         face(start,lip,cap,0x8da8bd);face(cap,lip,end,0x96b3c5)
       }

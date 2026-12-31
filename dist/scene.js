@@ -400,6 +400,19 @@ if(west?.north){
      o.rotation.y=.06*Math.sin(i*7+j)
    }
    gem(land,snow,x,rows*14,y/.8,23,6,22)
+   if(west.valley&&[1,2,3].includes(i)){
+     // Snapped gallery projecting from the surviving masonry.
+     const wall=group(land,x,rows*14-8,y/.8+19)
+     mesh(wall,box,0x50362e,0,-5,6,6,6,27)
+     mesh(wall,box,0x694b39,0,-14,8,5,25,5).rotation.x=.73
+     for(let k=0;k<3;k++){
+       const board=group(wall,0,k*.45,4+k*6)
+       board.rotation.y=.08*Math.sin(i+k)
+       mesh(board,box,0x856049,0,0,0,32-k*i,3,6)
+       gem(board,snow,1,2,0,15-k,2,4)
+     }
+     if(i!==2)watchPennant(wall,mesh,box,0,-2,18)
+   }
  })
  for(const x of [-1591,-1568])mesh(land,pipe,0x49342b,x,98,-2260/.8,4,53,4)
  for(let j=0;j<5;j++)mesh(land,box,j===2?0xc6a066:0x8d3429,-1580,119-j*7,-2260/.8+5,22-j,7,2)
@@ -1440,6 +1453,16 @@ function timberYard(land,group,mesh,gem,box,pipe,tip,yard){
  }
 }
 
+// A split crimson standard with the pale chevron of the White Watch.
+function watchPennant(g,mesh,box,x,y,z){
+ const strip=(color,dx,dy,dz,w,h)=>mesh(g,box,color,x+dx,y+dy,z+dz,w,h,1.2)
+ strip(0x553730,0,0,0,19,2)
+ for(let i=-2;i<=2;i++){
+   const h=[28,24,19,22,26][i+2]
+   strip(i%2?0x87342e:0xa34432,i*3,-h/2,Math.cos(i),3,h)
+ }
+ for(const side of [-1,1])strip(0xffdfa0,side*3,-10,2.5,8,2).rotation.z=-side*.65
+}
 // Broken curtain wall, garrison graves and the snowbound bell chapel.
 // Static meshes are baked into the same sectors as the nearby cliffs.
 function fallenField(land,group,mesh,gem,box,pipe,tip,v){
@@ -1474,11 +1497,32 @@ function fallenField(land,group,mesh,gem,box,pipe,tip,v){
    gem(g,blue,0,2,9,13,5,25)
    gem(g,frost,1,4,9,12,5,23)
    const h=17+(i*13)%17
+   if(i%5===0){
+     const trunk=group(g,-7,0,-10)
+     trunk.rotation.z=i%2?-.16:.22
+     let x=0,y=0
+     for(let j=0;j<4;j++){
+       const side=(j+i)%2?1:-1
+       const limb=(a,b,c,d,w,k)=>{
+         beam(trunk,k,(a+c)/2,(b+d)/2,0,w,Math.hypot(c-a,d-b),w).rotation.z=Math.atan2(a-c,d-b)
+       }
+       limb(x,y,x+side*4,y+18,5-j,0x483736)
+       const u=x+side*(20-j*3)
+       limb(x+side*4,y+18,u,y+24,3-j*.5,0x55413c)
+       limb(u,y+24,u+side*4,y+36-j,1.4,0x392e30)
+       if(j<2)limb(u,y+24,u+side*9,y+27,1,0x392e30)
+       x+=side*4;y+=18
+     }
+   }
    const marker=group(g,0,0,-6)
    marker.rotation.z=.27*Math.sin(4*i)
    if(i%3){
      beam(marker,wood,0,h/2,0,4,h,5)
      beam(marker,wood,0,h*.7,0,18,4,5)
+     if(i%2){
+       beam(marker,red,-5,h*.7,0,3,6,6)
+       beam(marker,0x9d4436,-6,h*.7-6,3,2,10,1).rotation.z=-.23
+     }
      gem(marker,frost,1,h*.7+2,0,10,2,4)
    }else{
      beam(marker,stone[i%5],0,h/2,0,15,h,7)
@@ -1535,6 +1579,13 @@ function fallenField(land,group,mesh,gem,box,pipe,tip,v){
    beam(chapel,iron,0,34+sign*12,70,35,4,3)
  }
  for(let j=0;j<3;j++)beam(chapel,stone[1],0,3+j*4,83-j*6,58-j*6,6,14)
+ // Seven amber panes above the lintel, between paired garrison standards.
+ for(const side of [-1,1])watchPennant(chapel,mesh,box,side*30,81,69)
+ for(let i=0;i<7;i++){
+   const a=i*Math.PI*2/7
+   beam(chapel,i%2?0xf5bc67:0xffe7af,Math.sin(a)*10,96+Math.cos(a)*10,64,4,9,2).rotation.z=-a
+ }
+ gem(chapel,brass,0,96,65,5,5,2)
  const tower=group(chapel,0,116,-25)
  beam(tower,wood,0,11,0,44,23,44)
  for(const x of [-17,17])for(const z of [-17,17])beam(tower,wood,x,37,z,6,36,6)
