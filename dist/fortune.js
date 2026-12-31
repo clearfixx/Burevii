@@ -11,11 +11,16 @@ const fortuneRules={
  // Lands left far behind: free levels, loss for each further one, what always remains.
  stale:[3,.08,.25],
  belt:{pace:.5,victory:.001,missing:5,quality:[50,30,15,5]},
- potion:{ordinary:.015,strong:.025,elite:.08,miniboss:1,boss:.6,best:.75}
+ potion:{ordinary:.012,strong:.02,elite:.04,miniboss:.5,boss:.3,best:.75}
 }
 const FORTUNE_UNIT=1e4 // debts are kept in the save as whole numbers
 let toil=0 // seconds of moving and fighting since the last victory
 function stepFortune(dt){if(hero.walk||hero.strife>0)toil=Math.min(fortuneRules.pause,toil+dt)}
+// A guard made stronger by his place is still a guard: lootRank() calls him a miniboss, and there are dozens of them.
+function fortuneRank(enemy){
+ const rank=lootRank(enemy)
+ return rank==='miniboss'&&lootRank({name:enemy.name})!=='miniboss'?'elite':rank
+}
 function staleness(enemy){
  const [free,loss,least]=fortuneRules.stale
  return Math.max(least,1-loss*Math.max(0,s.lv-spoilsLevel(enemy)-free))
@@ -23,7 +28,7 @@ function staleness(enemy){
 // Expected number of things of this kind for one victory, before patience.
 function fortuneBase(kind,enemy,seconds){
  const F=fortuneRules
- return (kind.pace/3600*seconds+kind.victory)*F.rank[lootRank(enemy)]*F.difficulty[s.difficulty||0]*staleness(enemy)*lootSettings.amount
+ return (kind.pace/3600*seconds+kind.victory)*F.rank[fortuneRank(enemy)]*F.difficulty[s.difficulty||0]*staleness(enemy)*lootSettings.amount
 }
 const patience=debt=>fortuneRules.patience.from+fortuneRules.patience.grow*debt
 // One throw. debt: what has been expected in vain so far. Returns whether it came and the new debt.
@@ -36,7 +41,7 @@ const ownsPiece=(j,test)=>[...s.eq,...s.bag,...s.storage||[],...pendingDrops].so
 function specialThing(q,enemy,random){
  const level=spoilsLevel(enemy),spec={ilvl:Math.min(100,level+challengeRules().levels),...wornFrom(level)}
  const pick=q===4?()=>{const slot=Math.floor(random()*6),set=Math.floor(random()*collections.length);return [generateItem({...spec,quality:4,slot,set},random),ownsPiece(slot,o=>o.set===set)]}:
-  q===5?()=>{const o=uniqueFrom(enemy,spec,random);return [o,ownsPiece(o.j,e=>e.q===5&&!e.storm===!o.storm)]}:()=>[generateItem({...spec,quality:3},random),false]
+  q===5?()=>{const o=uniqueFrom(enemy,spec,random);return [o,ownsPiece(o.j,e=>e.q===5&&!e.storm===!o.storm&&e.relic===o.relic)]}:()=>[generateItem({...spec,quality:3},random),false]
  // A second look for sets and uniques he already has: fewer copies, but no promise.
  const [first,copy]=pick()
  return copy?pick()[0]:first
@@ -66,7 +71,7 @@ function fortuneFrom(enemy,random=rand){
 // A flask goes straight into a free cell. With a full belt none falls, so none is ever lost.
 function potionFrom(enemy,random=rand){
  const F=fortuneRules.potion
- if(enemy.raised||!s.eq[6]||!s.potions.includes(null)||random()>=F[lootRank(enemy)])return null
+ if(enemy.raised||!s.eq[6]||!s.potions.includes(null)||random()>=F[fortuneRank(enemy)])return null
  const open=Object.keys(potionKinds).filter(type=>potionKinds[type].level<=Math.min(s.lv,spoilsLevel(enemy)))
  const type=open[Math.max(0,open.length-(random()<F.best?1:2))]
  return addPotions(type,1,'loot')?type:null

@@ -79,6 +79,7 @@ workshop.giveSet(id, {to, seed, weapon, …опис})
 
 | Виклик | Що робить |
 |---|---|
+| `givePotions(type, count)` | Кладе зілля у вільні комірки пояса. Типи — у `catalog().potions` |
 | `repairAll()` | Безкоштовно лагодить усе: на герої, у рюкзаку, скрині та черзі. `count` — скільки речей. |
 | `clearInventory({bag, drops, storage, gear, keepProtected})` | Типово чистить рюкзак і чергу та лишає захищені речі. `storage:true`, `gear:true` додають скриню й спорядження. `count` — скільки прибрано. |
 

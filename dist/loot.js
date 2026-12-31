@@ -21,6 +21,8 @@ const lootDefault='development'
 const lootSettings={profile:lootDefault,amount:1,minQuality:0}
 
 // Every unique item there is. `only` binds it to its owners in all profiles.
+// CORE-12 adds things of single bosses at the end: key:{slot,only:[owner],name,traits:[[title,stat,value],…]}. An item with traits
+// remembers its key as `relic`, so several of them can share a slot. Life steal in traits: slots 0 and 4 only, 8…15 percent.
 const uniques={
  tooth:{slot:0,only:['Сивогрив']},cuirass:{slot:1},gate:{slot:2},trail:{slot:3},silence:{slot:4},crown:{slot:5},
  storm:{slot:4,storm:true,only:['Вінець Бурі']}
@@ -29,7 +31,7 @@ const uniques={
 // quality number of an item: 2 rare, 3 epic, 4 a piece of a set, 5 unique. docs/MINIBOSS_LOOT.md
 const trophyQuality=[0,0,65,25,2,8]
 // Tables of single enemies: `always` replaces the roll, `uniques` come up in half of the unique drops of their owner,
-// `trophy` is the quality of the first thing he leaves. Something only he owns is added to `uniques` here and there.
+// `share` instead of the half, `trophy` is the quality of the first thing he leaves. Something only he owns is added to `uniques` here and there.
 const lootTables={
  'Дзвонар':{trophy:trophyQuality,uniques:[]},
  'Сиволап':{trophy:trophyQuality,uniques:[]},
@@ -72,6 +74,7 @@ function itemFaults(o){
  if(steals(o)?!int(o.leech,...leechRange[o.q]):o.leech!=null)bad.push('leech')
  if(o.set!=null&&!(o.q===4&&int(o.set,0,collections.length-1)))bad.push('set')
  if(o.storm&&!(o.q===5&&o.j===uniques.storm.slot))bad.push('unique')
+ if(o.relic!=null&&!(o.q===5&&Object.hasOwn(uniques,String(o.relic))&&uniques[o.relic].traits&&uniques[o.relic].slot===o.j))bad.push('unique')
  if(o.weapon!=null&&!(o.weapon==='sword'&&o.j===0&&o.q!==5))bad.push('weapon')
  if(o.wear!=null&&!int(o.wear,0,100))bad.push('wear')
  if(o.wearCarry!=null&&!int(o.wearCarry,0,9))bad.push('wear')
@@ -115,6 +118,7 @@ function generateItem(spec={},random=rand){
  if(pre!=null)o.pre=pre
  if(post!=null)o.post=post
  if(relic?.storm)o.storm=true
+ if(relic?.traits)o.relic=spec.unique
  if(steals(o)){const [low,high]=leechRange[q];o.leech=spec.leech??low+Math.floor(random()*(high-low+1))}
  else if(spec.leech!=null)fail('leech')
  if(spec.wear)o.wear=spec.wear
@@ -163,7 +167,7 @@ function enemyReward(enemy,most=5){
 // A unique thing of this enemy: his own ones in half of the cases, otherwise any that is not bound to somebody else.
 function uniqueFrom(enemy,spec,random){
  const own=(lootTables[enemy.name]?.uniques||[]).filter(id=>owns(id,enemy.name))
- const pool=own.length&&random()<.5?own:Object.keys(uniques).filter(id=>!uniques[id].storm&&owns(id,enemy.name))
+ const pool=own.length&&random()<(lootTables[enemy.name].share??.5)?own:Object.keys(uniques).filter(id=>!uniques[id].storm&&owns(id,enemy.name))
  return generateItem({...spec,unique:pool[Math.floor(random()*pool.length)]},random)
 }
 // The level is that of his land, as with everything else, so the hero who won can always wear it.
