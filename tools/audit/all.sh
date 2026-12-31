@@ -1,7 +1,9 @@
 #!/bin/sh
-# CORE-08. Every measurement anew, about an hour and a half on two cores. Results go to docs/data, tables to docs.
+# CORE-08. Every measurement anew, about two hours on two cores. Results go to docs/data, tables to docs.
 cd "$(dirname "$0")/../.." || exit 1
 T=$(mktemp -d)
+# AUDIT_DIR=docs/data/core09 AUDIT_BASE=name sh tools/audit/all.sh   keeps an earlier set of results beside the new one
+[ -n "$AUDIT_DIR" ] && mkdir -p "$AUDIT_DIR"
 node tools/audit/density.cjs >/dev/null
 node tools/audit/migration.cjs >/dev/null
 for t in combat expeditions; do
@@ -14,5 +16,5 @@ node tools/audit/progression.cjs --what grow --profile proposal --out "$T/p-1.js
 node tools/audit/join.cjs combat-balance.json "$T"/combat-*.json
 node tools/audit/join.cjs expedition-economy.json "$T"/expeditions-*.json
 node tools/audit/join.cjs progression.json "$T"/p-*.json
-[ -f tools/audit/report.cjs ] && node tools/audit/report.cjs
+[ -z "$AUDIT_DIR" ] && node tools/audit/report.cjs
 echo готово
