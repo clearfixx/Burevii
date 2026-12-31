@@ -54,6 +54,7 @@ function heroStats(lv,a,eq){
  const add=(k,n)=>b[k]=(b[k]||0)+n,g=k=>b[k]||0
  eq.forEach((o,j)=>{
   if(!o)return
+  if(j===6)return // a belt carries flasks and gives no numbers
   add(['atk','item','block','speed','crit','armor'][j],o.n*condition(o))
   for(const [,k,n] of mods(o))add(k,n*affixScale(o)*condition(o))
  })

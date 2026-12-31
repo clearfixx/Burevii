@@ -8,7 +8,7 @@ const COPY='bur.copy.1',hero=(o={})=>({a:[20,20,0,0,17,0],eq:Array(6).fill(null)
 const thing=(i,o={})=>({j:i%6,q:i%3,n:9+i%9,level:20,...o})
 // wide: the extended map. Otherwise the previous campaign.
 const open=(store,{wide=true,seed=5,now=1.8e12,slot='1'}={})=>{const g=load({store,search:'?journey='+slot+(wide?'&march=4':''),random:seeded(seed),now,smallMap:!wide});g('hide();crossing.paused=false');g.json=c=>JSON.parse(g('JSON.stringify('+c+')'));return g}
-const items=h=>[...h.eq,...h.bag,...h.storage||[],...h.pendingDrops||[]].filter(Boolean)
+const items=h=>[...h.eq,...h.bag,...h.storage||[],...h.pendingDrops||[]].filter(o=>o&&!(o.belt==='worn'&&o.level===1)) // the starting belt is a gift, not a thing of the old save
 const faults=[],check=(ok,what)=>{if(!ok)faults.push(what);return !!ok}
 
 // ---- 1. Saves of the past on the extended map, and there and back between the two maps.

@@ -5,7 +5,21 @@ const maxBackup=16*1024*1024
 // It stands in this file because the title screen checks backups without the rest of the game.
 // Three steps up to level 19: with a fourth one a level 10 hero in a full set would beat the troll mage's guard.
 // Then one more for every ten levels of the item. Each step adds one point.
-function forgeCap(o){return 3+Math.max(0,Math.floor((o.level||1)/10)-1)}
+function forgeCap(o){return o.j===6?0:3+Math.max(0,Math.floor((o.level||1)/10)-1)}
+// CORE-11. The belt is the seventh thing on the hero. Its kind alone decides how many flasks he can carry.
+const beltKinds={
+  worn:{name:'Потертий шкіряний пояс',cells:4,from:1},
+  hunter:{name:'Мисливський пояс',cells:8,from:10},
+  warrior:{name:'Пояс дружинника',cells:12,from:20},
+  warlord:{name:'Бойовий пояс воєводи',cells:16,from:30}
+}
+const potionKinds={
+  minor:{name:'Мале лікувальне зілля',heal:35,level:1,price:5},
+  regular:{name:'Лікувальне зілля',heal:80,level:10,price:15},
+  major:{name:'Велике лікувальне зілля',heal:160,level:20,price:35},
+  superior:{name:'Вишукане лікувальне зілля',heal:280,level:30,price:75}
+}
+const potionWaitMax=5
 function decodeHeroData(text){
   return JSON.parse(text,(key,value)=>{
     if(['__proto__','prototype','constructor'].includes(key)||/[<>"`&]/.test(key)||
@@ -24,12 +38,12 @@ function parseBackup(text){
 function validateHero(h,legacy=false,lab=false){
   if(h.lab&&!lab)throw Error()
   const nat=n=>Number.isSafeInteger(n)&&n>=0
-  const item=o=>o&&(o.wearCarry==null||nat(o.wearCarry)&&o.wearCarry<10)&&(o.level==null||nat(o.level)&&o.level<=100)&&(o.wear==null||nat(o.wear)&&o.wear<=100)&&(o.ilvl==null||nat(o.ilvl)&&o.ilvl>0&&o.ilvl<=100)&&nat(o.j)&&o.j<6&&nat(o.q)&&o.q<6&&nat(o.n)&&(o.plus==null||nat(o.plus)&&o.plus<=forgeCap(o))&&(o.set===undefined||o.q===4&&nat(o.set)&&o.set<4)&&
+  const item=o=>o&&(o.wearCarry==null||nat(o.wearCarry)&&o.wearCarry<10)&&(o.level==null||nat(o.level)&&o.level<=100)&&(o.wear==null||nat(o.wear)&&o.wear<=100)&&(o.ilvl==null||nat(o.ilvl)&&o.ilvl>0&&o.ilvl<=100)&&nat(o.j)&&o.j<7&&(o.j===6?Object.hasOwn(beltKinds,String(o.belt))&&o.q<4&&o.pre==null&&o.post==null&&o.set===undefined:o.belt==null)&&nat(o.q)&&o.q<6&&nat(o.n)&&(o.plus==null||nat(o.plus)&&o.plus<=forgeCap(o))&&(o.set===undefined||o.q===4&&nat(o.set)&&o.set<4)&&
     (o.pre==null||nat(o.pre)&&o.pre<5)&&(o.post==null||nat(o.post)&&o.post<6)
   if(h.difficulty!=null&&(!nat(h.difficulty)||h.difficulty>2))throw Error()
   if((h.v!==2&&!(legacy&&(h.v===1||h.v==null)))||!nat(h.lv)||h.lv<1||h.lv>60||
     ![h.gold,h.xp,h.points,h.k].every(nat)||!Array.isArray(h.a)||h.a.length!==6||!h.a.every(nat)||
-    !Array.isArray(h.eq)||h.eq.length!==6||!h.eq.every((o,j)=>o===null||item(o)&&o.j===j)||
+    !Array.isArray(h.eq)||![6,7].includes(h.eq.length)||!h.eq.every((o,j)=>o===null||item(o)&&o.j===j)||
     !Array.isArray(h.bag)||h.bag.length>36||!h.bag.every(item))throw Error()
   for(const list of [h.storage,h.pendingDrops])if(list!=null&&(!Array.isArray(list)||!list.every(item)))throw Error()
   for(const record of [h.skills,h.hunt,h.quests,h.down])if(record!=null&&(typeof record!=='object'||Array.isArray(record)))throw Error()
@@ -37,6 +51,11 @@ function validateHero(h,legacy=false,lab=false){
   if(h.storage?.length>36||Object.values(h.down||{}).some(t=>!Number.isFinite(t)||t<0))throw Error()
   if(h.quests?.book!==undefined&&(!nat(h.quests.book)||h.quests.book>4))throw Error()
   if(h.played!=null&&!nat(h.played))throw Error()
+  // Six things: a hero from before the belts, he has no flasks yet. outfitBelt() gives him both.
+  const flasks=h.potions??[],cells=h.eq[6]?beltKinds[h.eq[6].belt].cells:0
+  if(!Array.isArray(flasks)||flasks.length>cells||!flasks.every(p=>p===null||Object.hasOwn(potionKinds,String(p))))throw Error()
+  if(h.potion!=null&&!Object.hasOwn(potionKinds,String(h.potion)))throw Error()
+  if(h.potionWait!=null&&!(Number.isFinite(h.potionWait)&&h.potionWait>=0&&h.potionWait<=potionWaitMax))throw Error()
   h.skills??={}
   for(const [id,n] of Object.entries(h.skills))if(!['axe','sword','parry','stamina','recovery'].includes(id)||!nat(n)||n<1||n>100)throw Error()
   return h

@@ -58,7 +58,7 @@ for(const caves of [false,true]){
  for(const [name,key,h] of [['legacy','bur1',old],['legacy','bur1',{...old,storage:[{j:3,q:1,n:4}],found:[1,2]}],[1,KEY,{...old,v:2}],[1,KEY,{...old,v:2,pendingDrops:things(200),place:2,arrival:{from:0,hp:4}}],[1,KEY,{...old,v:2,bag:things(36),storage:things(36)}]]){
   const text=JSON.stringify(h),store={[key]:text},g=load({store,search:'?journey='+name,random:seeded(1)})
   g("hide();crossing.paused=false;var prey=mobs.find(m=>!m.dead),purse=coinsFrom(prey);hit(hero,prey,1e9)");const a=load({store,search:'?journey='+name,random:seeded(2)}),now=JSON.parse(store['bur.hero.'+name])
-  assert.equal(count(now),count(h)+1);assert.deepEqual([now.gold,now.lv,a('journeyFailed')],[77+g('purse'),12,false]);if(key==='bur1')assert.equal(store.bur1,text)
+  assert.equal(count(now),count(h)+2);assert.deepEqual([now.gold,now.lv,a('journeyFailed')],[77+g('purse'),12,false]);if(key==='bur1')assert.equal(store.bur1,text)
   assert.ok(now.eq[0].protected&&now.eq[0].set===1);assert.equal(now.points+now.a.reduce((x,y)=>x+y),7)
  }
 }

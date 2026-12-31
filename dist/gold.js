@@ -27,7 +27,7 @@ function buyPrice(o){return o.ware?tidy(pieceValue(o.level||1)*goldRules.wares[o
 // Лада's better goods: a rare thing, an epic thing and a piece of the set the hero is gathering.
 function wantedPiece(turn){
  const own=[...s.eq,...s.bag,...s.storage,...pendingDrops].filter(o=>o?.set!=null)
- const best=collections.map((_,set)=>slots.map((_,j)=>Math.max(0,...own.filter(o=>o.set===set&&o.j===j).map(o=>o.level||1))))
+ const best=collections.map((_,set)=>slots.slice(0,6).map((_,j)=>Math.max(0,...own.filter(o=>o.set===set&&o.j===j).map(o=>o.level||1))))
  // A piece ten levels behind the hero counts as missing, so the gathering never quite ends while he grows.
  const have=best.map(list=>list.filter(lv=>lv>Math.max(0,s.lv-10)).length)
  const open=have.map((n,set)=>set).filter(set=>have[set]<6)

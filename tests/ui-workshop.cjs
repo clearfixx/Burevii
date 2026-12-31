@@ -21,7 +21,7 @@ const set=values=>Object.entries(values).forEach(([k,v])=>elm('ws-'+k).value=Str
  set({lv:30});await run('level');assert.equal(g('s.lv'),30)
  set({slot:0,q:3,level:30,plus:5,weapon:'axe',to:'bag',set:0})
  await tab(1);await run('item');assert.equal(g('s.bag.at(-1).plus'),5)
- set({to:'hero'});await run('all');assert(g('s.eq.every(o=>o?.set===0)'))
+ set({to:'hero'});await run('all');assert(g('s.eq.slice(0,6).every(o=>o?.set===0)'))
  await tab(2);set({quality:1,amount:2,profile:'development'});await run('loot');assert.equal(g('lootSettings.amount'),2)
  await tab(3);set({name:'Тест'});await run('save')
  const result=elm('ws-result'),lines=[]

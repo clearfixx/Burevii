@@ -6,7 +6,7 @@
  const messages={
   dead:'Герой лежить. Зачекай на повернення в табір.',blocked:'Копію героя не вдалося прочитати. Створи її знову.',
   storage:'Не вдалося зберегти. Зміну скасовано.',range:'Значення поза дозволеними межами.',unknown:'Немає такого варіанта.',
-  empty:'Нічого не вибрано.',arena:'Не вдалося завантажити код гри для симуляції.',shelf:'Збережені білди пошкоджено. Їх можна лише очистити.',stopped:'Симуляцію зупинено.',item:'Така річ неможлива.'
+  empty:'Нічого не вибрано.',arena:'Не вдалося завантажити код гри для симуляції.',shelf:'Збережені білди пошкоджено. Їх можна лише очистити.',stopped:'Симуляцію зупинено.',item:'Така річ неможлива.',belt:survivalReasons.beltSmall
  }
  const fail=(code,field)=>{throw Object.assign(Error(messages[code]||code),{code,field})}
  const whole=(n,a,b,field)=>Number.isInteger(n)&&n>=a&&n<=b?n:fail('range',field)
@@ -60,10 +60,11 @@
   }
  }
  function put(items,to){
+  if(to==='hero')for(const o of items)if(o.j===6&&beltRefusal(o))throw Object.assign(Error(survivalReasons[beltRefusal(o)]),{code:'belt'})
   const placed={bag:0,drops:0,hero:0}
   for(const o of items){
    if(to==='hero'){
-    const old=s.eq[o.j];s.eq[o.j]=o;placed.hero++
+    const old=s.eq[o.j];s.eq[o.j]=o;placed.hero++;if(o.j===6)fitCells()
     if(old)(s.bag.length<36?s.bag:pendingDrops).push(old)
    }else if(to==='bag'&&s.bag.length<36){s.bag.push(o);placed.bag++}
    else{pendingDrops.push(o);placed.drops++}
@@ -111,6 +112,11 @@
    const r=random(seed),items=[0,1,2,3,4,5].map(slot=>generateItem({...spec,slot,quality:4,set:id,...(slot?{}:{weapon})},r))
    return {placed:put(items,to),items:items.map(o=>({...o,title:title(o)}))}
   }),
+  // Straight into the free cells of the belt, whatever the level of the hero.
+  givePotions:command('givePotions',(type,count=1)=>{
+   own(potionKinds,type,'potion');whole(count,1,16,'count')
+   return {placed:addPotions(type,count,'workshop')}
+  }),
   repairAll:command('repairAll',()=>{
    let count=0
    for(const o of [...s.eq,...s.bag,...s.storage,...pendingDrops])if(o&&(o.wear||o.wearCarry)){delete o.wear;delete o.wearCarry;count++}
@@ -130,7 +136,7 @@
    if(bag)s.bag=s.bag.filter(stays)
    if(storage)s.storage=s.storage.filter(stays)
    if(drops){pendingDrops.splice(0,pendingDrops.length,...pendingDrops.filter(stays));groundDrops.clear()}
-   if(gear)s.eq=s.eq.map(o=>stays(o)?o:null)
+   if(gear){s.eq=s.eq.map(o=>stays(o)?o:null);if(!s.eq[6]){s.potions=[];fitCells()}}
    return {count:had-size()}
   }),
   // What a form may offer: every list and limit comes from the game itself.
@@ -140,7 +146,8 @@
     limits:{level:[1,rules.cap],ilvl:[1,100],attribute:[0,999],skill:[1,100],wear:[0,100],plus:[0,forgeCap({level:rules.cap})],amount:[0,20],minQuality:[0,5],count:[1,100],gold:[0,1e9]},
     attributes:attr.map((name,id)=>({id,name,about:desc[id]})),
     skills:Object.entries(training).map(([id,[name,about]])=>({id,name,about})),
-    slots:slots.map((name,id)=>({id,name})),
+    slots:slots.slice(0,6).map((name,id)=>({id,name})),
+    belts:Object.entries(beltKinds).map(([id,b])=>({id,...b})),potions:Object.entries(potionKinds).map(([id,p])=>({id,...p})),
     qualities:tiers.map((name,id)=>({id,name,color:colors[id],prefix:id>0&&id<5,suffix:id>1&&id<5,set:id===4,unique:id===5})),
     weapons:[{id:'axe',name:'Сокира'},{id:'sword',name:'Меч'}],
     prefixes:affix(prefix),suffixes:affix(suffix),

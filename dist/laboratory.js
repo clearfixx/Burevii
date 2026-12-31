@@ -27,7 +27,7 @@
   }catch{fail('shelf')}
  }
  const label=name=>typeof name==='string'&&name.trim()&&name.trim().length<=40&&!/[<>"`&]/.test(name)?name.trim():fail('range','name')
- const snapshot=()=>({level:s.lv,attributes:s.a.slice(),skills:{...s.skills},gear:sound(s.eq),...(s.starter?{starter:s.starter}:{})})
+ const snapshot=()=>({level:s.lv,attributes:s.a.slice(),skills:{...s.skills},gear:sound(s.eq.slice(0,6)),...(s.starter?{starter:s.starter}:{})})
  // 'current', the id of a saved build, or a build object of the same shape.
  function find(ref){
   if(ref==='current')return {id:'current',name:'Зараз',...snapshot()}
@@ -197,7 +197,7 @@
   // Puts a build on the copy of the hero. What he wore is replaced; the bag, the gold and the quests stay.
   restore:command('builds.restore',ref=>{
    const b=find(ref)
-   Object.assign(s,{lv:b.level,xp:0,a:b.attributes.slice(),skills:{...b.skills},eq:b.gear})
+   Object.assign(s,{lv:b.level,xp:0,a:b.attributes.slice(),skills:{...b.skills},eq:[...b.gear.slice(0,6),s.eq[6]]})
    if(b.starter)s.starter=b.starter;else delete s.starter
    s.points=Math.max(0,3*(s.lv-1)-s.a.reduce((x,y)=>x+y,0))
    for(const u of mobs)fitFoe(u)

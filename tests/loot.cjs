@@ -64,7 +64,7 @@ const parse=(g,code)=>JSON.parse(g('JSON.stringify('+code+')'))
  const bare=make({slot:1,quality:3,prefix:null,suffix:null});assert.deepEqual([bare.pre,bare.post],[undefined,undefined])
  for(const [code,x] of [['prefix',{slot:0,quality:2,prefix:0}],['suffix',{slot:3,quality:2,suffix:0}],['prefix',{slot:1,quality:0,prefix:0}],['suffix',{slot:0,quality:1,suffix:0}],['prefix',{unique:'gate',prefix:0}],
   ['set',{quality:3,set:1,slot:1}],['set',{quality:4,set:4,slot:1}],['unique',{unique:'storm',slot:0}],['unique',{unique:'none'}],['unique',{unique:'toString'}],['weapon',{slot:1,weapon:'sword',quality:1}],['weapon',{slot:0,weapon:'bow',quality:1}],['weapon',{slot:0,quality:5,weapon:'sword'}],
-  ['quality',{quality:6,slot:1,prefix:null,suffix:null}],['level',{level:61}],['slot',{slot:6,quality:0}],['wear',{wear:101}],['plus',{plus:6}],['power',{power:0}],['magic',{magic:1}]])
+  ['quality',{quality:6,slot:1,prefix:null,suffix:null}],['level',{level:61}],['slot',{slot:7,quality:0}],['belt',{slot:6,quality:4}],['belt',{belt:'hunter',level:9}],['belt',{belt:'none'}],['slot',{belt:'worn',slot:1}],['plus',{belt:'worn',plus:1}],['set',{belt:'worn',set:1}],['wear',{wear:101}],['plus',{plus:6}],['power',{power:0}],['magic',{magic:1}]])
   assert.throws(()=>g(`generateItem(${JSON.stringify(x)},1)`),e=>e.code===code,code+' '+JSON.stringify(x))
 }
 console.log('loot passed')

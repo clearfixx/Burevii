@@ -5,6 +5,7 @@ const prefix=[['Сталев','armor',9,[1,2,5]],['Морозн','atk',3,[0,4]],
 const suffix=[['сокола','crit',30,[0,4]],['припливу','regen',12,[1,2,5]],['тиші','pierce',30,[0,4]],['люті','power',22,[0,4,5]],['крові','leech',22,[0,2,4]],['тіні','evade',16,[1,3,5]]]
 const relics=['Зуб Сивогрива','Кіраса першої варти','Брама зими','Слід хуртовини','Серце Тиші','Корона інею']
 function title(o){
+ if(o.belt)return beltKinds[o.belt].name
  if(family(o)>0)return collections[o.set].names[o.weapon==='sword'?6:o.j]
  if(o.storm)return 'Око завірюхи'
  if(o.q===5)return relics[o.j]
@@ -95,7 +96,7 @@ function openInventory(worn=false,filter=inventoryView.filter,restore=false){
  Object.assign(inventoryView,{worn,filter})
  if(!restore)inventoryView.scroll=0
  const rows=worn?[]:inventoryRows(filter)
- const tabs=['Рюкзак '+s.bag.length+'/36','На герої '+s.eq.filter(Boolean).length+'/6']
+ const tabs=['Рюкзак '+s.bag.length+'/36','На герої '+s.eq.filter(Boolean).length+'/'+slots.length]
  const choices=['Усе','Доступне','Рідкісне +','Захищені']
  function row({o,i}){
    const slot=slots[worn?i:o.j],tone=o?colors[o.q]:'#76909c'
@@ -201,7 +202,7 @@ function showSets(id=equippedSets()[0],back=false){
  if(!ids.includes(id))return
  const set=collections[id],count=pieces(s.eq,id)
  const tabs=ids.length>1?ids.map(i=>`<button aria-label="${collections[i].name}" aria-pressed="${i===id}" onclick="showSets(${i},${back})">${setEmblem(i)} ${pieces(s.eq,i)}/6</button>`).join(''):''
- const list=slots.map((slot,j)=>{
+ const list=slots.slice(0,6).map((slot,j)=>{
    const o=s.eq[j],on=family(o)===id
    const name=on?title(o):set.names?.[j]||names[j]
    const alt=!on&&j===0?' / '+(set.names?.[6]||'Меч ловця'):''

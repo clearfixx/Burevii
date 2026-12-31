@@ -31,7 +31,7 @@ function gearChanges(before,after){
 }
 function itemIdentity(o){
  const key=['atk','hp','block','speed','crit','armor'][o.j]
- const lines=[[null,worth(o,key,{...o,n:0})],...mods(o).map(([name,k],i)=>[name,worth(o,k,{...o,mute:i})])]
+ const lines=[...(key?[[null,worth(o,key,{...o,n:0})]]:[]),...mods(o).map(([name,k],i)=>[name,worth(o,k,{...o,mute:i})])]
  const properties=lines.map(([name,{k,text}])=>
    `<div class="property"><span>${bonusArt(k)}${o.storm&&name?name+' · ':''}${statNames[k]}</span><b>${text}${percentStat(k)?'%':''}</b></div>`).join('')
  return `<div class="relic tier${o.q}" style="--tone:${colors[o.q]}">
