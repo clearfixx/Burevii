@@ -7,7 +7,8 @@ const pursuit=Object.freeze({
  speed:89,back:65,stroll:34,notice:155,
  camp:-10,     // enemies never enter the camp
  stall:1.2,    // seconds of a chase that gets nowhere before it is given up
- windup:.2     // shortest visible windup after a pause
+ windup:.2,    // shortest visible windup after a pause
+ vigil:300     // the fallen do not rise while the hero stays this close to their ground (docs/RESPAWN_POLICY.md)
 })
 
 // The rest of a frame flows into the next phase, so the pace no longer depends on frame rate.
@@ -54,6 +55,18 @@ function patrolSpot(u,dt){
  if(u.state==='idle'&&D(at()[0]-u.x,at()[1]-u.y)<6&&(u.linger=(u.linger??1.6)-dt)<=0){u.leg=(u.leg+1)%u.route.length;u.linger=1.6}
  return at()
 }
+// How far the hero is from the ground of this enemy: the place where he rises, or the nearest point he walks by himself.
+function groundDistance(u){
+ if(u.pack)return Math.max(0,D(hero.x-world.pack.x,hero.y-world.pack.y)-Math.max(world.pack.rx,world.pack.ry))
+ const [x,y]=u.home||[u.x,u.y];let least=D(hero.x-x,hero.y-y)
+ if(u.route)for(let i=0;i<u.route.length;i++){
+  const [a,b]=u.route[i],[p,q]=u.route[(i+1)%u.route.length],l=(p-a)**2+(q-b)**2||1
+  const t=clamp(((hero.x-a)*(p-a)+(hero.y-b)*(q-b))/l,0,1);least=Math.min(least,D(hero.x-a-(p-a)*t,hero.y-b-(q-b)*t))
+ }
+ return least
+}
+// His clock has run out, but he waits. The troll mage does not ask: chant() raises the fallen at any distance.
+const keepsVigil=u=>groundDistance(u)<pursuit.vigil
 const passLand=[-354,-1180,354,pursuit.camp]
 function goHome(u){if(u.state!=='home'){u.state='home';u.homeTime=0}}
 function pursue(span){

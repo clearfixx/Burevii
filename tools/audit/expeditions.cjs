@@ -50,7 +50,7 @@ const BOT=`
  var spoils=(profile)=>{const was=lootSettings.profile;lootSettings.profile=profile;const r={items:0,fine:0,value:0,bag:0,q:[0,0,0,0,0,0]}
   for(const u of fallen)for(const o of lootFrom(u)){const p=resale(o);if(r.items<36)r.bag+=p;r.items++;r.value+=p;r.q[o.q]++;if(o.q>1)r.fine++}
   lootSettings.profile=was;return r}`
-function world(search){const g=game(search?{search}:{});g(BOT);return g}
+function world(search,patch){const g=game({...(search?{search}:{}),...(patch?{patch}:{})});g(BOT);return g}
 function trip(g,{lv,gear,difficulty,place,to=PLACES[place],mode='clear',build='врівноважений',seed}){
  g.reseed(seed);g(`begin(heroOf(${lv},${gear},${JSON.stringify(BUILDS[build])}),${difficulty})`)
  const r=g.json(`travel(${JSON.stringify(to)},'${mode}',2400)`)
