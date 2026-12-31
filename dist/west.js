@@ -97,6 +97,9 @@ function westernPass(){
  if(west.south)openTimberRoad()
  if(west.valley){
    openValley()
+   west.posts=roadPosts()
+   for(const p of west.posts)solids.push([p.x,p.y,10])
+   solids.push([-1730,-2410,19],[-1350,219,19],[-1315,219,18])
    west.caravan={paid:false,sites:[
      {key:'cart',x:-22,y:-2540,name:'Розбитий віз',line:true},
      {key:'guard',x:-121,y:-2508,name:'Старший варти',line:true},
@@ -502,4 +505,38 @@ function examineCaravan(p){
  }
  openPanel(p.name,'<p>'+text+'</p><p><b>'+title+'</b> · '+caravanEntry()[3]+'</p>'+reward+
    (c.paid?'':'<button onclick="fieldJournal(true)">Журнал</button>')+'<button class="sub" onclick="hide()">Відійти</button>',false)
+}
+
+// Destinations are walkable trail junctions, separate from the physical signs.
+function roadPosts(){
+ const stops=[
+   ['Табір Вільних',0,218],['Лісопильня',-1270,135],['Переправа',-740,-626],
+   ['Хребет Вітрів',-740,-1560],['Біла Варта',-1550,-2140],['Долина полеглих',-1630,-2420],
+   ['Східний увал',62,-1680],['Вовчий брід',-1960,-620],['Старі вуглярні',-2270,-105],
+   ['Глухий бір',-2530,-1700],['Могильники',-2220,-3860],['Пролом',-1540,-3250],
+   ['Каплиця',-1530,-3990],['Вороняча круча',-760,-2320],['Старий міст',0,-610]
+ ]
+ return [
+   [-262,-20,'За табором',1,14,0],[-1272,180,'Дорога лісорубів',8,2,0],
+   [-793,-655,'Західна переправа',7,3,1],[-704,-1526,'Хребет Вітрів',4,6,2],
+   [-1674,-2390,'Кам’яна святиня',10,11,4],[103,-1652,'Східний увал',3,13,14],
+   [-2002,-655,'Вовчий брід',9,8,2],[-786,-3430,'Верхня стежка',11,12,13]
+ ].map(([x,y,name,...ids],index)=>({x,y,name,index,line:true,roads:ids.map(id=>{
+   const [title,tx,ty]=stops[id]
+   const angle=Math.round(Math.atan2(ty-y,tx-x)*4/Math.PI)
+   return {title,x:tx,y:ty,arrow:'→↘↓↙←↖↑↗'[(angle+8)%8]}
+ })}))
+}
+function readPost(p){
+ if(hero.dead||D(hero.x-p.x,hero.y-p.y)>=57)return
+ openPanel(p.name,'<p>Обери напрямок</p>'+p.roads.map((r,i)=>
+   '<button class="sub" onclick="followPost('+p.index+','+i+')">'+r.arrow+'　'+r.title+'</button>'
+ ).join('')+'<button onclick="hide()">Залишитися</button>',false)
+}
+function followPost(index,i){
+ const p=west?.posts?.[index],r=p?.roads[i]
+ if(!r||!modal||hero.dead||D(hero.x-p.x,hero.y-p.y)>=57)return
+ hide()
+ crossing.paused=false
+ walkTo({x:r.x,y:r.y})
 }

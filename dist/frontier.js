@@ -8,6 +8,8 @@ const boxes=[{name:'Моя скриня',x:0,y:258,line:true,id:0},{x:-330,y:-29
 boxes.forEach((b,i)=>Object.assign(b,{id:i,line:true}))
 solids.push([-257,-320,58],...boxes.map(b=>[b.x,b.y,20]))
 function findTarget(x,y){
+ const post=west?.posts?.find(p=>Math.abs(x-p.x)<30&&y>=p.y-62&&y<=p.y+12)
+ if(post)return post
  const site=west?.caravan?.sites.find(p=>D(x-p.x,y-p.y+(p.key==='guard'?5:19))<35)
  if(site)return site
  const oven=west?.coal?.ovens.find(p=>D(x-p.x,y-p.y+14)<34)
@@ -19,6 +21,7 @@ function findTarget(x,y){
 const boxGold=b=>b.gold||25*b.id
 const foundHere=()=>boxes.filter(b=>b.id&&s.found.includes(b.id)).length
 function interact(u){
+ if(west?.posts?.includes(u)){stop();return readPost(u)}
  if(west?.caravan?.sites.includes(u)){stop();return examineCaravan(u)}
  if(u.kiln){stop();return inspectKiln(u)}
  if(u.to!==undefined){stop();return gatePanel(u)}
@@ -220,6 +223,8 @@ function acceptOffer(){
 }
 function landmarks(){
  drawGates()
+ if(west?.posts)for(const p of west.posts)
+   if(D(hero.x-p.x,hero.y-p.y)<105)label('Вказівник',p.x,p.y-63,11,'#f1d89d')
  if(west?.caravan)for(const p of west.caravan.sites){
    if(D(hero.x-p.x,hero.y-p.y)<145)label(p.name,p.x,p.y-(p.key==='guard'?25:60),11,'#ffe4af')
  }
