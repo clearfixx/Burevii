@@ -368,7 +368,8 @@ for(let side of [-1,1]){
  }
 }
 
-if(west?.valley)fallenField(land,group,mesh,gem,box,pipe,tip,west.valley)
+const cloths=west?.valley&&lit&&renderer.info&&!stillAir&&quality!=='low'?[]:null
+if(west?.valley)fallenField(land,group,mesh,gem,box,pipe,tip,west.valley,cloths)
 if(west?.homeLights)campCraft(T,land,group,mesh,gem,box,pipe,tip,iron,snow)
 if(west?.snags)fallenPines(land,group,mesh,gem,pipe,snow,west)
 if(west?.posts)roadside(land,group,mesh,gem,box,pipe,iron,snow)
@@ -411,7 +412,7 @@ if(west?.north){
        mesh(board,box,0x856049,0,0,0,32-k*i,3,6)
        gem(board,snow,1,2,0,15-k,2,4)
      }
-     if(i!==2)watchPennant(wall,mesh,box,0,-2,18)
+     if(i!==2)watchPennant(wall,mesh,box,0,-2,18,cloths)
    }
  })
  for(const x of [-1591,-1568])mesh(land,pipe,0x49342b,x,98,-2260/.8,4,53,4)
@@ -419,6 +420,7 @@ if(west?.north){
 }
 const heap=west?buildGate(land,group,mesh,gem,box,scene):null
 if(west)buildRemains(T,land,group,mesh,gem,box,pipe)
+const flutter=cloths?clothMotion(T,scene,cloths):null
 // Batch the unmoving scenery into a single geometry.
 land.updateMatrixWorld(true)
 const waterFaces=new Set()
@@ -804,6 +806,7 @@ const hearths=(west?.coal?.ovens||[]).map(p=>{
  }
  return {p,root,smoke}
 })
+const hare=west?.valley&&!stillAir?snowHare(scene,group,gem):null
 const birds=west?.caravan?ravens(T,scene):null
 const drawHero=model(hero)
 const ribbon=west?.bell?group(scene,west.south.mill[0]-74,47,west.south.mill[1]/.8+38):null
@@ -816,6 +819,7 @@ let oldW,oldH,oldZ
 const active=new Map(),spares=new Map()
 function drawField(dt){
  drawHero(dt)
+ hare?.(time,hero,cx,cam,W/Z,H/Z)
  birds?.(time,hero,cx,cam,W/Z,H/Z)
  for(const {p,root,smoke} of hearths){
    root.visible=p.rank<west?.coal?.step&&Math.abs(cx-p.x)<W/(2*Z)+130&&Math.abs(cam-p.y)<H*.55/Z+160
@@ -873,6 +877,7 @@ heap?.()
 if(wind){
  const seconds=performance.now()/1000
  wind.clock.value.set(seconds,forestGust(seconds))
+ flutter?.(seconds,wind.clock.value.y,cx,cam,W/Z,H/Z)
 }
 // Keep the sun direction fixed and move the shadow volume in large steps.
 if(west?.north&&renderer.shadowMap){
@@ -1454,18 +1459,25 @@ function timberYard(land,group,mesh,gem,box,pipe,tip,yard){
 }
 
 // A split crimson standard with the pale chevron of the White Watch.
-function watchPennant(g,mesh,box,x,y,z){
+function watchPennant(g,mesh,box,x,y,z,cloths){
+ if(cloths){
+   const pivot=new THREE.Group()
+   pivot.position.set(x,y,z);g.add(pivot)
+   g=pivot;x=y=z=0
+ }
  const strip=(color,dx,dy,dz,w,h)=>mesh(g,box,color,x+dx,y+dy,z+dz,w,h,1.2)
  strip(0x553730,0,0,0,19,2)
+ const first=g.children.length
  for(let i=-2;i<=2;i++){
    const h=[28,24,19,22,26][i+2]
    strip(i%2?0x87342e:0xa34432,i*3,-h/2,Math.cos(i),3,h)
  }
  for(const side of [-1,1])strip(0xffdfa0,side*3,-10,2.5,8,2).rotation.z=-side*.65
+ if(cloths)cloths.push(g.children.slice(first))
 }
 // Broken curtain wall, garrison graves and the snowbound bell chapel.
 // Static meshes are baked into the same sectors as the nearby cliffs.
-function fallenField(land,group,mesh,gem,box,pipe,tip,v){
+function fallenField(land,group,mesh,gem,box,pipe,tip,v,cloths){
  const frost=0xe2e9ee,blue=0xa3b6c8,iron=0x293544,wood=0x543832,red=0x842f2b,brass=0xc48a46
  const stone=[0x5b6068,0x79838f,0x655f5e,0x505969,0x8b8881]
  const beam=(g,k,...args)=>mesh(g,box,k,...args)
@@ -1592,7 +1604,7 @@ function fallenField(land,group,mesh,gem,box,pipe,tip,v){
  stand.rotation.z=-.34
  pole(stand,wood,0,23,0,2,53,2)
  mesh(stand,tip,brass,0,52,0,4,10,4)
- watchPennant(stand,mesh,box,0,43,3)
+ watchPennant(stand,mesh,box,0,43,3,cloths)
  const buckler=group(land,-1600,6,-2978/.8)
  buckler.rotation.x=.48
  pole(buckler,iron,0,0,0,14,4,14)
@@ -1628,7 +1640,7 @@ function fallenField(land,group,mesh,gem,box,pipe,tip,v){
  }
  for(let j=0;j<3;j++)beam(chapel,stone[1],0,3+j*4,83-j*6,58-j*6,6,14)
  // Seven amber panes above the lintel, between paired garrison standards.
- for(const side of [-1,1])watchPennant(chapel,mesh,box,side*30,81,69)
+ for(const side of [-1,1])watchPennant(chapel,mesh,box,side*30,81,69,cloths)
  for(let i=0;i<7;i++){
    const a=i*Math.PI*2/7
    beam(chapel,i%2?0xf5bc67:0xffe7af,Math.sin(a)*10,96+Math.cos(a)*10,64,4,9,2).rotation.z=-a
@@ -1829,7 +1841,8 @@ function ravens(T,scene){
      bird.rotation.set(t?-.34:Math.max(0,Math.sin(now*3+j*4))*.52,a,0,'YXZ')
      if(!t&&!b.air)continue
      b.air=t>0
-     const flap=Math.sin(t*23+j),span=15-3*flap*flap
+     const glide=t<.8?0:Math.max(0,Math.sin((t-.8)*3+j*.25))**2
+     const flap=Math.sin(t*23+j)*(1-glide)+.16*glide,span=15-3*flap*flap+3*glide
      for(let i=0;i<2;i++){
        const s=i?1:-1,k=12+i*3
        pos.setXYZ(k,t?s*span:s*5,t?flap*10:1,t?4:2)
@@ -1885,4 +1898,85 @@ function campCraft(T,land,group,mesh,gem,box,pipe,tip,iron,snow){
  }
  for(let j=0;j<5;j++)mesh(rack,pipe,j%2?oak:0x835637,-19,4+Math.floor(j/3)*7,9+j%3*7,4,35,4).rotation.z=1.57
  gem(rack,snow,-19,15,14,19,4,9)
+}
+
+// Fold each standard into one movable cloth mesh. The crossbar stays in the land batch.
+function clothMotion(T,scene,cloths){
+ const material=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1})
+ const flags=cloths.map(parts=>{
+   const points=[],colors=[],weight=[]
+   const anchor=parts[0].parent
+   anchor.updateWorldMatrix(true,false)
+   const v=new T.Vector3()
+   for(const part of parts){
+     part.updateMatrix()
+     const geo=part.geometry,ink=part.material.color
+     for(let i=0;i<geo.index.count;i++){
+       v.fromBufferAttribute(geo.attributes.position,geo.index.getX(i)).applyMatrix4(part.matrix)
+       points.push(v.x,v.y,v.z)
+       colors.push(ink.r,ink.g,ink.b)
+       weight.push(Math.max(0,-v.y/28))
+     }
+     anchor.remove(part)
+   }
+   const geo=new T.BufferGeometry(),pos=new T.Float32BufferAttribute(points,3)
+   geo.setAttribute('position',pos)
+   geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+   geo.computeVertexNormals()
+   const flag=new T.Mesh(geo,material)
+   flag.name='watch-cloth'
+   flag.applyMatrix4(anchor.matrixWorld)
+   flag.frustumCulled=false
+   scene.add(flag)
+   return {flag,points,pos,weight}
+ })
+ return (t,gust,x,y,w,h)=>{
+   for(const {flag,points,pos,weight} of flags){
+     const p=flag.position
+     flag.visible=Math.abs(p.x-x)<w/2+50&&Math.abs(p.z*.8-p.y*.6-y)<h*.55+55
+     if(!flag.visible)continue
+     const phase=t*4+p.x*.027
+     for(let i=0;i<weight.length;i++){
+       const k=i*3,a=weight[i],wave=Math.sin(phase-a*3+points[k]*.12)
+       pos.setXYZ(i,points[k]+a*gust*(10+3*wave),points[k+1]+a*a*gust*4,points[k+2]+wave*a*(1+gust*4))
+     }
+     pos.needsUpdate=true
+   }
+ }
+}
+
+// A short, fixed run into the stand, off the navigation grid and outside combat.
+function snowHare(scene,group,gem){
+ const hare=group(scene),head=group(hare,0,10,7),ears=[]
+ hare.name='snow-hare'
+ gem(hare,0xc8c1ae,0,6,0,6,6,10)
+ gem(hare,0xfff9e8,0,7,-10,3,3,3)
+ gem(head,0xebe1cd,0,0,0,5,5,5)
+ const feet=[]
+ for(const side of [-1,1]){
+   const ear=group(head,side*2,3,0)
+   ear.rotation.z=-side*.21
+   gem(ear,0xd6c8ac,0,4,0,1.6,6,2)
+   gem(ear,0x43383a,0,9,0,1.2,2,1.4)
+   gem(head,0x241e22,side*4,1,2,1,1,1)
+   ears.push(ear)
+   feet.push(gem(hare,0x948c80,side*4,3,-5,2,3,5))
+ }
+ let start=null
+ return (t,player,x,y,w,h)=>{
+   const near=Math.hypot(player.x+2180,player.y+1540)
+   if(start===null&&!player.dead&&near<78)start=t
+   const u=start===null?0:Math.min(1,(t-start)/1.55)
+   if(u===1&&near>300&&(Math.abs(x+2180)>w/2+150||Math.abs(y+1540)>h*.55+60))start=null
+   const phase=u*4%1,hop=4*phase*(1-phase)
+   const px=-2180-110*u,py=-1540-10*u-14*Math.sin(u*Math.PI)
+   hare.visible=u<1&&Math.abs(px-x)<w/2+28&&Math.abs(py-y)<h*.55+45
+   if(!hare.visible)return
+   hare.position.set(px,hop*12,py/.8)
+   hare.rotation.set(u?(phase-.5)*.52:0,-Math.PI/2-Math.atan((10+44*Math.cos(u*Math.PI))/88),0,'YXZ')
+   hare.scale.setScalar(Math.min(1,(1-u)*9))
+   head.rotation.x=u?-.12:.18+.25*Math.sin(t*2)
+   ears.forEach((e,i)=>e.rotation.x=u?-1.1:-.32+.2*Math.sin(t*3+i))
+   for(const f of feet)f.rotation.x=hop*.85
+ }
 }

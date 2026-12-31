@@ -23,7 +23,7 @@ const crossing = (() => {
   if(west&&query.has('march'))views.ford=[-1960,-755]
   if(west&&['2','3','4'].includes(query.get('march')))Object.assign(views,{north:[-740,-1560],tower:[-1550,-2080]})
   if(west&&['3','4'].includes(query.get('march')))Object.assign(views,{timber:[-235,17],mill:[-1270,135],coal:[-2270,-105]})
-  if(west&&query.get('march')==='4')Object.assign(views,{returning:[0,-99],skins:[-145,160],brook:[-1090,-1700],flight:[-133,-2400],sign:[-235,17],shrine:[-1630,-2420],caravan:[-38,-2482],blind:[-2660,-1680],guard:[-1530,-2140],sled:[-1350,-2040],tracks:[-2160,-1650],standard:[-1622,-2920],lake:[95,-486],east:[116,-2460],valley:[-1630,-2420],breach:[-1540,-3250],chapel:[-1530,-3990],graves:[-2220,-3750]})
+  if(west&&query.get('march')==='4')Object.assign(views,{returning:[0,-99],skins:[-145,160],brook:[-1090,-1700],flight:[-133,-2400],sign:[-235,17],shrine:[-1630,-2420],caravan:[-38,-2482],blind:[-2660,-1680],guard:[-1530,-2140],sled:[-1350,-2040],hare:[-2180,-1640],tracks:[-2160,-1650],standard:[-1622,-2920],lake:[95,-486],east:[116,-2460],valley:[-1630,-2420],breach:[-1540,-3250],chapel:[-1530,-3990],graves:[-2220,-3750]})
   const tempest=west&&mode==='snow'&&query.get('dusk')==='1'
   if(tempest)views.watch=[259,-400]
   const view = Object.hasOwn(views,query.get('view')) ? query.get('view') : 'bank'

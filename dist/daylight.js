@@ -120,6 +120,7 @@ function forestGust(t){
   return storm?.25+.75*airGust(t):.06+.32*airGust(t*.48)
 }
 function drawAir(ctx,seconds){
+  if(!stillAir&&typeof west!=="undefined"&&west?.valley&&globalThis.bureviiPrefs?.quality!=="low")driftSnow(ctx,seconds)
   if(crossing.pass&&crossing.hut)chimneyAir(ctx,stillAir?1.4:seconds)
   if(typeof west!=='undefined'&&west?.homeLights&&Math.abs(cx+129)<W/Z*.5+310&&Math.abs(cam)<H/Z*.55+350)
     campLanterns(ctx,stillAir?1.4:seconds)
@@ -320,4 +321,30 @@ function campLanterns(ctx,t){
  for(const tent of tents)if(tent[1]<200)light(...tentPoint(tent,0,22,41),24)
  ctx.restore()
  chimneyAir(ctx,t,tentPoint(tents[0],-16,90,-13))
+}
+
+// Anchored to exposed snowfields. Fade at both ends and keep the hero clear.
+const driftFields=[[-1570,-2160],[-1630,-2420],[-1622,-2920],[-1540,-3250],[-1530,-3990]]
+function driftSnow(ctx,t){
+ const gust=forestGust(t)
+ if(gust<.13)return
+ for(const [x,y] of driftFields){
+   if(Math.abs(x-cx)>W/Z/2+360||Math.abs(y-cam)>H/Z*.55+125)continue
+   ctx.save()
+   for(let i=0;i<7;i++){
+     const age=(t*(crossing.mode==='snow'?.41:.24)+i*.381)%1
+     const px=x+460*(age-.5),py=y+Math.sin(i*8)*104+age*35
+     const clear=Math.min(1,Math.max(0,(Math.hypot(px-cx,py-cam)-48)/86))
+     if(!clear)continue
+     ctx.save()
+     ctx.translate(px,py);ctx.rotate(.075);ctx.scale(66+age*52,4+age*8)
+     const fog=ctx.createRadialGradient(0,0,0,0,0,1)
+     fog.addColorStop(0,'#e9f6ff');fog.addColorStop(1,'#e9f6ff00')
+     ctx.fillStyle=fog
+     ctx.globalAlpha=clear*Math.sin(age*Math.PI)*Math.min(.4,(gust-.13)*1.4)
+     ctx.fillRect(-1,-1,2,2)
+     ctx.restore()
+   }
+   ctx.restore()
+ }
 }
