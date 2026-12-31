@@ -25,6 +25,8 @@ const rules=Object.freeze({
   fang:[4,.12,.10,20,1],wolf:[2.5,.04,.05,45,.5],boar:[5,.18,.15,30,1.2],spirit:[6,.22,.15,30,1.5],
   leader:[10,.35,.20,90,3],knight:[12,.45,.25,60,3.5],guardian:[30,.85,.30,240,10],
   bear:[8,.30,.15,60,2],crown:[9,.30,.15,60,2.5],
+  // Named ones of the stories, once in a campaign. Their whole strength is here, without might (docs/MINIBOSS_BALANCE.md).
+  bell:[38,1.4,.2,30,7],silver:[28,.7,.2,60,8],
   goblin:[3,.07,.05,45,.7],thief:[8,.28,.10,180,3],troll:[12,.40,.25,180,4],mage:[11,.25,.10,300,6]
  },
  offence:[14.63,.475,.0815],defence:[134.8,13.73,.341],
@@ -84,12 +86,12 @@ const strikeDamage=(a,foe,crit)=>Math.max(1,Math.round(a.atk*(crit?a.power/100:1
 const takenDamage=(a,foe,blocked)=>Math.max(1,Math.round(foe.atk*(1-absorbed(a.raw.armor,foe.lv))*(blocked?1-rules.blockCut:1)))
 const rage=t=>1+rules.fury.rate*Math.max(0,t-rules.fury.after)
 
-const foeKeys={'Дзвонар':'spirit','Іклан':'fang','Вовк':'wolf','Сивогрив':'leader','Вепр':'boar','Крижаний дух':'spirit','Вартовий руїн':'knight','Вартовий криги':'guardian',
- 'Сиволап':'bear','Бурий ведмідь':'bear','Вінець Бурі':'crown',
+const foeKeys={'Дзвонар':'bell','Іклан':'fang','Вовк':'wolf','Сивогрив':'leader','Вепр':'boar','Крижаний дух':'spirit','Вартовий руїн':'knight','Вартовий криги':'guardian',
+ 'Сиволап':'silver','Бурий ведмідь':'bear','Вінець Бурі':'crown',
  'Гоблін':'goblin','Гоблін-злодій':'thief','Троль':'troll','Троль-маг':'mage',
  'Рись':'fang','Вовкулака':'wolf','Сіроманець':'leader','Ведмідь':'boar','Мара':'spirit','Кам’яний сторож':'knight','Полісун':'guardian'}
 // Seconds between blows and the visible windup, by kind.
-const tempo={guardian:[1.25,.65],bear:[2.15,.95],troll:[1.8,.8],mage:[1.5,.6]}
+const tempo={guardian:[1.25,.65],bear:[2.15,.95],silver:[2.15,.95],troll:[1.8,.8],mage:[1.5,.6]}
 const foeInterval=u=>(tempo[foeKeys[u.name]]||[1.05,.34])[0]
 const foeWindup=u=>(tempo[foeKeys[u.name]]||[1.05,.34])[1]
 // band: the bounds of a region (regions.js). Strength still grows from the start of the zone, so equal levels are equal everywhere.

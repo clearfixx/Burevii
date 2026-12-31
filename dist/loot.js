@@ -30,7 +30,7 @@ const lootTables={
  'Сивогрив':{uniques:['tooth']}
 }
 function lootRank(u){
- const base={bear:1,troll:1,knight:2,thief:2,leader:3,crown:3,mage:3,guardian:4}[foeKeys[u.name]]||0
+ const base={bear:1,troll:1,knight:2,thief:2,leader:3,crown:3,mage:3,bell:3,silver:3,guardian:4}[foeKeys[u.name]]||0
  return lootRanks[base<3&&u.might?base+1:base]
 }
 function owns(id,name){
@@ -154,10 +154,12 @@ function scarceItem(enemy,P,random){
 function lootFrom(enemy,random=rand){
  if(enemy.raised)return []
  const P=lootProfiles[lootSettings.profile],whole=x=>Math.floor(x)+(x%1&&random()<x%1?1:0)
- if(P.always)return Array.from({length:whole(lootSettings.amount)},()=>enemyReward(enemy))
+ // A named enemy falls once in a campaign and never leaves the hero with empty hands.
+ const least=['bell','silver'].includes(foeKeys[enemy.name])?1:0
+ if(P.always)return Array.from({length:Math.max(least,whole(lootSettings.amount))},()=>enemyReward(enemy))
  if(s.k===1)return [firstWeapon()]
  if(lootTables[enemy.name]?.always)return Array.from({length:Math.max(1,whole(lootSettings.amount))},()=>stormEye(spoilsLevel(enemy)))
  const rank=lootRank(enemy),[low,high]=P.count?.[rank]||[1,1]
- const count=whole(P.chance[rank]*(low+Math.floor(random()*(high-low+1)))*lootSettings.amount)
+ const count=Math.max(least,whole(P.chance[rank]*(low+Math.floor(random()*(high-low+1)))*lootSettings.amount))
  return Array.from({length:count},()=>scarceItem(enemy,P,random))
 }

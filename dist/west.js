@@ -123,12 +123,12 @@ function westernPass(){
      trail:[[-2675,-1794],[-2670,-1865],[-2620,-1945],[-2555,-2000],[-2570,-2080],[-2650,-2180],den]}
    for(const x of [-2750,-2718,-2686])solids.push([x,-1730,24])
    mobs.push({...mobs.find(u=>u.kind==='bear'&&u.western),name:'Сиволап',silver:true,
-     x:den[0],y:den[1],home:den,might:1.55})
+     x:den[0],y:den[1],home:den,might:undefined})
    west.coal={seen:false,step:0,ovens:west.south.kilns.map(([x,y],i)=>({
      x,y,line:true,kiln:true,rank:[1,0,2][i],name:['Сосна','Сокира','Сани'][i]
    }))}
    const keeper=mobs.find(u=>u.x===-1410&&u.y===-4200)
-   Object.assign(keeper,{bell:true,name:'Дзвонар',might:1.65})
+   Object.assign(keeper,{bell:true,name:'Дзвонар',might:undefined})
    west.bell={keeper,silent:false,paid:false};restorePass()
    for(const [x,y,key] of [[-1370,14,'mill'],[-1510,-2205,'watch'],[-1620,-4090,'chapel']])
      boxes.find(b=>b.x===x&&b.y===y).folio=key
