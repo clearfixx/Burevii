@@ -21,6 +21,16 @@ const atmosphere = Object.freeze(crossing?.tempest ? {
 } : daylight)
 
 function daylightGround(wash,fire){
+  if(typeof west!=='undefined'&&west?.homeLights){
+    const dusk=crossing.tempest||crossing.mode==='evening'
+    for(const [x,y] of west.homeLights){
+      wash(x,y,54,36,'#ffac42',dusk?.77:.18,0)
+      wash(x,y,25,18,'#ffd68e',dusk?.65:.14,0)
+    }
+    for(const [x,y,a] of tents)if(y<200)
+      wash(x+Math.sin(a)*54,y+.8*Math.cos(a)*54,41,22,'#ffac51',dusk?.83:.32,-a)
+    wash(-176,98,65,14,'#544354',.56,0)
+  }
   wash(-142,303,73,54,"#f78a36",.68,0)
   const night=crossing.tempest||crossing.mode==='evening'
   wash(0,158,139,106,'#ed873a',night?.64:.34,0)
@@ -111,6 +121,8 @@ function forestGust(t){
 }
 function drawAir(ctx,seconds){
   if(crossing.pass&&crossing.hut)chimneyAir(ctx,stillAir?1.4:seconds)
+  if(typeof west!=='undefined'&&west?.homeLights&&Math.abs(cx+129)<W/Z*.5+310&&Math.abs(cam)<H/Z*.55+350)
+    campLanterns(ctx,stillAir?1.4:seconds)
   if(!stillAir&&crossing.snowTips)fallingPowder(ctx,seconds,crossing.snowTips)
   if(crossing.forgeTime!=null&&Math.abs(cx+142)<W/Z*.5+95&&Math.abs(cam-267)<H/Z*.55+95)forgeAir(ctx,crossing.forgeTime)
   const dusk=crossing.tempest||crossing.mode==='evening'
@@ -237,8 +249,8 @@ function cabinPoint(x,h,z){
   const c=Math.cos(.18),s=Math.sin(.18)
   return [crossing.hut[0]+x*c+z*s,crossing.hut[1]+.8*(z*c-x*s)-.6*h]
 }
-function chimneyAir(ctx,t){
-  const [x,y]=cabinPoint(-29,119,-13)
+function chimneyAir(ctx,t,source){
+  const [x,y]=source||cabinPoint(-29,119,-13)
   if(Math.abs(x-cx)>W/(2*Z)+145||Math.abs(y-cam)>H*.55/Z+96)return
   const storm=crossing.mode==='snow',night=crossing.tempest||crossing.mode==='evening'
   const count=globalThis.bureviiPrefs?.quality==='low'?7:13
@@ -283,4 +295,29 @@ function cabinYard(ctx,wash){
     const p=cabinPoint(side*35,0,63)
     wash(...p,31,23,'#ffa349',dusk?.67:.17,0)
   }
+}
+
+// Project local tent coordinates with the same rotation as the static camp.
+function tentPoint(tent,x,h,z){
+ const [tx,ty,a]=tent,c=Math.cos(a),s=Math.sin(a)
+ return [tx+c*x+s*z,ty+.8*(c*z-s*x)-.6*(h+3)]
+}
+function campLanterns(ctx,t){
+ const dusk=crossing.tempest||crossing.mode==='evening'
+ ctx.save()
+ ctx.globalCompositeOperation='screen'
+ function light(x,y,r){
+   if(Math.abs(cx-x)>W/Z*.5+r||Math.abs(cam-y)>H/Z*.55+r)return
+   const halo=ctx.createRadialGradient(x,y,0,x,y,r)
+   halo.addColorStop(0,'#ffd589')
+   halo.addColorStop(.24,'#ff9b4266')
+   halo.addColorStop(1,'#da541300')
+   ctx.globalAlpha=(dusk?.78:.23)*(1+.06*Math.sin(t*4+x))
+   ctx.fillStyle=halo
+   ctx.fillRect(x-r,y-r,2*r,2*r)
+ }
+ for(const [x,y] of west.homeLights)light(x,y-38.4,26)
+ for(const tent of tents)if(tent[1]<200)light(...tentPoint(tent,0,22,41),24)
+ ctx.restore()
+ chimneyAir(ctx,t,tentPoint(tents[0],-16,90,-13))
 }

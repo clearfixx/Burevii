@@ -87,6 +87,17 @@ for(let [x,y,angle] of tents){
  mesh(tent,tip,0x402c32,0,30,0,39,63,34)
  mesh(tent,box,snow,0,64,-7,11,4,62)
  }
+ if(west?.homeLights&&y<200){
+   // A slotted stove pipe exits the rear slope of the healer's tent.
+   if(x<0){
+     mesh(tent,pipe,iron,-16,60,-13,4,48,4)
+     for(const h of [52,77])mesh(tent,pipe,0x614739,-16,h,-13,5,3,5)
+     mesh(tent,tip,iron,-16,87,-13,8,6,8)
+   }
+   mesh(tent,box,iron,0,31,41,2,21,2)
+   mesh(tent,box,0xffbf68,0,22,41,7,9,6)
+   for(const h of [17,27])mesh(tent,box,iron,0,h,41,9,2,8)
+ }
  crate(tent,50,10,18)
  if(crossing?.pass&&y<200){
    const stock=group(tent,-32,-2,23)
@@ -358,6 +369,7 @@ for(let side of [-1,1]){
 }
 
 if(west?.valley)fallenField(land,group,mesh,gem,box,pipe,tip,west.valley)
+if(west?.homeLights)campCraft(T,land,group,mesh,gem,box,pipe,tip,iron,snow)
 if(west?.snags)fallenPines(land,group,mesh,gem,pipe,snow,west)
 if(west?.posts)roadside(land,group,mesh,gem,box,pipe,iron,snow)
 if(west?.caravan)wreckedCaravan(T,land,group,mesh,gem,box,pipe,iron,snow,west.caravan)
@@ -1728,4 +1740,50 @@ function ravens(T,scene){
      pos.needsUpdate=true
    }
  }
+}
+
+// All camp fixtures share the static sector batch.
+function campCraft(T,land,group,mesh,gem,box,pipe,tip,iron,snow){
+ const oak=0x60402e
+ for(const [x,y] of west.homeLights.slice(2)){
+   const pole=group(land,x,0,y/.8)
+   mesh(pole,pipe,oak,0,31,0,3.6,62,3.6)
+   gem(pole,0x5c5860,0,3,0,10,6,9)
+   mesh(pole,box,0xffbf60,0,64,0,11,15,11)
+   for(const h of [56,72])mesh(pole,box,iron,0,h,0,16,3,16)
+   for(const dx of [-6,6])for(const dz of [-6,6])mesh(pole,box,iron,dx,64,dz,1.6,16,1.6)
+   mesh(pole,tip,iron,0,78,0,13,10,13)
+   gem(pole,snow,0,82,0,8,4,8)
+ }
+ const rack=group(land,-175,0,97/.8)
+ for(const side of [-1,1]){
+   mesh(rack,pipe,oak,side*35,26,0,3,53,3).rotation.z=-side*.06
+   gem(rack,snow,side*36,53,0,5,3,5)
+ }
+ const sag=x=>47+5*(x/36)**2
+ for(let i=-3;i<3;i++){
+   const x=12*i+6
+   mesh(rack,pipe,0xb69569,x,sag(x),0,1,13,1).rotation.z=Math.PI/2+x*.007
+ }
+ for(let i=0;i<3;i++){
+   const x=(i-1)*23,h=sag(x),verts=[],idx=[]
+   const widths=[8,10,7,9,6]
+   for(let j=0;j<5;j++){
+     for(let k=-1;k<=1;k++)verts.push(x+k*widths[j],h-j*(7+i)-Math.sin(i+j+k)*1.6,2+Math.cos(k*3+i+j*.6)*2)
+     if(j)for(let k=0;k<2;k++){
+       const n=(j-1)*3+k
+       idx.push(n,n+3,n+1,n+1,n+3,n+4)
+     }
+   }
+   const geo=new T.BufferGeometry()
+   geo.setAttribute('position',new T.Float32BufferAttribute(verts,3))
+   geo.setIndex(idx);geo.computeVertexNormals()
+   mesh(rack,geo,[0x98532d,0xc09462,0x563727][i],0,0,0,1,1,1)
+   for(const side of [-1,1]){
+     mesh(rack,box,oak,x+side*6,h,2,2,6,3)
+     gem(rack,0x65412b,x+side*6,h-4*(7+i),1,2.5,6,2)
+   }
+ }
+ for(let j=0;j<5;j++)mesh(rack,pipe,j%2?oak:0x835637,-19,4+Math.floor(j/3)*7,9+j%3*7,4,35,4).rotation.z=1.57
+ gem(rack,snow,-19,15,14,19,4,9)
 }
