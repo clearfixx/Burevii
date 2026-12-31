@@ -129,7 +129,7 @@ function westernPass(){
    }))}
    const keeper=mobs.find(u=>u.x===-1410&&u.y===-4200)
    Object.assign(keeper,{bell:true,name:'Дзвонар',might:1.65})
-   west.bell={keeper,silent:false,paid:false}
+   west.bell={keeper,silent:false,paid:false};restorePass()
    for(const [x,y,key] of [[-1370,14,'mill'],[-1510,-2205,'watch'],[-1620,-4090,'chapel']])
      boxes.find(b=>b.x===x&&b.y===y).folio=key
  }
@@ -413,6 +413,7 @@ function readFolio(b){
  if(fresh){
    s.found.push(b.id)
    s.gold+=boxGold(b)
+   save()
    gameSound?.cue('chest')
  }
  const [,,,line,target]=bellEntry()
@@ -430,7 +431,7 @@ function tieRibbon(){
  const [,gold,,,b]=bellEntry()
  if(!b||D(hero.x-b.x,hero.y-b.y)>=57)return
  west.bell.paid=true
- s.gold+=gold
+ s.gold+=gold;save()
  gameSound?.cue('coin')
  openPanel('Останній передзвін','<p>Ти затягуєш вузол. З півночі долинає один короткий удар. Десь на схилі з ялини осипається сніг. Потім стає тихо.</p><b>+'+gold+' '+coinArt()+'</b><button onclick="hide()">Закрити</button>',false)
 }
@@ -461,6 +462,7 @@ function inspectKiln(p,open=false){
    }
  }else if(p.rank<coal.step)line='У печі тихо потріскує жар.'
  else if(open)line='Заслінка не піддається. Поглянь на знаки інших печей.'
+ save()
  const [title,,state,clue]=coalEntry()
  openPanel('Піч «'+p.name+'»','<p>'+line+'</p><p><b>'+title+' · '+state+'</b></p><p>'+clue+'</p>'+
    (p.rank>=coal.step&&!open?'<button onclick="inspectKiln(west.coal.ovens['+coal.ovens.indexOf(p)+'],true)">Відкрити заслінку</button>':'')+
@@ -479,7 +481,7 @@ function readHunterCache(){
  let gold=0
  if(!s.found.includes(b.id)){s.found.push(b.id);gold=boxGold(b)}
  if(t.won&&!t.paid){gold+=trackingEntry()[1];t.paid=true}
- if(gold){s.gold+=gold;gameSound?.cue('coin')}
+ if(gold){s.gold+=gold;save();gameSound?.cue('coin')}
  const line=t.paid?'Під подвійним дном лежить гаманець мисливця. На шкіряному ремінці вибито ведмежу лапу.':
    '«Уночі знову прийшов Сиволап. Продер дах і витяг солонину. Досі бачу ту білу лапу над головою. Хто вполює звіра, забирайте мій гаманець під дном скрині».'
  openPanel('Слід Сиволапа','<p>'+line+'</p><p>'+trackingEntry()[3]+'</p>'+
@@ -513,6 +515,7 @@ function examineCaravan(p){
    text='«Четверта гілка… Торік я сам зрізав її з печатки, коли вкрали стару. Хлопці помітили те, що я прогледів. Завдяки їм у таборі буде чим лікувати гарячку».'
    reward='<b>+'+gold+' '+coinArt()+'</b>'
  }
+ save()
  openPanel(p.name,'<p>'+text+'</p><p><b>'+title+'</b> · '+caravanEntry()[3]+'</p>'+reward+
    (c.paid?'':'<button onclick="fieldJournal(true)">Журнал</button>')+'<button class="sub" onclick="hide()">Відійти</button>',false)
 }
@@ -549,4 +552,26 @@ function followPost(index,i){
  hide()
  crossing.paused=false
  walkTo({x:r.x,y:r.y})
+}
+
+// Scene references stay in memory. Persist only progress, alongside the book.
+function rememberPass(){
+ const {bell,tracking,coal,caravan}=west
+ const q=s.quests??={}
+ q.bell={silent:bell.silent,paid:bell.paid}
+ q.silver={won:tracking.won,paid:tracking.paid}
+ q.coal=coal.step
+ q.coalSeen=coal.seen
+ q.caravan={seen:caravan.sites.filter(p=>p.seen).map(p=>p.key),paid:caravan.paid}
+}
+function restorePass(){
+ const {bell,tracking,coal,caravan}=west,q=s.quests||{}
+ bell.paid=q.bell?.paid===true
+ bell.silent=bell.paid||q.bell?.silent===true
+ tracking.paid=q.silver?.paid===true
+ tracking.won=tracking.paid||q.silver?.won===true
+ coal.step=[1,2,3].includes(q.coal)?q.coal:0
+ coal.seen=coal.step>0||q.coalSeen===true
+ caravan.paid=q.caravan?.paid===true
+ for(const p of caravan.sites)p.seen=caravan.paid||Array.isArray(q.caravan?.seen)&&q.caravan.seen.includes(p.key)
 }
