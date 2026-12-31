@@ -16,10 +16,10 @@ assert.deepEqual(spread([3,1,null,2]),{median:2,min:1,max:3,n:3})
 }
 // ---- Fights: the same seed is the same fight, even after others have been fought on the same map.
 {
- const c={lv:10,gear:1,difficulty:0,foe:'Дзвонар',build:'врівноважений',fights:20},g=arena(),first=series(g,c)
+ const c={lv:10,gear:1,difficulty:0,foe:'Сиволап',build:'врівноважений',fights:20},g=arena(),first=series(g,c)
  series(g,{...c,foe:'Зграя Сивогрива',lv:30,gear:2});assert.deepEqual(series(g,c),first);assert.deepEqual(series(arena(),c),first)
  assert(first.win===1&&first.kill.min<=first.kill.median&&first.kill.median<=first.kill.max)
- const kept=data('combat-balance.json').rows.find(r=>r.table==='герої'&&r.lv===10&&r.gear===1&&r.difficulty===0&&r.foe==='Дзвонар')
+ const kept=data('combat-balance.json').rows.find(r=>r.table==='герої'&&r.lv===10&&r.gear===1&&r.difficulty===0&&r.foe==='Сиволап')
  if(JSON.stringify(kept.kill)!==JSON.stringify(first.kill))stale.push('combat-balance.json')
  // A harder game is harder, better gear is better.
  const share=o=>series(g,{...c,foe:'Вартовий ×1,2',...o}).lostHealth.median

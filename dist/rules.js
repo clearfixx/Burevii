@@ -92,19 +92,21 @@ const foeKeys={'Дзвонар':'spirit','Іклан':'fang','Вовк':'wolf','
 const tempo={guardian:[1.25,.65],bear:[2.15,.95],troll:[1.8,.8],mage:[1.5,.6]}
 const foeInterval=u=>(tempo[foeKeys[u.name]]||[1.05,.34])[0]
 const foeWindup=u=>(tempo[foeKeys[u.name]]||[1.05,.34])[1]
-function foeStats(key,lv,z=zoneOf(world.id)){
- const Z=rules.zones[z],[ttk,loss,dr,delay]=rules.foes[key],level=Math.max(Z.min,lv)
+// band: the bounds of a region (regions.js). Strength still grows from the start of the zone, so equal levels are equal everywhere.
+function foeStats(key,lv,z=zoneOf(world.id),band=null){
+ const Z=rules.zones[z],[ttk,loss,dr,delay]=rules.foes[key],level=band?clamp(lv,band.min,band.max):Math.max(Z.min,lv)
  // The enemy has the hero's level but grows slower than the hero, so progress is felt.
  const lead=c=>Z.entry*(curve(c,level)/curve(c,Z.min))**(1-rules.pace)
- const gap=Math.exp(rules.gap*Math.min(rules.gapMax,Math.max(0,Z.min-lv))**2)
+ const gap=Math.exp(rules.gap*Math.min(rules.gapMax,Math.max(0,(band||Z).min-lv))**2)
  return {lv:level,delay,dodge:Z.dodge,
   max:Math.max(1,Math.round(Math.round(ttk*curve(rules.offence,level)*(1-dr))/lead(rules.offence)*Math.sqrt(gap))),
   atk:curve(rules.defence,level)*(loss/ttk+rules.regen[0]*.25/100)*(tempo[key]||[1.05])[0]/lead(rules.defence)*gap,
   armor:mitigation(level)*dr/(1-dr)}
 }
-function foeReward(key,lv,z=zoneOf(world.id)){
- const Z=rules.zones[z],fade=Math.max(rules.floor,Math.exp(-rules.decay*Math.max(0,lv-Z.end)))
- return Math.max(1,Math.round((rules.xp.base+Math.max(Z.min,lv))*rules.foes[key][4]*fade))
+function foeReward(key,lv,z=zoneOf(world.id),band=null){
+ const Z=rules.zones[z],fade=Math.max(rules.floor,Math.exp(-rules.decay*Math.max(0,lv-(band?band.max:Z.end))))
+ const level=band?Math.min(clamp(lv,band.min,band.max),lv+regional.reach):Math.max(Z.min,lv)
+ return Math.max(1,Math.round((rules.xp.base+level)*rules.foes[key][4]*fade))
 }
 function experience(lv){
  const X=rules.xp,count=lv===1?X.first:X.second*X.growth**(Math.min(lv,X.flatFrom)-2)
@@ -113,7 +115,8 @@ function experience(lv){
 // Enemies keep their share of health when the hero levels up.
 function fitFoe(u,full=false){
  const part=full||!u.max?1:u.hp/u.max
- Object.assign(u,foeStats(foeKeys[u.name],s.lv))
+ const land=regionOf(u);u.region=land?.id
+ Object.assign(u,foeStats(foeKeys[u.name],s.lv,zoneOf(world.id),land))
  const mode=challengeRules()
  u.max=Math.round(u.max*mode.hp);u.atk*=mode.attack
  if(u.rest)u.delay=u.rest

@@ -2,10 +2,10 @@
 // Fights are simulated once; what the fallen leave behind is then thrown for every loot profile by the game's own lootFrom().
 // node tools/audit/expeditions.cjs [--seeds 10] [--part 0/1]     → docs/data/expedition-economy.json
 const {game,arg,write,spread,round,LEVELS,BUILDS,BASE}=require('./common.cjs')
-const PLACES={'Лісопильня':[-1370,49],'Старі вуглярні':[-2270,-60],'Глухий бір':[-2640,-1740],'Біла Варта':[-1550,-2140],'Долина полеглих':[-1530,-3990],'Східний увал':[116,-2460]}
+const PLACES={'Лісопильня':[-1370,49],'Старі вуглярні':[-2270,-60],'Глухий бір':[-2640,-1740],'Біла Варта':[-1550,-2140],'Долина полеглих':[-1530,-3990],'Східний увал':[116,-2460],'Хребет Вітрів':[-740,-1560],'Пролом':[-1540,-3250]}
 const PROFILES=['development','proposal','release'],STOP=45,READ=3,DRAWS=10
 const BOT=`
- save=()=>true;var fallen=[],earned={xp:0};gain=n=>{earned.xp+=n};collectDrop=u=>{fallen.push({name:u.name,might:u.might,leader:u.leader,i:u.i,lv:u.lv,loot:u.loot})}
+ save=()=>true;var fallen=[],earned={xp:0};gain=n=>{earned.xp+=n};collectDrop=u=>{fallen.push({name:u.name,might:u.might,leader:u.leader,i:u.i,lv:u.lv,loot:u.loot,region:u.region})}
  var chasing=()=>mobs.filter(u=>!u.dead&&D(u.x-hero.x,u.y-hero.y)<240&&(u.intent==='chase'||u.state==='chase'||u.state==='fight'))
  // Would he survive this one with everybody who stands close enough to join? The game's own numbers.
  var bearable=u=>{const v=calc(),crew=u.pack?mobs.filter(o=>o.pack&&!o.dead):mobs.filter(o=>!o.dead&&D(o.x-u.x,o.y-u.y)<120);let t=0,harm=0

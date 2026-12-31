@@ -111,26 +111,28 @@ function lootQuality(weights,luck,random){
 }
 
 // Development quality. boss: 0 — ordinary enemy, 1 — boss, 2 — Сивогрив with his own table.
-function roll(boss,random=rand){
+function roll(boss,random=rand,level=s.lv){
  if(s.k===1)return firstWeapon()
  const tier=s.difficulty||0
  // Odds adjustment preserves the low end of every loot table, including bosses.
  const sample=random(),boost=boss?1+.2*tier:challengeRules().quality
  const r=sample/(boost-(boost-1)*sample)
  const q=boss===2?(r<.01?5:r<.06?4:r<.20?3:r<.55?2:r<.90?1:0):boss?(r<.12?5:r<.44?4:r<.67?3:2):r<.002?5:r<.017?4:r<.04?3:r<.15?2:r<.46?1:0
- return generateItem({ilvl:s.lv+challengeRules().levels,quality:Math.max(q,lootSettings.minQuality)},random)
+ return generateItem({ilvl:level+challengeRules().levels,...wornFrom(level),quality:Math.max(q,lootSettings.minQuality)},random)
 }
+// Things of a weaker land ask for less and are worth less.
+const wornFrom=level=>level<s.lv?{level}:{}
 // The very first victory always brings a decent weapon.
 function firstWeapon(){
  return {j:0,n:8+[0,2,4][s.difficulty||0],...(s.difficulty?{level:s.lv,ilvl:s.lv+[0,3,7][s.difficulty]}:{}),q:1,pre:1,...(s.skills&&weaponType(s.eq)==='sword'?{weapon:'sword'}:{})}
 }
-function stormEye(){
- const ilvl=s.lv+challengeRules().levels
- return {j:4,ilvl,n:Math.round(itemPower(ilvl)*rules.item.quality[5]),q:5,storm:true,level:s.lv}
+function stormEye(level=s.lv){
+ const ilvl=level+challengeRules().levels
+ return {j:4,ilvl,n:Math.round(itemPower(ilvl)*rules.item.quality[5]),q:5,storm:true,level:Math.min(level,s.lv)}
 }
 function enemyReward(enemy){
- if(enemy.crowned)return stormEye()
- const o=roll(enemy.loot??(enemy.leader?2:enemy.i))
+ if(enemy.crowned)return stormEye(spoilsLevel(enemy))
+ const o=roll(enemy.loot??(enemy.leader?2:enemy.i),rand,spoilsLevel(enemy))
  // A relic that belongs to somebody else gives way to one of the free relics.
  if(o.q!==5||owns(Object.keys(uniques)[o.j],enemy.name))return o
  const free=Object.keys(uniques).filter(id=>!uniques[id].only)
@@ -141,11 +143,12 @@ function enemyReward(enemy){
 function scarceItem(enemy,P,random){
  const gap=(enemy.lv||s.lv)-s.lv,near=clamp(1+.02*gap,.5,1.4)
  const q=Math.max(lootQuality(P.quality,P.luck[lootRank(enemy)]*challengeRules().quality*near,random),lootSettings.minQuality)
- const ilvl=Math.min(100,Math.max(1,s.lv+clamp(gap,-5,3)+challengeRules().levels))
- if(q<5)return generateItem({ilvl,quality:q},random)
+ const from=enemy.region?spoilsLevel(enemy):s.lv+clamp(gap,-5,3),worn=enemy.region?wornFrom(from):{}
+ const ilvl=Math.min(100,Math.max(1,from+challengeRules().levels))
+ if(q<5)return generateItem({ilvl,...worn,quality:q},random)
  const own=(lootTables[enemy.name]?.uniques||[]).filter(id=>owns(id,enemy.name))
  const pool=own.length&&random()<.5?own:Object.keys(uniques).filter(id=>!uniques[id].storm&&owns(id,enemy.name))
- return generateItem({ilvl,unique:pool[Math.floor(random()*pool.length)]},random)
+ return generateItem({ilvl,...worn,unique:pool[Math.floor(random()*pool.length)]},random)
 }
 // The one entrance for the game: what this enemy leaves behind, an array that may be empty.
 function lootFrom(enemy,random=rand){
@@ -153,7 +156,7 @@ function lootFrom(enemy,random=rand){
  const P=lootProfiles[lootSettings.profile],whole=x=>Math.floor(x)+(x%1&&random()<x%1?1:0)
  if(P.always)return Array.from({length:whole(lootSettings.amount)},()=>enemyReward(enemy))
  if(s.k===1)return [firstWeapon()]
- if(lootTables[enemy.name]?.always)return Array.from({length:Math.max(1,whole(lootSettings.amount))},()=>stormEye())
+ if(lootTables[enemy.name]?.always)return Array.from({length:Math.max(1,whole(lootSettings.amount))},()=>stormEye(spoilsLevel(enemy)))
  const rank=lootRank(enemy),[low,high]=P.count?.[rank]||[1,1]
  const count=whole(P.chance[rank]*(low+Math.floor(random()*(high-low+1)))*lootSettings.amount)
  return Array.from({length:count},()=>scarceItem(enemy,P,random))
