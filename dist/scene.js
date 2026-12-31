@@ -510,43 +510,16 @@ if(crossing){
  }
 }
 function model(u){
-let blade,rig,crown,beastPose,wolfPose
+let blade,rig,crown,beastPose,wolfPose,guardRig
 const kit=[]
 let h=u===hero,b=u.i,w=!h&&!b,root=group(scene),body=group(root),legs=[],arms=[]
 let shadow=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x143355,transparent:true,opacity:.29,depthWrite:false}));scene.add(shadow);shadow.rotation.x=-Math.PI/2
 let coat=h?0x1a5667:b?0x40567c:0x70413b
 if(cave&&!h){
    caveBody(u,body,legs,arms,{group,mesh,gem,box,pipe,tip})
-}else if(u.kind==='spirit'){
- if(u.bell){
-   mesh(body,pipe,0x493842,0,47,0,21,7,21)
-   for(const side of [-1,1]){
-     mesh(body,box,0x932e28,side*16,27,-9,8,45,4).rotation.z=side*.26
-     mesh(body,pipe,0xba803d,side*20,42,4,6,9,6)
-     gem(body,0xffdb93,side*20,36,4,3,4,3)
-   }
-   mesh(body,pipe,0xdfac55,0,52,0,15,4,15)
- }
- if(u.lake){
-   crown=group(body)
-   for(let i=-2;i<=2;i++){
-     const a=i*.66
-     mesh(crown,tip,0xffbf56,20*Math.sin(a),57,20*Math.cos(a),5,24-4*Math.abs(i),5).rotation.z=-a*.36
-     gem(crown,0x634781,22*Math.sin(a),46,22*Math.cos(a),7,6,7)
-   }
- }
- for(let i=0;i<6;i++)mesh(body,tip,ice,14*Math.sin(i),19,13*Math.cos(i),7,30,7).rotation.x=Math.PI
- gem(body,0x36619a,0,36,0,18,21,18)
- for(let i of [-1,1])gem(body,ice,6*i,37,16,4,3,3)
- mesh(body,tip,snow,0,57,0,9,26,9)
-}else if(u.kind==='knight'){
- gem(body,iron,0,32,0,23,27,18);gem(body,0x79899c,0,56,0,17,17,16)
- mesh(body,box,red,0,57,15,22,4,3)
- for(let i of [-1,1]){
- let l=group(body,10*i,15,0);legs.push(l);mesh(l,box,wood,0,-7,0,12,16,13)
- let a=group(body,i*21,42,0);arms.push(a);gem(a,0x607187,0,-9,0,10,18,11)
- if(i>0)mesh(a,box,snow,0,-19,17,6,6,50)
- else mesh(a,pipe,red,0,-13,11,17,6,17).rotation.x=1.57}
+}else if(u.kind==='spirit'||u.kind==='knight'){
+ guardRig=passGuard(T,body,group,mesh,gem,pipe,box,tip,u.kind==='spirit',u.bell,u.lake)
+ crown=guardRig.crown
 }else if(u.kind==='bear'||u.kind==='boar'){
  const bear=u.kind==='bear'||u.name==='Ведмідь'
  beastPose=woodlandBeast(T,root,body,bear,group,gem,tip,mesh,u.silver)
@@ -766,6 +739,7 @@ if(h){
  }
  return
 }
+if(guardRig){guardRig.pose(time,step,prep,slash,flinch,fall,(u.home?.[0]||0)*.1,u.western?Math.cos(u.stride||0)*patrolWeight:u.walk?Math.cos(phase):0);return}
 if(wolfPose){
  wolfPose(dt,time,fall,prep,slash,flinch,u,fresh)
  return
@@ -1170,6 +1144,16 @@ function woodlandBeast(T,root,body,bear,group,gem,tip,mesh,silver=false){
   [-4,1,12,12,back,fur,dark],[6,-1,13,12,back,fur,dark],
   [13,-4,10,9,fur,light,dark],[23,-8,6,5,light,fur,dark]
  ])
+ if(silver){
+   const mane=group(torso,0,46,9)
+   mane.name='silver-ruff'
+   for(let j=-4;j<=4;j++){
+     const a=j*.37
+     mesh(mane,tip,j%2?0x83969f:0xc6c9bf,23*Math.sin(a),12*Math.cos(a),-j%3,7,17+3*Math.cos(j),7).rotation.set(-.63,0,-a)
+     gem(mane,0x667987,21*Math.sin(a),9*Math.cos(a),4,6,7,7)
+   }
+   jointPainter(T)(mane)
+ }
  gem(head,0x261f22,0,bear?-2:-8,bear?25:23,7,5,3)
  const limbs=[]
  for(const side of [-1,1]){
@@ -1250,27 +1234,7 @@ function campResident(T,scene,land,p,group,mesh,gem,pipe,box){
  const body=group(root,0,32,0),head=group(body,0,21,0)
  const side=p.x<0?-1:1
  const arm=group(body,side*(width+2),8,2)
- const matte=new T.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true})
- function batch(part){
-  const points=[],colors=[],v=new T.Vector3()
-  for(const m of [...part.children]){
-   if(!m.isMesh)continue
-   m.updateMatrix()
-   const g=m.geometry,k=m.material.color
-   for(let i=0;i<(g.index?.count??g.attributes.position.count);i++){
-    v.fromBufferAttribute(g.attributes.position,g.index?g.index.getX(i):i).applyMatrix4(m.matrix)
-    points.push(v.x,v.y,v.z);colors.push(k.r,k.g,k.b)
-   }
-   part.remove(m)
-  }
-  const geo=new T.BufferGeometry()
-  geo.setAttribute('position',new T.Float32BufferAttribute(points,3))
-  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
-  geo.computeVertexNormals()
-  const skinMesh=new T.Mesh(geo,matte)
-  skinMesh.receiveShadow=true
-  part.add(skinMesh)
- }
+ const batch=jointPainter(T)
  const hem=heal||shop?16:10
  mesh(body,new T.CylinderGeometry(.72,1,1,10),fold,0,-hem/2,0,width+3,hem,9)
  gem(body,cloth,0,10,0,width+1,13,8)
@@ -2001,4 +1965,143 @@ function snowHare(scene,group,gem){
    ears.forEach((e,i)=>e.rotation.x=u?-1.1:-.32+.2*Math.sin(t*3+i))
    for(const f of feet)f.rotation.x=hop*.85
  }
+}
+
+function jointPainter(T){
+ const matte=new T.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true})
+ function batch(part){
+  const points=[],colors=[],v=new T.Vector3()
+  for(const m of [...part.children]){
+   if(!m.isMesh)continue
+   m.updateMatrix()
+   const g=m.geometry,k=m.material.color
+   for(let i=0;i<(g.index?.count??g.attributes.position.count);i++){
+    v.fromBufferAttribute(g.attributes.position,g.index?g.index.getX(i):i).applyMatrix4(m.matrix)
+    points.push(v.x,v.y,v.z);colors.push(k.r,k.g,k.b)
+   }
+   part.remove(m)
+  }
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(points,3))
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  geo.computeVertexNormals()
+  const skinMesh=new T.Mesh(geo,matte)
+  skinMesh.receiveShadow=true
+  part.add(skinMesh)
+ }
+ return batch
+}
+// One coloured mesh per moving joint. Never retain the enemy bound to a pooled rig.
+function passGuard(T,body,group,mesh,gem,pipe,box,tip,spirit,bell,lake){
+ const batch=jointPainter(T)
+ const iron=0x263447,steel=0x53677a,rim=0xa2b3bc,hide=0x503833,red=0x932f2e
+ const gold=0xbe8445,light=0xffda88,blue=0x305276,ice=0x81c7db,white=0xcaf0fa
+ const bar=(p,k,...a)=>mesh(p,box,k,...a)
+ const disc=(p,k,...a)=>mesh(p,pipe,k,...a)
+ const spike=(p,k,...a)=>mesh(p,tip,k,...a)
+ const chest=group(body,0,34,0),head=group(chest,0,23,1)
+ const arms=[],legs=[]
+ chest.name=bell?'bell-yoke':spirit?'rime-mantle':'watch-cuirass'
+ if(spirit){
+   // Broken glacier shelves suspended beneath a hollow hood.
+   gem(chest,blue,0,4,0,13,15,10)
+   for(let i=0;i<9;i++){
+     const a=i*2*Math.PI/9,h=16+i*7%13
+     const shard=spike(chest,[blue,0x447d99,0x589db7][i%3],10*Math.sin(a),-5-h/2,7*Math.cos(a),5,h,5)
+     shard.rotation.set(Math.PI+.21*Math.cos(a),0,-.23*Math.sin(a))
+   }
+   gem(chest,ice,0,8,10,5,8,3)
+   gem(chest,white,0,9,12,2,5,1)
+   gem(head,blue,0,1,0,10,12,9)
+   gem(head,0x132c45,0,0,5,7,8,5)
+   for(const side of [-1,1]){
+     bar(head,white,side*3,1,10,4,1.5,1).rotation.z=side*.2
+     spike(head,ice,side*7,9,-2,4,16,5).rotation.z=-side*.43
+     gem(chest,0x517e9c,side*12,13,0,10,7,9)
+     spike(chest,white,side*16,17,-1,4,13,4).rotation.z=-side*.91
+     const arm=group(chest,side*16,10,1)
+     arms.push(arm)
+     gem(arm,blue,0,-9,2,4,9,5)
+     for(let j=-1;j<=1;j++)spike(arm,ice,j*3,-19,6,2,11-j*2,2).rotation.x=2.62
+     if(bell){
+       bar(chest,hide,side*19,17,-5,14,4,6)
+       bar(chest,red,side*16,-2,-6,6,36,2).rotation.z=side*.1
+       disc(arm,gold,side*9,0,-4,1,15,1)
+       spike(arm,gold,side*9,-10,-4,7,12,7)
+       disc(arm,light,side*9,-16,-4,7,2,7)
+       gem(arm,iron,side*9,-18,-4,2,3,2)
+     }
+   }
+   if(bell){
+     disc(head,gold,0,8,0,11,4,11)
+     bar(chest,gold,0,18,-5,48,2,7)
+     spike(head,gold,0,15,0,9,13,9)
+     gem(head,light,0,22,0,3,3,3)
+   }
+ }else{
+   gem(chest,iron,0,2,0,12,16,9)
+   gem(chest,steel,0,10,1,14,11,10)
+   disc(chest,hide,0,-1,0,11,5,9)
+   bar(chest,gold,0,-1,9,5,4,2)
+   bar(chest,red,0,-9,8,9,12,2)
+   gem(head,steel,0,2,0,9,10,9)
+   disc(head,iron,0,1,0,9,4,9)
+   disc(head,rim,0,4,0,9.5,1.5,9.5)
+   bar(head,steel,0,-2,9,2,10,2)
+   for(const side of [-1,1]){
+     bar(head,0xf6ac68,side*3,1,8.7,3,1,1)
+     gem(chest,steel,side*13,14,0,8,6,9)
+     gem(chest,rim,side*13,16,0,8,4,9)
+     const leg=group(body,side*6,29,0),shin=group(leg,0,-15,0)
+     legs.push({leg,shin,side})
+     gem(leg,iron,0,-7,0,5,10,6)
+     gem(shin,steel,0,-5,1,5,9,5)
+     gem(shin,rim,0,0,4,5,5,3)
+     gem(shin,hide,0,-15,1,5,4,8)
+     const arm=group(chest,side*15,12,1)
+     arms.push(arm)
+     gem(arm,iron,0,-7,0,5,10,5)
+     gem(arm,steel,0,-15,4,5,6,8)
+     gem(arm,hide,0,-16,10,4,4,4)
+     if(side>0){
+       disc(arm,hide,0,-16,11,2,15,2)
+       bar(arm,gold,0,-9,11,12,2,3)
+       bar(arm,rim,0,5,11,4,28,2)
+       spike(arm,steel,0,22,11,2.4,7,1.3)
+     }else{
+       disc(arm,steel,0,-14,14,15,4,15).rotation.x=Math.PI/2
+       disc(arm,red,0,-14,16,13,2,13).rotation.x=Math.PI/2
+       for(const k of [-1,1])bar(arm,light,k*4,-13,17.5,11,2,1).rotation.z=-k*.62
+       gem(arm,gold,0,-18,18,3,3,2)
+     }
+   }
+ }
+ for(const part of [head,chest,...arms,...legs.flatMap(l=>[l.leg,l.shin])])batch(part)
+ const crown=lake?group(head):null
+ if(crown){
+   disc(crown,gold,0,9,0,11,3,11)
+   for(let j=-2;j<=2;j++){
+     const a=j*.66
+     spike(crown,gold,10*Math.sin(a),14,10*Math.cos(a),3,11+(2-Math.abs(j))*3,3)
+   }
+   gem(crown,0xae76d6,0,11,11,2,3,2)
+   batch(crown)
+ }
+ return {crown,pose(t,step,prep,slash,hit,fall,offset,swing=0){
+   const drift=Math.sin(t*2+offset)
+   body.rotation.x=fall*1.55
+   body.position.set(0,fall*11+(spirit?drift*3.5:0),0)
+   chest.position.set(0,34+(spirit?0:step*step*1.4),slash*7-prep*3-hit*4)
+   chest.rotation.set(.13*slash-.17*hit,.13*step+.48*prep-.46*slash,.08*hit)
+   head.rotation.set(.13*prep-.18*hit,.24*(slash-prep),0)
+   arms[0].rotation.set(-.33-.16*step-.35*prep,.18,.18)
+   arms[1].rotation.set(spirit?-.4+.13*drift-1.2*slash:.35*step-.86*prep+1.55*slash,-.25*slash,spirit?-.21:-.18-.5*prep)
+   for(const {leg,shin,side} of legs){
+     // Two equal segments. The support ankle stays at ground height.
+     const reach=side*step*10,drop=28-4*Math.max(0,side*swing)**2
+     const bend=Math.acos(Math.min(1,Math.hypot(drop,reach)/30))
+     leg.rotation.x=-Math.atan2(reach,drop)-bend
+     shin.rotation.x=2*bend
+   }
+ }}
 }
