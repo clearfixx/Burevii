@@ -358,6 +358,7 @@ for(let side of [-1,1]){
 }
 
 if(west?.valley)fallenField(land,group,mesh,gem,box,pipe,tip,west.valley)
+if(west?.caravan)wreckedCaravan(T,land,group,mesh,gem,box,pipe,iron,snow,west.caravan)
 if(west?.tracking){
  const hut=group(land,-2718,0,-1730/.8)
  const plank=(color,...args)=>mesh(hut,box,color,...args)
@@ -1527,4 +1528,68 @@ function fallenField(land,group,mesh,gem,box,pipe,tip,v){
  mesh(tower,tip,frost,0,86,0,31,51,31)
  beam(tower,iron,0,116,0,3,32,3)
  beam(tower,iron,0,122,0,17,3,3)
+}
+
+// Baked with the surrounding trees. Keep the road south of the wreck clear.
+function wreckedCaravan(T,land,group,mesh,gem,box,pipe,iron,snow,{sites}){
+ const [cart,guard,trader]=sites
+ const oak=0x795036,bark=0x472e26,cloth=0x85352d,brass=0xc69854
+ const beam=(p,k,...args)=>mesh(p,box,k,...args)
+ const bed=group(land,cart.x,18,cart.y/.8)
+ bed.rotation.set(.29,-.28,-.14)
+ for(let j=-2;j<=2;j++)beam(bed,j%2?oak:bark,0,0,j*9,91,6,8)
+ for(const side of [-1,1]){
+   for(let j=0;j<3;j++)beam(bed,oak,side*j*5,6+j*7,side*22,92-j*12,6,4)
+   for(const x of [-34,34])beam(bed,bark,x,11,side*23,5,29,6)
+   beam(bed,bark,65,-1,side*12,57,5,5).rotation.y=side*.16
+ }
+ function wheel(p,x,y,z,tilt){
+   const w=group(p,x,y,z)
+   w.rotation.x=tilt
+   w.add(new T.Mesh(new T.TorusGeometry(16,2.6,5,14),meshMaterial))
+   for(let i=0;i<4;i++)beam(w,oak,0,0,0,32,2,3).rotation.z=i*Math.PI/4
+   mesh(w,pipe,brass,0,0,0,5,8,5).rotation.x=Math.PI/2
+ }
+ const meshMaterial=beam(bed,iron,0,-4,0,83,3,5).material
+ wheel(bed,-30,-6,26,0)
+ wheel(bed,29,-6,-26,.18)
+ wheel(land,47,6,-2499/.8,1.43)
+ for(let j=0;j<7;j++){
+   const x=-38+j*9
+   gem(bed,cloth,x,24,-6,10,10+6*Math.cos(j*.8),19)
+   gem(bed,snow,x,31+6*Math.cos(j*.8),-8,10,4,17)
+ }
+ beam(bed,brass,21,18,11,19,6,14)
+ beam(bed,0xffe2b0,21,22,11,18,2,13)
+ for(const [x,y] of [[-76,-2565],[-64,-2501],[21,-2577],[53,-2555]]){
+   const bundle=group(land,x,6,y/.8)
+   bundle.rotation.y=x*.31
+   gem(bundle,0xc5a577,0,2,0,16,9,10)
+   beam(bundle,bark,0,3,0,3,16,18)
+   gem(bundle,snow,4,9,-2,9,3,7)
+ }
+ for(const [x,y,a] of [[guard.x,guard.y,.9],[30,-2593,-.54]]){
+   const man=group(land,x,4,y/.8)
+   man.rotation.y=a
+   gem(man,0x35465b,0,3,0,12,8,17)
+   gem(man,iron,0,4,-19,8,8,9)
+   for(const side of [-1,1]){
+     beam(man,bark,side*6,1,20,8,8,23).rotation.y=side*.23
+     beam(man,0x455064,side*14,1,-3,6,7,21).rotation.y=side*.52
+   }
+   gem(man,snow,2,9,4,10,4,13)
+   mesh(man,pipe,brass,-20,1,3,13,4,13)
+   mesh(man,pipe,cloth,-20,4,3,11,3,11)
+   gem(man,iron,-20,6,3,4,3,4)
+ }
+ const seated=group(land,trader.x,0,trader.y/.8)
+ gem(seated,0x285453,0,17,0,14,19,11)
+ for(const i of [-1,1]){
+   gem(seated,bark,i*7,7,10,6,7,12)
+   gem(seated,0x376661,i*12,18,5,5,10,6)
+ }
+ gem(seated,0xc18a5b,0,36,3,9,10,9)
+ gem(seated,0x61412d,0,32,10,7,7,4)
+ gem(seated,cloth,0,44,1,11,7,11)
+ gem(seated,0xd4bd95,0,41,2,12,3,12)
 }
