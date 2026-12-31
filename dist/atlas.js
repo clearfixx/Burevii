@@ -99,7 +99,7 @@ function fieldEntries(){
  const crown=hunt.paid?['Виконано','Остап почув історію про бій на озері.',null]:
    hunt.won?['Нагорода','Повернися до Остапа в Табір Вільних.',people.find(p=>p.role==='guide')]:
    ['Полювання','Здолай Вінець Бурі на озері Тиша під час вечірньої завірюхи.',{x:195,y:-478}]
- return [...(west.bell?[bellEntry()]:[]),['Незгасла пам’ять',50,...memory],['Корона на льоду',60,...crown],...(west.coal?.seen?[coalEntry()]:[]),...(west.tracking&&(west.tracking.won||s.found.includes(west.tracking.cache.id))?[trackingEntry()]:[]),...(own?[own]:[])]
+ return [...(west.bell?[bellEntry()]:[]),['Незгасла пам’ять',50,...memory],['Корона на льоду',60,...crown],...(west.coal?.seen?[coalEntry()]:[]),...(west.tracking&&(west.tracking.won||s.found.includes(west.tracking.cache.id))?[trackingEntry()]:[]),...(west.caravan?.sites.some(p=>p.seen)?[caravanEntry()]:[]),...(own?[own]:[])]
 }
 function journalMark(kind){
  const paths={

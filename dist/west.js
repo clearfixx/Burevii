@@ -97,6 +97,13 @@ function westernPass(){
  if(west.south)openTimberRoad()
  if(west.valley){
    openValley()
+   west.caravan={paid:false,sites:[
+     {key:'cart',x:-22,y:-2540,name:'Розбитий віз',line:true},
+     {key:'guard',x:-121,y:-2508,name:'Старший варти',line:true},
+     {key:'trader',x:-219,y:-2610,name:'Купець Северин',line:true}
+   ]}
+   for(const x of [-50,-22,6])solids.push([x,-2540,30])
+   solids.push([-219,-2610,14])
    const den=[-2680,-2310],cache=boxes.find(b=>b.x===-2640&&b.y===-1780)
    cache.hunterCache=true
    west.tracking={cache,won:false,paid:false,
@@ -464,4 +471,35 @@ function readHunterCache(){
    '«Уночі знову прийшов Сиволап. Продер дах і витяг солонину. Досі бачу ту білу лапу над головою. Хто вполює звіра, забирайте мій гаманець під дном скрині».'
  openPanel('Слід Сиволапа','<p>'+line+'</p><p>'+trackingEntry()[3]+'</p>'+
    (gold?'<b>+'+gold+' '+coinArt()+'</b>':'')+'<button onclick="hide()">Закрити</button>',false)
+}
+
+function caravanEntry(){
+ const {sites:[cart,guard,trader],paid}=west.caravan
+ const entry=(...args)=>['Чужа печатка',80,...args]
+ if(paid)return entry('Виконано','Северин упізнав підробку. Ліки не потрапили до рук самозванців.',null)
+ if(!cart.seen)return entry('Огляд','Знайди дорожню книгу на розбитому возі.',cart)
+ if(!guard.seen)return entry('Огляд','Оглянь старшого варти на захід від воза.',guard)
+ return entry('Свідок',trader.seen?'Покажи Северинові обидві печатки.':'Шукай купця під ялинами на північний захід від воза.',trader)
+}
+function examineCaravan(p){
+ const c=west?.caravan
+ if(!c?.sites.includes(p)||hero.dead||D(hero.x-p.x,hero.y-p.y)>=57)return
+ p.seen=true
+ const [title,gold,,,target]=caravanEntry()
+ let text={
+   cart:'Мішки з сіллю розпанахано. Гаманець цілий. У дорожній книзі записано «Ліки для Табору Вільних. Видати лише Руті». Під записом відбиток сосни з трьома гілками.',
+   guard:'Вартовий стискає наказ про вилучення ліків. На звороті його рукою виведено «Не віддавати». У сургучі видно сосну з чотирма гілками.',
+   trader:'«Вони назвалися людьми Рути. Вартові загинули, поки я ховав ліки під корінням. Знайди книгу й наказ. Хочу знати, за що хлопці віддали життя».'
+ }[p.key]
+ let reward=''
+ if(p.key==='trader'&&c.paid)text='«Поки не стихне вітер, перечекаю тут. А тоді сам віднесу ліки Руті».'
+ else if(p.key==='trader'&&target===p){
+   c.paid=true
+   s.gold+=gold
+   gameSound?.cue('coin')
+   text='«Четверта гілка… Торік я сам зрізав її з печатки, коли вкрали стару. Хлопці помітили те, що я прогледів. Завдяки їм у таборі буде чим лікувати гарячку».'
+   reward='<b>+'+gold+' '+coinArt()+'</b>'
+ }
+ openPanel(p.name,'<p>'+text+'</p><p><b>'+title+'</b> · '+caravanEntry()[3]+'</p>'+reward+
+   (c.paid?'':'<button onclick="fieldJournal(true)">Журнал</button>')+'<button class="sub" onclick="hide()">Відійти</button>',false)
 }
