@@ -40,7 +40,7 @@ const rate=(seconds,count=20000,code='plain')=>g.json(`(()=>{const q=[0,0,0,0,0,
  const often=code=>h(`(()=>{${code};let n=0;for(let i=0;i<40000;i++)if(beltFrom({...u0,lv:20},60,rand))n++;return n})()`);assert(often("s.lv=20;s.eq[6]=makeBelt('worn',1);s.bag=[]")>3*often("s.bag=[makeBelt('warrior',20)]"));h('s.bag=[]')
  h("s.lv=20;s.eq[6]=makeBelt('hunter',10);s.potions=Array(8).fill('minor');var events=[];survival.on('potionAcquired',e=>events.push(e))");for(let i=0;i<400;i++)assert.equal(h("potionFrom({...u0,lv:20})"),null);assert.equal(h('events.length'),0)
  h("s.potions[3]=null;var got=null;for(let i=0;i<5000&&!got;i++)got=potionFrom({...u0,lv:20})");assert(['major','regular'].includes(h('got')));assert.equal(h('s.potions[3]'),h('got'));assert.deepEqual(h.json('events.map(e=>[e.count,e.source])'),[[1,'loot']])
- h("s.lv=9;s.potions.fill(null);for(let i=0;i<900;i++)potionFrom({...u0,lv:9})");assert(h.json('s.potions').every(p=>p==='minor'),'nothing he may not drink yet')
+ h("s.lv=9;s.potions.fill(null);for(let i=0;i<9000;i++)potionFrom({...u0,lv:9})");assert(h.json('s.potions').every(p=>p==='minor'),'nothing he may not drink yet')
 }
 // ---- 6b. A real victory hands the special thing over, next to the ordinary ones, and saves it at once.
 {
