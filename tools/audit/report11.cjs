@@ -8,7 +8,7 @@ const heads=LEVELS.map(l=>'Рівень '+l),stat=(D,lv,kit)=>D().stats.find(r=>
 const BANDS=[1,5,10,15,20,25],bandName=b=>b+'–'+({1:5,25:30}[b]||b+5),runs=name=>C().filter(r=>r.name===name),names=()=>[...new Set(C().map(r=>r.name))]
 const sum=(r,k)=>Object.values(r.bands).reduce((n,b)=>n+(typeof k==='function'?k(b):b[k]),0),hours=r=>sum(r,'time')/3600,ends=(v,n=1)=>v.length?`${f(middle(v),n)} (${f(Math.min(...v),n)}…${f(Math.max(...v),n)})`:'—'
 const each=(show)=>names().map(n=>show(runs(n))),row=(title,g,n=1)=>[title,...each(R=>ends(R.map(g).filter(x=>x!=null),n))],hour=k=>r=>sum(r,k)/hours(r)
-const NEW={minor:15,regular:60,major:140,superior:260},OLD={minor:5,regular:15,major:35,superior:75},kindOf=b=>b<10?'minor':b<20?'regular':'major'
+const NEW={minor:8,regular:60,major:140,superior:260},OLD={minor:5,regular:15,major:35,superior:75},kindOf=b=>b<10?'minor':b<20?'regular':'major'
 const T={
  hero:()=>table(['Спорядження','Показник',...heads],[0,1,2,3,4].flatMap(k=>[[KITS[k],'здоров’я',...LEVELS.map(l=>f(stat(B,l,k).hp,0))],['','шкода/с',...LEVELS.map(l=>f(stat(B,l,k).dps,0))],['','відновлення/с: у бою було → стало',...LEVELS.map(l=>f(stat(B,l,k).regen*.25)+' → '+f((stat(A,l,k).regen-stat(A,l,k).natural)*.15))],['','удар вартового після захисту',...LEVELS.map(l=>f(stat(B,l,k).harm.knight))]])),
  road:()=>table(['Спорядження','Складність',...heads],[0,1,2,3,4].flatMap(kit=>[0,2].map(difficulty=>[KITS[kit],DIFFICULTY[difficulty],...LEVELS.map(lv=>{const g=D=>pick(D().road,{lv,kit,difficulty,pause:4});return f(g(B).rounds.median,0)+' → '+f(g(A).rounds.median,0)})]))),

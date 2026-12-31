@@ -9,7 +9,7 @@ function title(o){
  if(o.belt)return beltKinds[o.belt].name
  if(family(o)>0)return collections[o.set].names[o.weapon==='sword'?6:o.j]
  if(o.storm)return 'Око завірюхи'
- if(o.q===5)return relics[o.j]
+ if(o.q===5)return uniques[o.relic]?.name||relics[o.j]
  let base=o.weapon==='sword'?'Меч ловця':names[o.j]
  if(o.pre!=null)base=prefix[o.pre][0]+(o.weapon==='sword'?'ий':['а','а','ий','і','е','ий'][o.j])+' '+base.toLowerCase()
  if(o.post!=null)base+=' '+suffix[o.post][0]
@@ -21,7 +21,8 @@ function mods(o){
  let list=[]
  if(o.pre!=null)list.push(prefix[o.pre])
  if(o.post!=null)list.push(suffix[o.post][1]==='leech'?[suffix[o.post][0],'leech',leechOf(o)]:suffix[o.post])
- if(o.q===5)list.push([['Жага','leech',leechOf(o)],['Міць','hp',60],['Заслін','block',45],['Ривок','speed',45],['Зоря','crit',60],['Пробій','pierce',60]][o.j])
+ if(o.relic)for(const [name,key,value] of uniques[o.relic]?.traits||[])list.push([name,key,key==='leech'?leechOf(o):value])
+ else if(o.q===5)list.push([['Жага','leech',leechOf(o)],['Міць','hp',60],['Заслін','block',45],['Ривок','speed',45],['Зоря','crit',60],['Пробій','pierce',60]][o.j])
  return heard(o,list)
 }
 // A muted affix is left out: that is how a card finds what the affix is worth.

@@ -52,4 +52,12 @@ const rate=(seconds,count=20000,code='plain')=>g.json(`(()=>{const q=[0,0,0,0,0,
  const store={},h=open(store,31);h("s.k=50;toil=60;hit(hero,mobs.find(u=>!u.pack&&!u.dead),1e7)");const kept=JSON.parse(store[KEY]);assert.equal(kept.fortune.length,3);assert(kept.fortune.every(Number.isSafeInteger)&&kept.fortune.some(n=>n>0));const again=open(store,99);assert.deepEqual(again.json('s.fortune'),kept.fortune);assert.equal(again('toil'),0);assert.deepEqual(again.json('pendingDrops'),kept.pendingDrops)
  for(const bad of [[1,2],[1,2,-3],[1,2,.5],[1,2,6e4],'x',{0:1}])assert.equal(open({[KEY]:JSON.stringify({...kept,fortune:bad})})('journeyFailed'),true,JSON.stringify(bad));const {fortune,...old}=kept;assert.equal(open({[KEY]:JSON.stringify(old)})('journeyFailed'),false)
 }
+// ---- 8. Room for CORE-12: a boss with a table of his own. Two lines of data, no other code; here they are only a probe.
+{
+ const store={},h=open(store,41);const add="Object.assign(uniques,{probe:{slot:4,only:['Дзвонар'],name:'Пробна річ',traits:[['Проба','hp',50],['Спрага','leech',12]]},other:{slot:4,only:['Сиволап'],name:'Інша',traits:[['Проба','evade',30]]}});lootTables['Дзвонар'].uniques.push('probe');lootTables['Дзвонар'].share=.8;lootTables['Сиволап'].uniques.push('other')"
+ h("s.lv=30;s.k=9;"+add);const r=h.json(`(()=>{const out={};lootSettings.minQuality=5;for(const n of ['Дзвонар','Сиволап','Вартовий криги','Вовк']){const c={own:0,all:0,strange:0};for(let i=0;i<3000;i++){const o=uniqueFrom({name:n,lv:30},{},lootSeed(n+i));c.all++;if(o.relic===(n==='Дзвонар'?'probe':'other'))c.own++;if(o.relic&&!uniques[o.relic].only.includes(n))c.strange++;if(itemFaults(o).length)c.strange+=1e6}out[n]=[c.own/c.all,c.strange]}lootSettings.minQuality=0;return out})()`)
+ near(r['Дзвонар'][0],.8+.2/6,.06);near(r['Сиволап'][0],.5+.5/6,.08);for(const n in r)assert.equal(r[n][1],0,n);assert.equal(r['Вовк'][0],0)
+ h("s.bag=[generateItem({unique:'probe'},1),generateItem({unique:'silence'},1)];save()");const o=h.json('s.bag[0]');assert.deepEqual([o.relic,o.leech>=8&&o.leech<=15,h('title(s.bag[0])'),h('title(s.bag[1])'),h.json('mods(s.bag[0]).map(m=>m[1])')],['probe',true,'Пробна річ','Серце Тиші',['hp','leech']])
+ const back=open(store,42);assert.equal(back('journeyFailed'),false);assert.deepEqual(back.json('s.bag[0]'),o,'a game that does not know the thing keeps it whole');back('openInventory(false);item(0)');assert(!/undefined|NaN/.test(back.elements.panel.innerHTML));back(add);assert.equal(back('title(s.bag[0])'),'Пробна річ')
+}
 console.log('Fortune passed')

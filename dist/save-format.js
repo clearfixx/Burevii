@@ -40,7 +40,8 @@ function validateHero(h,legacy=false,lab=false){
   const nat=n=>Number.isSafeInteger(n)&&n>=0
   const item=o=>o&&(o.wearCarry==null||nat(o.wearCarry)&&o.wearCarry<10)&&(o.level==null||nat(o.level)&&o.level<=100)&&(o.wear==null||nat(o.wear)&&o.wear<=100)&&(o.ilvl==null||nat(o.ilvl)&&o.ilvl>0&&o.ilvl<=100)&&nat(o.j)&&o.j<7&&(o.j===6?Object.hasOwn(beltKinds,String(o.belt))&&o.q<4&&o.pre==null&&o.post==null&&o.set===undefined:o.belt==null)&&nat(o.q)&&o.q<6&&nat(o.n)&&(o.plus==null||nat(o.plus)&&o.plus<=forgeCap(o))&&(o.set===undefined||o.q===4&&nat(o.set)&&o.set<4)&&
     (o.pre==null||nat(o.pre)&&o.pre<5)&&(o.post==null||nat(o.post)&&o.post<6)&&
-    (o.leech==null||nat(o.leech)&&o.leech<=15&&(o.j===0||o.j===4)&&o.q>3)
+    (o.leech==null||nat(o.leech)&&o.leech<=15&&(o.j===0||o.j===4)&&o.q>3)&&
+    (o.relic==null||o.q===5&&typeof o.relic==='string'&&/^[a-z]{2,24}$/i.test(o.relic))
   if(h.difficulty!=null&&(!nat(h.difficulty)||h.difficulty>2))throw Error()
   if((h.v!==2&&!(legacy&&(h.v===1||h.v==null)))||!nat(h.lv)||h.lv<1||h.lv>60||
     ![h.gold,h.xp,h.points,h.k].every(nat)||!Array.isArray(h.a)||h.a.length!==6||!h.a.every(nat)||

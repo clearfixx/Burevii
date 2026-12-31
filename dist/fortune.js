@@ -36,7 +36,7 @@ const ownsPiece=(j,test)=>[...s.eq,...s.bag,...s.storage||[],...pendingDrops].so
 function specialThing(q,enemy,random){
  const level=spoilsLevel(enemy),spec={ilvl:Math.min(100,level+challengeRules().levels),...wornFrom(level)}
  const pick=q===4?()=>{const slot=Math.floor(random()*6),set=Math.floor(random()*collections.length);return [generateItem({...spec,quality:4,slot,set},random),ownsPiece(slot,o=>o.set===set)]}:
-  q===5?()=>{const o=uniqueFrom(enemy,spec,random);return [o,ownsPiece(o.j,e=>e.q===5&&!e.storm===!o.storm)]}:()=>[generateItem({...spec,quality:3},random),false]
+  q===5?()=>{const o=uniqueFrom(enemy,spec,random);return [o,ownsPiece(o.j,e=>e.q===5&&!e.storm===!o.storm&&e.relic===o.relic)]}:()=>[generateItem({...spec,quality:3},random),false]
  // A second look for sets and uniques he already has: fewer copies, but no promise.
  const [first,copy]=pick()
  return copy?pick()[0]:first
