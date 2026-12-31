@@ -146,7 +146,8 @@ function refreshDrops(){
   $('dropCount').textContent='Здобич · '+pendingDrops.length
 }
 function collectDrop(enemy){
-  const found=lootFrom(enemy).filter(Boolean)
+  const found=[...lootFrom(enemy),...fortuneFrom(enemy)].filter(Boolean)
+  potionFrom(enemy)
   if(!found.length)return
   found.forEach((o,i)=>{pendingDrops.push(o);markDrop(o,i?{x:enemy.x+[0,28,-28][i%3],y:enemy.y+9*(i>>1)}:enemy)})
   if(journeyKey)save()
@@ -257,7 +258,7 @@ if(b.silver){
  say('Сиволап упав. Повернись до скрині мисливця.')
 }
 if(b.crowned)hunt.won=true;s.k++;s.boss+=b.leader?1:b.i;if(crossing?.queue){const purse=coinsFrom(b);s.gold+=purse;fx.push({x:b.x,y:b.y-84,t:1.1,txt:'+'+purse+' зол.',col:'#ffd873'})}gain(victoryXp(b));markDown(b);if(crossing?.queue)collectDrop(b);else b.reward=.85;save()}}}
-function tick(dt){time+=dt;if(crossing?.queue)advanceDrops();let a=calc();stepPotions(dt,a.hp);fx=fx.filter(f=>(f.t-=dt)>0)
+function tick(dt){time+=dt;if(crossing?.queue)advanceDrops();let a=calc();stepPotions(dt,a.hp);stepFortune(dt);fx=fx.filter(f=>(f.t-=dt)>0)
 rally(dt)
 for(let u of [hero,...timed()]){const t=u.clockLag||dt;for(let k of ['flash','swing','spawn'])u[k]=Math.max(0,(u[k]||0)-t*(k==='swing'&&u.pace||1))
 if(u.reward>0&&(u.reward-=t)<=0){drop(u);return}

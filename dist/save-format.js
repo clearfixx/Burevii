@@ -57,6 +57,8 @@ function validateHero(h,legacy=false,lab=false){
   if(!Array.isArray(flasks)||flasks.length>cells||!flasks.every(p=>p===null||Object.hasOwn(potionKinds,String(p))))throw Error()
   if(h.potion!=null&&!Object.hasOwn(potionKinds,String(h.potion)))throw Error()
   if(h.potionWait!=null&&!(Number.isFinite(h.potionWait)&&h.potionWait>=0&&h.potionWait<=potionWaitMax))throw Error()
+  // CORE-11. How long epic things, set pieces and uniques have been awaited, in ten-thousandths of one.
+  if(h.fortune!=null&&(!Array.isArray(h.fortune)||h.fortune.length!==3||!h.fortune.every(n=>nat(n)&&n<=5e4)))throw Error()
   h.skills??={}
   for(const [id,n] of Object.entries(h.skills))if(!['axe','sword','parry','stamina','recovery'].includes(id)||!nat(n)||n<1||n>100)throw Error()
   return h

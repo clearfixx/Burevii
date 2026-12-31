@@ -10,7 +10,7 @@ const parse=(g,code)=>JSON.parse(g('JSON.stringify('+code+')'))
   for(const d of [0,1,2])for(const lv of [1,20,60]){g(`s.difficulty=${d};s.lv=${lv};s.k=9`);h.update(g("JSON.stringify(mobs.flatMap(m=>Array.from({length:60},()=>enemyReward(m))))"))}
   g('s.k=1');h.update(g('JSON.stringify(enemyReward(mobs[0]))'))}
  assert.equal(h.digest('hex').slice(0,16),'e5afdea6f8ba1ec7') // CORE-11: life steal left ordinary things and shields
- const g=open();g("for(const m of mobs.filter(m=>!m.dead).slice(0,12))hit(hero,m,1e9)");assert.equal(g('pendingDrops.length'),12)
+ const g=open();g('fortuneFrom=()=>[]');g("for(const m of mobs.filter(m=>!m.dead).slice(0,12))hit(hero,m,1e9)");assert.equal(g('pendingDrops.length'),12)
  g("lootSettings.amount=3;for(const m of mobs.filter(m=>!m.dead).slice(0,4))hit(hero,m,1e9)");assert.equal(g('pendingDrops.length'),24)
  g("lootSettings.amount=1;lootSettings.minQuality=3");for(const o of parse(g,"Array.from({length:500},()=>roll(0))"))assert.ok(o.q>=3)
  // A raised goblin leaves nothing in any profile.
@@ -40,7 +40,7 @@ const parse=(g,code)=>JSON.parse(g('JSON.stringify('+code+')'))
 // 4. Exclusive items never leave their owners.
 {
  const g=open();for(const profile of ['development','release'])for(const name of ['Вовк','Троль-маг','Вартовий криги','Сивогрив','Гоблін-злодій']){
-  const got=parse(g,`(()=>{lootSettings.profile='${profile}';const u={name:'${name}',lv:20,loot:1};const out=[];for(let i=0;i<15000;i++)for(const o of lootFrom(u))if(o.q===5)out.push([o.j,!!o.storm]);return out})()`)
+  const got=parse(g,`(()=>{lootSettings.profile='${profile}';const u={name:'${name}',lv:20,loot:1};const out=[];for(let i=0;i<15000;i++)for(const o of [...lootFrom(u),...(toil=60,fortuneFrom(u))])if(o.q===5)out.push([o.j,!!o.storm]);return out})()`)
   assert.ok(got.length>3&&got.every(([,storm])=>!storm),profile+' '+name+' '+got.length)
   assert.equal(got.some(([j])=>j===0),name==='Сивогрив',name)
  }

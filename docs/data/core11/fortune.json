@@ -1,0 +1,293 @@
+{
+ "hours": 200,
+ "rows": [
+  { "model": "A · як було", "lv": 3, "difficulty": 0, "rate": 40, "items": 40.6, "epic": 1, "set": 0.63, "unique": 0.1, "copies": 0.63, "drought": { "3": { "half": 0.62, "p95": 2.83, "most": 5.17}, "4": { "half": 1.11, "p95": 4.2, "most": 7.29}, "5": { "half": 5.74, "p95": 21.69, "most": 29.6}}, "firstSet": 43, "firstSetWorst": 60
+},
+  { "model": "A · як було", "lv": 3, "difficulty": 0, "rate": 80, "items": 81.3, "epic": 2.08, "set": 1.28, "unique": 0.23, "copies": 0.64, "drought": { "3": { "half": 0.32, "p95": 1.37, "most": 2.59}, "4": { "half": 0.54, "p95": 2.27, "most": 3.77}, "5": { "half": 2.68, "p95": 13.16, "most": 17.78}}, "firstSet": 21.5, "firstSetWorst": 39.1
+},
+  { "model": "A · як було", "lv": 3, "difficulty": 0, "rate": 160, "items": 161.2, "epic": 4.21, "set": 2.59, "unique": 0.45, "copies": 0.73, "drought": { "3": { "half": 0.16, "p95": 0.69, "most": 1.87}, "4": { "half": 0.27, "p95": 1.14, "most": 2.96}, "5": { "half": 1.27, "p95": 7.4, "most": 12.59}}, "firstSet": 10.7, "firstSetWorst": 19.6
+},
+  { "model": "A · як було", "lv": 3, "difficulty": 0, "rate": 320, "items": 320.7, "epic": 8.42, "set": 5.45, "unique": 0.95, "copies": 0.74, "drought": { "3": { "half": 0.08, "p95": 0.35, "most": 0.94}, "4": { "half": 0.13, "p95": 0.53, "most": 1.48}, "5": { "half": 0.72, "p95": 3, "most": 6.29}}, "firstSet": 5.4, "firstSetWorst": 9.8
+},
+  { "model": "A · як було", "lv": 3, "difficulty": 0, "rate": 640, "items": 640.5, "epic": 16.29, "set": 11.14, "unique": 2, "copies": 0.72, "drought": { "3": { "half": 0.04, "p95": 0.18, "most": 0.52}, "4": { "half": 0.06, "p95": 0.26, "most": 0.74}, "5": { "half": 0.35, "p95": 1.48, "most": 3.15}}, "firstSet": 2.7, "firstSetWorst": 4.9
+},
+  { "model": "A · як було", "lv": 3, "difficulty": 2, "rate": 160, "items": 160.2, "epic": 7.63, "set": 5.24, "unique": 0.82, "copies": 0.74, "drought": { "3": { "half": 0.09, "p95": 0.43, "most": 0.85}, "4": { "half": 0.13, "p95": 0.57, "most": 1.35}, "5": { "half": 0.81, "p95": 3.72, "most": 6.41}}, "firstSet": 5.4, "firstSetWorst": 9.2
+},
+  { "model": "A · як було", "lv": 12, "difficulty": 0, "rate": 40, "items": 39.8, "epic": 0.98, "set": 0.61, "unique": 0.1, "copies": 0.81, "drought": { "3": { "half": 0.71, "p95": 3.67, "most": 4.94}, "4": { "half": 1.08, "p95": 5.46, "most": 11.08}, "5": { "half": 7.48, "p95": 31.79, "most": 31.79}}, "firstSet": 50.9, "firstSetWorst": 60
+},
+  { "model": "A · як було", "lv": 12, "difficulty": 0, "rate": 80, "items": 79.4, "epic": 1.95, "set": 1.22, "unique": 0.17, "copies": 0.79, "drought": { "3": { "half": 0.38, "p95": 1.67, "most": 3.06}, "4": { "half": 0.57, "p95": 2.73, "most": 5.54}, "5": { "half": 4.71, "p95": 13.9, "most": 15.89}}, "firstSet": 25.5, "firstSetWorst": 44.6
+},
+  { "model": "A · як було", "lv": 12, "difficulty": 0, "rate": 160, "items": 159.6, "epic": 3.88, "set": 2.54, "unique": 0.3, "copies": 0.74, "drought": { "3": { "half": 0.19, "p95": 0.75, "most": 1.53}, "4": { "half": 0.25, "p95": 1.19, "most": 3.23}, "5": { "half": 2.48, "p95": 7.95, "most": 10.42}}, "firstSet": 12.7, "firstSetWorst": 22.3
+},
+  { "model": "A · як було", "lv": 12, "difficulty": 0, "rate": 320, "items": 320.2, "epic": 7.84, "set": 4.91, "unique": 0.6, "copies": 0.76, "drought": { "3": { "half": 0.09, "p95": 0.37, "most": 0.77}, "4": { "half": 0.14, "p95": 0.62, "most": 1.61}, "5": { "half": 1.28, "p95": 4.15, "most": 8.31}}, "firstSet": 6.4, "firstSetWorst": 11.2
+},
+  { "model": "A · як було", "lv": 12, "difficulty": 0, "rate": 640, "items": 640.3, "epic": 15.16, "set": 9.54, "unique": 1.22, "copies": 0.73, "drought": { "3": { "half": 0.05, "p95": 0.19, "most": 0.51}, "4": { "half": 0.07, "p95": 0.31, "most": 1.01}, "5": { "half": 0.62, "p95": 2.08, "most": 4.16}}, "firstSet": 3.2, "firstSetWorst": 5.6
+},
+  { "model": "A · як було", "lv": 12, "difficulty": 2, "rate": 160, "items": 160.7, "epic": 7.5, "set": 4.99, "unique": 0.64, "copies": 0.71, "drought": { "3": { "half": 0.09, "p95": 0.41, "most": 0.92}, "4": { "half": 0.15, "p95": 0.59, "most": 1.4}, "5": { "half": 1.08, "p95": 4.66, "most": 7.57}}, "firstSet": 6.8, "firstSetWorst": 10.7
+},
+  { "model": "A · як було", "lv": 20, "difficulty": 0, "rate": 40, "items": 40.2, "epic": 0.96, "set": 0.66, "unique": 0.07, "copies": 0.82, "drought": { "3": { "half": 0.79, "p95": 3.05, "most": 6.6}, "4": { "half": 1.08, "p95": 4.36, "most": 6.62}, "5": { "half": 6.96, "p95": 41.45, "most": 41.45}}, "firstSet": 50.9, "firstSetWorst": 60
+},
+  { "model": "A · як було", "lv": 20, "difficulty": 0, "rate": 80, "items": 79.9, "epic": 1.93, "set": 1.16, "unique": 0.19, "copies": 0.84, "drought": { "3": { "half": 0.39, "p95": 1.52, "most": 3.3}, "4": { "half": 0.62, "p95": 2.28, "most": 4.31}, "5": { "half": 3.28, "p95": 19.32, "most": 20.73}}, "firstSet": 25.5, "firstSetWorst": 44.6
+},
+  { "model": "A · як було", "lv": 20, "difficulty": 0, "rate": 160, "items": 161.1, "epic": 3.58, "set": 2.38, "unique": 0.38, "copies": 0.8, "drought": { "3": { "half": 0.2, "p95": 0.87, "most": 1.66}, "4": { "half": 0.28, "p95": 1.21, "most": 2.79}, "5": { "half": 1.8, "p95": 7.56, "most": 10.36}}, "firstSet": 12.7, "firstSetWorst": 22.3
+},
+  { "model": "A · як було", "lv": 20, "difficulty": 0, "rate": 320, "items": 321.6, "epic": 7.04, "set": 4.98, "unique": 0.71, "copies": 0.78, "drought": { "3": { "half": 0.1, "p95": 0.41, "most": 0.86}, "4": { "half": 0.13, "p95": 0.61, "most": 1.39}, "5": { "half": 1.03, "p95": 3.76, "most": 5.18}}, "firstSet": 6.4, "firstSetWorst": 11.2
+},
+  { "model": "A · як було", "lv": 20, "difficulty": 0, "rate": 640, "items": 642, "epic": 14.6, "set": 9.78, "unique": 1.33, "copies": 0.76, "drought": { "3": { "half": 0.05, "p95": 0.2, "most": 0.55}, "4": { "half": 0.07, "p95": 0.31, "most": 0.7}, "5": { "half": 0.51, "p95": 2.32, "most": 3.51}}, "firstSet": 3.2, "firstSetWorst": 5.6
+},
+  { "model": "A · як було", "lv": 20, "difficulty": 2, "rate": 160, "items": 159.5, "epic": 7.56, "set": 4.86, "unique": 0.63, "copies": 0.73, "drought": { "3": { "half": 0.09, "p95": 0.4, "most": 0.88}, "4": { "half": 0.15, "p95": 0.59, "most": 1.36}, "5": { "half": 1.17, "p95": 4.05, "most": 7.32}}, "firstSet": 6.8, "firstSetWorst": 10.7
+},
+  { "model": "A · як було", "lv": 30, "difficulty": 0, "rate": 40, "items": 39.7, "epic": 0.93, "set": 0.61, "unique": 0.07, "copies": 0.77, "drought": { "3": { "half": 0.77, "p95": 3.17, "most": 4.84}, "4": { "half": 1.08, "p95": 4.91, "most": 9.97}, "5": { "half": 3.54, "p95": 48.24, "most": 48.24}}, "firstSet": 50.9, "firstSetWorst": 60
+},
+  { "model": "A · як було", "lv": 30, "difficulty": 0, "rate": 80, "items": 79.2, "epic": 1.72, "set": 1.26, "unique": 0.17, "copies": 0.73, "drought": { "3": { "half": 0.43, "p95": 1.68, "most": 3.54}, "4": { "half": 0.53, "p95": 2.4, "most": 5.19}, "5": { "half": 3.87, "p95": 17.3, "most": 24.12}}, "firstSet": 25.5, "firstSetWorst": 44.6
+},
+  { "model": "A · як було", "lv": 30, "difficulty": 0, "rate": 160, "items": 158.1, "epic": 3.56, "set": 2.35, "unique": 0.33, "copies": 0.76, "drought": { "3": { "half": 0.19, "p95": 0.84, "most": 1.83}, "4": { "half": 0.26, "p95": 1.34, "most": 2.75}, "5": { "half": 1.95, "p95": 8.48, "most": 12.06}}, "firstSet": 12.7, "firstSetWorst": 22.3
+},
+  { "model": "A · як було", "lv": 30, "difficulty": 0, "rate": 320, "items": 317.5, "epic": 7.04, "set": 4.74, "unique": 0.63, "copies": 0.78, "drought": { "3": { "half": 0.1, "p95": 0.45, "most": 0.92}, "4": { "half": 0.14, "p95": 0.63, "most": 1.37}, "5": { "half": 1.23, "p95": 4.19, "most": 6.5}}, "firstSet": 6.4, "firstSetWorst": 11.2
+},
+  { "model": "A · як було", "lv": 30, "difficulty": 0, "rate": 640, "items": 639.1, "epic": 14.51, "set": 9.58, "unique": 1.19, "copies": 0.75, "drought": { "3": { "half": 0.05, "p95": 0.21, "most": 0.59}, "4": { "half": 0.07, "p95": 0.31, "most": 0.69}, "5": { "half": 0.67, "p95": 2.41, "most": 4.06}}, "firstSet": 3.2, "firstSetWorst": 5.6
+},
+  { "model": "A · як було", "lv": 30, "difficulty": 2, "rate": 160, "items": 159.4, "epic": 7.16, "set": 4.88, "unique": 0.69, "copies": 0.71, "drought": { "3": { "half": 0.1, "p95": 0.42, "most": 1.02}, "4": { "half": 0.15, "p95": 0.61, "most": 1.77}, "5": { "half": 1.1, "p95": 4.3, "most": 8.05}}, "firstSet": 6.8, "firstSetWorst": 10.7
+},
+  { "model": "B · окремо, за перемогу", "lv": 3, "difficulty": 0, "rate": 40, "items": 46.6, "epic": 4.51, "set": 1.77, "unique": 0.6, "copies": 0.54, "drought": { "3": { "half": 0.15, "p95": 0.65, "most": 1.99}, "4": { "half": 0.38, "p95": 1.62, "most": 3.01}, "5": { "half": 1.07, "p95": 5.18, "most": 6.4}}, "firstSet": 13.6, "firstSetWorst": 26.6
+},
+  { "model": "B · окремо, за перемогу", "lv": 3, "difficulty": 0, "rate": 80, "items": 93, "epic": 8.98, "set": 3.65, "unique": 1.14, "copies": 0.54, "drought": { "3": { "half": 0.08, "p95": 0.33, "most": 1.3}, "4": { "half": 0.19, "p95": 0.82, "most": 1.53}, "5": { "half": 0.61, "p95": 2.72, "most": 3.71}}, "firstSet": 7.4, "firstSetWorst": 12.7
+},
+  { "model": "B · окремо, за перемогу", "lv": 3, "difficulty": 0, "rate": 160, "items": 186.3, "epic": 17.37, "set": 7.3, "unique": 2.44, "copies": 0.55, "drought": { "3": { "half": 0.04, "p95": 0.17, "most": 0.68}, "4": { "half": 0.09, "p95": 0.41, "most": 0.87}, "5": { "half": 0.31, "p95": 1.1, "most": 2.6}}, "firstSet": 3.7, "firstSetWorst": 6.4
+},
+  { "model": "B · окремо, за перемогу", "lv": 3, "difficulty": 0, "rate": 320, "items": 373.6, "epic": 35.02, "set": 14.19, "unique": 5.05, "copies": 0.58, "drought": { "3": { "half": 0.02, "p95": 0.08, "most": 0.34}, "4": { "half": 0.05, "p95": 0.21, "most": 0.63}, "5": { "half": 0.14, "p95": 0.6, "most": 1.38}}, "firstSet": 1.8, "firstSetWorst": 3.2
+},
+  { "model": "B · окремо, за перемогу", "lv": 3, "difficulty": 0, "rate": 640, "items": 747.2, "epic": 70.63, "set": 28.27, "unique": 9.89, "copies": 0.56, "drought": { "3": { "half": 0.01, "p95": 0.04, "most": 0.17}, "4": { "half": 0.02, "p95": 0.11, "most": 0.32}, "5": { "half": 0.07, "p95": 0.31, "most": 0.69}}, "firstSet": 0.9, "firstSetWorst": 1.6
+},
+  { "model": "B · окремо, за перемогу", "lv": 3, "difficulty": 2, "rate": 160, "items": 195.5, "epic": 23.34, "set": 9.06, "unique": 3.15, "copies": 0.55, "drought": { "3": { "half": 0.03, "p95": 0.13, "most": 0.34}, "4": { "half": 0.08, "p95": 0.34, "most": 0.9}, "5": { "half": 0.21, "p95": 0.87, "most": 2.48}}, "firstSet": 2.8, "firstSetWorst": 4.3
+},
+  { "model": "B · окремо, за перемогу", "lv": 12, "difficulty": 0, "rate": 40, "items": 47.3, "epic": 4.64, "set": 1.63, "unique": 0.65, "copies": 0.51, "drought": { "3": { "half": 0.16, "p95": 0.63, "most": 1.23}, "4": { "half": 0.44, "p95": 1.93, "most": 4.76}, "5": { "half": 1.05, "p95": 4.93, "most": 8.59}}, "firstSet": 16, "firstSetWorst": 24.9
+},
+  { "model": "B · окремо, за перемогу", "lv": 12, "difficulty": 0, "rate": 80, "items": 94.4, "epic": 9.49, "set": 3.6, "unique": 1.21, "copies": 0.52, "drought": { "3": { "half": 0.07, "p95": 0.32, "most": 1.07}, "4": { "half": 0.18, "p95": 0.86, "most": 1.91}, "5": { "half": 0.59, "p95": 2.42, "most": 4.03}}, "firstSet": 8, "firstSetWorst": 12.5
+},
+  { "model": "B · окремо, за перемогу", "lv": 12, "difficulty": 0, "rate": 160, "items": 188.6, "epic": 18.28, "set": 7.03, "unique": 2.48, "copies": 0.5, "drought": { "3": { "half": 0.04, "p95": 0.16, "most": 0.49}, "4": { "half": 0.1, "p95": 0.43, "most": 0.96}, "5": { "half": 0.28, "p95": 1.2, "most": 2.05}}, "firstSet": 4.2, "firstSetWorst": 6.4
+},
+  { "model": "B · окремо, за перемогу", "lv": 12, "difficulty": 0, "rate": 320, "items": 375.7, "epic": 36.48, "set": 14.05, "unique": 4.91, "copies": 0.54, "drought": { "3": { "half": 0.02, "p95": 0.08, "most": 0.25}, "4": { "half": 0.05, "p95": 0.21, "most": 0.84}, "5": { "half": 0.14, "p95": 0.61, "most": 1.21}}, "firstSet": 1.9, "firstSetWorst": 3.2
+},
+  { "model": "B · окремо, за перемогу", "lv": 12, "difficulty": 0, "rate": 640, "items": 750.2, "epic": 72.08, "set": 27.85, "unique": 9.52, "copies": 0.55, "drought": { "3": { "half": 0.01, "p95": 0.04, "most": 0.12}, "4": { "half": 0.03, "p95": 0.1, "most": 0.42}, "5": { "half": 0.08, "p95": 0.31, "most": 0.61}}, "firstSet": 1, "firstSetWorst": 1.6
+},
+  { "model": "B · окремо, за перемогу", "lv": 12, "difficulty": 2, "rate": 160, "items": 196, "epic": 23.49, "set": 9.07, "unique": 3.2, "copies": 0.55, "drought": { "3": { "half": 0.03, "p95": 0.13, "most": 0.41}, "4": { "half": 0.08, "p95": 0.33, "most": 1.12}, "5": { "half": 0.22, "p95": 0.92, "most": 1.83}}, "firstSet": 2.1, "firstSetWorst": 3.7
+},
+  { "model": "B · окремо, за перемогу", "lv": 20, "difficulty": 0, "rate": 40, "items": 46.4, "epic": 4.63, "set": 1.65, "unique": 0.73, "copies": 0.52, "drought": { "3": { "half": 0.15, "p95": 0.65, "most": 1.61}, "4": { "half": 0.42, "p95": 1.81, "most": 3.9}, "5": { "half": 0.92, "p95": 4.15, "most": 7.54}}, "firstSet": 12.4, "firstSetWorst": 17.4
+},
+  { "model": "B · окремо, за перемогу", "lv": 20, "difficulty": 0, "rate": 80, "items": 93.8, "epic": 9.5, "set": 3.5, "unique": 1.3, "copies": 0.58, "drought": { "3": { "half": 0.07, "p95": 0.32, "most": 0.96}, "4": { "half": 0.19, "p95": 0.83, "most": 1.54}, "5": { "half": 0.53, "p95": 2.3, "most": 5.16}}, "firstSet": 6.2, "firstSetWorst": 8.7
+},
+  { "model": "B · окремо, за перемогу", "lv": 20, "difficulty": 0, "rate": 160, "items": 187.2, "epic": 18.52, "set": 6.91, "unique": 2.5, "copies": 0.55, "drought": { "3": { "half": 0.04, "p95": 0.16, "most": 0.45}, "4": { "half": 0.1, "p95": 0.42, "most": 0.86}, "5": { "half": 0.26, "p95": 1.33, "most": 3.1}}, "firstSet": 3, "firstSetWorst": 4.3
+},
+  { "model": "B · окремо, за перемогу", "lv": 20, "difficulty": 0, "rate": 320, "items": 374.6, "epic": 36.92, "set": 14.23, "unique": 5.09, "copies": 0.58, "drought": { "3": { "half": 0.02, "p95": 0.08, "most": 0.24}, "4": { "half": 0.05, "p95": 0.21, "most": 0.48}, "5": { "half": 0.13, "p95": 0.63, "most": 1.47}}, "firstSet": 1.5, "firstSetWorst": 2.2
+},
+  { "model": "B · окремо, за перемогу", "lv": 20, "difficulty": 0, "rate": 640, "items": 750, "epic": 73.63, "set": 28.24, "unique": 10.04, "copies": 0.56, "drought": { "3": { "half": 0.01, "p95": 0.04, "most": 0.13}, "4": { "half": 0.02, "p95": 0.11, "most": 0.26}, "5": { "half": 0.07, "p95": 0.31, "most": 0.78}}, "firstSet": 0.8, "firstSetWorst": 1.1
+},
+  { "model": "B · окремо, за перемогу", "lv": 20, "difficulty": 2, "rate": 160, "items": 194.2, "epic": 23.54, "set": 9.21, "unique": 3.14, "copies": 0.55, "drought": { "3": { "half": 0.03, "p95": 0.12, "most": 0.42}, "4": { "half": 0.08, "p95": 0.33, "most": 0.86}, "5": { "half": 0.22, "p95": 0.87, "most": 3.75}}, "firstSet": 2.2, "firstSetWorst": 4.1
+},
+  { "model": "B · окремо, за перемогу", "lv": 30, "difficulty": 0, "rate": 40, "items": 46.9, "epic": 4.84, "set": 1.94, "unique": 0.53, "copies": 0.51, "drought": { "3": { "half": 0.14, "p95": 0.63, "most": 1.37}, "4": { "half": 0.35, "p95": 1.63, "most": 2.44}, "5": { "half": 1.34, "p95": 6.58, "most": 9.02}}, "firstSet": 13.9, "firstSetWorst": 23
+},
+  { "model": "B · окремо, за перемогу", "lv": 30, "difficulty": 0, "rate": 80, "items": 93.3, "epic": 9.21, "set": 3.58, "unique": 1.25, "copies": 0.6, "drought": { "3": { "half": 0.08, "p95": 0.32, "most": 0.85}, "4": { "half": 0.19, "p95": 0.92, "most": 1.9}, "5": { "half": 0.56, "p95": 2.06, "most": 4.61}}, "firstSet": 6.5, "firstSetWorst": 9.6
+},
+  { "model": "B · окремо, за перемогу", "lv": 30, "difficulty": 0, "rate": 160, "items": 187.6, "epic": 18.84, "set": 7.05, "unique": 2.41, "copies": 0.59, "drought": { "3": { "half": 0.04, "p95": 0.16, "most": 0.38}, "4": { "half": 0.1, "p95": 0.44, "most": 0.99}, "5": { "half": 0.29, "p95": 1.14, "most": 2.51}}, "firstSet": 3.5, "firstSetWorst": 4.7
+},
+  { "model": "B · окремо, за перемогу", "lv": 30, "difficulty": 0, "rate": 320, "items": 375.7, "epic": 37.77, "set": 14.48, "unique": 4.89, "copies": 0.6, "drought": { "3": { "half": 0.02, "p95": 0.08, "most": 0.25}, "4": { "half": 0.05, "p95": 0.21, "most": 0.58}, "5": { "half": 0.14, "p95": 0.58, "most": 1.11}}, "firstSet": 1.6, "firstSetWorst": 2.3
+},
+  { "model": "B · окремо, за перемогу", "lv": 30, "difficulty": 0, "rate": 640, "items": 756.6, "epic": 75.81, "set": 29.14, "unique": 9.95, "copies": 0.56, "drought": { "3": { "half": 0.01, "p95": 0.04, "most": 0.16}, "4": { "half": 0.02, "p95": 0.1, "most": 0.29}, "5": { "half": 0.07, "p95": 0.29, "most": 0.78}}, "firstSet": 0.8, "firstSetWorst": 1.2
+},
+  { "model": "B · окремо, за перемогу", "lv": 30, "difficulty": 2, "rate": 160, "items": 197.4, "epic": 24.32, "set": 9.99, "unique": 3.37, "copies": 0.55, "drought": { "3": { "half": 0.03, "p95": 0.12, "most": 0.34}, "4": { "half": 0.07, "p95": 0.3, "most": 0.65}, "5": { "half": 0.21, "p95": 0.88, "most": 1.78}}, "firstSet": 2.3, "firstSetWorst": 3.8
+},
+  { "model": "C · B і терпіння", "lv": 3, "difficulty": 0, "rate": 40, "items": 46.2, "epic": 4.14, "set": 1.68, "unique": 0.55, "copies": 0.54, "drought": { "3": { "half": 0.21, "p95": 0.55, "most": 0.93}, "4": { "half": 0.53, "p95": 1.29, "most": 2.6}, "5": { "half": 1.72, "p95": 3.88, "most": 5.39}}, "firstSet": 14.4, "firstSetWorst": 22.1
+},
+  { "model": "C · B і терпіння", "lv": 3, "difficulty": 0, "rate": 80, "items": 93, "epic": 8.38, "set": 3.44, "unique": 1.26, "copies": 0.54, "drought": { "3": { "half": 0.11, "p95": 0.27, "most": 0.45}, "4": { "half": 0.27, "p95": 0.64, "most": 1.12}, "5": { "half": 0.74, "p95": 1.75, "most": 2.33}}, "firstSet": 7, "firstSetWorst": 11.2
+},
+  { "model": "C · B і терпіння", "lv": 3, "difficulty": 0, "rate": 160, "items": 185.1, "epic": 16.52, "set": 6.93, "unique": 2.39, "copies": 0.55, "drought": { "3": { "half": 0.05, "p95": 0.14, "most": 0.25}, "4": { "half": 0.13, "p95": 0.33, "most": 0.57}, "5": { "half": 0.39, "p95": 0.94, "most": 1.34}}, "firstSet": 3.5, "firstSetWorst": 5.6
+},
+  { "model": "C · B і терпіння", "lv": 3, "difficulty": 0, "rate": 320, "items": 370.5, "epic": 33.22, "set": 13.7, "unique": 4.95, "copies": 0.54, "drought": { "3": { "half": 0.03, "p95": 0.07, "most": 0.15}, "4": { "half": 0.06, "p95": 0.16, "most": 0.28}, "5": { "half": 0.18, "p95": 0.46, "most": 0.78}}, "firstSet": 1.9, "firstSetWorst": 2.8
+},
+  { "model": "C · B і терпіння", "lv": 3, "difficulty": 0, "rate": 640, "items": 739.7, "epic": 66.09, "set": 27.06, "unique": 9.65, "copies": 0.57, "drought": { "3": { "half": 0.01, "p95": 0.03, "most": 0.09}, "4": { "half": 0.03, "p95": 0.08, "most": 0.15}, "5": { "half": 0.09, "p95": 0.23, "most": 0.38}}, "firstSet": 1, "firstSetWorst": 1.4
+},
+  { "model": "C · B і терпіння", "lv": 3, "difficulty": 2, "rate": 160, "items": 194.3, "epic": 21.41, "set": 8.79, "unique": 3, "copies": 0.57, "drought": { "3": { "half": 0.04, "p95": 0.11, "most": 0.24}, "4": { "half": 0.1, "p95": 0.26, "most": 0.47}, "5": { "half": 0.29, "p95": 0.75, "most": 1.26}}, "firstSet": 2.6, "firstSetWorst": 3.7
+},
+  { "model": "C · B і терпіння", "lv": 12, "difficulty": 0, "rate": 40, "items": 47.3, "epic": 4.45, "set": 1.68, "unique": 0.61, "copies": 0.47, "drought": { "3": { "half": 0.19, "p95": 0.51, "most": 0.88}, "4": { "half": 0.57, "p95": 1.31, "most": 2.43}, "5": { "half": 1.5, "p95": 3.66, "most": 5.67}}, "firstSet": 12.5, "firstSetWorst": 18.9
+},
+  { "model": "C · B і терпіння", "lv": 12, "difficulty": 0, "rate": 80, "items": 92.7, "epic": 8.45, "set": 3.44, "unique": 1.19, "copies": 0.47, "drought": { "3": { "half": 0.1, "p95": 0.27, "most": 0.5}, "4": { "half": 0.26, "p95": 0.63, "most": 1.08}, "5": { "half": 0.8, "p95": 1.83, "most": 2.69}}, "firstSet": 6.1, "firstSetWorst": 8.8
+},
+  { "model": "C · B і терпіння", "lv": 12, "difficulty": 0, "rate": 160, "items": 187.3, "epic": 17.31, "set": 7.02, "unique": 2.44, "copies": 0.55, "drought": { "3": { "half": 0.05, "p95": 0.13, "most": 0.25}, "4": { "half": 0.13, "p95": 0.32, "most": 0.53}, "5": { "half": 0.37, "p95": 0.89, "most": 1.36}}, "firstSet": 3.1, "firstSetWorst": 5.5
+},
+  { "model": "C · B і терпіння", "lv": 12, "difficulty": 0, "rate": 320, "items": 370.8, "epic": 33.74, "set": 13.8, "unique": 4.78, "copies": 0.54, "drought": { "3": { "half": 0.03, "p95": 0.07, "most": 0.15}, "4": { "half": 0.06, "p95": 0.16, "most": 0.3}, "5": { "half": 0.19, "p95": 0.45, "most": 0.71}}, "firstSet": 1.5, "firstSetWorst": 2.8
+},
+  { "model": "C · B і терпіння", "lv": 12, "difficulty": 0, "rate": 640, "items": 745.2, "epic": 68.25, "set": 28, "unique": 9.63, "copies": 0.54, "drought": { "3": { "half": 0.01, "p95": 0.03, "most": 0.07}, "4": { "half": 0.03, "p95": 0.08, "most": 0.17}, "5": { "half": 0.09, "p95": 0.23, "most": 0.39}}, "firstSet": 0.8, "firstSetWorst": 1.4
+},
+  { "model": "C · B і терпіння", "lv": 12, "difficulty": 2, "rate": 160, "items": 196.2, "epic": 21.88, "set": 9.13, "unique": 3.15, "copies": 0.55, "drought": { "3": { "half": 0.04, "p95": 0.11, "most": 0.22}, "4": { "half": 0.1, "p95": 0.25, "most": 0.44}, "5": { "half": 0.29, "p95": 0.68, "most": 1.02}}, "firstSet": 2.4, "firstSetWorst": 3.3
+},
+  { "model": "C · B і терпіння", "lv": 20, "difficulty": 0, "rate": 40, "items": 45.8, "epic": 4.34, "set": 1.72, "unique": 0.63, "copies": 0.51, "drought": { "3": { "half": 0.2, "p95": 0.52, "most": 1.08}, "4": { "half": 0.5, "p95": 1.34, "most": 2.06}, "5": { "half": 1.44, "p95": 3.66, "most": 5.74}}, "firstSet": 12.2, "firstSetWorst": 17.9
+},
+  { "model": "C · B і терпіння", "lv": 20, "difficulty": 0, "rate": 80, "items": 92.9, "epic": 8.6, "set": 3.44, "unique": 1.2, "copies": 0.57, "drought": { "3": { "half": 0.1, "p95": 0.27, "most": 0.49}, "4": { "half": 0.25, "p95": 0.66, "most": 1.12}, "5": { "half": 0.74, "p95": 1.93, "most": 2.81}}, "firstSet": 7.2, "firstSetWorst": 9.5
+},
+  { "model": "C · B і терпіння", "lv": 20, "difficulty": 0, "rate": 160, "items": 184.8, "epic": 16.98, "set": 6.99, "unique": 2.44, "copies": 0.52, "drought": { "3": { "half": 0.05, "p95": 0.13, "most": 0.25}, "4": { "half": 0.13, "p95": 0.32, "most": 0.63}, "5": { "half": 0.37, "p95": 0.9, "most": 1.41}}, "firstSet": 3.4, "firstSetWorst": 4.5
+},
+  { "model": "C · B і терпіння", "lv": 20, "difficulty": 0, "rate": 320, "items": 370.6, "epic": 34.17, "set": 13.93, "unique": 4.82, "copies": 0.54, "drought": { "3": { "half": 0.03, "p95": 0.07, "most": 0.13}, "4": { "half": 0.06, "p95": 0.16, "most": 0.27}, "5": { "half": 0.18, "p95": 0.46, "most": 0.79}}, "firstSet": 1.6, "firstSetWorst": 2.3
+},
+  { "model": "C · B і терпіння", "lv": 20, "difficulty": 0, "rate": 640, "items": 742.6, "epic": 68.5, "set": 27.9, "unique": 9.93, "copies": 0.56, "drought": { "3": { "half": 0.01, "p95": 0.03, "most": 0.08}, "4": { "half": 0.03, "p95": 0.08, "most": 0.15}, "5": { "half": 0.09, "p95": 0.23, "most": 0.37}}, "firstSet": 0.8, "firstSetWorst": 1.2
+},
+  { "model": "C · B і терпіння", "lv": 20, "difficulty": 2, "rate": 160, "items": 193.5, "epic": 21.57, "set": 9.15, "unique": 3.23, "copies": 0.56, "drought": { "3": { "half": 0.04, "p95": 0.11, "most": 0.23}, "4": { "half": 0.1, "p95": 0.24, "most": 0.48}, "5": { "half": 0.28, "p95": 0.67, "most": 1.05}}, "firstSet": 2.5, "firstSetWorst": 3.3
+},
+  { "model": "C · B і терпіння", "lv": 30, "difficulty": 0, "rate": 40, "items": 46.3, "epic": 4.27, "set": 1.77, "unique": 0.57, "copies": 0.54, "drought": { "3": { "half": 0.2, "p95": 0.53, "most": 0.9}, "4": { "half": 0.5, "p95": 1.26, "most": 1.87}, "5": { "half": 1.71, "p95": 3.75, "most": 5.33}}, "firstSet": 14.3, "firstSetWorst": 24.4
+},
+  { "model": "C · B і терпіння", "lv": 30, "difficulty": 0, "rate": 80, "items": 92.7, "epic": 8.56, "set": 3.58, "unique": 1.23, "copies": 0.6, "drought": { "3": { "half": 0.1, "p95": 0.28, "most": 0.46}, "4": { "half": 0.25, "p95": 0.64, "most": 0.94}, "5": { "half": 0.74, "p95": 1.72, "most": 2.13}}, "firstSet": 6.4, "firstSetWorst": 9.1
+},
+  { "model": "C · B і терпіння", "lv": 30, "difficulty": 0, "rate": 160, "items": 186.9, "epic": 17.47, "set": 7.33, "unique": 2.37, "copies": 0.58, "drought": { "3": { "half": 0.05, "p95": 0.13, "most": 0.24}, "4": { "half": 0.12, "p95": 0.3, "most": 0.48}, "5": { "half": 0.37, "p95": 0.95, "most": 1.47}}, "firstSet": 3.1, "firstSetWorst": 5.5
+},
+  { "model": "C · B і терпіння", "lv": 30, "difficulty": 0, "rate": 320, "items": 373.4, "epic": 34.33, "set": 14.32, "unique": 4.93, "copies": 0.57, "drought": { "3": { "half": 0.03, "p95": 0.07, "most": 0.12}, "4": { "half": 0.06, "p95": 0.16, "most": 0.26}, "5": { "half": 0.18, "p95": 0.45, "most": 0.8}}, "firstSet": 1.6, "firstSetWorst": 2.6
+},
+  { "model": "C · B і терпіння", "lv": 30, "difficulty": 0, "rate": 640, "items": 748.7, "epic": 69.03, "set": 28.69, "unique": 10.07, "copies": 0.56, "drought": { "3": { "half": 0.01, "p95": 0.03, "most": 0.07}, "4": { "half": 0.03, "p95": 0.08, "most": 0.16}, "5": { "half": 0.09, "p95": 0.22, "most": 0.41}}, "firstSet": 0.8, "firstSetWorst": 1.3
+},
+  { "model": "C · B і терпіння", "lv": 30, "difficulty": 2, "rate": 160, "items": 195.3, "epic": 22.14, "set": 9.35, "unique": 3.26, "copies": 0.55, "drought": { "3": { "half": 0.04, "p95": 0.1, "most": 0.22}, "4": { "half": 0.1, "p95": 0.24, "most": 0.47}, "5": { "half": 0.27, "p95": 0.69, "most": 0.96}}, "firstSet": 2.4, "firstSetWorst": 3.6
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 3, "difficulty": 0, "rate": 40, "items": 49.8, "epic": 6.09, "set": 2.63, "unique": 0.92, "copies": 0.58, "drought": { "3": { "half": 0.15, "p95": 0.37, "most": 0.68}, "4": { "half": 0.35, "p95": 0.79, "most": 1.11}, "5": { "half": 0.99, "p95": 2.26, "most": 2.78}}, "firstSet": 8.6, "firstSetWorst": 16
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 3, "difficulty": 0, "rate": 80, "items": 93.9, "epic": 8.86, "set": 3.79, "unique": 1.41, "copies": 0.59, "drought": { "3": { "half": 0.1, "p95": 0.24, "most": 0.48}, "4": { "half": 0.24, "p95": 0.57, "most": 1.1}, "5": { "half": 0.64, "p95": 1.55, "most": 2.27}}, "firstSet": 5.3, "firstSetWorst": 10.5
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 3, "difficulty": 0, "rate": 160, "items": 179.7, "epic": 11.72, "set": 5.06, "unique": 1.77, "copies": 0.53, "drought": { "3": { "half": 0.08, "p95": 0.19, "most": 0.31}, "4": { "half": 0.18, "p95": 0.42, "most": 0.69}, "5": { "half": 0.51, "p95": 1.24, "most": 2.07}}, "firstSet": 4.3, "firstSetWorst": 5.6
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 3, "difficulty": 0, "rate": 320, "items": 345.2, "epic": 15.68, "set": 6.46, "unique": 2.21, "copies": 0.56, "drought": { "3": { "half": 0.06, "p95": 0.14, "most": 0.25}, "4": { "half": 0.14, "p95": 0.34, "most": 0.59}, "5": { "half": 0.41, "p95": 0.96, "most": 1.5}}, "firstSet": 3.6, "firstSetWorst": 5.5
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 3, "difficulty": 0, "rate": 640, "items": 674.3, "epic": 21.98, "set": 9.18, "unique": 3.08, "copies": 0.56, "drought": { "3": { "half": 0.04, "p95": 0.1, "most": 0.2}, "4": { "half": 0.1, "p95": 0.24, "most": 0.39}, "5": { "half": 0.28, "p95": 0.7, "most": 1.24}}, "firstSet": 2.3, "firstSetWorst": 3.5
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 3, "difficulty": 2, "rate": 160, "items": 184.2, "epic": 15.11, "set": 6.41, "unique": 2.31, "copies": 0.56, "drought": { "3": { "half": 0.06, "p95": 0.14, "most": 0.26}, "4": { "half": 0.14, "p95": 0.34, "most": 0.57}, "5": { "half": 0.39, "p95": 0.97, "most": 1.57}}, "firstSet": 3.3, "firstSetWorst": 5.3
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 12, "difficulty": 0, "rate": 40, "items": 50.4, "epic": 6.3, "set": 2.67, "unique": 0.96, "copies": 0.51, "drought": { "3": { "half": 0.14, "p95": 0.36, "most": 0.62}, "4": { "half": 0.35, "p95": 0.8, "most": 1.14}, "5": { "half": 1.01, "p95": 2.21, "most": 3.23}}, "firstSet": 8.6, "firstSetWorst": 11.8
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 12, "difficulty": 0, "rate": 80, "items": 94, "epic": 9.04, "set": 3.87, "unique": 1.52, "copies": 0.53, "drought": { "3": { "half": 0.1, "p95": 0.24, "most": 0.51}, "4": { "half": 0.23, "p95": 0.54, "most": 0.86}, "5": { "half": 0.61, "p95": 1.44, "most": 2.42}}, "firstSet": 6.4, "firstSetWorst": 11
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 12, "difficulty": 0, "rate": 160, "items": 179.3, "epic": 11.98, "set": 5.06, "unique": 1.89, "copies": 0.51, "drought": { "3": { "half": 0.08, "p95": 0.18, "most": 0.32}, "4": { "half": 0.18, "p95": 0.42, "most": 0.68}, "5": { "half": 0.52, "p95": 1.11, "most": 1.72}}, "firstSet": 4.2, "firstSetWorst": 6.5
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 12, "difficulty": 0, "rate": 320, "items": 345, "epic": 15.77, "set": 6.45, "unique": 2.23, "copies": 0.58, "drought": { "3": { "half": 0.06, "p95": 0.14, "most": 0.23}, "4": { "half": 0.14, "p95": 0.34, "most": 0.53}, "5": { "half": 0.4, "p95": 1, "most": 1.48}}, "firstSet": 3.7, "firstSetWorst": 4.8
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 12, "difficulty": 0, "rate": 640, "items": 675.8, "epic": 22.32, "set": 9.11, "unique": 3.12, "copies": 0.55, "drought": { "3": { "half": 0.04, "p95": 0.1, "most": 0.16}, "4": { "half": 0.1, "p95": 0.24, "most": 0.44}, "5": { "half": 0.29, "p95": 0.67, "most": 1.15}}, "firstSet": 2.6, "firstSetWorst": 4.4
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 12, "difficulty": 2, "rate": 160, "items": 185.4, "epic": 15.26, "set": 6.49, "unique": 2.33, "copies": 0.53, "drought": { "3": { "half": 0.06, "p95": 0.14, "most": 0.23}, "4": { "half": 0.14, "p95": 0.33, "most": 0.54}, "5": { "half": 0.39, "p95": 0.89, "most": 1.67}}, "firstSet": 3, "firstSetWorst": 5
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 20, "difficulty": 0, "rate": 40, "items": 48.9, "epic": 6.03, "set": 2.65, "unique": 0.96, "copies": 0.6, "drought": { "3": { "half": 0.14, "p95": 0.38, "most": 0.63}, "4": { "half": 0.34, "p95": 0.84, "most": 1.36}, "5": { "half": 0.98, "p95": 2.22, "most": 3.12}}, "firstSet": 9.3, "firstSetWorst": 11.8
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 20, "difficulty": 0, "rate": 80, "items": 94.3, "epic": 9.19, "set": 4.05, "unique": 1.4, "copies": 0.56, "drought": { "3": { "half": 0.1, "p95": 0.23, "most": 0.46}, "4": { "half": 0.22, "p95": 0.54, "most": 0.8}, "5": { "half": 0.67, "p95": 1.54, "most": 2.16}}, "firstSet": 6.9, "firstSetWorst": 12.2
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 20, "difficulty": 0, "rate": 160, "items": 178.4, "epic": 12.01, "set": 5.17, "unique": 1.81, "copies": 0.56, "drought": { "3": { "half": 0.08, "p95": 0.17, "most": 0.29}, "4": { "half": 0.18, "p95": 0.41, "most": 0.59}, "5": { "half": 0.51, "p95": 1.16, "most": 1.8}}, "firstSet": 5, "firstSetWorst": 6.8
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 20, "difficulty": 0, "rate": 320, "items": 343.2, "epic": 16.09, "set": 6.55, "unique": 2.38, "copies": 0.58, "drought": { "3": { "half": 0.06, "p95": 0.14, "most": 0.23}, "4": { "half": 0.14, "p95": 0.33, "most": 0.66}, "5": { "half": 0.38, "p95": 0.89, "most": 1.56}}, "firstSet": 3.5, "firstSetWorst": 7.8
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 20, "difficulty": 0, "rate": 640, "items": 672.2, "epic": 22.89, "set": 9.38, "unique": 3.24, "copies": 0.57, "drought": { "3": { "half": 0.04, "p95": 0.1, "most": 0.18}, "4": { "half": 0.1, "p95": 0.23, "most": 0.46}, "5": { "half": 0.28, "p95": 0.68, "most": 0.95}}, "firstSet": 2.8, "firstSetWorst": 4
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 20, "difficulty": 2, "rate": 160, "items": 182.1, "epic": 15.51, "set": 6.45, "unique": 2.46, "copies": 0.55, "drought": { "3": { "half": 0.06, "p95": 0.14, "most": 0.25}, "4": { "half": 0.14, "p95": 0.34, "most": 0.53}, "5": { "half": 0.36, "p95": 0.91, "most": 1.32}}, "firstSet": 3.3, "firstSetWorst": 4.8
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 30, "difficulty": 0, "rate": 40, "items": 49.3, "epic": 6, "set": 2.73, "unique": 0.96, "copies": 0.52, "drought": { "3": { "half": 0.15, "p95": 0.36, "most": 0.76}, "4": { "half": 0.34, "p95": 0.81, "most": 1.27}, "5": { "half": 0.95, "p95": 2.18, "most": 3.16}}, "firstSet": 7.9, "firstSetWorst": 13.1
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 30, "difficulty": 0, "rate": 80, "items": 93.7, "epic": 9.29, "set": 4.08, "unique": 1.46, "copies": 0.53, "drought": { "3": { "half": 0.1, "p95": 0.23, "most": 0.4}, "4": { "half": 0.22, "p95": 0.53, "most": 0.79}, "5": { "half": 0.62, "p95": 1.62, "most": 2.13}}, "firstSet": 5.2, "firstSetWorst": 7.1
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 30, "difficulty": 0, "rate": 160, "items": 180.2, "epic": 12.62, "set": 5.22, "unique": 1.74, "copies": 0.58, "drought": { "3": { "half": 0.07, "p95": 0.17, "most": 0.31}, "4": { "half": 0.17, "p95": 0.4, "most": 0.78}, "5": { "half": 0.51, "p95": 1.27, "most": 2.2}}, "firstSet": 4.1, "firstSetWorst": 6.6
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 30, "difficulty": 0, "rate": 320, "items": 344.4, "epic": 15.96, "set": 6.72, "unique": 2.26, "copies": 0.53, "drought": { "3": { "half": 0.06, "p95": 0.13, "most": 0.27}, "4": { "half": 0.14, "p95": 0.31, "most": 0.59}, "5": { "half": 0.41, "p95": 0.96, "most": 1.61}}, "firstSet": 3.6, "firstSetWorst": 5.2
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 30, "difficulty": 0, "rate": 640, "items": 675, "epic": 22.76, "set": 9.62, "unique": 3.17, "copies": 0.58, "drought": { "3": { "half": 0.04, "p95": 0.09, "most": 0.17}, "4": { "half": 0.1, "p95": 0.23, "most": 0.42}, "5": { "half": 0.29, "p95": 0.68, "most": 0.89}}, "firstSet": 2.5, "firstSetWorst": 3.4
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 30, "difficulty": 2, "rate": 160, "items": 184.2, "epic": 15.81, "set": 6.91, "unique": 2.46, "copies": 0.53, "drought": { "3": { "half": 0.06, "p95": 0.13, "most": 0.26}, "4": { "half": 0.13, "p95": 0.31, "most": 0.55}, "5": { "half": 0.36, "p95": 0.85, "most": 1.34}}, "firstSet": 3, "firstSetWorst": 5
+},
+  { "model": "release · як є", "lv": 3, "difficulty": 0, "rate": 40, "items": 21.2, "epic": 1.61, "set": 0.35, "unique": 0.07, "copies": 0.68, "drought": { "3": { "half": 0.4, "p95": 1.66, "most": 2.93}, "4": { "half": 1.59, "p95": 8.23, "most": 12.55}, "5": { "half": 10.1, "p95": 51.87, "most": 51.87}}, "firstSet": 60, "firstSetWorst": 60
+},
+  { "model": "release · як є", "lv": 3, "difficulty": 0, "rate": 80, "items": 42.6, "epic": 3.27, "set": 0.67, "unique": 0.15, "copies": 0.68, "drought": { "3": { "half": 0.2, "p95": 0.88, "most": 1.53}, "4": { "half": 0.97, "p95": 4.47, "most": 6.28}, "5": { "half": 4.53, "p95": 19.08, "most": 25.93}}, "firstSet": 46.6, "firstSetWorst": 60
+},
+  { "model": "release · як є", "lv": 3, "difficulty": 0, "rate": 160, "items": 86.1, "epic": 6.33, "set": 1.29, "unique": 0.29, "copies": 0.71, "drought": { "3": { "half": 0.11, "p95": 0.47, "most": 1.19}, "4": { "half": 0.47, "p95": 2.42, "most": 4.15}, "5": { "half": 2.15, "p95": 12.48, "most": 21.85}}, "firstSet": 23.3, "firstSetWorst": 37.9
+},
+  { "model": "release · як є", "lv": 3, "difficulty": 0, "rate": 320, "items": 171, "epic": 12.44, "set": 2.56, "unique": 0.7, "copies": 0.73, "drought": { "3": { "half": 0.06, "p95": 0.24, "most": 0.65}, "4": { "half": 0.26, "p95": 1.23, "most": 2.16}, "5": { "half": 0.92, "p95": 4.32, "most": 10.92}}, "firstSet": 11.7, "firstSetWorst": 18.9
+},
+  { "model": "release · як є", "lv": 3, "difficulty": 0, "rate": 640, "items": 341.9, "epic": 25.11, "set": 5.32, "unique": 1.35, "copies": 0.71, "drought": { "3": { "half": 0.03, "p95": 0.12, "most": 0.42}, "4": { "half": 0.13, "p95": 0.54, "most": 1.38}, "5": { "half": 0.51, "p95": 2.37, "most": 5.46}}, "firstSet": 5.8, "firstSetWorst": 9.5
+},
+  { "model": "release · як є", "lv": 3, "difficulty": 2, "rate": 160, "items": 85.6, "epic": 11.75, "set": 2.72, "unique": 0.61, "copies": 0.74, "drought": { "3": { "half": 0.06, "p95": 0.25, "most": 0.66}, "4": { "half": 0.24, "p95": 1.11, "most": 2.27}, "5": { "half": 1.06, "p95": 4.66, "most": 8.1}}, "firstSet": 9.4, "firstSetWorst": 19.9
+},
+  { "model": "release · як є", "lv": 12, "difficulty": 0, "rate": 40, "items": 22.2, "epic": 1.58, "set": 0.26, "unique": 0.1, "copies": 0.6, "drought": { "3": { "half": 0.42, "p95": 1.97, "most": 5.33}, "4": { "half": 3.31, "p95": 11.81, "most": 14.69}, "5": { "half": 7.47, "p95": 36.1, "most": 36.1}}, "firstSet": 60, "firstSetWorst": 60
+},
+  { "model": "release · як є", "lv": 12, "difficulty": 0, "rate": 80, "items": 44.3, "epic": 2.94, "set": 0.56, "unique": 0.17, "copies": 0.66, "drought": { "3": { "half": 0.23, "p95": 1, "most": 2.66}, "4": { "half": 1.47, "p95": 5.2, "most": 7.35}, "5": { "half": 4.09, "p95": 18.05, "most": 24.5}}, "firstSet": 52.2, "firstSetWorst": 60
+},
+  { "model": "release · як є", "lv": 12, "difficulty": 0, "rate": 160, "items": 87.8, "epic": 5.76, "set": 1.27, "unique": 0.29, "copies": 0.76, "drought": { "3": { "half": 0.12, "p95": 0.52, "most": 1.33}, "4": { "half": 0.57, "p95": 2.35, "most": 5.54}, "5": { "half": 2.13, "p95": 12.37, "most": 13.6}}, "firstSet": 26.1, "firstSetWorst": 38.7
+},
+  { "model": "release · як є", "lv": 12, "difficulty": 0, "rate": 320, "items": 174.3, "epic": 11.29, "set": 2.38, "unique": 0.56, "copies": 0.74, "drought": { "3": { "half": 0.06, "p95": 0.28, "most": 0.75}, "4": { "half": 0.3, "p95": 1.29, "most": 3.07}, "5": { "half": 1.16, "p95": 6.13, "most": 6.92}}, "firstSet": 13.1, "firstSetWorst": 19.4
+},
+  { "model": "release · як є", "lv": 12, "difficulty": 0, "rate": 640, "items": 349.7, "epic": 23, "set": 4.66, "unique": 1.26, "copies": 0.72, "drought": { "3": { "half": 0.03, "p95": 0.13, "most": 0.39}, "4": { "half": 0.15, "p95": 0.66, "most": 1.54}, "5": { "half": 0.55, "p95": 2.54, "most": 3.46}}, "firstSet": 6.5, "firstSetWorst": 9.7
+},
+  { "model": "release · як є", "lv": 12, "difficulty": 2, "rate": 160, "items": 86.1, "epic": 11.1, "set": 2.54, "unique": 0.63, "copies": 0.73, "drought": { "3": { "half": 0.06, "p95": 0.26, "most": 0.83}, "4": { "half": 0.28, "p95": 1.22, "most": 3.63}, "5": { "half": 1.14, "p95": 4.19, "most": 9.05}}, "firstSet": 12, "firstSetWorst": 18.4
+},
+  { "model": "release · як є", "lv": 20, "difficulty": 0, "rate": 40, "items": 22.5, "epic": 1.49, "set": 0.32, "unique": 0.1, "copies": 0.65, "drought": { "3": { "half": 0.45, "p95": 2.12, "most": 4.26}, "4": { "half": 1.41, "p95": 10.36, "most": 16.05}, "5": { "half": 6.18, "p95": 17.38, "most": 35.46}}, "firstSet": 60, "firstSetWorst": 60
+},
+  { "model": "release · як є", "lv": 20, "difficulty": 0, "rate": 80, "items": 43.9, "epic": 2.88, "set": 0.57, "unique": 0.2, "copies": 0.62, "drought": { "3": { "half": 0.24, "p95": 1.07, "most": 2.13}, "4": { "half": 1.06, "p95": 5.18, "most": 8.21}, "5": { "half": 3.09, "p95": 17.73, "most": 18.25}}, "firstSet": 43.5, "firstSetWorst": 60
+},
+  { "model": "release · як є", "lv": 20, "difficulty": 0, "rate": 160, "items": 87.8, "epic": 5.63, "set": 1.14, "unique": 0.35, "copies": 0.62, "drought": { "3": { "half": 0.12, "p95": 0.54, "most": 1.06}, "4": { "half": 0.65, "p95": 2.5, "most": 4.11}, "5": { "half": 1.74, "p95": 8.11, "most": 9.13}}, "firstSet": 21.7, "firstSetWorst": 40.6
+},
+  { "model": "release · як є", "lv": 20, "difficulty": 0, "rate": 320, "items": 177.4, "epic": 11.21, "set": 2.37, "unique": 0.66, "copies": 0.67, "drought": { "3": { "half": 0.06, "p95": 0.26, "most": 0.55}, "4": { "half": 0.29, "p95": 1.29, "most": 2.32}, "5": { "half": 1.02, "p95": 4.43, "most": 7.09}}, "firstSet": 10.9, "firstSetWorst": 20.3
+},
+  { "model": "release · як є", "lv": 20, "difficulty": 0, "rate": 640, "items": 353.3, "epic": 22.27, "set": 4.5, "unique": 1.23, "copies": 0.68, "drought": { "3": { "half": 0.03, "p95": 0.13, "most": 0.35}, "4": { "half": 0.16, "p95": 0.65, "most": 1.23}, "5": { "half": 0.54, "p95": 2.3, "most": 4.57}}, "firstSet": 5.4, "firstSetWorst": 10.2
+},
+  { "model": "release · як є", "lv": 20, "difficulty": 2, "rate": 160, "items": 88.5, "epic": 10.9, "set": 2.25, "unique": 0.52, "copies": 0.72, "drought": { "3": { "half": 0.06, "p95": 0.27, "most": 0.83}, "4": { "half": 0.31, "p95": 1.41, "most": 2.13}, "5": { "half": 1.4, "p95": 6.41, "most": 9.5}}, "firstSet": 14.1, "firstSetWorst": 23.1
+},
+  { "model": "release · як є", "lv": 30, "difficulty": 0, "rate": 40, "items": 22.2, "epic": 1.42, "set": 0.34, "unique": 0.07, "copies": 0.66, "drought": { "3": { "half": 0.48, "p95": 2.18, "most": 4.07}, "4": { "half": 2.25, "p95": 7.27, "most": 10.51}, "5": { "half": 8.58, "p95": 48.91, "most": 48.91}}, "firstSet": 60, "firstSetWorst": 60
+},
+  { "model": "release · як є", "lv": 30, "difficulty": 0, "rate": 80, "items": 44.6, "epic": 2.71, "set": 0.64, "unique": 0.14, "copies": 0.7, "drought": { "3": { "half": 0.25, "p95": 1.16, "most": 3.01}, "4": { "half": 1.14, "p95": 4.3, "most": 5.94}, "5": { "half": 5.95, "p95": 20.72, "most": 24.46}}, "firstSet": 49.9, "firstSetWorst": 60
+},
+  { "model": "release · як є", "lv": 30, "difficulty": 0, "rate": 160, "items": 90.1, "epic": 5.59, "set": 1.21, "unique": 0.28, "copies": 0.66, "drought": { "3": { "half": 0.12, "p95": 0.56, "most": 1.51}, "4": { "half": 0.56, "p95": 2.41, "most": 4.45}, "5": { "half": 2.71, "p95": 10.36, "most": 12.23}}, "firstSet": 25, "firstSetWorst": 38.1
+},
+  { "model": "release · як є", "lv": 30, "difficulty": 0, "rate": 320, "items": 179.7, "epic": 10.89, "set": 2.25, "unique": 0.51, "copies": 0.68, "drought": { "3": { "half": 0.06, "p95": 0.28, "most": 0.75}, "4": { "half": 0.31, "p95": 1.31, "most": 3}, "5": { "half": 1.49, "p95": 5.52, "most": 11.4}}, "firstSet": 12.5, "firstSetWorst": 19
+},
+  { "model": "release · як є", "lv": 30, "difficulty": 0, "rate": 640, "items": 360.2, "epic": 21.89, "set": 4.58, "unique": 1.04, "copies": 0.7, "drought": { "3": { "half": 0.03, "p95": 0.14, "most": 0.4}, "4": { "half": 0.15, "p95": 0.67, "most": 1.62}, "5": { "half": 0.73, "p95": 2.76, "most": 5.7}}, "firstSet": 6.2, "firstSetWorst": 9.5
+},
+  { "model": "release · як є", "lv": 30, "difficulty": 2, "rate": 160, "items": 91.2, "epic": 10.68, "set": 2.37, "unique": 0.76, "copies": 0.7, "drought": { "3": { "half": 0.06, "p95": 0.29, "most": 0.85}, "4": { "half": 0.28, "p95": 1.29, "most": 2.98}, "5": { "half": 0.85, "p95": 4.23, "most": 6.15}}, "firstSet": 10.4, "firstSetWorst": 14.4
+},
+  { "model": "release · з каналом ×0,6", "lv": 3, "difficulty": 0, "rate": 40, "items": 27.3, "epic": 3.79, "set": 1.61, "unique": 0.54, "copies": 0.48, "drought": { "3": { "half": 0.24, "p95": 0.57, "most": 1.07}, "4": { "half": 0.58, "p95": 1.34, "most": 2.24}, "5": { "half": 1.68, "p95": 3.69, "most": 5.29}}, "firstSet": 15, "firstSetWorst": 24.1
+},
+  { "model": "release · з каналом ×0,6", "lv": 3, "difficulty": 0, "rate": 80, "items": 52.3, "epic": 5.75, "set": 2.4, "unique": 0.89, "copies": 0.53, "drought": { "3": { "half": 0.16, "p95": 0.36, "most": 0.66}, "4": { "half": 0.37, "p95": 0.9, "most": 1.56}, "5": { "half": 0.98, "p95": 2.72, "most": 4.03}}, "firstSet": 8.9, "firstSetWorst": 15.2
+},
+  { "model": "release · з каналом ×0,6", "lv": 3, "difficulty": 0, "rate": 160, "items": 96.6, "epic": 7.18, "set": 3.08, "unique": 1.11, "copies": 0.54, "drought": { "3": { "half": 0.13, "p95": 0.29, "most": 0.49}, "4": { "half": 0.29, "p95": 0.69, "most": 1.31}, "5": { "half": 0.82, "p95": 1.93, "most": 2.37}}, "firstSet": 7.4, "firstSetWorst": 10.8
+},
+  { "model": "release · з каналом ×0,6", "lv": 3, "difficulty": 0, "rate": 320, "items": 185.1, "epic": 9.2, "set": 3.91, "unique": 1.35, "copies": 0.54, "drought": { "3": { "half": 0.1, "p95": 0.24, "most": 0.35}, "4": { "half": 0.23, "p95": 0.54, "most": 0.83}, "5": { "half": 0.68, "p95": 1.66, "most": 2.44}}, "firstSet": 6.2, "firstSetWorst": 8
+},
+  { "model": "release · з каналом ×0,6", "lv": 3, "difficulty": 0, "rate": 640, "items": 362.8, "epic": 13.18, "set": 5.57, "unique": 1.83, "copies": 0.53, "drought": { "3": { "half": 0.07, "p95": 0.17, "most": 0.31}, "4": { "half": 0.17, "p95": 0.39, "most": 0.62}, "5": { "half": 0.51, "p95": 1.12, "most": 1.56}}, "firstSet": 4.7, "firstSetWorst": 7.7
+},
+  { "model": "release · з каналом ×0,6", "lv": 3, "difficulty": 2, "rate": 160, "items": 99.6, "epic": 9.29, "set": 3.92, "unique": 1.27, "copies": 0.55, "drought": { "3": { "half": 0.1, "p95": 0.23, "most": 0.44}, "4": { "half": 0.22, "p95": 0.57, "most": 1.01}, "5": { "half": 0.74, "p95": 1.63, "most": 2.02}}, "firstSet": 5.8, "firstSetWorst": 7.2
+},
+  { "model": "release · з каналом ×0,6", "lv": 12, "difficulty": 0, "rate": 40, "items": 27.9, "epic": 3.87, "set": 1.64, "unique": 0.65, "copies": 0.55, "drought": { "3": { "half": 0.23, "p95": 0.57, "most": 0.9}, "4": { "half": 0.59, "p95": 1.23, "most": 1.92}, "5": { "half": 1.49, "p95": 3.3, "most": 5.58}}, "firstSet": 14.3, "firstSetWorst": 22.2
+},
+  { "model": "release · з каналом ×0,6", "lv": 12, "difficulty": 0, "rate": 80, "items": 52.4, "epic": 5.63, "set": 2.37, "unique": 0.83, "copies": 0.52, "drought": { "3": { "half": 0.16, "p95": 0.39, "most": 0.61}, "4": { "half": 0.38, "p95": 0.95, "most": 1.53}, "5": { "half": 1.14, "p95": 2.78, "most": 3.8}}, "firstSet": 8.8, "firstSetWorst": 15.6
+},
+  { "model": "release · з каналом ×0,6", "lv": 12, "difficulty": 0, "rate": 160, "items": 99.2, "epic": 7.54, "set": 2.98, "unique": 1.17, "copies": 0.51, "drought": { "3": { "half": 0.12, "p95": 0.28, "most": 0.51}, "4": { "half": 0.31, "p95": 0.74, "most": 1.13}, "5": { "half": 0.77, "p95": 1.84, "most": 3.11}}, "firstSet": 6.8, "firstSetWorst": 11.7
+},
+  { "model": "release · з каналом ×0,6", "lv": 12, "difficulty": 0, "rate": 320, "items": 188.4, "epic": 9.59, "set": 3.83, "unique": 1.43, "copies": 0.56, "drought": { "3": { "half": 0.1, "p95": 0.23, "most": 0.37}, "4": { "half": 0.24, "p95": 0.54, "most": 1.02}, "5": { "half": 0.62, "p95": 1.54, "most": 2.34}}, "firstSet": 5.2, "firstSetWorst": 8.7
+},
+  { "model": "release · з каналом ×0,6", "lv": 12, "difficulty": 0, "rate": 640, "items": 369.7, "epic": 13.52, "set": 5.51, "unique": 1.91, "copies": 0.57, "drought": { "3": { "half": 0.07, "p95": 0.16, "most": 0.26}, "4": { "half": 0.17, "p95": 0.38, "most": 0.72}, "5": { "half": 0.47, "p95": 1.13, "most": 1.67}}, "firstSet": 4.6, "firstSetWorst": 6.1
+},
+  { "model": "release · з каналом ×0,6", "lv": 12, "difficulty": 2, "rate": 160, "items": 102.8, "epic": 9.41, "set": 4, "unique": 1.38, "copies": 0.55, "drought": { "3": { "half": 0.1, "p95": 0.22, "most": 0.39}, "4": { "half": 0.23, "p95": 0.56, "most": 0.76}, "5": { "half": 0.68, "p95": 1.52, "most": 2.48}}, "firstSet": 5.9, "firstSetWorst": 7.2
+},
+  { "model": "release · з каналом ×0,6", "lv": 20, "difficulty": 0, "rate": 40, "items": 28.2, "epic": 3.93, "set": 1.65, "unique": 0.61, "copies": 0.59, "drought": { "3": { "half": 0.23, "p95": 0.54, "most": 0.92}, "4": { "half": 0.54, "p95": 1.33, "most": 1.99}, "5": { "half": 1.43, "p95": 3.65, "most": 4.61}}, "firstSet": 13.6, "firstSetWorst": 21.8
+},
+  { "model": "release · з каналом ×0,6", "lv": 20, "difficulty": 0, "rate": 80, "items": 53.2, "epic": 5.76, "set": 2.45, "unique": 0.92, "copies": 0.61, "drought": { "3": { "half": 0.16, "p95": 0.37, "most": 0.55}, "4": { "half": 0.37, "p95": 0.89, "most": 1.29}, "5": { "half": 1.03, "p95": 2.22, "most": 3.62}}, "firstSet": 11.2, "firstSetWorst": 15.6
+},
+  { "model": "release · з каналом ×0,6", "lv": 20, "difficulty": 0, "rate": 160, "items": 101.1, "epic": 7.44, "set": 3.24, "unique": 1.09, "copies": 0.52, "drought": { "3": { "half": 0.12, "p95": 0.28, "most": 0.47}, "4": { "half": 0.27, "p95": 0.7, "most": 1.19}, "5": { "half": 0.91, "p95": 2.01, "most": 2.65}}, "firstSet": 8.3, "firstSetWorst": 15.7
+},
+  { "model": "release · з каналом ×0,6", "lv": 20, "difficulty": 0, "rate": 320, "items": 193.8, "epic": 9.8, "set": 3.96, "unique": 1.44, "copies": 0.52, "drought": { "3": { "half": 0.09, "p95": 0.22, "most": 0.37}, "4": { "half": 0.24, "p95": 0.55, "most": 0.88}, "5": { "half": 0.65, "p95": 1.43, "most": 2.06}}, "firstSet": 6.7, "firstSetWorst": 9.2
+},
+  { "model": "release · з каналом ×0,6", "lv": 20, "difficulty": 0, "rate": 640, "items": 378.3, "epic": 13.71, "set": 5.77, "unique": 1.92, "copies": 0.56, "drought": { "3": { "half": 0.07, "p95": 0.16, "most": 0.3}, "4": { "half": 0.16, "p95": 0.39, "most": 0.68}, "5": { "half": 0.48, "p95": 1.1, "most": 1.53}}, "firstSet": 4.1, "firstSetWorst": 5.1
+},
+  { "model": "release · з каналом ×0,6", "lv": 20, "difficulty": 2, "rate": 160, "items": 103.8, "epic": 9.46, "set": 4.03, "unique": 1.54, "copies": 0.56, "drought": { "3": { "half": 0.1, "p95": 0.23, "most": 0.35}, "4": { "half": 0.23, "p95": 0.52, "most": 0.87}, "5": { "half": 0.54, "p95": 1.48, "most": 2.22}}, "firstSet": 6.5, "firstSetWorst": 8.7
+},
+  { "model": "release · з каналом ×0,6", "lv": 30, "difficulty": 0, "rate": 40, "items": 29.1, "epic": 4.08, "set": 1.75, "unique": 0.62, "copies": 0.46, "drought": { "3": { "half": 0.23, "p95": 0.52, "most": 0.97}, "4": { "half": 0.51, "p95": 1.27, "most": 1.97}, "5": { "half": 1.49, "p95": 3.45, "most": 5.05}}, "firstSet": 13.8, "firstSetWorst": 19.5
+},
+  { "model": "release · з каналом ×0,6", "lv": 30, "difficulty": 0, "rate": 80, "items": 54.8, "epic": 5.86, "set": 2.52, "unique": 0.83, "copies": 0.57, "drought": { "3": { "half": 0.15, "p95": 0.36, "most": 0.62}, "4": { "half": 0.36, "p95": 0.85, "most": 1.25}, "5": { "half": 1.1, "p95": 2.43, "most": 3.39}}, "firstSet": 10, "firstSetWorst": 17.2
+},
+  { "model": "release · з каналом ×0,6", "lv": 30, "difficulty": 0, "rate": 160, "items": 101.2, "epic": 7.83, "set": 3.27, "unique": 1.13, "copies": 0.53, "drought": { "3": { "half": 0.11, "p95": 0.28, "most": 0.52}, "4": { "half": 0.28, "p95": 0.69, "most": 1.13}, "5": { "half": 0.78, "p95": 1.95, "most": 2.95}}, "firstSet": 6.5, "firstSetWorst": 11.6
+},
+  { "model": "release · з каналом ×0,6", "lv": 30, "difficulty": 0, "rate": 320, "items": 193.3, "epic": 9.7, "set": 4.07, "unique": 1.33, "copies": 0.55, "drought": { "3": { "half": 0.09, "p95": 0.22, "most": 0.34}, "4": { "half": 0.22, "p95": 0.53, "most": 0.89}, "5": { "half": 0.68, "p95": 1.59, "most": 2.27}}, "firstSet": 5.6, "firstSetWorst": 8.6
+},
+  { "model": "release · з каналом ×0,6", "lv": 30, "difficulty": 0, "rate": 640, "items": 382.7, "epic": 13.73, "set": 5.76, "unique": 1.82, "copies": 0.54, "drought": { "3": { "half": 0.07, "p95": 0.16, "most": 0.33}, "4": { "half": 0.16, "p95": 0.38, "most": 0.64}, "5": { "half": 0.49, "p95": 1.19, "most": 1.8}}, "firstSet": 3.6, "firstSetWorst": 4.7
+},
+  { "model": "release · з каналом ×0,6", "lv": 30, "difficulty": 2, "rate": 160, "items": 106.2, "epic": 9.8, "set": 4.28, "unique": 1.52, "copies": 0.57, "drought": { "3": { "half": 0.09, "p95": 0.22, "most": 0.36}, "4": { "half": 0.21, "p95": 0.5, "most": 0.79}, "5": { "half": 0.6, "p95": 1.5, "most": 2.09}}, "firstSet": 5.1, "firstSetWorst": 7.8
+}
+]
+}
