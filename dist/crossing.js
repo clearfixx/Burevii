@@ -23,7 +23,7 @@ const crossing = (() => {
   if(west&&query.has('march'))views.ford=[-1960,-755]
   if(west&&['2','3','4'].includes(query.get('march')))Object.assign(views,{north:[-740,-1560],tower:[-1550,-2080]})
   if(west&&['3','4'].includes(query.get('march')))Object.assign(views,{timber:[-235,17],mill:[-1270,135],coal:[-2270,-105]})
-  if(west&&query.get('march')==='4')Object.assign(views,{returning:[0,-99],skins:[-145,160],brook:[-1090,-1700],flight:[-133,-2400],sign:[-235,17],shrine:[-1630,-2420],caravan:[-38,-2482],blind:[-2660,-1680],lake:[95,-486],east:[116,-2460],valley:[-1630,-2420],breach:[-1540,-3250],chapel:[-1530,-3990],graves:[-2220,-3750]})
+  if(west&&query.get('march')==='4')Object.assign(views,{returning:[0,-99],skins:[-145,160],brook:[-1090,-1700],flight:[-133,-2400],sign:[-235,17],shrine:[-1630,-2420],caravan:[-38,-2482],blind:[-2660,-1680],guard:[-1530,-2140],lake:[95,-486],east:[116,-2460],valley:[-1630,-2420],breach:[-1540,-3250],chapel:[-1530,-3990],graves:[-2220,-3750]})
   const tempest=west&&mode==='snow'&&query.get('dusk')==='1'
   if(tempest)views.watch=[259,-400]
   const view = Object.hasOwn(views,query.get('view')) ? query.get('view') : 'bank'
@@ -314,6 +314,16 @@ function paintCrossing(){
   if(west){
     if(west.valley){
       for(let i=0;i<130;i++)wash(-370-rand()*2440,-2520-rand()*1980,80+rand()*135,32+rand()*70,i%3?winter.shade:'#fff8e1',.18)
+      // Pigment below the tracks, independent of the terrain random stream.
+      for(const [x,y] of woodlandStands){
+        if(x< -1940&&y< -1390&&y> -2550)wash(x,y,216,132,'#224653',.42)
+      }
+      for(let j=0;j<15;j++){
+        wash(-1540+215*Math.sin(j*8),-2340+j*44,175,15+j%4*5,'#fff9dc',.35,-.12)
+        wash(-2270+160*Math.cos(j*4),-3890+j*24,134,39,'#725969',.18,.13)
+      }
+      wash(-1530,-4130,404,299,'#414779',.48)
+      wash(-1530,-4055,65,84,'#ffb760',.54)
       for(const trail of west.valley.trails)for(let i=1;i<trail.length;i++)path(...trail[i-1],...trail[i],4,20)
       for(const [x,y] of west.valley.walls)wash(x,y,50,31,'#424058',.53)
       for(const [x,y] of west.valley.graves)wash(x,y,32,19,'#504853',.55)
