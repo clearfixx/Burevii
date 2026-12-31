@@ -7,9 +7,9 @@ if(west?.north)places.push(['Біла Варта',-1550,-2220],['Глухий б
 if(west?.south)places.push(['Лісопильня',-1270,5],['Вуглярні',-2360,-30])
 if(west?.valley)places.push(['Увал',-100,-2860],['Пролом',-1540,-3440],['Могильники',-2310,-3750],['Каплиця',-1530,-4130])
 let terrainCache
-function atlas(canvas,full=false,bake=false,focus=null){
- const g=canvas.getContext('2d'),w=canvas.width,h=canvas.height,z=full?atlasScale:.4
- const X=x=>w/2+(x-(full||bake?(west?west.center:0):hero.x))*z,Y=y=>h/2+(y-(full||bake?atlasY:hero.y))*z
+function atlas(canvas,full=false,bake=false,focus=null,view=null){
+ const g=canvas.getContext('2d'),w=canvas.width,h=canvas.height,z=view?.z??(full?atlasScale:.4)
+ const X=x=>w/2+(x-(view?.x??(full||bake?(west?west.center:0):hero.x)))*z,Y=y=>h/2+(y-(view?.y??(full||bake?atlasY:hero.y)))*z
  function oval(x,y,a,b,color){g.beginPath();g.ellipse(X(x),Y(y),a,b,0,0,7);g.fillStyle=color;g.fill()}
  function dot(x,y,r,col){oval(x,y,r+2,r+2,'#102933');oval(x,y,r,r,col)}
  function path(points,col,t){g.strokeStyle=col;g.lineWidth=t;g.beginPath();for(let [x,y] of points)g.lineTo(X(x),Y(y));g.stroke()}
@@ -65,7 +65,7 @@ function atlas(canvas,full=false,bake=false,focus=null){
  for(let [x,y] of tents){g.fillStyle='#deb785';g.fillRect(X(x)-5,Y(y)-4,10,8)}
  for(let [name,x,y] of world.spots||places){
  dot(x,y,full?8:5,'#ffcc76')
- if(full){g.font='bold 27px Georgia,serif';g.textAlign=x>180?'right':x< -180?'left':'center';g.strokeStyle='#163342';g.lineWidth=6;g.strokeText(name,X(x),Y(y)-17);g.fillStyle='#fff8de';g.fillText(name,X(x),Y(y)-17)}
+ if(full&&!west?.valley){g.font='bold 27px Georgia,serif';g.textAlign=x>180?'right':x< -180?'left':'center';g.strokeStyle='#163342';g.lineWidth=6;g.strokeText(name,X(x),Y(y)-17);g.fillStyle='#fff8de';g.fillText(name,X(x),Y(y)-17)}
  }
  if(west)dot(digger.x,digger.y,5,'#8df2b5')
  for(let p of people)dot(p.x,p.y,4,'#8df2b5')
@@ -79,6 +79,7 @@ function atlas(canvas,full=false,bake=false,focus=null){
  let p=goal;while(p?.next)p=p.next
  if(p)dot(p.x,p.y,9,'#fff')
  dot(hero.x,hero.y,10,'#40e8ff');oval(hero.x,hero.y,4,4,'white')
+ if(full&&west?.valley)canvas.titles=placeTitles(g,X,Y,w,h,quest,view?.local)
  if(full&&quest){
    const x=X(quest.x),y=Y(quest.y)
    g.beginPath();g.moveTo(x,y-32);g.lineTo(x+25,y);g.lineTo(x,y+32);g.lineTo(x-25,y);g.lineTo(x,y-32)
@@ -134,12 +135,32 @@ function showMap(index=-1,swap=false){
  if((modal&&!swap)||hero.dead)return
  const entry=fieldEntries()[index],focus=entry?.[4]
  const caption=focus?'<b>'+entry[0]+'</b> · '+entry[3]+'<button id="fieldGo">'+journalMark('pin')+'Вирушити до цілі</button>':'Торкнися карти, щоб вирушити до вибраного місця.'
- openPanel(world.name,fieldTabs(false)+'<div class="fieldChart"><canvas id="atlas" width="'+(west||world.frame?880:490)+'" height="980" style="width:min(100%,'+(west||world.frame?51:29)+'dvh);height:auto;cursor:crosshair"></canvas></div>'+
+ const inspect=west?.valley?'<nav class="fieldTabs"><button id="atlasAll" class="sub" aria-pressed="true">Перевал</button><button id="atlasNear" class="sub" aria-pressed="false">'+(focus?'Біля цілі':'Околиці')+'</button></nav>':''
+ openPanel(world.name,fieldTabs(false)+inspect+'<div class="fieldChart"><canvas id="atlas" width="'+(west||world.frame?880:490)+'" height="980" style="width:min(100%,'+(west||world.frame?51:29)+'dvh);height:auto;cursor:crosshair"></canvas></div>'+
    '<div class="fieldKey"><span style="color:#67e6fa">● Герой</span><span style="color:#ff9680">● Ворог</span><span style="color:#8df2b5">● Мешканець</span>'+(west?'<span style="color:#ffdc78">⚑ Ціль</span>':'')+'</div>'+
    '<div class="fieldNote">'+caption+'</div><small>Схованки · '+foundHere()+'/'+boxes.filter(b=>b.id).length+'</small>')
- let el=$('atlas');atlas(el,true,false,focus)
+ const el=$('atlas')
+ let view
+ function draw(local){
+   view=atlasWindow(local,focus||hero)
+   atlas(el,true,false,focus,view)
+   if(inspect){
+     $('atlasAll').setAttribute('aria-pressed',String(!local))
+     $('atlasNear').setAttribute('aria-pressed',String(local))
+   }
+ }
+ if(inspect){
+   $('atlasAll').onclick=()=>draw(false)
+   $('atlasNear').onclick=()=>draw(true)
+ }
+ draw(false)
  if(focus)$('fieldGo').onclick=()=>{hide();if(crossing)crossing.paused=false;walkTo(focus)}
- el.onclick=e=>{let b=el.getBoundingClientRect(),y=clamp(((e.clientY-b.top)/b.height-.5)*980/atlasScale+atlasY,west?west.top:-1180,365),x=clamp(((e.clientX-b.left)/b.width-.5)*el.width/atlasScale+(west?west.center:0),worldLeft(y),worldRight(y));hide();if(crossing)crossing.paused=false;walkTo({x,y})}
+ el.onclick=e=>{
+   const b=el.getBoundingClientRect(),px=(e.clientX-b.left)*el.width/b.width,py=(e.clientY-b.top)*el.height/b.height
+   const dest=atlasTap(el,view,px,py)
+   hide();if(crossing)crossing.paused=false
+   walkTo(dest)
+ }
 }
 let prints=[],lastPrint=null,foot=1
 function tracks(){
@@ -150,4 +171,56 @@ function tracks(){
  for(let p of prints){
   c.save();c.translate(p.x,p.y);c.rotate(-p.dir);c.globalAlpha=.35*(1-(time-p.t)/6);oval(6*p.foot,0,3,5,'#466780');c.restore()
  }
+}
+
+// A full map owns its projection. Do not mutate the minimap cache on zoom.
+function atlasWindow(local,center){
+ if(!local)return {x:west?west.center:0,y:atlasY,z:atlasScale,local:false}
+ const z=.52,dx=410/z,dy=455/z
+ return {x:clamp(center.x,west.left+dx,354-dx),y:clamp(center.y,west.top+dy,365-dy),z,local:true}
+}
+function atlasTap(el,view,px,py){
+ const hit=el.titles?.find(t=>Math.abs(t.x-px)<=t.w/2&&Math.abs(t.y-py)<=t.h/2)
+ if(hit)return hit.dest
+ const y=clamp((py-el.height/2)/view.z+view.y,west?west.top:-1180,365)
+ const x=clamp((px-el.width/2)/view.z+view.x,worldLeft(y),worldRight(y))
+ if(west?.valley){
+   const near=places.find(([,a,b])=>Math.hypot(x-a,y-b)*view.z<=15)
+   if(near)return approachPlace(...near)
+ }
+ return {x,y}
+}
+function approachPlace(name,x,y){
+ const offset={'Табір Вільних':60,'Хата':75,'Улоговина':75,'Завал':75,'Намети':30,'Лісопильня':130,'Вуглярні':50,'Каплиця':140}
+ return {x,y:y+(offset[name]||0)}
+}
+function placeTitles(g,X,Y,w,h,quest,local){
+ const marks=places.map(([name,x,y])=>({name,x:X(x),y:Y(y),dest:approachPlace(name,x,y)}))
+ const occupied=marks.map(p=>({...p,w:24,h:24}))
+ occupied.push({x:X(hero.x),y:Y(hero.y),w:36,h:36},{x:w-42,y:45,w:84,h:90})
+ if(quest)occupied.push({x:X(quest.x),y:Y(quest.y),w:70,h:84})
+ const enemies=mobs.filter(u=>!u.dead&&!u.silver).map(u=>[X(u.x),Y(u.y)])
+ const titles=[]
+ g.save()
+ g.font='bold 31px Georgia,serif'
+ g.textAlign='center';g.textBaseline='middle'
+ for(const p of marks){
+   if(p.x<0||p.x>w||p.y<0||p.y>h)continue
+   if(!local&&['Стежка','Улоговина','Хата','Міст','Руїни','Намети','Соснова коса','Завал','Брама'].includes(p.name))continue
+   const title=!local&&p.name==='Озеро Тиша'?'Тиша':p.name
+   const width=Math.ceil(g.measureText(title).width)+14
+   let best,score=Infinity
+   for(const [dx,dy] of [[0,-38],[0,38],[1,0],[-1,0],[1,-32],[-1,-32],[1,32],[-1,32],[0,-64],[0,64],[1,60],[-1,60],[1,-60],[-1,-60],[0,-91],[0,91],[-1.4,0],[-1.4,51],[-1.4,-51],[0,49],[0,-49],[1.5,0]]){
+     const x=clamp(p.x+dx*(width/2+17),width/2+6,w-width/2-6),y=p.y+dy
+     if(y<26||y>h-26||occupied.some(r=>Math.abs(r.x-x)<(r.w+width)/2+3&&Math.abs(r.y-y)<r.h/2+23))continue
+     const cost=Math.hypot(x-p.x,y-p.y)+enemies.filter(([a,b])=>Math.abs(a-x)<width/2+6&&Math.abs(b-y)<25).length*90
+     if(cost<score){best={x,y,w:width,h:42,name:p.name,dest:p.dest};score=cost}
+   }
+   if(!best)continue
+   occupied.push(best);titles.push(best)
+   g.lineWidth=7;g.lineJoin='round';g.strokeStyle='#112936';g.fillStyle='#fff1ce'
+   g.strokeText(title,best.x,best.y);g.fillText(title,best.x,best.y)
+ }
+ g.restore()
+ return titles
 }
