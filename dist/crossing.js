@@ -2,7 +2,7 @@
 const crossing = (() => {
   const query = new URLSearchParams(globalThis.location?.search || '')
   const journey=query.get('journey')??(query.get('classic')==='1'?'legacy':null)
-  const campaign=/^(?:[123]|legacy)$/.test(journey)&&!query.has('art')&&!query.has('preview')
+  const campaign=/^(?:[1-6]|legacy)$/.test(journey)&&!query.has('art')&&!query.has('preview')
   if(campaign){
     const weather=globalThis.bureviiPrefs?.weather
     return {journey,lab:query.get('lab')==='1',west:true,day:true,light:true,pass:true,forest:true,articulated:true,sectors:true,

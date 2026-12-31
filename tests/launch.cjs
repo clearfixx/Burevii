@@ -15,15 +15,15 @@ assert.match(first.html,/Почати гру/)
 const hero={v:2,a:Array(6).fill(0),eq:Array(6).fill(null),bag:[],gold:0,xp:0,k:0,points:0}
 const store={'bur.hero.1':JSON.stringify({...hero,lv:5,played:22}),'bur.hero.2':JSON.stringify({...hero,lv:2,played:45})}
 assert.match(start('','',store).html,/journey=2.*Продовжити/)
-assert.equal(start('','#heroes',store).html.match(/class="slot"/g).length,3)
+assert.equal(start('','#heroes',store).html.match(/class="slot"/g).length,6)
 assert.match(start('','#settings').html,/Гучність/)
 const legacySave={bur1:JSON.stringify({...hero,v:1,lv:21,gold:3912})}
 assert.match(start('','',legacySave).html,/journey=legacy.*Продовжити/)
 assert.match(start('','#heroes',legacySave).html,/Спадок · рівень 21/)
-assert.deepEqual(start('?classic=1','',legacySave).loaded,files.map(f=>f+"?v=132"))
+assert.deepEqual(start('?classic=1','',legacySave).loaded,files.map(f=>f+"?v=133"))
 assert.deepEqual(start('?journey=legacy','',{}).loaded,[])
 assert.deepEqual(start('?classic=1','',{...legacySave,'bur.hero.legacy':'broken'}).loaded,[])
-for(const query of ['?journey=2','?art=light','?preview=3'])assert.deepEqual(start(query).loaded,files.map(f=>f+"?v=132"))
+for(const query of ['?journey=6','?journey=2','?art=light','?preview=3'])assert.deepEqual(start(query).loaded,files.map(f=>f+"?v=133"))
 assert.equal(first.html.match(/<use href="#battleAxe"/g).length,2)
 const resume=start('','',store).html
 assert.equal(resume.match(/class="menuLine [^"]+" href="[^"]+"><svg aria-hidden="true"/g).length,3)
@@ -43,3 +43,29 @@ const invalid={...store,'bur.hero.2':JSON.stringify({...hero,lv:21,bag:[{j:99,q:
 assert.deepEqual(start('?journey=2','',invalid).loaded,[])
 assert.match(start('','',invalid).html,/journey=1.*Продовжити/)
 assert.match(start('','#heroes',invalid).html,/data-copy="copy.2"/)
+
+function erase(data,n,confirm){
+ const button={dataset:{erase:n}}
+ const main={querySelector:()=>null,querySelectorAll:q=>q==='[data-erase]'?[button]:[]}
+ const document={body:{append(){}},head:{append(){}},createElement:t=>t==='main'?main:{},getElementById:()=>({})}
+ let result=''
+ vm.runInNewContext(read('save-format.js')+'\n'+read('launch.js'),{
+   location:{search:'',hash:'#heroes',reload(){result='reload'}},document,
+   window:{addEventListener(){},confirm,alert(){result='blocked'}},URLSearchParams,
+   localStorage:new Proxy(data,{get:(o,k)=>k==='removeItem'?key=>delete o[key]:o[k]})
+ })
+ assert(main.innerHTML.includes('data-erase="'+n+'"'))
+ button.onclick()
+ return result
+}
+const sample={...store,'bur.hero.6':store['bur.hero.1'],'bur.copy.6':store['bur.hero.1']}
+assert.equal(erase(sample,'6',()=>false),'')
+assert(sample['bur.hero.6']&&sample['bur.copy.6'])
+assert.equal(erase(sample,'6',()=>{sample['bur.hero.6']=store['bur.hero.2'];return true}),'blocked')
+assert.equal(sample['bur.hero.6'],store['bur.hero.2'])
+assert.equal(erase(sample,'6',()=>true),'reload')
+assert.deepEqual(sample,store)
+const old={...legacySave,...store}
+assert.equal(erase(old,'legacy',()=>true),'reload')
+assert.deepEqual(old,store)
+assert.deepEqual(start('?journey=7').loaded,[])
