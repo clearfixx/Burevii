@@ -74,7 +74,7 @@ function atlas(canvas,full=false,bake=false,focus=null){
  }
  const quest=focus||storyTarget()
  if(quest)dot(quest.x,quest.y,full?11:7,"#ffe485")
- for(let u of mobs)if(!u.dead)dot(u.x,u.y,u.leader||u.i?8:5,'#ff775f')
+ for(let u of mobs)if(!u.dead&&(!u.silver||D(u.x-hero.x,u.y-hero.y)<150))dot(u.x,u.y,u.leader||u.i?8:5,'#ff775f')
  for(let b of boxes)if(!b.id||s.found.includes(b.id))dot(b.x,b.y,4,'#e3c297')
  let p=goal;while(p?.next)p=p.next
  if(p)dot(p.x,p.y,9,'#fff')
@@ -99,7 +99,7 @@ function fieldEntries(){
  const crown=hunt.paid?['Виконано','Остап почув історію про бій на озері.',null]:
    hunt.won?['Нагорода','Повернися до Остапа в Табір Вільних.',people.find(p=>p.role==='guide')]:
    ['Полювання','Здолай Вінець Бурі на озері Тиша під час вечірньої завірюхи.',{x:195,y:-478}]
- return [...(west.bell?[bellEntry()]:[]),['Незгасла пам’ять',50,...memory],['Корона на льоду',60,...crown],...(west.coal?.seen?[coalEntry()]:[]),...(own?[own]:[])]
+ return [...(west.bell?[bellEntry()]:[]),['Незгасла пам’ять',50,...memory],['Корона на льоду',60,...crown],...(west.coal?.seen?[coalEntry()]:[]),...(west.tracking&&(west.tracking.won||s.found.includes(west.tracking.cache.id))?[trackingEntry()]:[]),...(own?[own]:[])]
 }
 function journalMark(kind){
  const paths={
