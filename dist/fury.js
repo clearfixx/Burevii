@@ -29,12 +29,50 @@ function barbarianStrike(target,a){
    hero.hp=Math.min(a.hp,hero.hp+heal)
  }
 }
+function shieldSurface(item){
+ return item&&item.q<4&&item.pre!==0?'wood':'steel'
+}
+function strikeSurface(b,blocked){
+ if(blocked)return shieldSurface(s.eq[2])
+ if(b===hero)return s.eq[1]?.pre===0||s.eq[1]?.q>=4?'steel':'hide'
+ if(b.kind==='knight'||b.bell)return 'steel'
+ if(b.kind==='spirit')return 'ice'
+ return 'hide'
+}
+// Gravity acts in screen space. Use no random draws or extra combat events.
+function contactFragments(p,t,crit,guard){
+ const ice=p.surface==='ice',steel=p.surface==='steel',wood=p.surface==='wood'
+ const count=(globalThis.bureviiPrefs?.quality==='low'?3:crit?8:5)
+ const side=guard?-1:1,angle=p.angle
+ const originX=p.x-11*Math.cos(angle),originY=p.y-p.height-9*Math.sin(angle)
+ c.save()
+ c.globalAlpha=(1-t*t)*.96
+ for(let i=0;i<count;i++){
+   const a=angle+(i/(count-1)-.5)*2.65
+   const speed=(crit?1.3:1)*(20+(i*19)%26)*(steel?1.25:ice?1:.76)
+   const vx=side*speed*Math.cos(a),vy=side*speed*Math.sin(a)*.64-14-i%3*7
+   const x=originX+vx*t,y=originY+vy*t+27*t*t
+   if(steel){
+     const l=.23*(1-t)
+     line(i%2?'#ffad48':'#fff1bb',i%2?1.5:2,x,y,x-vx*l,y-(vy+54*t)*l)
+   }else if(ice||wood){
+     c.save();c.translate(x,y);c.rotate(a+t*(i%2?5:-4))
+     const w=ice?2.6:1.25,h=ice?4:5
+     poly(ice?'#79cfea':'#99552d',-w,-h*.6,0,-h,w,h*.4,-w*.6,h)
+     poly(ice?'#e4fcff':'#edbe77',0,-h,w,h*.4,-w*.6,h)
+     c.restore()
+   }else{
+     oval(x,y,1.8-t,1.3-t*.6,i%2?'#9f4840':'#663b36')
+   }
+ }
+ c.restore()
+}
 // Contact belongs to the damage event, not to the victim's next animation frame.
 // No random samples here: the same combat seed must yield the same fight and loot.
 function meleeContact(a,b,crit,blocked){
  const big=b.kind==='bear'||b.kind==='troll'||b.raiser
  return {
-   x:b.x,y:b.y,angle:a.angle,height:big?31:b.kind==='goblin'?17:22,
+   x:b.x,y:b.y,angle:a.angle,surface:strikeSurface(b,blocked),height:big?31:b.kind==='goblin'?17:22,
    style:blocked?'guard':crit?'critical':b===hero?'wound':'cut',
    fall:!b.hp&&b!==hero?(b.kind==='spirit'?'frost':b.raiser?'arcane':world.halls?'dust':'snow'):null
  }
@@ -48,12 +86,12 @@ function drawContacts(){
    const f=fx[i],p=f.contact
    if(!p||Math.abs(p.x-cx)>W/Z*.5+90||Math.abs(p.y-cam)>H/Z*.55+120)continue
    const age=.8-f.t,guard=p.style==='guard',crit=p.style==='critical'
-   const duration=guard?.32:crit?.29:.19
+   const duration=guard?.32:crit?.29:p.surface==='ice'?.27:.19
    if(age>=duration&&!p.fall)continue
    count++
    if(age<duration){
      const u=age/duration,t=stillAir?.32:u
-     const tint=guard?'#88def4':crit?'#ffb144':p.style==='wound'?'#fc8264':'#f4dfb9'
+     const tint=guard?'#88def4':crit?'#ffb144':p.style==='wound'?'#fc8264':p.surface==='ice'?'#c3f8ff':p.surface==='steel'?'#ffca72':'#f4dfb9'
      c.save()
      c.globalAlpha=1-u*u
      c.translate(p.x,p.y-p.height);c.rotate(p.angle)
@@ -70,16 +108,8 @@ function drawContacts(){
        c.fillStyle=tint;c.fill()
        if(crit)line('#fff2b2',3,-4,-14,2,0,6,15)
      }
-     if(!stillAir){
-       const n=crit?9:guard?6:4
-       for(let j=0;j<n;j++){
-         const a=(guard?Math.PI:0)+(j/(n-1)-.5)*2.7
-         const r=7+(1-(1-t)**2)*(14+(j*7)%13+(crit?13:0))
-         const dx=Math.cos(a),dy=Math.sin(a),tail=(1-t)*(j%2?6:10)
-         line(j%2?tint:'#fff3db',j%3?1.6:2.4,dx*r,dy*r,dx*(r-tail),dy*(r-tail))
-       }
-     }
      c.restore()
+     if(!stillAir)contactFragments(p,t,crit,guard)
    }
    if(!p.fall||stillAir||age<.24)continue
    const t=(age-.24)/.56

@@ -683,7 +683,9 @@ function pose(dt){
       chest.rotation.z+=brace*Math.cos(turn)
     }
   }
-  rig.pose({glance,phase,gait,forward,lateral,walk,shift,dip,down,breath,back,strike,follow,
+  // The edge trails the wrist through recovery, with a smaller arc for the sword.
+  const lag=follow*(weaponType(s.eq)==='sword'?.065:.16)
+  rig.pose({lag,glance,phase,gait,forward,lateral,walk,shift,dip,down,breath,back,strike,follow,
    armBack,reach,crouch,recoil})
   if(winterPose)winterContact(rig,winterPose,before,phase,stride,turn,travel)
   return
@@ -739,7 +741,10 @@ const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)}
 const cut=smooth((prep-.65)/.35)
 prep=smooth(prep/.65)-cut
 slash=(cut+(slash?1-smooth((1-slash-.09)/.91):0))*(1-fall)
-const flinch=Math.sin(Math.PI*smooth((u.flash||0)/.15))*(u.heavyHit?1.5:1)
+const reaction=1-clamp((u.flash||0)/.15,0,1)
+const mass=(u.kind==='bear'||b)?.55:u.kind==='knight'?.78:1
+const flinch=(reaction<.28?smooth(reaction/.28):1-smooth((reaction-.28)/.72))*
+  (u.heavyHit?1.5:1)*mass*(1-fall)*(stillAir?.45:1)
 let push=slash*13-prep*7-flinch*(b?3:6)
 root.position.set(u.x,3,u.y/.8);shadow.position.set(u.x,3.3,u.y/.8);root.rotation.y=turn
 if(h){
@@ -1093,7 +1098,7 @@ function winterWolf(T,root,body,u,group,gem,tip,mesh){
   const reach=bite*7-prep*3-hit*2
   body.position.set(0,lift,reach)
   body.rotation.set(.12*bite-.09*prep,.045*cycle,.05*cycle)
-  skull.rotation.set(.09*prep-.14*bite+.035*breath,.06*breath,0)
+  skull.rotation.set(.09*prep-.14*bite+.035*breath-.23*hit,.06*breath+.13*hit,-.1*hit)
   jaw.rotation.x=.34*prep+.12*bite
   brush.rotation.set(.18*amount+.07*breath,.18*cycle+.1*breath,0)
   root.rotation.z=fall*1.52
@@ -1201,7 +1206,7 @@ function woodlandBeast(T,root,body,bear,group,gem,tip,mesh,silver=false){
   body.position.y=fall*(bear?21:14)
   torso.position.set((bear?2:1)*sway+(bear?3*prep:0),breath*.55+sway*sway+(bear?4:-3)*prep,impact*(bear?5:8)-3*prep-hit*2)
   torso.rotation.set((bear?-.16:.13)*prep,.12*prep-.18*impact,.04*sway)
-  head.rotation.set(.07+breath*.03+(bear?-.25:.38)*prep+(bear?.25:-.26)*impact+.13*hit,.035*breath,0)
+  head.rotation.set(.07+breath*.03+(bear?-.25:.38)*prep+(bear?.25:-.26)*impact+.19*hit,.035*breath-.1*hit,.06*hit)
   const length=bear?27:16
   // Western patrols and ordinary pursuit accumulate distance in different units.
   const span=bear&&u.western?44:2*Math.PI/(u.western?.1:.125)

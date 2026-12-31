@@ -156,7 +156,8 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     let active=0,part
     const cache=[]
     fittings.push(()=>{
-      const id=Math.max(0,family(s.eq[slot]))
+      const item=s.eq[slot],set=family(item)
+      const id=slot===2&&item&&set<=0?shieldSurface(item):Math.max(0,set)
       if(active===id)return
       active=id
       if(part)part.visible=false
@@ -167,7 +168,13 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
           const m=mesh(draft,g,k,x,y,z,w,h,d)
           m.rotation.set(pitch,0,tilt)
         }
-        build(id,collections[id],put,draft)
+        if(slot===2&&typeof id==='string'){
+          const wood=id==='wood'
+          put(pipe,steel,-6,-6,3,13,3,13,Math.PI/2)
+          put(pipe,wood?0x774431:0x42586c,-7.8,-6,3,11.5,1.2,11.5,Math.PI/2)
+          for(const z of [-7,-3,1,5,9])put(box,wood?0x9c6540:0x657885,-8.5,-6,z+2,.6,2*Math.sqrt(112-(z-1)**2),2.8)
+          put(pipe,bronze,-9,-6,3,4,3,4,Math.PI/2)
+        }else build(id,collections[id],put,draft)
         draft.updateMatrixWorld(true)
         for(const m of draft.children){
           const g=m.geometry,k=g.attributes.color
@@ -335,7 +342,7 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
       hand.rotation.x=.19+(right?.25*armBack+.11*reach+.29*follow:0)
       if(right){
         hand.rotation.y=.7*reach
-        axe.rotation.z=Math.PI-.83+.3*reach
+        axe.rotation.z=Math.PI-.83+.3*reach+(p.lag||0)
       }
     }
   }}
