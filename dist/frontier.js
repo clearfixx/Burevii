@@ -27,6 +27,7 @@ function interact(u){
  if(u.id===0){gameSound?.cue('chest');return vault()}
  if(u.id){
  stop()
+ if(u.hunterCache)return readHunterCache()
  if(u.folio)return readFolio(u)
  if(s.found.includes(u.id))return say('Тут уже порожньо')
  s.found.push(u.id);s.gold+=boxGold(u);save()
@@ -223,7 +224,7 @@ function landmarks(){
  if(west&&D(hero.x-digger.x,hero.y-digger.y)<140)label('⚒ '+digger.name,digger.x,digger.y-54,11,'#ffdf9f')
  for(let b of boxes){
  if(b.id&&D(hero.x-b.x,hero.y-b.y)>115)continue
- label(b.folio?(s.found.includes(b.id)?'Запис':'Запечатаний лист'):b.id?s.found.includes(b.id)?'Відкрито':'⚿ Схованка':b.name,b.x,b.y-30,12,'#ffe098')
+ label(b.hunterCache?'Скриня мисливця':b.folio?(s.found.includes(b.id)?'Запис':'Запечатаний лист'):b.id?s.found.includes(b.id)?'Відкрито':'⚿ Схованка':b.name,b.x,b.y-30,12,'#ffe098')
  }
 }
 function locationHint(){

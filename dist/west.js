@@ -97,6 +97,13 @@ function westernPass(){
  if(west.south)openTimberRoad()
  if(west.valley){
    openValley()
+   const den=[-2680,-2310],cache=boxes.find(b=>b.x===-2640&&b.y===-1780)
+   cache.hunterCache=true
+   west.tracking={cache,won:false,paid:false,
+     trail:[[-2675,-1794],[-2670,-1865],[-2620,-1945],[-2555,-2000],[-2570,-2080],[-2650,-2180],den]}
+   for(const x of [-2750,-2718,-2686])solids.push([x,-1730,24])
+   mobs.push({...mobs.find(u=>u.kind==='bear'&&u.western),name:'Сиволап',silver:true,
+     x:den[0],y:den[1],home:den,might:1.55})
    west.coal={seen:false,step:0,ovens:west.south.kilns.map(([x,y],i)=>({
      x,y,line:true,kiln:true,rank:[1,0,2][i],name:['Сосна','Сокира','Сани'][i]
    }))}
@@ -438,4 +445,23 @@ function inspectKiln(p,open=false){
  openPanel('Піч «'+p.name+'»','<p>'+line+'</p><p><b>'+title+' · '+state+'</b></p><p>'+clue+'</p>'+
    (p.rank>=coal.step&&!open?'<button onclick="inspectKiln(west.coal.ovens['+coal.ovens.indexOf(p)+'],true)">Відкрити заслінку</button>':'')+
    '<button class="sub" onclick="hide()">Відійти</button>',false)
+}
+
+function trackingEntry(){
+ const {paid,won,cache}=west.tracking
+ return ['Слід Сиволапа',85,paid?'Виконано':won?'Повернення':'Полювання',
+   paid?'Стежка до прихистку знову безпечна.':won?'Відкрий скриню мисливця в Глухому бору.':
+   'Від прихистку йди за відбитками лап на північ. Шукай ведмедя зі срібним загривком.',paid?null:cache]
+}
+function readHunterCache(){
+ const t=west.tracking,b=t.cache
+ if(hero.dead||D(hero.x-b.x,hero.y-b.y)>=57)return
+ let gold=0
+ if(!s.found.includes(b.id)){s.found.push(b.id);gold=boxGold(b)}
+ if(t.won&&!t.paid){gold+=trackingEntry()[1];t.paid=true}
+ if(gold){s.gold+=gold;gameSound?.cue('coin')}
+ const line=t.paid?'Під подвійним дном лежить гаманець мисливця. На шкіряному ремінці вибито ведмежу лапу.':
+   '«Уночі знову прийшов Сиволап. Продер дах і витяг солонину. Досі бачу ту білу лапу над головою. Хто вполює звіра, забирайте мій гаманець під дном скрині».'
+ openPanel('Слід Сиволапа','<p>'+line+'</p><p>'+trackingEntry()[3]+'</p>'+
+   (gold?'<b>+'+gold+' '+coinArt()+'</b>':'')+'<button onclick="hide()">Закрити</button>',false)
 }

@@ -358,6 +358,22 @@ for(let side of [-1,1]){
 }
 
 if(west?.valley)fallenField(land,group,mesh,gem,box,pipe,tip,west.valley)
+if(west?.tracking){
+ const hut=group(land,-2718,0,-1730/.8)
+ const plank=(color,...args)=>mesh(hut,box,color,...args)
+ for(const x of [-42,42])for(const z of [-16,16])
+   mesh(hut,pipe,0x52372b,x,z<0?21:33,z,4,z<0?42:66,4)
+ for(let j=0;j<6;j++)plank(j%2?0x76503b:0x5d4133,0,5+j*7,-18,97,7,7)
+ for(let j=0;j<9;j++){
+   const x=(j-4)*12,h=54+Math.sin(j*4)
+   plank(0x473328,x,h,0,12,6,64).rotation.x=-.5
+   gem(hut,snow,x,h+5,-2,9,5+j%3,33).rotation.x=-.5
+ }
+ for(let j=0;j<5;j++)mesh(hut,pipe,0x664631,-25+j*7,5,11,4,30,4).rotation.x=1.57
+ plank(0x402918,35,57,20,22,3,4)
+ plank(0xe7a34e,29,49,20,9,12,9)
+ for(const y of [42,56])plank(iron,29,y,20,12,3,12)
+}
 if(west?.south)timberYard(land,group,mesh,gem,box,pipe,tip,west.south)
 if(west?.north){
  // Collapsed northern watchtower. A stepped breach faces the approach.
@@ -503,7 +519,7 @@ if(cave&&!h){
  else mesh(a,pipe,red,0,-13,11,17,6,17).rotation.x=1.57}
 }else if(u.kind==='bear'||u.kind==='boar'){
  const bear=u.kind==='bear'||u.name==='Ведмідь'
- beastPose=woodlandBeast(T,root,body,bear,group,gem,tip,mesh)
+ beastPose=woodlandBeast(T,root,body,bear,group,gem,tip,mesh,u.silver)
 }else if(u.pack){
  wolfPose=winterWolf(T,root,body,u,group,gem,tip,mesh)
 }else if(w){
@@ -794,7 +810,7 @@ function drawField(dt){
   if(!visible(u))continue
   let actor=active.get(u)
   if(!actor){
-   const key=[u.kind,!!u.i,!!u.pack,!!u.leader,!!u.lake,!!u.bell,u.name==='Ведмідь'].join('/')
+   const key=[u.kind,!!u.i,!!u.pack,!!u.leader,!!u.lake,!!u.bell,!!u.silver,u.name==='Ведмідь'].join('/')
    if(!spares.has(key))spares.set(key,[])
    const pool=spares.get(key)
    actor=pool.pop()||model(u)
@@ -1075,11 +1091,11 @@ function coatPainter(T){
 }
 
 // The bear plants three paws for the swipe. The boar drives from its hind legs.
-function woodlandBeast(T,root,body,bear,group,gem,tip,mesh){
+function woodlandBeast(T,root,body,bear,group,gem,tip,mesh,silver=false){
  root.name=bear?'ridge-bear':'forest-boar'
  const pelt=coatPainter(T),torso=group(body),head=group(torso,0,bear?37:24,bear?28:17)
- const back=bear?0x89563b:0x42373a,fur=bear?0x603927:0x705141
- const dark=bear?0x392623:0x352c2a,light=bear?0xb58458:0x986e51
+ const back=silver?0xa6b1ae:bear?0x89563b:0x42373a,fur=silver?0x424858:bear?0x603927:0x705141
+ const dark=silver?0x242532:bear?0x392623:0x352c2a,light=silver?0xd2c6af:bear?0xb58458:0x986e51
  head.name='beast-head'
  pelt(torso,bear?[
   [-40,26,6,7,fur,dark,dark],[-31,27,19,18,fur,fur,dark],
@@ -1112,8 +1128,8 @@ function woodlandBeast(T,root,body,bear,group,gem,tip,mesh){
    const leg=group(body,side*(bear?14:10),bear?31:19,front?(bear?18:12):(bear?-21:-15))
    const ankle=group(leg,0,bear?-27:-16,0)
    gem(leg,front?fur:dark,0,bear?-6:-4,0,bear?10:6,bear?15:10,bear?11:7)
-   gem(leg,dark,0,bear?-19:-12,0,bear?7:3.8,bear?11:7,bear?8:4)
-   const foot=gem(ankle,0x292123,0,0,2,bear?8:4,bear?4:3,bear?10:5)
+   gem(leg,silver&&front&&side===1?0xd4d1bb:dark,0,bear?-19:-12,0,bear?7:3.8,bear?11:7,bear?8:4)
+   const foot=gem(ankle,silver&&front&&side===1?0xf0e9d4:0x292123,0,0,2,bear?8:4,bear?4:3,bear?10:5)
    foot.name=bear?'bear-paw':'boar-hoof'
    if(bear&&front)for(const n of [-1,0,1])gem(ankle,0xc8ab85,n*3,-1,11,1,1.6,3)
    limbs.push({leg,ankle,front,side})

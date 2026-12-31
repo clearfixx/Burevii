@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),{load,seeded}=require('./runtime')
 const visit=m=>load({search:'?world=west&art=light&ux=hud&view=valley&march='+m,random:seeded(4)})
 const old=visit(3),g=visit(4)
-assert.equal(g('mobs.length'),136)
+assert.equal(g('mobs.length'),137)
 assert.equal(g('boxes.length'),20)
 for(const code of ['mobs.slice(0,78).map(u=>[u.x,u.y,u.kind])','boxes.slice(0,15).map(b=>[b.x,b.y,b.id])'])
  assert.equal(old('JSON.stringify('+code+')'),g('JSON.stringify('+code+')'))
