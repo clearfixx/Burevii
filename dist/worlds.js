@@ -20,7 +20,7 @@ const worlds=[
    {name:'Ведмідь',x:-215,y:-235,kind:'boar'},
    {name:'Мара',x:-165,y:-605,kind:'spirit'},
    {name:'Кам’яний сторож',x:225,y:-915,kind:'knight'}],
-  boxes:[{id:0,name:'Моя скриня',x:95,y:215},{id:14,gold:100,x:-322,y:-318},{id:15,gold:125,x:325,y:-600},{id:16,gold:150,x:318,y:-1035}],
+  boxes:[{id:0,name:'Моя скриня',x:95,y:215},{id:27,gold:100,x:-322,y:-318},{id:28,gold:125,x:325,y:-600},{id:29,gold:150,x:318,y:-1035}],
   solids:[[0,158,24],[-120,150,42],[-20,-215,34],[190,-265,38],[-325,-120,40],[-40,-545,30],[290,-760,36],[-110,-820,40],[60,-900,34],[-290,-960,46],[150,-1110,40]],
   routes:[['Стоянка','Вогнище · скриня · брама',[0,120]],['Галявина','Рись · легкий бій',0],['Барліг','Ведмідь',5],
    ['Брід','Переправа до зграї та Мари',[-70,-400]],['Колода','Переправа до сторожа',[262,-400]],
@@ -116,12 +116,18 @@ function placeHero(){
 // The respawn clock keeps running while the page is closed or the hero is in another location.
 const downKey=u=>world.id+':'+mobs.indexOf(u)
 function markDown(u){
+ if(u.bell||u.silver)return
  const now=Date.now()
  s.down=Object.fromEntries(Object.entries(s.down||{}).filter(([,t])=>t>now))
  s.down[downKey(u)]=now+u.delay*1000
 }
 function restoreDown(){
  for(const u of mobs){
+  if(u.bell||u.silver){
+    const won=u.bell?west.bell.silent:west.tracking.won
+    u.dead=won?1:0;u.hp=won?0:u.max
+    continue
+  }
   const left=((s.down||{})[downKey(u)]-Date.now())/1000
   if(left>0){u.dead=Math.min(left,u.delay);u.hp=0}
  }

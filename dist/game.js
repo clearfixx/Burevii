@@ -52,6 +52,7 @@ function save(){
      else if(localStorage[journeyKey]!==journeyRaw)saveIssue='Збереження змінилося в іншій вкладці. Ця вкладка не може його перезаписати.'
      if(saveIssue)throw Error()
      const played=Date.now()
+     if(west?.bell)rememberPass()
      const snapshot={...s,hunt,embers,pendingDrops,played}
      saveIssue='Некоректні дані героя. Попередні збереження залишено без змін.'
      validateHero(snapshot,false,crossing.lab)
