@@ -358,6 +358,7 @@ for(let side of [-1,1]){
 }
 
 if(west?.valley)fallenField(land,group,mesh,gem,box,pipe,tip,west.valley)
+if(west?.posts)roadside(land,group,mesh,gem,box,pipe,iron,snow)
 if(west?.caravan)wreckedCaravan(T,land,group,mesh,gem,box,pipe,iron,snow,west.caravan)
 if(west?.tracking){
  const hut=group(land,-2718,0,-1730/.8)
@@ -1592,4 +1593,51 @@ function wreckedCaravan(T,land,group,mesh,gem,box,pipe,iron,snow,{sites}){
  gem(seated,0x61412d,0,32,10,7,7,4)
  gem(seated,cloth,0,44,1,11,7,11)
  gem(seated,0xd4bd95,0,41,2,12,3,12)
+}
+
+// Snow-covered trail signs, a votive niche and a stranded timber sled.
+function roadside(land,group,mesh,gem,box,pipe,iron,snow){
+ const timber=0x624431,brass=0xd0984f
+ const plank=(p,k,...args)=>mesh(p,box,k,...args)
+ for(const p of west.posts){
+   const post=group(land,p.x,0,p.y/.8)
+   post.rotation.z=.04*Math.sin(3*p.index+1)
+   mesh(post,pipe,timber,0,34,0,4,69,4)
+   gem(post,snow,0,69,0,6,4,6)
+   gem(post,0x65707c,1,3,0,11,6,9)
+   p.roads.forEach((r,j)=>{
+     const side=Math.sign(r.x-p.x)||1
+     const arm=group(post,0,59-j*14,6)
+     arm.rotation.z=.09*Math.sign(p.y-r.y)
+     const ink=[0x926338,0x793d32,0x405650][j]
+     plank(arm,ink,side*7,0,0,39,11,4)
+     for(let k=0;k<5;k++)plank(arm,ink,side*(27+k),0,0,1.2,10-2*k,4)
+     gem(arm,snow,side*6,5,0,20,2.6,3)
+     gem(arm,iron,0,0,2.4,1.6,1.6,1)
+     for(const sign of [-1,1])plank(arm,0xf2d195,side*21,sign*2,2.4,6,1.5,1).rotation.z=-side*sign*.68
+   })
+ }
+ const niche=group(land,-1730,0,-2410/.8)
+ for(let i=0;i<4;i++)plank(niche,i%2?0x687386:0x515667,0,5+i*9,0,39-i*4,9,30-i*3)
+ plank(niche,iron,0,51,-5,32,31,10)
+ for(const side of [-1,1]){
+   plank(niche,0x747883,side*15,51,3,6,33,19)
+   for(const [h,k] of [[72,timber],[77,snow]])
+     plank(niche,k,side*11,h,0,30,6,39).rotation.z=-side*.57
+   mesh(niche,pipe,0xefd29a,side*7,40,12,2,8,2)
+   gem(niche,0xffaa38,side*7,46,12,1.5,3,1.5)
+ }
+ gem(niche,brass,0,56,3,8,8,2)
+ plank(niche,0x983732,11,29,15,6,28,3).rotation.z=.21
+ const sled=group(land,-1333,0,219/.8)
+ sled.rotation.set(.1,.2,-.095)
+ for(const side of [-1,1]){
+   plank(sled,timber,0,4,side*13,67,5,4)
+   plank(sled,timber,36,9,side*13,17,5,4).rotation.z=.78
+   for(const x of [-23,20])plank(sled,timber,x,10,side*13,4,14,4)
+ }
+ for(let i=0;i<7;i++)plank(sled,i%2?0x845639:timber,i*9-27,16,0,8,4,35)
+ gem(sled,snow,-11,19,3,24,6,17)
+ gem(sled,0x875342,15,24,-4,13,10,11)
+ plank(sled,iron,15,26,-4,3,17,22)
 }
