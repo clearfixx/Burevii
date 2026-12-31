@@ -204,3 +204,13 @@ html.compact,#fieldMenu,#techniques{
 #panel .forge .gearTabs button svg{flex-shrink:0}
 #panel .forge .smithRank .temper{gap:4px;font-size:15px}
 #panel .forge .smithRank .temper i{width:9px;height:16px}
+
+#regionBanner,.regionBar{color:#ffe6b9;text-align:center;font:700 17px/1.2 Georgia,serif}
+#regionBanner{position:fixed;pointer-events:none;top:max(124px,24dvh);left:50%;transform:translateX(-50%);width:min(94vw,380px);padding:8px 0;background:linear-gradient(90deg,transparent,#101b26ed 18% 82%,transparent);text-shadow:0 1px 3px #10151c;z-index:2}
+.regionBar{display:flex;align-items:center;gap:5px;padding:5px 0;background:#101923a6}
+#atlasArea{flex:1;min-width:0;font-size:15px}
+.regionBar #atlasRisk{width:auto;min-height:44px;padding:5px 9px;font-size:14px}
+#atlasRisk[aria-pressed=true]{color:#231912;background:#e4c995}
+.landRisk{display:block;font:600 13px/1.3 system-ui;margin-top:3px;color:#a7dfcb;white-space:normal}
+.landRisk.fair{color:#f1dfb6}.landRisk.risky{color:#ffc174}.landRisk.deadly{color:#ff9983}
+@media(max-height:500px){#regionBanner{top:18%;width:52vw;font-size:15px}}

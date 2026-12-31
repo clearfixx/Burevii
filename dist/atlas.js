@@ -136,10 +136,20 @@ function showMap(index=-1,swap=false){
  const entry=fieldEntries()[index],focus=entry?.[4]
  const caption=focus?'<b>'+entry[0]+'</b> · '+entry[3]+'<button id="fieldGo">'+journalMark('pin')+'Вирушити до цілі</button>':'Торкнися карти, щоб вирушити до вибраного місця.'
  const inspect=west?.valley?'<nav class="fieldTabs"><button id="atlasAll" class="sub" aria-pressed="true">Перевал</button><button id="atlasNear" class="sub" aria-pressed="false">'+(focus?'Біля цілі':'Околиці')+'</button></nav>':''
- openPanel(world.name,fieldTabs(false)+inspect+'<div class="fieldChart"><canvas id="atlas" width="'+(west||world.frame?880:490)+'" height="980" style="width:min(100%,'+(west||world.frame?51:29)+'dvh);height:auto;cursor:crosshair"></canvas></div>'+
+ const origin=focus||hero
+ const risk=hasRegions()?'<div class="regionBar"><div id="atlasArea" aria-live="polite">'+regionLabel(origin)+'</div><button class="sub" id="atlasRisk" aria-pressed="false">Оглянути</button></div>':''
+ openPanel(world.name,fieldTabs(false)+inspect+risk+'<div class="fieldChart"><canvas id="atlas" width="'+(west||world.frame?880:490)+'" height="980" style="width:min(100%,'+(west||world.frame?51:29)+'dvh);height:auto;cursor:crosshair"></canvas></div>'+
    '<div class="fieldKey"><span style="color:#67e6fa">● Герой</span><span style="color:#ff9680">● Ворог</span><span style="color:#8df2b5">● Мешканець</span>'+(west?'<span style="color:#ffdc78">⚑ Ціль</span>':'')+'</div>'+
-   '<div class="fieldNote">'+caption+'</div><small>Схованки · '+foundHere()+'/'+boxes.filter(b=>b.id).length+'</small>')
+   '<div class="fieldNote" id="atlasNote">'+caption+'</div><small>Схованки · '+foundHere()+'/'+boxes.filter(b=>b.id).length+'</small>')
  const el=$('atlas')
+ let preview=false
+ if(risk)$('atlasRisk').onclick=()=>{
+   preview=!preview
+   $('atlasRisk').setAttribute('aria-pressed',String(preview))
+   $('atlasRisk').textContent=preview?'До руху':'Оглянути'
+   $('atlasNote').hidden=preview
+   $('atlasArea').innerHTML=preview?'Торкнися місця на карті, щоб оцінити небезпеку':regionLabel(origin)
+ }
  let view
  function draw(local){
    view=atlasWindow(local,focus||hero)
@@ -158,6 +168,7 @@ function showMap(index=-1,swap=false){
  el.onclick=e=>{
    const b=el.getBoundingClientRect(),px=(e.clientX-b.left)*el.width/b.width,py=(e.clientY-b.top)*el.height/b.height
    const dest=atlasTap(el,view,px,py)
+   if(preview){$('atlasArea').innerHTML=regionLabel(dest);return}
    hide();if(crossing)crossing.paused=false
    walkTo(dest)
  }
@@ -223,4 +234,26 @@ function placeTitles(g,X,Y,w,h,quest,local){
  }
  g.restore()
  return titles
+}
+
+const terrainRisk={calm:'Нижче твого рівня',fair:'За твоїм рівнем',risky:'Небезпечно',deadly:'Смертельна небезпека'}
+function regionBadge(r){
+ return r?'<small class="landRisk '+r.danger+'">Рівні '+r.min+'–'+r.max+' · '+terrainRisk[r.danger]+'</small>':''
+}
+function regionLabel(point){
+ const r=regionInfo(point.x,point.y)
+ return r?'<b>'+r.name+'</b>'+regionBadge(r):''
+}
+let knownLand,nextLand,sinceLand,remainingLand=0
+function announceRegion(dt=0){
+ const r=regionAt(hero.x,hero.y),banner=$('regionBanner')
+ if(!r||!banner)return
+ if(nextLand!==r){nextLand=r;sinceLand=time}
+ if(knownLand!==r&&(!knownLand||time-sinceLand>=.4)){
+   knownLand=r
+   banner.innerHTML=regionLabel(hero)
+   remainingLand=3
+   banner.hidden=false
+ }
+ if(!banner.hidden&&(hero.dead||(remainingLand-=dt)<=0||mobs.some(m=>!m.dead&&D(hero.x-m.x,hero.y-m.y)<90)))banner.hidden=true
 }
