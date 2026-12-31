@@ -358,6 +358,7 @@ for(let side of [-1,1]){
 }
 
 if(west?.valley)fallenField(land,group,mesh,gem,box,pipe,tip,west.valley)
+if(west?.snags)fallenPines(land,group,mesh,gem,pipe,snow,west)
 if(west?.posts)roadside(land,group,mesh,gem,box,pipe,iron,snow)
 if(west?.caravan)wreckedCaravan(T,land,group,mesh,gem,box,pipe,iron,snow,west.caravan)
 if(west?.tracking){
@@ -778,6 +779,7 @@ const hearths=(west?.coal?.ovens||[]).map(p=>{
  }
  return {p,root,smoke}
 })
+const birds=west?.caravan?ravens(T,scene):null
 const drawHero=model(hero)
 const ribbon=west?.bell?group(scene,west.south.mill[0]-74,47,west.south.mill[1]/.8+38):null
 if(ribbon){
@@ -789,6 +791,7 @@ let oldW,oldH,oldZ
 const active=new Map(),spares=new Map()
 function drawField(dt){
  drawHero(dt)
+ birds?.(time,hero,cx,cam,W/Z,H/Z)
  for(const {p,root,smoke} of hearths){
    root.visible=p.rank<west?.coal?.step&&Math.abs(cx-p.x)<W/(2*Z)+130&&Math.abs(cam-p.y)<H*.55/Z+160
    if(root.visible)smoke.forEach((o,i)=>{
@@ -1640,4 +1643,89 @@ function roadside(land,group,mesh,gem,box,pipe,iron,snow){
  gem(sled,snow,-11,19,3,24,6,17)
  gem(sled,0x875342,15,24,-4,13,10,11)
  plank(sled,iron,15,26,-4,3,17,22)
+}
+
+function fallenPines(land,group,mesh,gem,pipe,snow,field){
+ for(const [x,y,a] of field.snags){
+   const trunk=group(land,x,7,y/.8)
+   trunk.rotation.y=a
+   mesh(trunk,pipe,0x563d32,0,0,0,9,86,9).rotation.z=Math.PI/2
+   mesh(trunk,pipe,0xb78a59,43,0,0,7,2,7).rotation.z=Math.PI/2
+   for(let i=0;i<5;i++){
+     const side=i%2?1:-1
+     mesh(trunk,pipe,0x644431,i*15-32,5,side*9,2,18,2).rotation.x=side*1.04
+     gem(trunk,snow,i*15-31,8,0,14,3+i%3,8)
+   }
+   for(let i=0;i<4;i++)gem(trunk,0x473831,-41,3+i*3,7*i-11,8,12,6)
+ }
+ for(const brook of field.brooks)for(let i=1;i<brook.length-1;i++){
+   const [x,y]=brook[i],side=i%2?1:-1
+   for(let j=0;j<3;j++){
+     const px=x+side*(14+7*j),z=y/.8+Math.sin(i*j)*11
+     gem(land,0x525d6a,px,1,z,6+j,4+j,6)
+     gem(land,snow,px,4+j,z-1,5+j,2,5)
+   }
+ }
+}
+
+// Each bird uses a single mesh. Only wing vertices change in flight.
+function ravens(T,scene){
+ const birds=[]
+ const mat=new T.MeshStandardMaterial({color:0x242839,roughness:1,flatShading:true,side:T.DoubleSide})
+ for(const [x,y] of [[-121,-2508],[30,-2593],[-2350,-3630],[-2110,-3770]]){
+   for(let j=0;j<3;j++){
+     const geo=new T.BufferGeometry()
+     const pos=new T.Float32BufferAttribute([
+       0,4,1, 0,-3,0, -4,0,0, 4,0,0, 0,0,-9, 0,2,6,
+       -3,4,5, 3,4,5, 0,7,5, 0,3,11, -4,0,-13, 4,0,-13,
+       -5,1,2, -5,0,-8, -4,0,-10, 5,1,2, 5,0,-8, 4,0,-10
+     ],3)
+     geo.setAttribute('position',pos)
+     geo.setIndex([0,2,4,0,4,3,1,4,2,1,3,4,0,5,2,0,3,5,1,2,5,1,5,3,
+       6,8,7,6,7,5,6,5,0,7,0,5,8,6,0,8,0,7,6,9,8,8,9,7,7,9,6,
+       2,10,11,2,11,3,0,12,13,0,13,4,12,14,13,0,16,15,0,4,16,15,16,17])
+     geo.computeVertexNormals()
+     const bird=new T.Mesh(geo,mat)
+     bird.name='pass-raven'
+     bird.frustumCulled=false
+     scene.add(bird)
+     const homeX=x+[-21,15,35][j],homeY=y+[-13,24,-12][j]
+     birds.push({bird,pos,x:homeX,y:homeY,j,at:null,air:false})
+   }
+ }
+ return (now,hero,cx,cy,w,h)=>{
+   for(const b of birds){
+     const {bird,pos,x,y,j}=b
+     const near=Math.hypot(hero.x-x,hero.y-y)
+     if(b.at===null&&!hero.dead&&near<92){
+       b.at=now+j*.085
+       b.angle=Math.atan2(x-hero.x,(y-hero.y)/.8)+(j-1)*.45
+     }
+     let t=b.at===null?0:Math.max(0,now-b.at)
+     if(t>6){
+       bird.visible=false
+       if(near>340&&(Math.abs(cx-x)>w/2+45||Math.abs(cy-y)>h*.55+45))b.at=null
+       continue
+     }
+     const a=t?b.angle:j*2.3+x
+     const d=t*(130+20*j)*Math.min(1,t/.36)
+     const px=x+d*Math.sin(a),py=y/.8+d*Math.cos(a)
+     const height=5+t*93+Math.min(1,t*5)*12
+     bird.visible=Math.abs(px-cx)<w/2+40&&Math.abs(py*.8-height*.6-cy)<h*.55+40
+     if(!bird.visible)continue
+     bird.scale.setScalar(Math.min(1,6-t))
+     bird.position.set(px,height,py)
+     bird.rotation.set(t?-.34:Math.max(0,Math.sin(now*3+j*4))*.52,a,0,'YXZ')
+     if(!t&&!b.air)continue
+     b.air=t>0
+     const flap=Math.sin(t*23+j),span=15-3*flap*flap
+     for(let i=0;i<2;i++){
+       const s=i?1:-1,k=12+i*3
+       pos.setXYZ(k,t?s*span:s*5,t?flap*10:1,t?4:2)
+       pos.setXYZ(k+1,t?s*span:s*5,t?flap*10:0,-8)
+       pos.setXYZ(k+2,t?s*(span+9):s*4,t?flap*15-3:0,t?-5:-10)
+     }
+     pos.needsUpdate=true
+   }
+ }
 }

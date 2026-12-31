@@ -23,7 +23,7 @@ const crossing = (() => {
   if(west&&query.has('march'))views.ford=[-1960,-755]
   if(west&&['2','3','4'].includes(query.get('march')))Object.assign(views,{north:[-740,-1560],tower:[-1550,-2080]})
   if(west&&['3','4'].includes(query.get('march')))Object.assign(views,{timber:[-235,17],mill:[-1270,135],coal:[-2270,-105]})
-  if(west&&query.get('march')==='4')Object.assign(views,{sign:[-235,17],shrine:[-1630,-2420],caravan:[-38,-2482],blind:[-2660,-1680],lake:[95,-486],east:[116,-2460],valley:[-1630,-2420],breach:[-1540,-3250],chapel:[-1530,-3990],graves:[-2220,-3750]})
+  if(west&&query.get('march')==='4')Object.assign(views,{brook:[-1090,-1700],flight:[-133,-2400],sign:[-235,17],shrine:[-1630,-2420],caravan:[-38,-2482],blind:[-2660,-1680],lake:[95,-486],east:[116,-2460],valley:[-1630,-2420],breach:[-1540,-3250],chapel:[-1530,-3990],graves:[-2220,-3750]})
   const tempest=west&&mode==='snow'&&query.get('dusk')==='1'
   if(tempest)views.watch=[259,-400]
   const view = Object.hasOwn(views,query.get('view')) ? query.get('view') : 'bank'
@@ -425,6 +425,7 @@ function paintCrossing(){
       ctx.lineWidth=2.4;ctx.strokeStyle='#d6f4f2';ctx.stroke()
     }
   }
+  if(west?.brooks)paintBrooks(ctx,wash,west)
   if(west?.caravan){
     for(const [x,y,r] of [[-22,-2540,86],[-121,-2508,43],[30,-2593,35],[-219,-2610,27]])
       wash(x,y,r,r*.58,'#453b37',.58)
@@ -479,4 +480,30 @@ function frameProbe(report){
       count=total=0
     }
   }
+}
+
+// Paint ice directly into the ground texture, leaving all crossings walkable.
+function paintBrooks(ctx,wash,field){
+ ctx.save()
+ ctx.lineCap=ctx.lineJoin='round'
+ for(const points of field.brooks){
+   for(const [size,ink] of [[1.55,'#96aabc'],[1.39,'#e5ebea'],[1,'#628898'],[.81,'#8fbac6'],[.54,'#accdd2']]){
+     for(let i=1;i<points.length;i++){
+       const a=points[i-1],b=points[i],c=points[i+1]||b
+       ctx.strokeStyle=ink
+       ctx.lineWidth=(17+7*Math.sin(i*2.6)+i)*size
+       ctx.beginPath()
+       ctx.moveTo(...(i===1?a:[(a[0]+b[0])/2,(a[1]+b[1])/2]))
+       ctx.quadraticCurveTo(...b,(b[0]+c[0])/2,(b[1]+c[1])/2)
+       ctx.stroke()
+     }
+   }
+   for(let i=1;i<points.length;i++){
+     const [x,y]=points[i], [u,v]=points[i-1]
+     wash((x+u)/2,(y+v)/2,16,5,'#efffff',.84)
+     wash(x,y,40,21,'#f3f6f0',.55)
+   }
+ }
+ for(const [x,y,a] of field.snags)wash(x+3,y-3,61,16,'#475975',.63,-a)
+ ctx.restore()
 }
