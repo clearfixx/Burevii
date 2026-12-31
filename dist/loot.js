@@ -2,8 +2,9 @@
 // docs/LOOT_ENGINE.md explains the profiles. The names and values of affixes, relics and sets stay in items.js.
 const lootRanks=['ordinary','strong','elite','miniboss','boss']
 const lootProfiles={
- // The game as it is played now: every enemy drops, quality comes from roll().
- development:{name:'Development',always:true},
+ // The game as it is played now: every enemy drops, quality up to rare comes from roll(), everything better from fortune.js.
+ // fortune: the share of the full number of epic things, set pieces and uniques. Profiles without it throw them the old way.
+ development:{name:'Development',always:true,fortune:1},
  // The starting numbers of CORE-05. An experiment: nothing in the game switches it on.
  release:{name:'Release',
   chance:{ordinary:.15,strong:.30,elite:.60,miniboss:1,boss:1},count:{boss:[2,3]},
@@ -131,14 +132,14 @@ function lootQuality(weights,luck,random){
 }
 
 // Development quality. boss: 0 — ordinary enemy, 1 — boss, 2 — Сивогрив with his own table.
-function roll(boss,random=rand,level=s.lv){
+function roll(boss,random=rand,level=s.lv,most=5){
  if(s.k===1)return firstWeapon()
  const tier=s.difficulty||0
  // Odds adjustment preserves the low end of every loot table, including bosses.
  const sample=random(),boost=boss?1+.2*tier:challengeRules().quality
  const r=sample/(boost-(boost-1)*sample)
  const q=boss===2?(r<.01?5:r<.06?4:r<.20?3:r<.55?2:r<.90?1:0):boss?(r<.12?5:r<.44?4:r<.67?3:2):r<.002?5:r<.017?4:r<.04?3:r<.15?2:r<.46?1:0
- return generateItem({ilvl:level+challengeRules().levels,...wornFrom(level),quality:Math.max(q,lootSettings.minQuality)},random)
+ return generateItem({ilvl:level+challengeRules().levels,...wornFrom(level),quality:Math.max(Math.min(q,most),lootSettings.minQuality)},random)
 }
 // Things of a weaker land ask for less and are worth less.
 const wornFrom=level=>level<s.lv?{level}:{}
@@ -150,9 +151,9 @@ function stormEye(level=s.lv){
  const ilvl=level+challengeRules().levels
  return {j:4,ilvl,n:Math.round(itemPower(ilvl)*rules.item.quality[5]),q:5,storm:true,level:Math.min(level,s.lv)}
 }
-function enemyReward(enemy){
+function enemyReward(enemy,most=5){
  if(enemy.crowned)return stormEye(spoilsLevel(enemy))
- const o=roll(enemy.loot??(enemy.leader?2:enemy.i),rand,spoilsLevel(enemy))
+ const o=roll(enemy.loot??(enemy.leader?2:enemy.i),rand,spoilsLevel(enemy),most)
  // A relic that belongs to somebody else gives way to one of the free relics.
  if(o.q!==5||owns(Object.keys(uniques)[o.j],enemy.name))return o
  const free=Object.keys(uniques).filter(id=>!uniques[id].only)
@@ -186,7 +187,7 @@ function lootFrom(enemy,random=rand){
  const P=lootProfiles[lootSettings.profile],whole=x=>Math.floor(x)+(x%1&&random()<x%1?1:0)
  // A named enemy falls once in a campaign and never leaves the hero with empty hands: his first thing has a table of its own.
  const least=lootTables[enemy.name]?.trophy?1:0,things=(count,make)=>Array.from({length:Math.max(least,count)},(_,i)=>i<least?trophyFrom(enemy,random):make())
- if(P.always)return things(whole(lootSettings.amount),()=>enemyReward(enemy))
+ if(P.always)return things(whole(lootSettings.amount),()=>enemyReward(enemy,P.fortune?2:5))
  if(s.k===1&&!least)return [firstWeapon()]
  if(lootTables[enemy.name]?.always)return Array.from({length:Math.max(1,whole(lootSettings.amount))},()=>stormEye(spoilsLevel(enemy)))
  const rank=lootRank(enemy),[low,high]=P.count?.[rank]||[1,1]

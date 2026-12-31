@@ -75,7 +75,7 @@ function walks(count,steps=250){
 function ledger(seed,steps,fail){
  const b=box(),r=seeded(seed*7919+1),out={reloads:0,made:0,late:0};b.data[KEY]=JSON.stringify(hero({points:7,gold:500,a:[20,20,0,0,10,0],bag:Array.from({length:30},(_,i)=>thing(i,{uid:'b'+i})),quests:{book:2}}))
  let now=1.8e12,g,saved
- const ops={...OPS,named:'{const u=mobs.find(u=>(u.bell||u.silver)&&!u.dead);if(u&&!hero.dead){hide();hit(hero,u,1e9)}}'},gains={kill:1,killMany:9,named:1},loses={sell:1,throwOut:1,dropThrow:1}
+ const ops={...OPS,named:'{const u=mobs.find(u=>(u.bell||u.silver)&&!u.dead);if(u&&!hero.dead){hide();hit(hero,u,1e9)}}'},gains={kill:5,killMany:45,named:5},loses={sell:1,throwOut:1,dropThrow:1}
  // Every thing, the trophies too, gets its number where it is made.
  const start=()=>{g=open(b.store,{now,seed:Math.floor(r()*1e9)+1});g(setup);g('enemyReward=reward;lootFrom=(old=>e=>{const l=old(e);for(const o of l)o.uid=s.uid=(s.uid||0)+1;return l})(lootFrom)')};start();const seen=[g('state()')]
  for(let i=0;i<steps;i++){

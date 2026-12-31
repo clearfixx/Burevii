@@ -8,6 +8,8 @@ const three = require('../dist/three.min.js')
 const read = file => fs.readFileSync(path.join(__dirname,'../dist',file),'utf8')
 const source = [...read('index.html').matchAll(/<script src="([^"]+)"/g)]
   .map(m=>m[1].split('?')[0]).filter(s=>s!=='three.min.js').map(read).join('\n')
+  // These checks count ordinary drops. The special channel adds its own by chance: tests/fortune.cjs covers it.
+  +'\nfortuneFrom=()=>[]\n'
 function run(search) {
   let scene, reads=0, writes=0
   class Renderer {
