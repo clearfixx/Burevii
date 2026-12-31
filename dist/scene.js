@@ -510,6 +510,8 @@ if(crossing){
  }
 }
 function model(u){
+const look=cave||u===hero?0:appearances.get(u)||0
+const stature=[1,.965,1.045,1.015][look]
 let blade,rig,crown,beastPose,wolfPose,guardRig
 const kit=[]
 let h=u===hero,b=u.i,w=!h&&!b,root=group(scene),body=group(root),legs=[],arms=[]
@@ -518,13 +520,13 @@ let coat=h?0x1a5667:b?0x40567c:0x70413b
 if(cave&&!h){
    caveBody(u,body,legs,arms,{group,mesh,gem,box,pipe,tip})
 }else if(u.kind==='spirit'||u.kind==='knight'){
- guardRig=passGuard(T,body,group,mesh,gem,pipe,box,tip,u.kind==='spirit',u.bell,u.lake)
+ guardRig=passGuard(T,body,group,mesh,gem,pipe,box,tip,u.kind==='spirit',u.bell,u.lake,look)
  crown=guardRig.crown
 }else if(u.kind==='bear'||u.kind==='boar'){
  const bear=u.kind==='bear'||u.name==='Ведмідь'
- beastPose=woodlandBeast(T,root,body,bear,group,gem,tip,mesh,u.silver)
+ beastPose=woodlandBeast(T,root,body,bear,group,gem,tip,mesh,u.silver,look)
 }else if(u.pack){
- wolfPose=winterWolf(T,root,body,u,group,gem,tip,mesh)
+ wolfPose=winterWolf(T,root,body,u,group,gem,tip,mesh,look)
 }else if(w){
 
 
@@ -687,7 +689,7 @@ if(crown)crown.visible=u.crowned
 let fall=u.dead?clamp(((u.delay||3)-u.dead)*1.55,0,1):0
 if(h)fall=u.dead?clamp((1.55-u.dead)/.52,0,1):0
 root.visible=shadow.visible=fall<1;if(!root.visible)return
-let scale=(cave&&!h?(u.kind==="goblin"?.81:1.29):1)*(b?1.48:u.leader?1.42:1)*(1-fall**4)*(1-(u.spawn||0)*.6)
+let scale=stature*(cave&&!h?(u.kind==="goblin"?.81:1.29):1)*(b?1.48:u.leader?1.42:1)*(1-fall**4)*(1-(u.spawn||0)*.6)
 root.scale.setScalar(scale);shadow.scale.set(24*scale,19*scale,1)
 let target=h?mobs.find(m=>!m.dead&&D(m.x-u.x,m.y-u.y)<75):hero
 let theta=(u.pack||u.western)&&u.walk?u.heading:target&&D(target.x-u.x,target.y-u.y)<90?Math.atan2(target.x-u.x,(target.y-u.y)/.8):u.heading||0
@@ -771,6 +773,7 @@ arms.forEach((a,i)=>{a.rotation.x=(i?1:-1)*step*.46-(i||b?prep*2+slash*1.22:.3);
 if(h||cave)return update
 if(lit&&renderer.info)root.traverse(o=>{if(o.isMesh)o.receiveShadow=true})
 root.userData.fieldEnemy=true
+root.userData.look=look
 shadow.name='field-shadow'
 return {
  release(){
@@ -813,6 +816,7 @@ if(ribbon){
 let oldW,oldH,oldZ
 // One pool per scene. Reuse only identical meshes and coat variants.
 const active=new Map(),spares=new Map()
+const appearances=passAppearances(west?.valley?mobs:[])
 function drawField(dt){
  drawHero(dt)
  hare?.(time,hero,cx,cam,W/Z,H/Z)
@@ -840,7 +844,8 @@ function drawField(dt){
   if(!visible(u))continue
   let actor=active.get(u)
   if(!actor){
-   const key=[u.kind,!!u.i,!!u.pack,!!u.leader,!!u.lake,!!u.bell,!!u.silver,u.name==='Ведмідь'].join('/')
+   const look=appearances.get(u)||0
+   const key=[look,u.kind,!!u.i,!!u.pack,!!u.leader,!!u.lake,!!u.bell,!!u.silver,u.name==='Ведмідь'].join('/')
    if(!spares.has(key))spares.set(key,[])
    const pool=spares.get(key)
    actor=pool.pop()||model(u)
@@ -1021,10 +1026,24 @@ function winterTent(T,tent,mesh,box,pipe,wood,variant){
 
 // VIS-02. Sections run from tail to nose. Paint the dorsal stripe, flanks
 // and bib into the same geometry so coat markings need no extra draw calls.
-function winterWolf(T,root,body,u,group,gem,tip,mesh){
+// The spawn roster is append-only. Assign before visibility sorting and never roll game RNG.
+function passAppearances(roster){
+ const looks=new WeakMap(),counts=new Map()
+ for(const u of roster){
+   if(u.i||u.leader||u.silver||u.bell||u.lake)continue
+   const kind=u.pack?'wolf':u.kind
+   if(!['knight','bear','boar','wolf','spirit'].includes(kind))continue
+   const n=counts.get(kind)||0
+   looks.set(u,[1,2,3,0,2,0,1,3][n%8])
+   counts.set(kind,n+1)
+ }
+ return looks
+}
+function winterWolf(T,root,body,u,group,gem,tip,mesh,look=0){
  root.name='winter-wolf'
  const pale=u.leader, dark=0x242731, cream=pale?0xe9e3d5:0xc2b6a0
- const guard=pale?0x66778b:0x353a46, flank=pale?0xa7b5bc:0x726860
+ const guard=pale?0x66778b:[0x353a46,0x262831,0x684436,0x504846][look]
+ const flank=pale?0xa7b5bc:[0x726860,0x484553,0xa57551,0x958778][look]
  const pelt=coatPainter(T)
  pelt(body,[[-23,23,3,5,guard,flank,flank],[-16,23,10,10,guard,flank,flank],
   [-6,24,8,8,pale?0x58697b:dark,flank,cream],[5,23,10,11,guard,flank,cream],
@@ -1041,7 +1060,7 @@ function winterWolf(T,root,body,u,group,gem,tip,mesh){
  const limbs=[]
  for(const side of [-1,1]){
   const ear=mesh(skull,tip,guard,side*6,10,1,4.6,14,4)
-  ear.rotation.z=-side*.23;ear.rotation.x=-.22
+  ear.rotation.z=-side*(look===1&&side===-1?.68:.23);ear.rotation.x=-.22
   gem(skull,0xf4b351,side*5.6,1,9,1.6,1.1,1.3)
   mesh(skull,tip,cream,side*8,-2,1,4,12,4).rotation.x=-2.22
   for(const front of [false,true]){
@@ -1122,10 +1141,12 @@ function coatPainter(T){
 }
 
 // The bear plants three paws for the swipe. The boar drives from its hind legs.
-function woodlandBeast(T,root,body,bear,group,gem,tip,mesh,silver=false){
+function woodlandBeast(T,root,body,bear,group,gem,tip,mesh,silver=false,look=0){
  root.name=bear?'ridge-bear':'forest-boar'
  const pelt=coatPainter(T),torso=group(body),head=group(torso,0,bear?37:24,bear?28:17)
- const back=silver?0xa6b1ae:bear?0x89563b:0x42373a,fur=silver?0x424858:bear?0x603927:0x705141
+ const [back,fur]=silver?[0xa6b1ae,0x424858]:bear?
+  [[0x89563b,0x603927],[0x564241,0x352b31],[0xb07b48,0x805036],[0x805c4a,0x59423b]][look]:
+  [[0x42373a,0x705141],[0x312e37,0x493e40],[0x744b36,0x976747],[0x524343,0x826953]][look]
  const dark=silver?0x242532:bear?0x392623:0x352c2a,light=silver?0xd2c6af:bear?0xb58458:0x986e51
  head.name='beast-head'
  pelt(torso,bear?[
@@ -1144,6 +1165,12 @@ function woodlandBeast(T,root,body,bear,group,gem,tip,mesh,silver=false){
   [-4,1,12,12,back,fur,dark],[6,-1,13,12,back,fur,dark],
   [13,-4,10,9,fur,light,dark],[23,-8,6,5,light,fur,dark]
  ])
+ if(look===3&&!silver){
+   // Old pale slash across the brow, clear of the eye.
+   const scar=gem(head,0xc49b7a,bear?6:4,bear?10:6,bear?8:6,1,1,7)
+   scar.rotation.set(.47,.48,0)
+   scar.name='brow-scar'
+ }
  if(silver){
    const mane=group(torso,0,46,9)
    mane.name='silver-ruff'
@@ -1160,7 +1187,7 @@ function woodlandBeast(T,root,body,bear,group,gem,tip,mesh,silver=false){
   if(bear)gem(head,dark,side*12,13,-1,5.5,6,4)
   else{
    mesh(head,tip,dark,side*9,11,2,5,13,4).rotation.z=-side*.54
-   mesh(head,tip,0xefd5a4,side*8,-6,18,2.6,13,2.6).rotation.z=-side*.43
+   mesh(head,tip,0xefd5a4,side*8,-6,18,2.6,look===1&&side<0?7:13,2.6).rotation.z=-side*.43
    gem(head,0x18161a,side*3,-7,25,1.5,1.7,1)
   }
   gem(head,0x171519,side*(bear?10:9),bear?3:0,bear?14:12,2.4,2.1,2.4)
@@ -1992,10 +2019,12 @@ function jointPainter(T){
  return batch
 }
 // One coloured mesh per moving joint. Never retain the enemy bound to a pooled rig.
-function passGuard(T,body,group,mesh,gem,pipe,box,tip,spirit,bell,lake){
+function passGuard(T,body,group,mesh,gem,pipe,box,tip,spirit,bell,lake,look=0){
  const batch=jointPainter(T)
- const iron=0x263447,steel=0x53677a,rim=0xa2b3bc,hide=0x503833,red=0x932f2e
- const gold=0xbe8445,light=0xffda88,blue=0x305276,ice=0x81c7db,white=0xcaf0fa
+ const iron=0x263447,hide=0x503833
+ const [steel,rim,red]=[[0x53677a,0xa2b3bc,0x932f2e],[0x374858,0xb48655,0x813738],
+   [0x677c89,0xbacacb,0x305265],[0x514b50,0x947859,0x653136]][look]
+ const gold=0xbe8445,light=0xffda88,blue=[0x305276,0x27556a,0x494e78,0x2b4661][look],ice=[0x81c7db,0x8dd9ce,0xabbce7,0x76b9d6][look],white=0xcaf0fa
  const bar=(p,k,...a)=>mesh(p,box,k,...a)
  const disc=(p,k,...a)=>mesh(p,pipe,k,...a)
  const spike=(p,k,...a)=>mesh(p,tip,k,...a)
@@ -2016,7 +2045,7 @@ function passGuard(T,body,group,mesh,gem,pipe,box,tip,spirit,bell,lake){
    gem(head,0x132c45,0,0,5,7,8,5)
    for(const side of [-1,1]){
      bar(head,white,side*3,1,10,4,1.5,1).rotation.z=side*.2
-     spike(head,ice,side*7,9,-2,4,16,5).rotation.z=-side*.43
+     spike(head,ice,side*7,9,-2,4,look===3&&side<0?7:look===2?22:16,5).rotation.z=-side*.43
      gem(chest,0x517e9c,side*12,13,0,10,7,9)
      spike(chest,white,side*16,17,-1,4,13,4).rotation.z=-side*.91
      const arm=group(chest,side*16,10,1)
@@ -2048,10 +2077,24 @@ function passGuard(T,body,group,mesh,gem,pipe,box,tip,spirit,bell,lake){
    disc(head,iron,0,1,0,9,4,9)
    disc(head,rim,0,4,0,9.5,1.5,9.5)
    bar(head,steel,0,-2,9,2,10,2)
+   if(look===1){
+     // Riveted nasal helm and a copper comb.
+     bar(head,rim,0,10,0,3,3,14)
+     bar(head,rim,0,6,8,3,6,2)
+     disc(chest,red,0,17,0,12,4,11)
+   }else if(look===2){
+     // A short wool mantle and flared cheek guards.
+     gem(chest,0x493e3e,0,14,-6,19,6,10)
+     for(let j=-2;j<=2;j++)gem(chest,j%2?0x967b63:0xb09a80,j*7,17,-4+Math.abs(j)*3,6,4,6)
+     for(const side of [-1,1])bar(head,steel,side*7,-3,4,3,9,6).rotation.z=side*.16
+   }else if(look===3){
+     bar(chest,hide,0,8,10,3,21,2).rotation.z=-.85
+     bar(head,iron,4,6,7,1,7,1).rotation.z=-.5
+   }
    for(const side of [-1,1]){
      bar(head,0xf6ac68,side*3,1,8.7,3,1,1)
      gem(chest,steel,side*13,14,0,8,6,9)
-     gem(chest,rim,side*13,16,0,8,4,9)
+     if(look!==3||side>0)gem(chest,rim,side*13,16,0,8,4,9)
      const leg=group(body,side*6,29,0),shin=group(leg,0,-15,0)
      legs.push({leg,shin,side})
      gem(leg,iron,0,-7,0,5,10,6)
@@ -2073,6 +2116,10 @@ function passGuard(T,body,group,mesh,gem,pipe,box,tip,spirit,bell,lake){
        disc(arm,red,0,-14,16,13,2,13).rotation.x=Math.PI/2
        for(const k of [-1,1])bar(arm,light,k*4,-13,17.5,11,2,1).rotation.z=-k*.62
        gem(arm,gold,0,-18,18,3,3,2)
+       if(look===3)for(const [x,y,h] of [[-7,-10,10],[-4,-8,7],[6,-19,9]]){
+         bar(arm,iron,x,y,17.5,1.6,h,1).rotation.z=-.52
+         bar(arm,rim,x+.9,y,17.6,.6,h,1).rotation.z=-.52
+       }
      }
    }
  }
