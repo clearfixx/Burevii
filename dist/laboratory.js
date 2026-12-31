@@ -100,7 +100,7 @@
   for(let y=-300;y>-1100&&!spot;y-=20)for(let x=-200;x<=700&&!spot;x+=20)
    if([[0,0],[70,0],[-70,0],[0,70],[0,-70],[50,50],[-50,-50],[50,-50],[-50,50]].every(([i,j])=>!blocked(x+i,y+j)&&(!world.halls||clearSight(x,y,x+i,y+j))))spot=[x,y]
   s={...s,lv:o.foeLevel,difficulty:o.difficulty,k:9}
-  mobs=o.foes.map((name,i)=>{const t=i/o.foes.length*2*Math.PI,x=spot[0]+58*Math.cos(t),y=spot[1]+58*Math.sin(t);const key=foeKeys[name],kind={goblin:'goblin',thief:'goblin',troll:'troll',mage:'mage',bear:'bear',boar:'boar',spirit:'spirit',knight:'knight'}[key];return {name,...(kind?{kind}:{}),i:key==='guardian'?1:0,cd:0,dir:1,band:'arena',x,y,...(o.might>1?{might:o.might}:{})}})
+  mobs=o.foes.map((name,i)=>{const t=i/o.foes.length*2*Math.PI,x=spot[0]+58*Math.cos(t),y=spot[1]+58*Math.sin(t);const key=foeKeys[name],kind={goblin:'goblin',thief:'goblin',troll:'troll',mage:'mage',bear:'bear',silver:'bear',bell:'spirit',boar:'boar',spirit:'spirit',knight:'knight'}[key];return {name,...(kind?{kind}:{}),i:key==='guardian'?1:0,cd:0,dir:1,band:'arena',x,y,...(o.might>1?{might:o.might}:{})}})
   for(const m of mobs){fitFoe(m,true);m.delay=1e6;if(o.dummy)m.hp=m.max=1e12}
   s={...s,lv:b.level,a:b.attributes,eq:b.gear,skills:b.skills,starter:b.starter}
   hero.x=spot[0];hero.y=spot[1];hero.hp=calc().hp;hero.spawn=hero.cd=hero.wind=hero.pool=0
