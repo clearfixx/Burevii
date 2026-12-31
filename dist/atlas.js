@@ -175,6 +175,7 @@ function showMap(index=-1,swap=false){
 }
 let prints=[],lastPrint=null,foot=1
 function tracks(){
+ if(render3d&&crossing?.articulated&&crossing.light&&west?.valley)return winterMarks()
  if(hero.walk&&!hero.dead&&(!lastPrint||D(hero.x-lastPrint.x,hero.y-lastPrint.y)>14)){
   foot*=-1;lastPrint={x:hero.x,y:hero.y,t:time,dir:hero.heading||0,foot};prints.push(lastPrint)
  }
@@ -256,4 +257,67 @@ function announceRegion(dt=0){
    banner.hidden=false
  }
  if(!banner.hidden&&(hero.dead||(remainingLand-=dt)<=0||mobs.some(m=>!m.dead&&D(hero.x-m.x,hero.y-m.y)<90)))banner.hidden=true
+}
+
+// The articulated stance starts at phase ¼ (left) and ¾ (right).
+let frostPuffs=[],nextExhale=0
+function winterContact(rig,v,before,phase,stride,turn,travel){
+ if(hero.dead||hero.spawn||travel>=30){
+   frostPuffs.length=0
+   nextExhale=time+.35
+   return
+ }
+ if(!stillAir&&time>=nextExhale){
+   rig.head.localToWorld(v.set(0,3,9))
+   frostPuffs.push({x:v.x,y:v.z*.8-v.y*.6,t:time,dir:turn})
+   nextExhale=time+(stride?1.38:2.37)
+ }
+ if(!stride)return
+ for(const leg of rig.legs){
+   const contact=(leg.side<0?.5:1.5)*Math.PI
+   if(!(before<=phase?before<contact&&contact<=phase:before<contact||contact<=phase))continue
+   leg.foot.localToWorld(v.set(0,-4,1))
+   const x=v.x,y=v.z*.8
+   if(Math.hypot((x-226)/156,(y+500)/152)<1||Math.abs(y+755)<66&&bridgeDistance(x)<62)continue
+   prints.push({x,y,t:time,dir:turn+leg.side*.1,foot:leg.side,boot:true})
+ }
+}
+function winterMarks(){
+ const storm=crossing.mode==='snow',life=storm?3:7
+ while(prints.length&&time-prints[0].t>=life)prints.shift()
+ while(frostPuffs.length&&time-frostPuffs[0].t>=.92)frostPuffs.shift()
+ c.save()
+ for(const p of prints){
+   const age=time-p.t
+   if(!p.boot||age<0||D(hero.x-p.x,hero.y-p.y)<11)continue
+   c.save();c.translate(p.x,p.y);c.scale(1,.8);c.rotate(-p.dir)
+   c.globalAlpha=.46*(1-age/life)
+   oval(1,2,3.7,5.1,'#f5fcff')
+   oval(0,2,3.3,4.5,'#465f76')
+   oval(0,-4,2.9,2.1,'#52687b')
+   if(!stillAir&&age<.32){
+     const t=age/.32
+     c.globalAlpha=.85*(1-t)
+     for(let i=0;i<5;i++){
+       const a=i*2.4
+       oval(Math.sin(a)*(3+11*t),-5-t*(9+i*3)+Math.cos(a)*4,1.6-t,.95,'#f5fbff')
+     }
+   }
+   c.restore()
+ }
+ if(!hero.dead&&!stillAir)for(const p of frostPuffs){
+   const t=(time-p.t)/.92
+   for(let i=0;i<3;i++){
+     const a=t-i*.085
+     if(a<=0)continue
+     const d=6+21*a,r=3+10*a
+     const x=p.x+Math.sin(p.dir)*d+a*a*(storm?41:8)
+     const y=p.y+.8*Math.cos(p.dir)*d-17*a*a
+     const fog=c.createRadialGradient(x,y,0,x,y,r)
+     fog.addColorStop(0,'#f4fbff');fog.addColorStop(1,'#e5f4ff00')
+     c.fillStyle=fog;c.globalAlpha=.37*Math.sin(Math.PI*t)
+     c.fillRect(x-r,y-r,2*r,2*r)
+   }
+ }
+ c.restore()
 }
