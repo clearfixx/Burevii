@@ -8,6 +8,8 @@ const boxes=[{name:'Моя скриня',x:0,y:258,line:true,id:0},{x:-330,y:-29
 boxes.forEach((b,i)=>Object.assign(b,{id:i,line:true}))
 solids.push([-257,-320,58],...boxes.map(b=>[b.x,b.y,20]))
 function findTarget(x,y){
+ const oven=west?.coal?.ovens.find(p=>D(x-p.x,y-p.y+14)<34)
+ if(oven)return oven
  if(west&&D(x-digger.x,y-digger.y+28)<32)return digger
  if(tomeHere()&&D(x-tome.x,y-tome.y)<34)return tome
  return gates().find(g=>D(x-g.x,y-g.y+12)<36)||storyHit(x,y)||boxes.find(b=>D(x-b.x,y-b.y+12)<31)||people.find(p=>D(x-p.x,y-p.y+29)<38)||mobs.find(o=>!o.dead&&D(x-o.x,y-o.y+24)<47)||{x,y}
@@ -15,6 +17,7 @@ function findTarget(x,y){
 const boxGold=b=>b.gold||25*b.id
 const foundHere=()=>boxes.filter(b=>b.id&&s.found.includes(b.id)).length
 function interact(u){
+ if(u.kiln){stop();return inspectKiln(u)}
  if(u.to!==undefined){stop();return gatePanel(u)}
  if(west&&u.role==='guide')return lakeRumor()
  if(west&&u===digger)return diggerTalk()
@@ -213,6 +216,9 @@ function acceptOffer(){
 }
 function landmarks(){
  drawGates()
+ if(west?.coal)for(const p of west.coal.ovens){
+   if(D(hero.x-p.x,hero.y-p.y)<123)label(p.name,p.x,p.y-53,11,p.rank<west.coal.step?'#ffad54':'#ffe4af')
+ }
  questMarks()
  if(west&&D(hero.x-digger.x,hero.y-digger.y)<140)label('⚒ '+digger.name,digger.x,digger.y-54,11,'#ffdf9f')
  for(let b of boxes){

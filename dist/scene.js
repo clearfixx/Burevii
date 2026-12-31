@@ -745,6 +745,21 @@ return {
 }
 }
 const dig=west?makeDigger(T,scene,group,mesh,gem,box,pipe):null
+// Share the field scene's basic shapes. Keep the effects local to the yard.
+const hearths=(west?.coal?.ovens||[]).map(p=>{
+ const root=group(scene,p.x,0,p.y/.8)
+ const mouth=group(root)
+ mouth.rotation.y=p.x%7*.13
+ mesh(mouth,box,0xff7926,0,7,39,13,8,2)
+ mesh(mouth,box,0xffda77,0,5,41,9,4,2)
+ const smoke=[0,1,2].map(()=>gem(root,0x89939f,0,50,0,1,1,1))
+ for(const puff of smoke){
+   puff.material=puff.material.clone()
+   puff.material.transparent=true
+   puff.material.depthWrite=false
+ }
+ return {p,root,smoke}
+})
 const drawHero=model(hero)
 const ribbon=west?.bell?group(scene,west.south.mill[0]-74,47,west.south.mill[1]/.8+38):null
 if(ribbon){
@@ -756,6 +771,15 @@ let oldW,oldH,oldZ
 const active=new Map(),spares=new Map()
 function drawField(dt){
  drawHero(dt)
+ for(const {p,root,smoke} of hearths){
+   root.visible=p.rank<west?.coal?.step&&Math.abs(cx-p.x)<W/(2*Z)+130&&Math.abs(cam-p.y)<H*.55/Z+160
+   if(root.visible)smoke.forEach((o,i)=>{
+     const t=(time*.37+p.rank*.18+i/3)%1
+     o.position.set(32*t*t+4*Math.sin(time*2+i)*t,48+59*t,0)
+     o.scale.setScalar(4+11*t)
+     o.material.opacity=.34*(1-t)
+   })
+ }
  if(ribbon)ribbon.visible=!!west?.bell?.paid
  const xLimit=W/(2*Z)+110,yLimit=H*.55/Z+145
  const visible=u=>Math.abs(cx-u.x)<=xLimit&&Math.abs(cam-u.y)<=yLimit&&
@@ -1368,6 +1392,18 @@ function timberYard(land,group,mesh,gem,box,pipe,tip,yard){
    beam(kiln,0x211e23,0,9,35,15,18,6)
    for(const i of [-1,1])beam(kiln,0x625048,10*i,10,35,6,21,8)
    beam(kiln,0x75665e,0,21,34,29,6,10)
+   if(west?.coal){
+     const rank=west.coal.ovens.find(p=>p.x===x).rank
+     const sign=group(kiln,0,30,33)
+     beam(sign,0x513a2a,0,0,0,21,15,3)
+     const mark=(x,y,w,h,a=0)=>{beam(sign,0xf5d59c,x,y,2,w,h,1).rotation.z=a}
+     if(rank===0){mark(-2,0,2,13,-.38);mark(3,3,6,5,-.3)}
+     if(rank===1){
+       mark(0,0,2,12)
+       for(const side of [-1,1])for(const h of [2,-2])mark(side*3,h,7,2,-side*.65)
+     }
+     if(rank===2){mark(0,-4,15,2);mark(6,-2,6,2,.8);mark(-2,1,10,2);mark(-6,3,2,5)}
+   }
  }
 }
 
