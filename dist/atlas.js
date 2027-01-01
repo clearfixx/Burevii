@@ -291,6 +291,16 @@ function winterMarks(){
   for(const p of trail){
    if(Math.abs(p.x-cx)>W/Z/2+14||Math.abs(p.y-cam)>H/Z*.55+12||D(p.x-hero.x,p.y-hero.y)<14)continue
    c.globalAlpha=.48*(1-(time-p.t)/duration)
+   if(p.angle!=null){
+    c.save();c.translate(p.x,p.y);c.scale(1,.8);c.rotate(-p.angle)
+    if(p.bear){
+     oval(0,-1,4.5,3.8,'#52687b')
+     for(let j=-2;j<=2;j++)oval(j*2.45,4-j*j*.42,1.12,1.65,'#40586c')
+    }else{
+     for(const side of [-1,1])oval(side*1.65,0,1.3,3.6,'#435970')
+    }
+    c.restore();continue
+   }
    for(const side of [-1,1]){
     const y=p.y+side*(p.hoof?1.25:3)
     oval(p.x+1,y+1,3,1.4,'#f2fbff')
