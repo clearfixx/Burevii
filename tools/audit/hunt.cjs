@@ -25,12 +25,12 @@ function trips(seeds,[part,parts]){
 // ---- The throws.
 const RESPAWN=[10,15,20,30],CHANCE=[.05,.1,.15,.2],THREE=3,THROWS=200000
 const at=(sorted,p)=>sorted[Math.min(sorted.length-1,Math.floor(p*sorted.length))]
-// patience: the growing chance of fortune.js with its own numbers; sure: after so many misses it comes; look: one more throw when the thing is there already.
-const GUARDS={'без захисту':{},'зростання шансу':{patience:true},'зростання шансу й другий погляд':{patience:true,look:true},'гарантія після 2/p невдач':{sure:2}}
-function throwsOf(p,{patience,look,sure},random,P){
+// patience: the growing chance of fortune.js with its own numbers; sure: after so many misses it comes; step: every miss adds this share of the chance (20 % and 3,7 points a miss in the game); look: one more throw when the thing is there already.
+const GUARDS={'без захисту':{},'зростання шансу':{patience:true},'зростання шансу й другий погляд':{patience:true,look:true},'гарантія після 2/p невдач':{sure:2},'затверджено в CORE-12B':{step:.185,look:true}}
+function throwsOf(p,{patience,look,sure,step},random,P){
  const own=new Set();let n=0,miss=0,debt=0,first=0,copies=0,got=0,firstCopy=false
  while(own.size<THREE){n++
-  const chance=patience?Math.min(P.most,p*(P.from+P.grow*debt)):p
+  const chance=patience?Math.min(P.most,p*(P.from+P.grow*debt)):step?Math.min(.5,p*(1+step*miss)):p
   if(random()<chance||sure&&miss+1>=Math.ceil(sure/p)){miss=debt=0;got++;let k=Math.floor(random()*THREE);if(look&&own.has(k))k=Math.floor(random()*THREE)
    if(own.has(k)){copies++;if(got===2)firstCopy=true}own.add(k);first||=n}
   else{miss++;debt=Math.min(P.debt,debt+p)}}

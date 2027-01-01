@@ -130,3 +130,7 @@
 - **Рекомендація для випуску:** `release` з окремим каналом на 60 % (`fortune:.6`) і звичайною здобиччю до рідкісної. Тоді загальну кількість речей можна зменшувати, не втрачаючи особливих.
 
 Дані: `docs/data/core11/fortune.json`, `careers.json`. Повторити: `node tools/audit/fortune.cjs`, `node tools/audit/release.cjs`.
+
+## CORE-12B
+
+Власні речі Сиволапа й Дзвонаря мають окремий кидок і до цих чисел не входять: [BOSS_HUNTING](BOSS_HUNTING.md).

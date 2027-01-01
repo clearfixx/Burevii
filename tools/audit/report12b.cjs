@@ -1,0 +1,19 @@
+// CORE-12B. Tables of docs/BOSS_HUNTING.md from docs/data/core12. node tools/audit/report12b.cjs [--show]
+const fs=require('node:fs'),path=require('node:path'),root=path.join(__dirname,'../../docs'),data=f=>JSON.parse(fs.readFileSync(path.join(root,'data/core12',f),'utf8')).rows
+const f=(x,n=1)=>x==null||!Number.isFinite(x)?'—':x.toFixed(n).replace('.',','),pc=(x,n=0)=>(x>0?'+':x<0?'−':'')+f(Math.abs(x)*100,n)+' %'
+const table=(head,rows)=>['| '+head.join(' | ')+' |','|'+head.map((_,i)=>i?'---:':'---').join('|')+'|',...rows.map(r=>'| '+r.join(' | ')+' |')].join('\n')
+const S=data('scale.json'),R=data('relics.json'),G=data('together.json'),B=data('boots.json'),M=data('model.json'),pick=(L,o)=>L.find(r=>Object.keys(o).every(k=>r[k]===o[k]))
+const OURS='×2,5 · ×1,2 · 65 % рівнів',VAR=['чинна формула',OURS,'×2,5 · ×1,2 · усі рівні','повне зростання'],LV={'Сиволап':[12,17,22,30,40,60],'Дзвонар':[25,30,35,40,45,60]}
+const cell=r=>r?`${f(r.kill?.median,0)} с · ${f(r.lost.median*100,0)} %`:'—',NAMES={silverfang:'Ікло Сиволапа',silverhide:'Шкура ватажка',silverstep:'Вовчий крок',lastpeal:'Останній передзвін',bellseal:'Печатка мовчання',bellvow:'Обітниця Дзвонаря'}
+const road=1.1191666,hours=n=>(n-1)*(20+road)/60
+const T={
+ strength:()=>Object.keys(LV).map(boss=>'**'+boss+'**\n\n'+table(['Рівень героя й боса',...LV[boss]],[0,2].flatMap(difficulty=>[['чинна формула','чинна формула'],[OURS,'**затверджена**']].map(([variant,name])=>[name+(difficulty?', «Буревій»':', «Мандрівник»'),...LV[boss].map(lv=>cell(pick(S,{boss,variant,lv,kit:2,behind:0,difficulty})))])))).join('\n\n'),
+ growth:()=>table(['Сила боса','Ті самі речі: час · втрати','Нові речі: час · втрати'],VAR.map(variant=>{const d=(behind)=>{const t=[],l=[];for(const [boss,ls] of [['Сиволап',[12,17,30,35,40]],['Дзвонар',[25,30,35,40]]])for(const lv of ls)for(const difficulty of [0,2]){const a=pick(S,{boss,variant,lv,kit:2,behind:0,difficulty}),b=pick(S,{boss,variant,lv:lv+5,kit:2,behind,difficulty});t.push(b.kill.median/a.kill.median-1);l.push(b.lost.median/a.lost.median-1)}const m=v=>v.reduce((x,y)=>x+y,0)/v.length;return pc(m(t))+' · '+pc(m(l))};return [variant===OURS?'**'+variant+'**':variant,d(5),d(0)]})),
+ items:()=>table(['Річ','Бій',...[15,30,45].map(l=>'Рівень '+l)],Object.keys(NAMES).flatMap(thing=>['звірі','змішані'].map((field,i)=>[i?'':NAMES[thing],field,...[15,30,45].map(lv=>['epic','unique','own'].map(who=>f(pick(R,{thing,field,lv,difficulty:0,who}).rounds.median,0)).join(' · '))]))),
+ together:()=>table(['Спорядження, усе підсилене',...['звірі','змішані','п’ятеро'].flatMap(x=>[20,30,60].map(l=>x+', '+l))],[...new Set(G.map(r=>r.who))].map(who=>[who,...['звірі','змішані','п’ятеро'].flatMap(field=>[20,30,60].map(lv=>{const r=pick(G,{who,field,lv,difficulty:0});return f(r.rounds.median,0)+(r.deaths<r.n?'+':'')}))])),
+ boots:()=>table(['Взуття','Рівень 15, Глухий бір','Рівень 25, Долина полеглих'],[['epic','епічне'],['trail','Слід хуртовини'],['silverstep','Вовчий крок']].map(([who,n])=>[n,...[15,25].map(lv=>f(pick(B,{who,lv}).perHour.median,0))])),
+ pace:()=>table(['Правило, 20 хвилин і 20 %','Перша: медіана · 95 %','Три різні: медіана · 95 %','Перемог до трьох, у середньому'],[['зростання шансу й другий погляд','CORE-12A: перша спроба 7 %, далі більше'],['затверджено в CORE-12B','**У грі: перша спроба 20 %, далі більше**']].map(([guard,n])=>{const r=pick(M,{guard,p:.2});return [n,`${f(hours(r.first.median))} · ${f(hours(r.first.p95))} год`,`${f(hours(r.all.median))} · ${f(hours(r.all.p95))} год`,f(r.all.mean)]}))
+}
+const file=path.join(root,'BOSS_HUNTING.md')
+if(fs.existsSync(file))fs.writeFileSync(file,fs.readFileSync(file,'utf8').replace(/<!--t:(\w+)-->[\s\S]*?<!--\/t-->/g,(_,n)=>`<!--t:${n}-->\n${T[n]()}\n<!--/t-->`))
+if(process.argv.includes('--show'))for(const n in T)console.log('\n'+n+'\n'+T[n]())
