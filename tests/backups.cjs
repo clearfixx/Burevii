@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm')
-const code=['save-format.js','launch.js'].map(f=>fs.readFileSync(__dirname+'/../dist/'+f,'utf8')).join('\n')
+const code=['save-format.js','storage.js','launch.js'].map(f=>fs.readFileSync(__dirname+'/../dist/'+f,'utf8')).join('\n')
 const original={lv:21,gold:3912,xp:517,points:60,k:18,v:2,a:Array(6).fill(0),eq:Array(6).fill(null),
  bag:[{j:0,n:12,q:3,protected:true}],storage:[{j:3,n:11,q:2}],pendingDrops:[{j:1,q:1,n:7}],
  skills:{axe:3},quests:{book:2},hunt:{won:true},down:{'0:1':1234}}

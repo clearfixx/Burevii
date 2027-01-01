@@ -10,7 +10,7 @@ let refunded=0
 // ?lab=1 plays a copy: other keys, so the real hero is only ever read.
 const journeySpace=crossing?.lab?'bur.lab':'bur'
 const journeyKey=crossing?.journey?journeySpace+'.hero.'+crossing.journey:null
-let journeyRaw,journeyFailed=false
+let journey,journeyFailed=false
 let savedAt=0,saveIssue='',copyIssue=false
 function journeyStatus(){
  if(saveIssue)return saveIssue
@@ -18,29 +18,25 @@ function journeyStatus(){
  if(!savedAt)return 'Збереження ще немає'
  return 'Збережено о '+new Date(savedAt).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit'})
 }
-if(journeyKey)try{
- journeyRaw=localStorage[journeyKey]
- // Keep bur1 untouched. Only the dedicated legacy slot receives future saves.
- const recovery=journeyRaw!=null?null:localStorage[journeySpace+'.copy.'+crossing.journey]??
-   (crossing.lab?localStorage['bur.hero.'+crossing.journey]??localStorage['bur.copy.'+crossing.journey]:null)
- const importing=crossing.journey==='legacy'&&journeyRaw==null&&recovery==null
- if(importing||journeyRaw!=null||recovery!=null){
-   const restored=validateHero(decodeHeroData(importing?localStorage.bur1:journeyRaw??recovery),importing,crossing.lab)
-   if(importing){
-     refunded=migrate(restored)
-     restored.skills??={}
-   }
-   s=restored
+if(journeyKey){
+ const slot=crossing.journey,places=heroStorage(journeySpace);let found=places.read(slot,crossing.lab)
+ journey=places.session(slot,found.text)
+ if(crossing.lab&&found.state==='empty')found=heroStorage().read(slot,true)
+ if(found.state==='broken')journeyFailed=true
+ if(found.hero){
+   s=found.hero
+   // Keep bur1 untouched. Only the dedicated legacy slot receives future saves.
+   if(found.state==='first'){refunded=migrate(s);s.skills??={}}
    Object.assign(hunt,s.hunt)
    embers=s.embers||'new'
  }
-}catch{journeyFailed=true}
+}
 if(crossing?.lab)s.lab=1
 if(!crossing)try{
- const raw=localStorage[saveKey],kept=JSON.parse(raw||'null'),old=preview&&!kept?.arrival?previewHero():kept
+ const raw=shelf.get(saveKey),kept=JSON.parse(raw||'null'),old=preview&&!kept?.arrival?previewHero():kept
  if(old){
   // Untouched copy of the save before the new rules; no room for it must not cost the hero.
-  if(!preview&&(old.v||1)<2)try{localStorage.bur1_v1=raw}catch{}
+  if(!preview&&(old.v||1)<2)try{shelf.set('bur1_v1',raw)}catch{}
   refunded=migrate(old);s=old
  }
 }catch{}
@@ -52,7 +48,6 @@ function save(){
    try{
      saveIssue=''
      if(journeyFailed)saveIssue='Не вдалося прочитати подорож. Запис заблоковано.'
-     else if(localStorage[journeyKey]!==journeyRaw)saveIssue='Збереження змінилося в іншій вкладці. Ця вкладка не може його перезаписати.'
      if(saveIssue)throw Error()
      const played=Date.now()
      if(west?.bell)rememberPass()
@@ -60,23 +55,11 @@ function save(){
      saveIssue='Некоректні дані героя. Попередні збереження залишено без змін.'
      validateHero(snapshot,false,crossing.lab)
      saveIssue=''
-     const next=JSON.stringify(snapshot)
-     try{localStorage[journeyKey]=next}
-     catch(e){
-       // Out of room: the older recovery copy gives way to the hero himself. The slot still holds the previous save meanwhile.
-       const copyKey=journeySpace+'.copy.'+crossing.journey,copy=localStorage[copyKey]
-       if(!['QuotaExceededError','NS_ERROR_DOM_QUOTA_REACHED'].includes(e?.name)||copy==null||localStorage[journeyKey]==null)throw e
-       delete localStorage[copyKey]
-       try{localStorage[journeyKey]=next}
-       catch(e){try{localStorage[copyKey]=copy}catch{}throw e}
-     }
-     journeyRaw=next
+     const refusal=journey.save(snapshot)
+     if(refusal==='elsewhere')saveIssue='Збереження змінилося в іншій вкладці. Ця вкладка не може його перезаписати.'
+     if(refusal)throw Error()
      savedAt=played
-     // Primary storage always takes priority over the recovery copy.
-     try{
-       localStorage[journeySpace+'.copy.'+crossing.journey]=next
-       copyIssue=false
-     }catch{copyIssue=true}
+     copyIssue=!journey.copied
      return true
    }catch{
      saveIssue||='Не вдалося зберегти. Перевір вільне місце та доступ до сховища браузера.'
@@ -84,7 +67,7 @@ function save(){
      return false
    }finally{crossing.refreshSave?.()}
  }
- if(!crossing)try{localStorage[saveKey]=JSON.stringify(s)}catch{}
+ if(!crossing)try{writeNote(saveKey,s)}catch{}
 }
 function calc(eq=s.eq,a=s.a){return trained(heroStats(s.lv,a,eq),eq)}
 enterWorld()

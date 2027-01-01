@@ -171,8 +171,7 @@
  }
  // Once the keys are gone the page can no longer write: save() sees that the slot is not its own.
  function drop(){
-  delete localStorage[journeyKey];delete localStorage[journeySpace+'.copy.'+crossing.journey]
-  journeyRaw=undefined;journeyFailed=true
+  heroStorage(journeySpace).remove(crossing.journey);journeyFailed=true
  }
 
  read()

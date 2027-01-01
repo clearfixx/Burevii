@@ -202,8 +202,8 @@ function crossingMenu() {
       slider.onchange=()=>{
         const alert=volume.querySelector('[role=alert]')
         try{
-          const stored=JSON.parse(localStorage['bur.settings']||'null')||prefs
-          localStorage['bur.settings']=JSON.stringify({...stored,[key]:prefs[key]})
+          const stored=JSON.parse(shelf.get('bur.settings')||'null')||prefs
+          writeNote('bur.settings',{...stored,[key]:prefs[key]})
           alert.textContent=''
         }catch{alert.textContent='Зміна гучності діє лише на цю гру.'}
       }

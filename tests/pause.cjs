@@ -41,7 +41,7 @@ assert.equal(stopped,3)
  const label={querySelector:key=>key==='input'?slider:key==='output'?percent:alert}
  const storage={'bur.settings':'{"weather":"storm","quality":"low","volume":70}'}
  const prefs={volume:70,weather:'light'}
- const row=vm.runInNewContext(src.slice(src.indexOf('    const prefs=globalThis.bureviiPrefs'),src.indexOf('    const balance='))+'volumeRow',{
+ const row=vm.runInNewContext(fs.readFileSync(__dirname+'/../dist/storage.js','utf8')+src.slice(src.indexOf('    const prefs=globalThis.bureviiPrefs'),src.indexOf('    const balance='))+'volumeRow',{
    document:{createElement:()=>label},localStorage:storage,bureviiPrefs:prefs
  })
  row('volume','Гучність')

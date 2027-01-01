@@ -48,7 +48,7 @@ const open=(store,o={})=>load({store,search:'?journey=1',random:seeded(3),...o})
   const left={[KEY]:JSON.stringify(hero()),'bur.lab.hero.1':JSON.stringify(hero({lab:1,gold:1e6}))},was=left['bur.lab.hero.1'],g=built.load({store:left,search:'?journey=1&lab=1',random:seeded(2)});g('save()');assert.equal(g('s.gold'),500);assert.equal(left['bur.lab.hero.1'],was)
   // The built loader asks only for files that exist, with or without the word.
   const read=f=>fs.readFileSync(path.join(out,f),'utf8'),html=read('index.html'),names=[...html.matchAll(/<script [^>]*src="([^"?]+)/g)].map(m=>m[1]);assert.ok(!html.includes('data-dev')&&names.every(f=>fs.existsSync(path.join(out,f))))
-  const got=[],tag=file=>({remove(){},dataset:{},getAttribute:()=>file});vm.runInNewContext(read('save-format.js')+'\n'+read('launch.js'),{location:{search:'?journey=1&lab=1',hash:''},URLSearchParams,localStorage:{},window:{},document:{getElementById:()=>({content:{querySelectorAll:()=>names.map(tag)}}),createElement:()=>({}),body:{append(n){if(n.src)got.push(n.src)}}}});assert.equal(got.length,names.length)
+  const got=[],tag=file=>({remove(){},dataset:{},getAttribute:()=>file});vm.runInNewContext(['save-format.js','storage.js','launch.js'].map(read).join('\n'),{location:{search:'?journey=1&lab=1',hash:''},URLSearchParams,localStorage:{},window:{},document:{getElementById:()=>({content:{querySelectorAll:()=>names.map(tag)}}),createElement:()=>({}),body:{append(n){if(n.src)got.push(n.src)}}}});assert.equal(got.length,names.length)
  }
  // If the switch ever moves, the build refuses and leaves nothing behind.
  const fork=path.join(tmp,'fork');fs.mkdirSync(fork+'/tools/release',{recursive:true});fs.cpSync(root+'/dist',fork+'/dist',{recursive:true});fs.copyFileSync(tool,fork+'/tools/release/build.cjs')
@@ -70,7 +70,7 @@ function disk(room,data={}){
  const note={},confirm={},input={},button={dataset:{export:'1'}},panel={},slot={},cancel={}
  const box={querySelector:k=>({'#restorePanel':panel,'#restoreSlot':slot,'#cancelHero':cancel,'[role=status]':note,'#confirmHero':confirm,'#restoreHero':input})[k],querySelectorAll:q=>q==='[data-copy]'?[]:[button]}
  const main={querySelector:k=>k==='.backups'?box:{},querySelectorAll:()=>[]}
- vm.runInNewContext(['save-format.js','launch.js'].map(f=>fs.readFileSync(root+'/dist/'+f,'utf8')).join('\n'),{localStorage:data,document:{body:{append(){}},head:{append(){}},createElement:t=>t==='main'?main:{click(){},remove(){}},getElementById:()=>({})},location:{search:'',hash:'#heroes',reload(){reloads++}},window:{addEventListener(){}},URLSearchParams,Blob,URL:{createObjectURL(b){blob=b}},setTimeout(){}})
+ vm.runInNewContext(['save-format.js','storage.js','launch.js'].map(f=>fs.readFileSync(root+'/dist/'+f,'utf8')).join('\n'),{localStorage:data,document:{body:{append(){}},head:{append(){}},createElement:t=>t==='main'?main:{click(){},remove(){}},getElementById:()=>({})},location:{search:'',hash:'#heroes',reload(){reloads++}},window:{addEventListener(){}},URLSearchParams,Blob,URL:{createObjectURL(b){blob=b}},setTimeout(){}})
  ;(async()=>{
   button.onclick();assert.ok(blob?.size>1024*1024,note.textContent);const text=await blob.text();input.files=[{size:blob.size,text:async()=>text}];await input.onchange();assert.equal(confirm.hidden,false,note.textContent)
   slot.value='2';slot.onchange();confirm.onclick();assert.equal(reloads,1);const back=JSON.parse(data['bur.hero.2']);assert.deepEqual([back.pendingDrops,back.bag],[h.pendingDrops,h.bag])
