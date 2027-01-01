@@ -90,6 +90,9 @@
 
 ## Для Codex
 
+Пробне злиття з #158 (v144): конфлікт один — рядок версії в `index.html`. Узяти вашу сторінку й додати `<script src="storage.js?v=…"></script>` одразу після `save-format.js`. Після цього всі 85 наборів проходять.
+
+
 1. **Обов'язково підняти `?v=`.** З'явився `dist/storage.js`, а `save-format.js`, `game.js`, `launch.js`, `crossing.js` змінено. Старий кеш разом із новою сторінкою не запустить гру. Номер я не змінював.
 2. `storage.js` має стояти між `save-format.js` і `launch.js`.
 3. `localStorage` поза `storage.js` заборонено, це перевіряє `tests/storage.cjs`. Налаштування — `readNote` / `writeNote`.
