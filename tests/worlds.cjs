@@ -21,7 +21,7 @@ const IN='?preview=2',old=o=>JSON.stringify({a:[0,0,0,0,0,0],eq:Array(6).fill(nu
   assert.equal(again(0),240);assert.equal(again(100e3),140);assert.ok(!again(241e3));assert.equal(again(-9e9),240,'clock moved back')
   const b=load({store,now:1e12+239e3});b('for(let i=0;i<90;i++)tick(1/60)');assert.ok(b('!mobs.find(m=>m.i).dead&&mobs.find(m=>m.i).hp>1'))
   const c=load({store,now:1e12+300e3});c("var w=mobs[0];hit(hero,w,1e9);w.reward=0;hide()")
-  assert.deepEqual(Object.keys(JSON.parse(store.bur1).down),['0:0'],'expired marks are removed')
+  assert.deepEqual(Object.keys(JSON.parse(store.bur1).down),['0:fang@-57,-82'],'expired marks are removed')
 }
 // 3. Through the gate and back: health, experience, items and respawns travel with the hero.
 {

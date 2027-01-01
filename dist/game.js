@@ -6,6 +6,7 @@ onresize=resize;resize()
 const slots=['Зброя','Броня','Щит','Взуття','Аксесуар','Шолом','Пояс'],attr=['Сила','Статура','Спритність','Пильність','Стійкість','Воля'],desc=['Більше шкоди','Більше здоров’я','Ухилення, пробиття, трохи шкоди','Шанс і сила криту','Захист і блок','Відновлення здоров’я']
 let s={a:[0,0,0,0,0,0],eq:Array(6).fill(null),bag:[],lv:1,xp:0,points:0,gold:0,k:0,deaths:0,boss:0,v:heroFormat}
 if(crossing?.queue)s.skills={}
+nameTables()
 let refunded=0
 // ?lab=1 plays a copy: other keys, so the real hero is only ever read.
 const journeySpace=crossing?.lab?'bur.lab':'bur'
@@ -46,7 +47,7 @@ if(!crossing)try{
  if(old){
   // Untouched copy of the save before the new rules; no room for it must not cost the hero.
   if(!preview&&(old.v||1)<2)try{shelf.set('bur1_v1',raw)}catch{}
-  refunded=migrate(old);s=old
+  refunded=migrate(old);s=modernHero(old)
  }
 }catch{}
 outfitBelt(s)
@@ -82,7 +83,7 @@ function save(careful=false){
      return false
    }finally{crossing.refreshSave?.()}
  }
- if(!crossing)try{writeNote(saveKey,s)}catch{}
+ if(!crossing)try{writeNote(saveKey,withThings(s,namedThing))}catch{}
 }
 function calc(eq=s.eq,a=s.a){return trained(heroStats(s.lv,a,eq),eq)}
 enterWorld()

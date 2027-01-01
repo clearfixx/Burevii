@@ -36,6 +36,154 @@
      "behind": 0
     }
    ]
+  },
+  {
+   "way": "strict",
+   "queue": 1000,
+   "every": 5.3,
+   "runs": [
+    {
+     "seconds": 65,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    },
+    {
+     "seconds": 95,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    },
+    {
+     "seconds": 130,
+     "state": "good",
+     "lost": 2.2,
+     "behind": 0
+    },
+    {
+     "seconds": 170,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    },
+    {
+     "seconds": 215,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    }
+   ]
+  },
+  {
+   "way": "indexed",
+   "queue": 6000,
+   "every": 5.3,
+   "runs": [
+    {
+     "seconds": 65,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    },
+    {
+     "seconds": 95,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    },
+    {
+     "seconds": 130,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    },
+    {
+     "seconds": 170,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    },
+    {
+     "seconds": 215,
+     "state": "good",
+     "lost": 2.2,
+     "behind": 0
+    }
+   ]
+  },
+  {
+   "way": "strict",
+   "queue": 6000,
+   "every": 5.3,
+   "runs": [
+    {
+     "seconds": 65,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    },
+    {
+     "seconds": 95,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    },
+    {
+     "seconds": 130,
+     "state": "good",
+     "lost": 2.2,
+     "behind": 0
+    },
+    {
+     "seconds": 170,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    },
+    {
+     "seconds": 215,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    }
+   ]
+  },
+  {
+   "way": "indexed",
+   "queue": 20000,
+   "every": 5.3,
+   "runs": [
+    {
+     "seconds": 65,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    },
+    {
+     "seconds": 95,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    },
+    {
+     "seconds": 130,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    },
+    {
+     "seconds": 170,
+     "state": "good",
+     "lost": 2.2,
+     "behind": 0
+    },
+    {
+     "seconds": 215,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    }
+   ]
   }
  ]
 }

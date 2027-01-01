@@ -31,11 +31,11 @@ function barbarianStrike(target,a){
  }
 }
 function shieldSurface(item){
- return item&&item.q<4&&item.pre!==0?'wood':'steel'
+ return item&&item.q<4&&item.pre!==rowOf('pre','steel')?'wood':'steel'
 }
 function strikeSurface(b,blocked){
  if(blocked)return shieldSurface(s.eq[2])
- if(b===hero)return s.eq[1]?.pre===0||s.eq[1]?.q>=4?'steel':'hide'
+ if(b===hero)return s.eq[1]?.pre===rowOf('pre','steel')||s.eq[1]?.q>=4?'steel':'hide'
  if(b.kind==='knight'||b.bell)return 'steel'
  if(b.kind==='spirit')return 'ice'
  return 'hide'

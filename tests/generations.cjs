@@ -8,7 +8,7 @@ function shelf(data={},room=Infinity){
   set(k,t){if(room<Infinity&&size()-(k in data?k.length+data[k].length:0)+k.length+t.length>room)throw Object.assign(Error('full'),{name:'QuotaExceededError'});steps.push([k,t]);data[k]=t}}
 }
 const at=(on,later=0)=>{const env={Date:{now:()=>Date.now()+later}};vm.createContext(env);code.runInContext(env);return env.make('bur',on)}
-const hero=(o={})=>({a:[20,20,0,0,10,0],eq:Array(6).fill(null),bag:[],storage:[],lv:20,xp:0,points:7,gold:0,k:9,deaths:0,boss:0,v:3,skills:{},quests:{book:2},pendingDrops:[],...o})
+const hero=(o={})=>({a:[20,20,0,0,10,0],eq:Array(6).fill(null),bag:[],storage:[],lv:20,xp:0,points:7,gold:0,k:9,deaths:0,boss:0,v:4,skills:{},quests:{book:2},pendingDrops:[],...o})
 let serial=0,alone=0;const thing=()=>({j:serial%6,q:serial%4,n:9+serial%9,level:20,uid:++serial}),things=n=>Array.from({length:n},thing)
 const KEY='bur.hero.1',same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),plain=h=>JSON.parse(JSON.stringify(h)),orphans=on=>{const used=new Set([KEY,'bur.copy.1'].flatMap(k=>on.data[k]?JSON.parse(on.data[k]).parts?.map(p=>'bur.part.1.'+p[0])||[]:[]));return Object.keys(on.data).filter(k=>k.startsWith('bur.part.')&&!used.has(k))}
 // ---- 1. Queues of 1 000, 6 000 and 20 000 things: nothing is lost or turned around, and one more thing costs one small record.
@@ -79,8 +79,8 @@ assert(cuts>3000&&refused>3,cuts+' cuts, '+refused+' refusals')
 // ---- 6. No room to keep the old record beside the new one: the hero stays in the old format and goes on being saved, and moves over when there is room.
 {
  const h=hero({v:2,gold:5,pendingDrops:things(600)}),text=JSON.stringify(h),on=shelf({[KEY]:text,'bur.copy.1':text},text.length*3+3000);let f=at(on).read('1'),s=at(on).session('1',f)
- f.hero.gold=6;assert.equal(s.save(f.hero),null);assert.equal(JSON.parse(on.data[KEY]).v,3,'the old copy makes room');assert.equal(JSON.parse(on.data['bur.before.1']).gold,5)
+ f.hero.gold=6;assert.equal(s.save(f.hero),null);assert.equal(JSON.parse(on.data[KEY]).v,4,'the old copy makes room');assert.equal(JSON.parse(on.data['bur.before.1']).gold,5)
  const small=shelf({[KEY]:text},text.length+900);f=at(small).read('1');s=at(small).session('1',f);for(const gold of [7,8]){f.hero.gold=gold;assert.equal(s.save(f.hero),null);assert.deepEqual([JSON.parse(small.data[KEY]).v,at(small).read('1').hero.gold,Object.keys(small.data).length],[2,gold,1])}
- f.hero.pendingDrops.length=120;assert.equal(s.save(f.hero),null);f=at(small).read('1');assert.equal(at(small).session('1',f).save({...f.hero,gold:9}),null);assert.deepEqual([JSON.parse(small.data[KEY]).v,at(small).read('1').hero.pendingDrops.length],[3,120])
+ f.hero.pendingDrops.length=120;assert.equal(s.save(f.hero),null);f=at(small).read('1');assert.equal(at(small).session('1',f).save({...f.hero,gold:9}),null);assert.deepEqual([JSON.parse(small.data[KEY]).v,at(small).read('1').hero.pendingDrops.length],[4,120])
 }
 console.log('generations passed: '+cuts+' power cuts, '+refused+' refused saves, '+alone+' torn with no room for a copy')

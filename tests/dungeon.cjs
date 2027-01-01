@@ -200,7 +200,7 @@ function fight(lv,pick,seed,quality=2,drinks=false){
     // One new chest, one new kill, then out and in again through a fresh page.
     game("interact(boxes.find(b=>b.id===24));hide();const g=mobs[13];globalThis.goblinPurse=coinsFrom(g);hit(hero,g,1e9);g.reward=0;hide();hero.x=0;hero.y=270;passGate(0);hide()")
     assert.deepEqual([game('world.id'),game('!!west'),game('worldLeft(0)===-2810')],[0,true,true]);assert.ok(game('!blocked(hero.x,hero.y)'))
-    const saved=JSON.parse(store['bur.hero.1']);assert.ok(saved.down['2:13']&&saved.found.includes(24)&&saved.gold===1000+game('globalThis.goblinPurse'))
+    const saved=JSON.parse(store['bur.hero.1']);assert.ok(Object.keys(saved.down).some(k=>k.startsWith('2:goblin@'))&&saved.found.includes(24)&&saved.gold===1000+game('globalThis.goblinPurse'))
     const next=open({store,search:'?journey=1',now:now+1e3})
     next(`hide();crossing.paused=false;for(const m of mobs)m.dead=1e6;[hero.x,hero.y]=[${door}.x,${door}.y+45];passGate(2);hide()`)
     assert.ok(next('mobs[13].dead>40&&!mobs[12].dead&&s.found.includes(24)'))
