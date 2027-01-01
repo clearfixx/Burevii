@@ -77,6 +77,7 @@ async function run(){
  slot.value='2';slot.onchange();confirm.onclick()
  assert.equal(store['bur.hero.1'],undefined)
  assert.equal(JSON.parse(store['bur.hero.2']).gold,3912)
+ for(const i of [4,5,6])store['bur.hero.'+i]='taken'
  await pick(text)
  store['bur.hero.1']='taken'
  confirm.onclick()
