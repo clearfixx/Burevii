@@ -297,7 +297,7 @@ const storageTrial=(()=>{
  try{if(wanted==='db')browserShelf.set(flag,'db');if(wanted==='local')browserShelf.remove(flag);return browserShelf.get(flag)==='db'}catch{return false}
 })()
 if(storageTrial){
- const tag=document.createElement('script');tag.src='storage-db.js?v=138'
+ const tag=document.createElement('script');tag.src='storage-db.js'+(/\?.*$/.exec(document.currentScript?.src||'')?.[0]||'')
  const refuse=e=>{document.body.innerHTML='<p>'+(e?.slot?'Героя '+e.slot+' відкрито в іншій вкладці. Закрий її й онови сторінку.':'Нове сховище недоступне. Героїв не змінено.')+'</p><a style="color:inherit" href="./?storage=local">Повернутися до звичайного сховища</a>'}
  tag.onerror=refuse
  tag.onload=async()=>{try{const db=await openDatabaseShelf(),moved=await moveHeroes(db);useShelf(db);globalThis.bureviiStorage=()=>({mode:'db',moved,...db.state()});launchGame()}catch(e){refuse(e)}}
