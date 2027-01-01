@@ -1,5 +1,7 @@
 # CORE-05.8 · Виправлення після аудиту й архітектура збережень
 
+> **CORE-14:** збереження поколіннями, черга частинами, версія 3 — [SAVE_STORAGE](SAVE_STORAGE.md).
+
 > **Доповнено в CORE-11:** сім речей на героєві та поля `potions`, `potion`, `potionWait`, `fortune` — [POTIONS_AND_BELTS](POTIONS_AND_BELTS.md).
 >
 > **CORE-11G:** поле `stats` — лічильники для перевірки балансу. Необов'язкове; пошкоджене очищується, а не закриває героя. [STATISTICS](STATISTICS.md).
