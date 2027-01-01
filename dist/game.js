@@ -369,6 +369,38 @@ for(let x=-155;x<175;x+=30)trees.push([x,-565+R()*38,pine,R()],[x,275+R()*24,pin
 function camp(){c.save();c.translate(-92,96);poly('#754641',-47,4,-12,-53,23,-56,49,-4,2,12);poly('#c06840',-47,4,-12,-53,6,10);poly('#412e32',-34,6,-13,-38,-5,8);poly('#faf0da',-17,-49,23,-58,37,-33,14,-39,-6,-27);line('#513a35',4,-18,-64,8,12)
 c.translate(48,4);oval(0,0,28,12,'#ddad71');for(let i=0;i<7;i++)rock(17*Math.cos(i*.9),8*Math.sin(i*.9),5)
 for(let i=0;i<5;i++){let x=Math.sin(i*4)*9;poly(i%2?'#ffdf64':'#ff712b',x-6,0,x+3,-19-8*Math.sin(time*9+i),x+7,0);oval(x,-(time*26+i*8)%42,1,2,'#ffad32')}c.restore()}
+// Local XY, counter-clockwise for the software renderer as well as WebGL.
+function bossSealFaces(){
+ const faces=[],red=0xe52321,hot=0xff5432,deep=0xa20f24
+ const point=(a,r)=>[Math.cos(a)*r,Math.sin(a)*r]
+ function tri(color,p,q,r){
+  if((q[0]-p[0])*(r[1]-p[1])<(q[1]-p[1])*(r[0]-p[0]))[q,r]=[r,q]
+  faces.push([color,p,q,r])
+ }
+ function arc(a,b,r,w,color){
+  for(let i=0;i<8;i++){
+   const t=a+(b-a)*i/8,u=a+(b-a)*(i+1)/8
+   tri(color,point(t,r),point(u,r),point(t,r+w))
+   tri(color,point(u,r),point(u,r+w),point(t,r+w))
+  }
+ }
+ const step=Math.PI/3
+ for(let i=0;i<6;i++){
+  const a=i*step
+  arc(a+.09,a+step-.09,.70,.04,red)
+  arc(a+.18,a+step-.18,.74,.019,deep)
+  arc(a-.39,a+.39,.48,.028,red)
+  for(const s of [-1,1]){
+   tri(s>0?red:hot,point(a,.56),point(a+s*.096,.76),point(a,1))
+   tri(red,point(a+s*.06,.71),point(a+s*.21,.85),point(a+s*.11,.70))
+   tri(hot,point(a+s*.027+step/2,.74),point(a+step/2,.85),point(a+step/2,.74))
+  }
+ }
+ return faces
+}
+function hasBossSeal(u){
+ return u!==hero&&!u.dead&&bossIds.includes(foeKeys[u.name])
+}
 function actor(u){let h=u===hero,b=u.i,sz=b?1.42:1,t=u.dead?Math.min(1,((u.delay||3)-u.dead)*1.4):0
 c.save();c.translate(u.x,u.y)
 if(u.spawn){c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.ellipse(0,0,48*u.spawn,20*u.spawn,0,0,7);c.stroke()}
@@ -439,6 +471,13 @@ for(let [x,y,f,r] of trees)if(Math.abs(y-cam)<H/Z*.7+150)f(x,y,f===pine?.6+r*.66
 for(let x of [-110,110]){rock(x,-345,25);line('#473638',5,x,-345,x,-417);poly('#a54336',x,-415,x+28,-408,x+20,-397,x+26,-389,x,-392)}
 }
 if(!world.halls)tracks();if(goal){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.ellipse(goal.x,goal.y,19,9,0,0,7);c.stroke()}
+for(const u of mobs)if(hasBossSeal(u)){
+ c.save();c.translate(u.x,u.y);c.scale(54,43);if(!stillAir)c.rotate(-time*.12)
+ for(const [color,p,q,r] of (draw.sealFaces??=bossSealFaces())){
+  c.fillStyle='#'+color.toString(16);c.beginPath();c.moveTo(...p);c.lineTo(...q);c.lineTo(...r);c.fill()
+ }
+ c.restore()
+}
 for(let u of [...mobs,hero].sort((a,b)=>a.y-b.y))actor(u)
 }drawHuntSigns();drawHealing();drawStrike();landmarks();drawCamp();if(west)storyMarker(c);if(!crossing?.combat||!render3d)for(let f of fx)label(f.txt,f.x,f.y-64*(.8-f.t),17,f.col)
 c.restore()

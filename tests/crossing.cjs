@@ -28,6 +28,24 @@ function run(search) {
     location:{search},localStorage:storage,innerWidth:393,innerHeight:852,devicePixelRatio:3,
     requestAnimationFrame:noop,URLSearchParams,console,performance}
   const state=vm.runInNewContext(source+'\nrender3d(.016);save();({hero,mobs,seed,solids,crossing})',env)
+  if(search.includes("sealTest")){
+    const frame=vm.runInNewContext('(u)=>{cx=u.x;cam=u.y;render3d(.016)}',env)
+    const bosses=vm.runInNewContext('mobs.filter(hasBossSeal)',env)
+    assert(bosses.length>=2)
+    const marks=()=>{const list=[];scene.traverseVisible(o=>{if(o.name==='boss-seal')list.push(o)});return list}
+    let geo
+    for(const u of bosses){
+      frame(u)
+      const seal=marks().find(o=>o.parent.position.x===u.x&&o.parent.position.z===u.y/.8)
+      assert(seal&&seal.material.depthTest&&!seal.material.depthWrite)
+      if(geo)assert.equal(geo,seal.geometry)
+      geo=seal.geometry
+      u.dead=u.delay||3;frame(u);assert(!marks().includes(seal))
+      u.dead=0;frame(u);assert(marks().includes(seal))
+    }
+    frame(state.hero);assert.equal(marks().length,0)
+    return
+  }
   if(search.includes("march=4")){
     assert.equal(state.mobs.length,137)
     vm.runInNewContext('west.coal.step=3',env)
@@ -931,6 +949,7 @@ function run(search) {
   }
   return result
 }
+run('?world=west&art=light&view=free&ux=hud&march=4&lv=12&sealTest=1')
 run('?world=west&art=light&view=chapel&ux=hud&march=4&lv=12')
 run('?world=west&art=light&view=mill&ux=hud&march=3&lv=12')
 run('?world=west&art=light&view=tower&ux=hud&march=2&lv=12')
