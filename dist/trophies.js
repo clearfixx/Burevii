@@ -61,9 +61,14 @@ function drawHuntSigns(){
  c.save()
  for(const u of mobs){
    if(!u.stun||u.stun<=0||u.dead)continue
+   if(Math.abs(u.x-cx)>W/Z/2+40||Math.abs(u.y-cam)>H/Z*.55+100)continue
+   const top=u.y-(u.kind==='bear'||u.raiser||u.i?59:u.kind==='goblin'?33:46)
+   c.beginPath();c.ellipse(u.x,top,14,5,0,0,Math.PI*2)
+   c.lineWidth=3;c.strokeStyle='#41241abb';c.stroke()
+   c.lineWidth=1.4;c.strokeStyle='#ffdb78';c.stroke()
    for(let j=0;j<3;j++){
      const a=j*2.094+(stillAir?0:time*5)
-     label('✦',u.x+Math.cos(a)*13,u.y-39+Math.sin(a)*5,12,'#ffd275')
+     label('✦',u.x+Math.cos(a)*13,top+Math.sin(a)*5,12,'#ffd275')
    }
  }
  if(wardFlash&&time-wardFlash.t<.32&&!hero.dead){

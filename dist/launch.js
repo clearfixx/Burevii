@@ -21,14 +21,14 @@
    for(const script of scripts){
      if(script.dataset?.dev!=null&&params.get('lab')!=='1')continue // developer tools only for the test copy
      const tag=document.createElement('script')
-     tag.async=false;tag.src=script.getAttribute('src')+'?v=141'
+     tag.async=false;tag.src=script.getAttribute('src')+'?v=142'
      tag.onerror=()=>{document.body.textContent='Гру не вдалося завантажити. Онови сторінку.'}
      document.body.append(tag)
    }
    return
  }
  const link=document.createElement('link')
- link.rel='stylesheet';link.href='title.css?v=141';document.head.append(link)
+ link.rel='stylesheet';link.href='title.css?v=142';document.head.append(link)
  const el=document.createElement('main')
  el.id='titleScreen';document.body.append(el)
  // Match the journey loader before offering Continue.
