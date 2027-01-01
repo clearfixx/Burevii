@@ -1,0 +1,226 @@
+{
+ "rows": [
+  {
+   "way": "before",
+   "queue": 0,
+   "every": 5.3,
+   "runs": [
+    {
+     "seconds": 65,
+     "state": "good",
+     "lost": 7.4,
+     "behind": 5.3
+    },
+    {
+     "seconds": 95,
+     "state": "good",
+     "lost": 38.2,
+     "behind": 36
+    },
+    {
+     "seconds": 130,
+     "state": "good",
+     "lost": 14.9,
+     "behind": 12.7
+    },
+    {
+     "seconds": 170,
+     "state": "good",
+     "lost": 55.2,
+     "behind": 53
+    },
+    {
+     "seconds": 215,
+     "state": "good",
+     "lost": 41.4,
+     "behind": 39.2
+    }
+   ]
+  },
+  {
+   "way": "after",
+   "queue": 0,
+   "every": 5.3,
+   "runs": [
+    {
+     "seconds": 65,
+     "state": "good",
+     "lost": 7.4,
+     "behind": 5.3
+    },
+    {
+     "seconds": 95,
+     "state": "good",
+     "lost": 38.2,
+     "behind": 36
+    },
+    {
+     "seconds": 130,
+     "state": "good",
+     "lost": 14.9,
+     "behind": 12.7
+    },
+    {
+     "seconds": 170,
+     "state": "good",
+     "lost": 55.2,
+     "behind": 53
+    },
+    {
+     "seconds": 215,
+     "state": "good",
+     "lost": 41.4,
+     "behind": 39.2
+    }
+   ]
+  },
+  {
+   "way": "indexed",
+   "queue": 0,
+   "every": 5.3,
+   "runs": [
+    {
+     "seconds": 65,
+     "state": "good",
+     "lost": 2.2,
+     "behind": 0
+    },
+    {
+     "seconds": 95,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    },
+    {
+     "seconds": 130,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    },
+    {
+     "seconds": 170,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    },
+    {
+     "seconds": 215,
+     "state": "good",
+     "lost": 2.2,
+     "behind": 0
+    }
+   ]
+  },
+  {
+   "way": "before",
+   "queue": 1000,
+   "every": 5.3,
+   "runs": [
+    {
+     "seconds": 65,
+     "state": "good",
+     "lost": 7.4,
+     "behind": 5.3
+    },
+    {
+     "seconds": 95,
+     "state": "good",
+     "lost": 38.2,
+     "behind": 36
+    },
+    {
+     "seconds": 130,
+     "state": "good",
+     "lost": 14.9,
+     "behind": 12.7
+    },
+    {
+     "seconds": 170,
+     "state": "good",
+     "lost": 55.2,
+     "behind": 53
+    },
+    {
+     "seconds": 215,
+     "state": "good",
+     "lost": 41.4,
+     "behind": 39.2
+    }
+   ]
+  },
+  {
+   "way": "after",
+   "queue": 1000,
+   "every": 5.3,
+   "runs": [
+    {
+     "seconds": 65,
+     "state": "good",
+     "lost": 7.4,
+     "behind": 5.3
+    },
+    {
+     "seconds": 95,
+     "state": "good",
+     "lost": 38.2,
+     "behind": 36
+    },
+    {
+     "seconds": 130,
+     "state": "good",
+     "lost": 14.9,
+     "behind": 12.7
+    },
+    {
+     "seconds": 170,
+     "state": "good",
+     "lost": 55.2,
+     "behind": 53
+    },
+    {
+     "seconds": 215,
+     "state": "good",
+     "lost": 41.4,
+     "behind": 39.2
+    }
+   ]
+  },
+  {
+   "way": "indexed",
+   "queue": 1000,
+   "every": 5.3,
+   "runs": [
+    {
+     "seconds": 65,
+     "state": "good",
+     "lost": 2.2,
+     "behind": 0
+    },
+    {
+     "seconds": 95,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    },
+    {
+     "seconds": 130,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    },
+    {
+     "seconds": 170,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    },
+    {
+     "seconds": 215,
+     "state": "good",
+     "lost": 2.2,
+     "behind": 0
+    }
+   ]
+  }
+ ]
+}
