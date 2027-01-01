@@ -1,4 +1,5 @@
 function createScene(shared){
+let sealGeometry,sealMaterial
 const T=THREE,renderer=shared||(document.createElement('canvas').getContext('webgl2')?new T.WebGLRenderer({canvas:$('scene'),antialias:true}):software(T)),scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,3000)
 const cave=!!world.halls,day=!cave&&crossing?.day,lit=!cave&&crossing?.light
 if(crossing)crossing.backend=renderer.info?'WebGL':'Canvas'
@@ -509,7 +510,26 @@ if(crossing){
   scene.add(copy);flames.push(copy)
  }
 }
+function makeBossSeal(){
+ if(!sealGeometry){
+  const xyz=[],rgb=[]
+  for(const [tint,...points] of bossSealFaces()){
+   const color=new T.Color(tint)
+   for(const [x,y] of points){xyz.push(x,y,0);rgb.push(color.r,color.g,color.b)}
+  }
+  sealGeometry=new T.BufferGeometry()
+  sealGeometry.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+  sealGeometry.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  sealMaterial=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.86,depthWrite:false})
+ }
+ const seal=new T.Mesh(sealGeometry,sealMaterial)
+ seal.name='boss-seal'
+ seal.position.z=-.65
+ seal.scale.set(1.94,2.45,1)
+ return seal
+}
 function model(u){
+let seal
 const look=cave||u===hero?0:appearances.get(u)||0
 const stature=[1,.965,1.045,1.015][look]
 let blade,rig,crown,beastPose,wolfPose,guardRig
@@ -691,6 +711,11 @@ if(h)fall=u.dead?clamp((1.55-u.dead)/.52,0,1):0
 root.visible=shadow.visible=fall<1;if(!root.visible)return
 let scale=stature*(cave&&!h?(u.kind==="goblin"?.81:1.29):1)*(b?1.48:u.leader?1.42:1)*(1-fall**4)*(1-(u.spawn||0)*.6)
 root.scale.setScalar(scale);shadow.scale.set(24*scale,19*scale,1)
+if(hasBossSeal(u)){
+ if(!seal){seal=makeBossSeal();shadow.add(seal)}
+ seal.visible=true
+ seal.rotation.z=stillAir?0:time*.12
+}else if(seal)seal.visible=false
 let target=h?mobs.find(m=>!m.dead&&D(m.x-u.x,m.y-u.y)<75):hero
 let theta=(u.pack||u.western)&&u.walk?u.heading:target&&D(target.x-u.x,target.y-u.y)<90?Math.atan2(target.x-u.x,(target.y-u.y)/.8):u.heading||0
 if(fresh)turn=theta
