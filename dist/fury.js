@@ -10,7 +10,12 @@ function chooseStrike(id){
  if(!mobs.some(o=>!o.dead&&D(o.x-hero.x,o.y-hero.y)<70))return
  fury.queued=fury.queued===id?null:id
 }
+// Presentation only. A sweep has one recovery even if several targets are hit.
+const swingPose={count:0,heavy:false}
+const hitDirections=new WeakMap()
 function barbarianStrike(target,a){
+ swingPose.count++
+ swingPose.heavy=false
  const id=fury.queued,move=techniques[id]
  if(move){
    gameSound?.cue(id)
@@ -25,6 +30,7 @@ function barbarianStrike(target,a){
    const n=Math.max(1,Math.round(strikeDamage(a,enemy,cr)*(move?.factor??1)))
    // What the blow really took: nothing from the fallen, and never more than was left.
    const had=enemy.dead?0:enemy.hp
+   if(cr&&had>0)swingPose.heavy=true
    hit(hero,enemy,n,cr)
    stealLife(enemy,had-enemy.hp,a,id||'strike')
    stunFoe(enemy,a)
@@ -71,6 +77,11 @@ function contactFragments(p,t,crit,guard){
 // Contact belongs to the damage event, not to the victim's next animation frame.
 // No random samples here: the same combat seed must yield the same fight and loot.
 function meleeContact(a,b,crit,blocked){
+ if(a===hero&&b!==hero){
+   const dx=b.x-a.x,dz=(b.y-a.y)/.8,len=Math.hypot(dx,dz)
+   if(len>0&&!blocked)hitDirections.set(b,{x:dz/len,z:-dx/len})
+   else hitDirections.delete(b)
+ }
  const big=b.kind==='bear'||b.kind==='troll'||b.raiser
  return {
    x:b.x,y:b.y,angle:a.angle,surface:strikeSurface(b,blocked),height:big?31:b.kind==='goblin'?17:22,
