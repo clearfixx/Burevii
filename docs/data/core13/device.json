@@ -1,0 +1,223 @@
+{
+ "quota": 5242308,
+ "writeMs": {
+  "14000": [
+   0,
+   0.1
+  ],
+  "110000": [
+   0.2,
+   4.7
+  ],
+  "1000000": [
+   9.2,
+   24.5
+  ],
+  "2500000": [
+   23.9,
+   48.2
+  ]
+ },
+ "full": {
+  "ok": false,
+  "kept": true,
+  "copy": true,
+  "words": "Не вдалося зберегти. Перевір вільне місце та доступ до сховища браузера.",
+  "later": true
+ },
+ "savedBeforeKill": [
+  [
+   0,
+   false
+  ],
+  [
+   500,
+   false
+  ],
+  [
+   1500,
+   false
+  ],
+  [
+   3000,
+   true
+  ],
+  [
+   6000,
+   false
+  ],
+  [
+   12000,
+   true
+  ]
+ ],
+ "context": {
+  "lost": 1,
+  "back": 1,
+  "stopped": true,
+  "gameWentOn": 1.72,
+  "told": "Табір Вільних · торкнись мешканця чи скрині",
+  "pixel": [
+   107,
+   78,
+   66,
+   255
+  ],
+  "error": 0
+ },
+ "sizes": [
+  {
+   "view": [
+    844,
+    390
+   ],
+   "scene": [
+    844,
+    390
+   ],
+   "over": [
+    844,
+    390
+   ],
+   "outside": [
+    "Зберегти й вийти"
+   ]
+  },
+  {
+   "view": [
+    320,
+    568
+   ],
+   "scene": [
+    320,
+    568
+   ],
+   "over": [
+    320,
+    568
+   ],
+   "outside": [
+    "Продовжити",
+    "Книга трофеїв",
+    "Статистика",
+    "Складність",
+    "Зберегти",
+    "Зберегти й вийти"
+   ]
+  },
+  {
+   "view": [
+    1024,
+    1366
+   ],
+   "scene": [
+    1024,
+    1366
+   ],
+   "over": [
+    1024,
+    1366
+   ],
+   "outside": []
+  },
+  {
+   "view": [
+    1920,
+    1080
+   ],
+   "scene": [
+    1920,
+    1080
+   ],
+   "over": [
+    1920,
+    1080
+   ],
+   "outside": []
+  },
+  {
+   "view": [
+    390,
+    844
+   ],
+   "scene": [
+    390,
+    844
+   ],
+   "over": [
+    390,
+    844
+   ],
+   "outside": [
+    "Продовжити",
+    "Книга трофеїв",
+    "Статистика",
+    "Складність",
+    "Зберегти",
+    "Зберегти й вийти"
+   ]
+  }
+ ],
+ "hidden": {
+  "saved": true,
+  "ranWhileHidden": 0,
+  "paused": false,
+  "menu": true,
+  "pausedAfter": false,
+  "menuAfter": true
+ },
+ "requests": 50,
+ "foreign": [],
+ "offlineSound": {
+  "on": "false",
+  "words": "Звук недоступний"
+ },
+ "offlinePlay": {
+  "ran": true,
+  "saved": true
+ },
+ "offlineStart": "page.reload: net::ERR_INTERNET_DISCONNECTED",
+ "oldSave": {
+  "ok": true,
+  "things": 6
+ },
+ "newVersion": {
+  "failed": false,
+  "lv": 17,
+  "gold": 777,
+  "things": 7,
+  "belt": "worn",
+  "ok": true
+ },
+ "oldVersionAgain": {
+  "text": "Подорож недоступна. Перевір резервні копії у виборі героя.\n\nВибір героя",
+  "stillThere": 17
+ },
+ "heap": [
+  {
+   "MB": 26.7,
+   "nodes": 250
+  },
+  {
+   "MB": 27.2,
+   "nodes": 250
+  },
+  {
+   "MB": 27.2,
+   "nodes": 250
+  },
+  {
+   "MB": 27.3,
+   "nodes": 250
+  },
+  {
+   "MB": 27.4,
+   "nodes": 250
+  },
+  {
+   "MB": 27.4,
+   "nodes": 250
+  }
+ ],
+ "errors": []
+}
