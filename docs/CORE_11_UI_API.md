@@ -91,3 +91,7 @@ const off=survival.on('potionUsed', e=>{ … })   // off() знімає обро
 ## Майстерня
 
 `workshop.givePotions(type, count)` кладе зілля в пояс; `workshop.makeItem({belt:'hunter', level:12}, {to:'hero'})` робить пояс. `catalog()` має нові списки `belts` і `potions`.
+
+## Статистика гри
+
+Окремий об'єкт `statistics`: `get()`, `export()`, `resetSession()`. Опис — [STATISTICS](STATISTICS.md).

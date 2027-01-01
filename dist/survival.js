@@ -32,7 +32,7 @@ let blowSerial=0
 function stealLife(enemy,dealt,a,source){
  blowSerial++
  if(!(dealt>0)||!(a.leech>0)||hero.dead)return 0
- const healed=healHero(dealt*a.leech/100,a.hp)
+ const healed=healHero(dealt*a.leech/100,a.hp,'leech')
  if(healed>0)emitSurvival('lifestealHeal',{amount:healed,damage:dealt,percent:a.leech,enemy:{name:enemy.name,x:enemy.x,y:enemy.y},hero:{x:hero.x,y:hero.y},source:{blow:blowSerial,move:source,weapon:weaponType(s.eq)}})
  return healed
 }
@@ -115,9 +115,10 @@ function canUsePotion(type=s.potion){
  if(Math.ceil(hero.hp)>=calc().hp)return refuse('healthy')
  return {ok:true}
 }
-function healHero(amount,max=calc().hp){
+function healHero(amount,max=calc().hp,way='potion'){
  const was=hero.hp
  hero.hp=Math.max(was,Math.min(max,was+amount))
+ tallyHeal(way,hero.hp-was)
  return hero.hp-was
 }
 function usePotion(type=s.potion){
@@ -191,6 +192,7 @@ function buyPotion(type=s.potion,quantity=1){
  // The event waits for the save: nobody is told about flasks that were taken back.
  holdSurvival(held);const put=addPotions(type,quantity,'healer');holdSurvival(null)
  if(put!==quantity||save()===false){s.gold=gold;s.potions=cells;s.potion=chosen;return {...quote,...refuse('storage')}}
+ tallyGold('out.potions',quote.total)
  for(const [event,data] of held)emitSurvival(event,data)
  return {...quote,gold:s.gold,bought:put}
 }

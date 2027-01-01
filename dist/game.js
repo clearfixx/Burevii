@@ -46,6 +46,7 @@ if(!crossing)try{
 }catch{}
 outfitBelt(s)
 renewItems(s)
+record()
 function save(){
  if(journeyKey){
    try{
@@ -148,6 +149,7 @@ function refreshDrops(){
 function collectDrop(enemy){
   const found=[...lootFrom(enemy),...fortuneFrom(enemy)].filter(Boolean)
   potionFrom(enemy)
+  tallyLoot(found)
   if(!found.length)return
   found.forEach((o,i)=>{pendingDrops.push(o);markDrop(o,i?{x:enemy.x+[0,28,-28][i%3],y:enemy.y+9*(i>>1)}:enemy)})
   if(journeyKey)save()
@@ -241,7 +243,7 @@ if(grown){gameSound?.cue('level',.14);for(let u of mobs)fitFoe(u);clearRubble();
 }
 function miss(a,b){a.swing=.4;a.dir=b.x<a.x?-1:1;a.angle=Math.atan2(b.y-a.y,b.x-a.x)
 fx.push({x:b.x+rand()*24-12,y:b.y-60,t:.8,txt:'Ухилення',col:'#c9e6ff'})}
-function hit(a,b,n,crit=false,blocked=false){a.swing=.4;a.dir=b.x<a.x?-1:1;a.angle=Math.atan2(b.y-a.y,b.x-a.x);b.heavyHit=crit;b.flash=.15;impact=.075;b.hp=Math.max(0,b.hp-n)
+function hit(a,b,n,crit=false,blocked=false){a.swing=.4;a.dir=b.x<a.x?-1:1;a.angle=Math.atan2(b.y-a.y,b.x-a.x);b.heavyHit=crit;b.flash=.15;impact=.075;const had=b.hp;b.hp=Math.max(0,b.hp-n);tallyBlow(b,had-b.hp)
 gameSound?.strike(b,crit,blocked,a)
 if(crossing?.queue&&b===hero){
  if(n>0)wearGear(n)
@@ -257,8 +259,8 @@ if(b.silver){
  west.tracking.won=true
  say('Сиволап упав. Повернись до скрині мисливця.')
 }
-if(b.crowned)hunt.won=true;s.k++;s.boss+=b.leader?1:b.i;if(crossing?.queue){const purse=coinsFrom(b);s.gold+=purse;fx.push({x:b.x,y:b.y-84,t:1.1,txt:'+'+purse+' зол.',col:'#ffd873'})}gain(victoryXp(b));markDown(b);if(crossing?.queue)collectDrop(b);else b.reward=.85;save()}}}
-function tick(dt){time+=dt;if(crossing?.queue)advanceDrops();let a=calc();stepPotions(dt,a.hp);stepFortune(dt);fx=fx.filter(f=>(f.t-=dt)>0)
+if(b.crowned)hunt.won=true;s.k++;tallyVictory(b);s.boss+=b.leader?1:b.i;if(crossing?.queue){const purse=coinsFrom(b);s.gold+=purse;tallyGold('in.coins',purse);fx.push({x:b.x,y:b.y-84,t:1.1,txt:'+'+purse+' зол.',col:'#ffd873'})}gain(victoryXp(b));markDown(b);if(crossing?.queue)collectDrop(b);else b.reward=.85;save()}}}
+function tick(dt){time+=dt;stepStats(dt);if(crossing?.queue)advanceDrops();let a=calc();stepPotions(dt,a.hp);stepFortune(dt);fx=fx.filter(f=>(f.t-=dt)>0)
 rally(dt)
 for(let u of [hero,...timed()]){const t=u.clockLag||dt;for(let k of ['flash','swing','spawn'])u[k]=Math.max(0,(u[k]||0)-t*(k==='swing'&&u.pace||1))
 if(u.reward>0&&(u.reward-=t)<=0){drop(u);return}
@@ -301,7 +303,7 @@ let nearby=bodiesNear(hero.x,hero.y,pursuit.range).filter(o=>!o.dead&&contact(o)
 let m=nearby[0]
 if(!m)fury.queued=null
 hero.strife=m?rules.battle.calm:Math.max(0,(hero.strife||0)-dt)
-hero.hp=Math.min(a.hp,hero.hp+dt*recovery(a))
+{const was=hero.hp;hero.hp=Math.min(a.hp,was+dt*recovery(a));tallyHeal('regen',hero.hp-was)}
 for(let u of [hero,...timed()])if(!m||u!==hero&&!nearby.includes(u))disengage(u,u.clockLag||dt)
 if(m){
 if(strike(hero,a.raw.wind,1/a.rate,dt)){
