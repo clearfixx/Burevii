@@ -16,7 +16,8 @@ function setPreview(before,after){
 const statNames={hp:'Здоров’я',atk:'Шкода',pierce:'Пробиття',armor:'Захист',rate:'Атак/с',speed:'Швидкість',crit:'Шанс криту',power:'Сила криту',block:'Блок',regen:'Відновлення/с',leech:'Вампіризм',dodge:'Ухилення'}
 const statNumber=n=>String(+n.toFixed(2)).replace('.',',')
 const percentStat=key=>['pierce','armor','crit','block','power','leech','dodge'].includes(key)
-function gearChanges(before,after){
+function gearChanges(before,after,extra=''){
+
  const changes=Object.keys(before).map(key=>{
    const a=before[key],b=after[key],delta=+(b-a).toFixed(2)
    if(!delta)return ''
@@ -27,7 +28,7 @@ function gearChanges(before,after){
     <b class="${delta>0?'gain':'loss'}">${delta>0?'+':'−'}${statNumber(Math.abs(delta))}${unit?' п.п.':''}</b>
    </div>`
  }).join('')
- return changes?'<div class="differences">'+changes+'</div>':'<small>Показники не зміняться</small>'
+ return changes||extra?'<div class="differences">'+changes+extra+'</div>' :'<small>Показники не зміняться</small>'
 }
 function itemIdentity(o){
  const key=['atk','hp','block','speed','crit','armor'][o.j]
@@ -45,9 +46,23 @@ function itemIdentity(o){
 }
 function compareGear(o,before,after,heading,showCurrent=true){
  const current=before[o.j]
+ const prev=calc(before),next=calc(after)
+ // Conditional effects are absent from the always-on totals.
+ let extra=''
+ for(const [key,effect] of Object.entries(specials)){
+   const a=Math.round(prev.raw[key]),b=Math.round(next.raw[key])
+   if(a===b)continue
+   const value=n=>n?effect.text(n):'—'
+   extra+=`<div class="difference specialDelta"><span>${bonusArt(key)}${effect.name}</span>
+     <span>${value(a)} → ${value(b)}</span><b class="${b>a?'gain':'loss'}">${!a?'Додасться':!b?'Втратиться':b>a?'Посилиться':'Ослабне'}</b></div>`
+ }
+ if(o.j===6){
+   const a=beltCells(current),b=beltCells(after[6])
+   extra+=`<div class="difference"><span>Місця для зіль</span><span>${a} → ${b}</span><b class="${b===a?'':b>a?'gain':'loss'}">${b>a?'+':''}${b-a}</b></div>`
+ }
  const equipped=current?gearArt(current,38)+'<div><small>На герої</small><br>'+title(current)+' +'+current.n+'</div>':'Вільна комірка'
  return (showCurrent?'<div class="wornNow">'+equipped+'</div>':'')+
-   '<h3>'+heading+'</h3>'+gearChanges(calc(before),calc(after))+
+   '<h3>'+heading+'</h3>'+gearChanges(prev,next,extra)+
    (current?.q===4||o.q===4?'<div class="setEffect">'+setPreview(before,after)+'</div>':'')
 }
 // Ownership stays with the item through swaps, storage and forging.
@@ -69,9 +84,10 @@ function toggleProtection(idx,worn){
  if(o.protected)delete o.protected
  else o.protected=true
  save()
- const panel=$('panel'),scroll=panel.scrollTop
+ const viewport=()=>$('panel').querySelector?.('.itemScroll')||$('panel')
+ const scroll=viewport().scrollTop
  item(idx,worn)
- panel.scrollTop=scroll
+ viewport().scrollTop=scroll
 }
 function showItemCard(idx,worn){
  const drop=idx<0,o=worn?s.eq[idx]:drop?loot:s.bag[idx]
@@ -89,16 +105,17 @@ function showItemCard(idx,worn){
    `<button onclick="act(${idx},0)" ${blocked?'disabled':''}>${current?'Замінити':'Спорядити'}</button>
     ${drop?'<button class="sub" onclick="act(-1,1)" '+(full?'disabled':'')+'>Взяти</button>':''}
     `
- openPanel(worn?'На герої':drop?'Здобич':'Рюкзак',`<section class="itemCard">
+ openPanel(worn?'На герої':drop?'Здобич':'Рюкзак',`<section class="itemCard inspectSheet">
+   <div class="itemScroll" tabindex="0" aria-label="Опис і порівняння">
    ${itemIdentity(o)}
    ${beltCheck?.ok===false?'<p>'+beltCheck.message+'</p>':''}
    ${protectionButton(idx,worn,o)}
    <div class="requirements">${checks}</div>
    ${compareGear(o,s.eq,after,worn?'Після зняття':current?'Після заміни':'Після спорядження',!worn)}
    ${full?'<p>Рюкзак повний · 36/36</p>':''}
-   <div class="itemActions">${actions}</div>
-   <div class="row"><button class="sub" onclick="${back}">← Назад</button>
-   ${worn?'':discardButton(idx,o)}</div>
+   ${worn?'':'<div class="discardArea">'+discardButton(idx,o)+'</div>'}
+   </div>
+   <div class="itemActions"><button class="sub itemBack" aria-label="Назад" onclick="${back}">←</button>${actions}</div>
  </section>`)
 }
 // Read-only example with two set pieces. Never seed the player's equipment.
