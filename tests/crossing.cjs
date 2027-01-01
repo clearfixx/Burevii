@@ -121,6 +121,16 @@ function run(search) {
       }})
       assert.equal(seen.size,set?6:1)
     }
+    for(const relic of ['silverfang','silverhide','silverstep','lastpeal','bellseal','bellvow']){
+      env.relicId=relic
+      vm.runInNewContext('s.eq.fill(null);var constSlot=uniques[relicId].slot;s.eq[constSlot]={j:constSlot,q:5,n:12,relic:relicId};render3d(.016)',env)
+      const visible=[]
+      scene.traverseVisible(o=>{if(o.name.startsWith('outfit-')){
+        assert(o.geometry.attributes.position.array.every(Number.isFinite))
+        visible.push(o.name.split('-')[1])
+      }})
+      assert.deepEqual([...new Set(visible)],[relic])
+    }
     return
   }
   const initialLocation=[state.hero.x,state.hero.y]

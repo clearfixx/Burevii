@@ -82,14 +82,16 @@ function showItemCard(idx,worn){
  if(o.min)requirements.push([attr[o.stat],s.a[o.stat],o.min])
  const checks=requirements.map(([name,value,min])=>
    `<span class="${value>=min?'gain':'loss'}">${value>=min?'✓':'✕'} ${name} ${value}/${min}</span>`).join(' ')
- const blocked=!allows(o)||(drop&&current&&full)
+ const beltCheck=o.belt?survival.canWearBelt(worn?null:o):null
+ const blocked=beltCheck?.ok===false||!allows(o)||(drop&&current&&full)
  const back=drop?'reviewDrops()':'returnToGear()'
- const actions=worn?`<button onclick="take(${idx})" ${full?'disabled':''}>Зняти</button>`:
+ const actions=worn?`<button onclick="take(${idx})" ${full||beltCheck?.ok===false?'disabled':''}>Зняти</button>`:
    `<button onclick="act(${idx},0)" ${blocked?'disabled':''}>${current?'Замінити':'Спорядити'}</button>
     ${drop?'<button class="sub" onclick="act(-1,1)" '+(full?'disabled':'')+'>Взяти</button>':''}
     `
  openPanel(worn?'На герої':drop?'Здобич':'Рюкзак',`<section class="itemCard">
    ${itemIdentity(o)}
+   ${beltCheck?.ok===false?'<p>'+beltCheck.message+'</p>':''}
    ${protectionButton(idx,worn,o)}
    <div class="requirements">${checks}</div>
    ${compareGear(o,s.eq,after,worn?'Після зняття':current?'Після заміни':'Після спорядження',!worn)}

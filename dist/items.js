@@ -84,6 +84,7 @@ function inventoryRows(filter){
    .sort((a,b)=>b.o.q-a.o.q||b.o.n-a.o.n)
 }
 function gearStatus(o){
+ if(o.belt&&!wears(o))return "Рівень "+gearLevel(o)+" · Комірок "+beltCells(o)
  const left=100-(o.wear||0)
  return 'Рівень '+gearLevel(o)+' · Міцність '+left+'/100'
 }
@@ -159,6 +160,7 @@ function equipmentBoard(){
    ${armoredPortrait()}
    <div>${slot(1)}${slot(2)}${slot(3)}</div>
  </div>
+ <div class="beltRow">${slot(6)}<button onclick="beltPanel()">Зілля · ${survival.getBeltState().used}/${survival.getBeltState().capacity}</button></div>
  <div class="row"><b>${slots[chosenSlot]}</b><small>У рюкзаку · ${choices.length}</small></div>
  ${worn?card(worn,chosenSlot,true):'<small>Комірка вільна</small>'}
  ${choices.map(({o,i})=>card(o,i,false)).join('')||'<p>У рюкзаку немає речей для цієї комірки.</p>'}`

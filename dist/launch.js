@@ -9,7 +9,7 @@
  const requested=params.get('journey')??(params.get('classic')==='1'?'legacy':null)
  if(!params.has('art')&&!params.has('preview')&&requested!=null){
    const slot=inspect(requested)
-   if(!/^(?:[123]|legacy)$/.test(requested)||slot.blocked||(requested==='legacy'&&!slot.data)){
+   if(!/^(?:[1-6]|legacy)$/.test(requested)||slot.blocked||(requested==='legacy'&&!slot.data)){
      document.body.innerHTML='<p>Подорож недоступна. Перевір резервні копії у виборі героя.</p><a style="color:inherit" href="./#heroes">Вибір героя</a>'
      return
    }
@@ -21,14 +21,14 @@
    for(const script of scripts){
      if(script.dataset?.dev!=null&&params.get('lab')!=='1')continue // developer tools only for the test copy
      const tag=document.createElement('script')
-     tag.async=false;tag.src=script.getAttribute('src')+'?v=132'
+     tag.async=false;tag.src=script.getAttribute('src')+'?v=135'
      tag.onerror=()=>{document.body.textContent='Гру не вдалося завантажити. Онови сторінку.'}
      document.body.append(tag)
    }
    return
  }
  const link=document.createElement('link')
- link.rel='stylesheet';link.href='title.css?v=67';document.head.append(link)
+ link.rel='stylesheet';link.href='title.css?v=135';document.head.append(link)
  const el=document.createElement('main')
  el.id='titleScreen';document.body.append(el)
  // Match the journey loader before offering Continue.
@@ -41,9 +41,17 @@
    }catch{}
    return {n,blocked:true}
  }
- const slots=[1,2,3].map(inspect)
+ const ids=[1,2,3,4,5,6],numerals=['I','II','III','IV','V','VI']
+ function keys(n){
+   return ['bur.copy.'+n,...(n==='legacy'?['bur1']:[]),'bur.hero.'+n]
+ }
+ function snapshot(n){
+   try{return keys(n).map(k=>localStorage[k])}catch{return null}
+ }
+ const slots=ids.map(inspect)
  const legacy=inspect('legacy')
  if(legacy.data||legacy.blocked)slots.push(legacy)
+ for(const o of slots)o.original=snapshot(o.n)
  const latest=slots.filter(o=>Array.isArray(o.data?.eq)).sort((a,b)=>(Number(b.data.played)||0)-(Number(a.data.played)||0))[0]
  const level=o=>Number(o.lv)||1
  const symbols={
@@ -75,7 +83,7 @@
 </svg></div>
    <h1>БУРЕВІЙ</h1><div class="realm">КРИЖАНИЙ ПЕРЕВАЛ</div></div>
    <nav>
-   ${latest?'<div class="resumeName">Варвар · '+(['I','II','III'][latest.n-1]||'Спадок')+' · рівень '+level(latest.data)+'</div>':''}
+   ${latest?'<div class="resumeName">Варвар · '+(numerals[latest.n-1]||'Спадок')+' · рівень '+level(latest.data)+'</div>':''}
    ${line(latest?'Продовжити':'Почати гру',go,true)}
    ${latest?line('Вибір героя','#heroes'):''}
    ${line('Налаштування','#settings')}
@@ -93,7 +101,7 @@
  function restoreBackup(n,text){
    const h=parseBackup(text)
    const key='bur.hero.'+n
-   if(![1,2,3].includes(n)||!vacant(n))throw Error()
+   if(!ids.includes(n)||!vacant(n))throw Error()
    localStorage[key]=JSON.stringify({...h,played:Date.now()})
  }
  function backups(){
@@ -103,7 +111,7 @@
        <button type="button" data-export="${n}">Зберегти у файл</button>
        ${canShare?`<button type="button" data-export="${n}" data-share="yes">Поділитися…</button>`:''}</div>`).join('')
    const free=slots.some(o=>!o.data&&!o.blocked)
-   const copies=[1,2,3,'legacy'].map(n=>{
+   const copies=[...ids,'legacy'].map(n=>{
      const key='copy.'+n
      try{
        const h=JSON.parse(backupText(key)).hero
@@ -188,9 +196,8 @@
    function preview(text){
        const h=parseBackup(text)
        const summary='Варвар · Рівень '+h.lv+' · Золото '+h.gold+' · Рюкзак '+h.bag.length+'/36 · Скриня '+(h.storage?.length||0)+'/36'
-       const numerals=['I','II','III']
        function offerSlots(message=''){
-         const free=[1,2,3].filter(vacant)
+         const free=ids.filter(vacant)
          reset()
          if(!free.length){note.textContent='Немає вільного місця. Збереження не змінено.';return}
          note.textContent=message+summary
@@ -217,14 +224,16 @@
  }
  function heroes(){
    const rows=slots.map(({n,data,blocked})=>{
-     const numeral=['I','II','III'][n-1]||'IV'
-     if(blocked)return `<div class="slot locked"><span class="vacant">!</span><span>Недоступно<small>Перевір резервні копії нижче</small></span><span>${numeral}</span></div>`
+     const numeral=numerals[n-1]||'С'
      const recent=n===latest?.n
      const stats=data?`Золото · ${Number(data.gold)||0} &nbsp; Перемоги · ${Number(data.k)||0}`:'Вільне місце'
-     return `<a href="?journey=${n}" class="slot" data-recent="${recent}">
+     const row=blocked?`<div class="slot locked"><span class="vacant">!</span><span>Недоступно<small>Перевір резервні копії нижче</small></span><span>${numeral}</span></div>`:`<a href="?journey=${n}" class="slot" data-recent="${recent}">
        <span class="${data?'warrior':'vacant'}">${data?'':'＋'}</span>
        <span>${recent?'<em>Остання подорож</em>':''}${data?(n==='legacy'?'Спадок':'Варвар')+' · рівень '+level(data):'Новий Варвар'}<small>${stats}</small></span>
        <span>${numeral}</span></a>`
+     if(!blocked&&!data)return row
+     return `<div class="saveRow">${row}<button type="button" class="eraseHero" data-erase="${n}" aria-label="Видалити збереження · ${n==='legacy'?'Спадок':numeral}">
+       <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button></div>`
    }).join('')
    return `<h2>Вибір героя</h2>${rows}${backups()}
 
@@ -262,6 +271,23 @@
    }
    if(page==='heroes'){
      bindBackups()
+     for(const button of el.querySelectorAll('[data-erase]'))button.onclick=()=>{
+       const saved=slots.find(o=>String(o.n)===button.dataset.erase)
+       if(!saved?.original?.some(v=>v!=null))return
+       const {n,data,original}=saved
+       const name=n==='legacy'?'Спадок':'Місце '+numerals[n-1]
+       const info=data?' · Варвар · рівень '+level(data):' · недоступне збереження'
+       if(!window.confirm(name+info+'\nВидалити збереження та його місцеву резервну копію назавжди? Завантажені файли залишаться.'))return
+       try{
+         const now=snapshot(n)
+         if(!now||now.some((v,i)=>v!==original[i])){
+           window.alert('Збереження змінилося. Онови сторінку й перевір героя.')
+           return
+         }
+         for(const key of keys(n))localStorage.removeItem(key)
+         location.reload()
+       }catch{window.alert('Не вдалося завершити видалення. Перевір сховище браузера.')}
+     }
      for(const a of el.querySelectorAll('a.slot'))a.onclick=e=>{
        try{
          const current=inspect(new URL(a.href).searchParams.get('journey'))
