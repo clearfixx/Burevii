@@ -14,7 +14,7 @@ for(const slot of SLOTS){
   assert.deepEqual([h.eq[0].post,h.eq[2].post,h.bag[0].post,h.bag[0].leech>=5&&h.bag[0].leech<=10,h.eq[0].plus,h.eq[0].protected],[3,1,4,true,2,true]);assert.equal(store[copy(slot)],store[key(slot)]);assert.equal(JSON.stringify(store.bur1),first)
   // Drink, buy, win, change places, die, reload: after each step the save is exactly the hero, and nothing is given twice.
   let now=1.8e12,t=g;const same=()=>{const a=t.json('[s.gold,s.potions,s.fortune??null,s.eq,s.bag,pendingDrops]');now+=6e4;t=open(store,slot,{now,seed:now%97});assert.deepEqual(t.json('[s.gold,s.potions,s.fortune??null,s.eq,s.bag,pendingDrops]'),a)}
-  t('hero.hp=9;usePotion()');same();assert.equal(t('flasksIn()'),3);t('hero.x=0;hero.y=120;buyPotion("minor")');same();assert.deepEqual([t('flasksIn()'),t('s.gold')],[4,118])
+  t('hero.hp=9;usePotion()');same();assert.equal(t('flasksIn()'),3);t('hero.x=0;hero.y=120;buyPotion("minor")');same();assert.deepEqual([t('flasksIn()'),t('s.gold')],[4,115])
   t('for(const u of mobs.filter(u=>!u.dead&&!u.pack).slice(0,6)){toil=70;hit(hero,u,1e7)}');same();assert(t('pendingDrops.length')>=6);t("{const d=gates().find(g=>g.to===2);hero.x=d.x;hero.y=d.y+40;passGate(2);hide()}hero.hp=5;s.potionWait=0;usePotion();comeOut();save()");same();assert.equal(t('flasksIn()'),t('s.potions.filter(Boolean).length'))
   const flasks=t('flasksIn()');t('hit(mobs[0],hero,1e7);for(let i=0;i<120;i++)tick(1/30);save()');same();assert.equal(t('flasksIn()'),flasks,'death takes no flasks');assert.equal(t('s.eq.length'),7)
   // The recovery copy opens when the save is gone; the damaged save is not overwritten and brings no second gift.

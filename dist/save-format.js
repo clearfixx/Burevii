@@ -14,10 +14,10 @@ const beltKinds={
   warlord:{name:'Бойовий пояс воєводи',cells:16,from:30}
 }
 const potionKinds={
-  minor:{name:'Мале лікувальне зілля',heal:35,level:1,price:5},
-  regular:{name:'Лікувальне зілля',heal:80,level:10,price:15},
-  major:{name:'Велике лікувальне зілля',heal:160,level:20,price:35},
-  superior:{name:'Вишукане лікувальне зілля',heal:280,level:30,price:75}
+  minor:{name:'Мале лікувальне зілля',heal:35,level:1,price:8},
+  regular:{name:'Лікувальне зілля',heal:80,level:10,price:40},
+  major:{name:'Велике лікувальне зілля',heal:160,level:20,price:100},
+  superior:{name:'Вишукане лікувальне зілля',heal:280,level:30,price:200}
 }
 const potionWaitMax=5
 function decodeHeroData(text){

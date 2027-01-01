@@ -21,7 +21,7 @@
 
 ```js
 survival.getBeltState()
-// {belt:{kind:'hunter', name:'Мисливський пояс', quality:2, level:12, wear:30},   // або null
+// {belt:{kind:'hunter', name:'Мисливський пояс', quality:2, level:12, wear:0, wears:false},   // або null
 //  capacity:8, used:3, free:5, cells:['minor',null,'regular', …],
 //  counts:{minor:1, regular:2, major:0, superior:0}, active:'regular',
 //  cooldown:{left:1.4, total:5, ready:false}, healing:{potion:'regular', left:20, perSecond:16}}   // або null
@@ -77,7 +77,7 @@ const off=survival.on('potionUsed', e=>{ … })   // off() знімає обро
 `{j:6, q:0…3, n:місткість, level, belt:'worn'|'hunter'|'warrior'|'warlord', wear?, protected?}`
 
 - `s.eq[6]` — сьома комірка, `slots[6]` — «Пояс». `s.eq` тепер завжди довжини 7.
-- Пояс продається, захищається, зношується й ремонтується як усі. **Не підсилюється.**
+- Пояс продається й захищається як усі. **Не підсилюється й не зношується.** `getBeltState().belt.wears` — `false`, доки знос вимкнено: смужку міцності для пояса можна не малювати.
 
 ## Що треба намалювати або змінити
 

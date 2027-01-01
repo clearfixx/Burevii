@@ -13,6 +13,7 @@ const leechOf=o=>steals(o)?o.leech??leechRoll(o):0
 // recovery on a shield, power of critical blows on a weapon or a trinket. Quality, level, strength, forging and set are not touched.
 const leechHeirs={0:3,2:1,4:3}
 function renewItem(o){
+ if(o?.j===6&&!rules.beltWear&&(o.wear!=null||o.wearCarry!=null)){delete o.wear;delete o.wearCarry;return true}
  if(!o||o.relic&&!Object.hasOwn(uniques,o.relic))return false // a thing of a newer game is left as it is
  if(steals(o)){if(o.leech!=null)return false;o.leech=leechRoll(o);return true}
  delete o.leech
@@ -209,7 +210,7 @@ function getActivePotion(){
 }
 function getBeltState(){
  const o=s.eq[6],cells=(s.potions||[]).slice(),counts=Object.fromEntries(Object.keys(potionKinds).map(type=>[type,potionCount(type)]))
- return {belt:o?{kind:o.belt,name:beltKinds[o.belt].name,quality:o.q,level:o.level,wear:o.wear||0}:null,
+ return {belt:o?{kind:o.belt,name:beltKinds[o.belt].name,quality:o.q,level:o.level,wear:o.wear||0,wears:wears(o)}:null,
   capacity:beltCells(o),cells,used:cells.filter(Boolean).length,free:cells.filter(p=>!p).length,counts,active:s.potion??null,cooldown:getPotionCooldown(),
   healing:flask&&{potion:flask.type,left:flask.left,perSecond:flask.rate}}
 }

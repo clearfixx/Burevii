@@ -58,7 +58,10 @@ for(const {from,key,save} of [...old,{from:'plain',key:KEY,save:six({bag:[{j:1,q
  const g=open({[KEY]:JSON.stringify(six({bag:[{j:6,q:2,n:8,level:12,belt:'hunter'}]}))})
  assert(g('resale(s.bag[0])')>0);assert.equal(g('forgeCap(s.eq[6])'),0);assert.equal(g('quote("forge",s.eq[6]).reason'),'Досягнуто межі');assert.equal(g('title(s.bag[0])'),'Мисливський пояс')
  g('toggleProtection(0,false)');g('modal=true;s.bag[0].protected=true');assert.equal(g('quote("sell",s.bag[0]).reason'),'Під захистом');g('act(0,3)');assert.equal(g('s.bag.length'),1)
- const cells=g('beltCells(s.eq[6])'),before=g.json('calc()');g('for(let i=0;i<200;i++)wearGear(20)');assert.equal(g('s.eq[6].wear'),100);assert.equal(g('beltCells(s.eq[6])'),cells,'a worn-out belt still holds the flasks');assert(g('repairCost(s.eq[6])')>0);assert.deepEqual(g.json('calc()'),before,'a belt has no numbers')
+ g('for(let i=0;i<200;i++)wearGear(20)');assert.equal(g('s.eq[6].wear'),undefined,'belts do not wear out');assert.equal(g('repairCost({...s.eq[6],wear:50})'),0);assert.equal(g('damagedGear().length'),0)
+ g("s.eq[0]={j:0,q:2,n:9,level:9};s.eq[6].wear=40");g('for(let i=0;i<9;i++)wearGear(20)');assert(g('s.eq[0].wear')>0,'the rest still does');assert.equal(g('damagedGear().length'),1);assert.equal(g('renewItem(s.eq[6])'),true);assert.equal(g("'wear' in s.eq[6]"),false);assert.equal(g('renewItem(s.eq[6])'),false)
+ // The switch for later: with it on, belts wear and are paid for like everything else, and still lose no flask.
+ const later=load({store:{[KEY]:JSON.stringify(six({}))},search:'?journey=1',patch:x=>x.replace('beltWear:false','beltWear:true')});later('for(let i=0;i<200;i++)wearGear(20)');assert.equal(later('s.eq[6].wear'),100);assert.equal(later('beltCells(s.eq[6])'),4,'a worn-out belt still holds the flasks');assert(later('repairCost(s.eq[6])')>0);assert.equal(later('damagedGear().length'),1)
  for(const f of ['openInventory(true)','openInventory(false)','smith()','repairScreen()','vault()','chosenSlot=6;openInventory(true)','inventoryView.worn=true;item(6,true)','item(0,false)','showSets(0)','openCharacter()']){g(f);assert(!/undefined|NaN/.test(g.elements.panel.innerHTML),f)}
 }
 // ---- 6. No strange state gets in: a save with too many flasks, an unknown belt or a wild cooldown is refused, never cut.

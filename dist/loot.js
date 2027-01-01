@@ -94,7 +94,7 @@ function generateItem(spec={},random=rand){
  if(spec.belt!=null||spec.slot===6){
   if(spec.belt!=null&&!Object.hasOwn(beltKinds,String(spec.belt)))fail('belt')
   const o=makeBelt(spec.belt??beltFor(level),level,spec.quality??0)
-  if(spec.wear)o.wear=spec.wear
+  if(spec.wear&&wears(o))o.wear=spec.wear
   const faults=['power','weapon','prefix','suffix','set','plus','leech'].filter(k=>spec[k])
   if(spec.slot!=null&&spec.slot!==6)faults.push('slot')
   faults.push(...itemFaults(o));if(faults.length)fail(faults[0])
