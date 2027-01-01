@@ -1,25 +1,25 @@
 {
- "renderers": 4,
+ "differentProcesses": true,
  "noteOnly": {
   "writers": [
    {
-    "saved": 3606,
-    "busy": 228,
-    "elsewhere": 1390,
+    "saved": 3527,
+    "busy": 325,
+    "elsewhere": 1386,
     "storage": 0,
     "spoiled": 0
    },
    {
-    "saved": 3433,
-    "busy": 424,
-    "elsewhere": 1444,
+    "saved": 3486,
+    "busy": 343,
+    "elsewhere": 1423,
     "storage": 0,
     "spoiled": 0
    }
   ],
   "end": {
    "state": "good",
-   "queue": 401,
+   "queue": 352,
    "leftovers": 0,
    "note": null
   }
@@ -34,7 +34,7 @@
     "spoiled": 0
    },
    {
-    "saved": 2072,
+    "saved": 2080,
     "busy": 0,
     "elsewhere": 0,
     "storage": 0,
@@ -43,7 +43,7 @@
   ],
   "end": {
    "state": "good",
-   "queue": 472,
+   "queue": 480,
    "leftovers": 0,
    "note": null
   }
@@ -60,7 +60,7 @@
    "words": "Збереження змінилося в іншій вкладці. Ця вкладка не може його перезаписати."
   },
   "secondAgain": true,
-  "openedMs": 1859
+  "openedMs": 1945
  },
  "deleteWhilePlayed": {
   "words": [

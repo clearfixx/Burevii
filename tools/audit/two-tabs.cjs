@@ -20,7 +20,8 @@ async function writer([who,secs,claims]){
  const page=async url=>{const p=await c.newPage();await p.goto(site+url);return p},a=await page('bare'),b=await page('bare'),seed=()=>a.evaluate(h=>{localStorage.clear();heroStorage().create('1',validateHero(structuredClone(h)))},hero)
  const state=()=>b.evaluate(()=>{const f=heroStorage().read('1');return {state:f.state,queue:f.hero?.pendingDrops.length,leftovers:Object.keys(localStorage).filter(k=>k.startsWith('bur.part.')).length-new Set(['hero','copy'].flatMap(k=>JSON.parse(localStorage['bur.'+k+'.1']).parts.map(p=>p[0]))).size,note:localStorage['bur.lock.1']??null}})
  const run=(claims,secs)=>Promise.all([a,b].map((p,i)=>p.evaluate('void 0;('+writer+')('+JSON.stringify([i+1,secs,claims])+')')))
- const cdp=await c.browser()?.newBrowserCDPSession?.().catch(()=>null);if(cdp){const {processInfo}=await cdp.send('SystemInfo.getProcessInfo');note('renderers',processInfo.filter(p=>p.type==='renderer').length)}
+ // One page thinks for two seconds. If the other answers meanwhile, they live in different processes and the race is a real one.
+ const think=a.evaluate(()=>{const t=Date.now();while(Date.now()-t<2000);}),t1=Date.now();await new Promise(r=>setTimeout(r,200));await b.evaluate(()=>1);note('differentProcesses',Date.now()-t1<1500);await think
  await seed();note('noteOnly',{writers:await run(false,25),end:await state()})
  await seed();note('claims',{writers:await run(true,12),end:await state()})
  // The game: the second tab asks, the first saves what it has not saved yet and stops.
