@@ -127,6 +127,8 @@ icons.push('M6 26L23 3L28 2L27 8L8 27M4 17L16 27')
 function icon(i,z=24){return '<svg width="'+z+'" height="'+z+'" viewBox="0 0 32 32"><path d="'+icons[i]+'" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>'}
 // Keep outlines for empty sockets. Art depends on item identity, never on tier.
 function gearArt(o,size,slot){
+ if(o?.relic&&trophyCells[o.relic])return trophyArt(o.relic,size||36,o.protected)
+ if((o?.j??slot)===6)return flaskArt(o?.belt||"worn",size||24,true,!o)
  if(!o)return icon(slot,24)
  const cell=o.storm?7:o.weapon==='sword'?6:o.j
  if(family(o)>0)return collectionArt(o,size,cell)
@@ -246,6 +248,7 @@ fx.push({x:b.x+rand()*24-12,y:b.y-60,t:.8,txt:'Ухилення',col:'#c9e6ff'})
 function hit(a,b,n,crit=false,blocked=false){a.swing=.4;a.dir=b.x<a.x?-1:1;a.angle=Math.atan2(b.y-a.y,b.x-a.x);b.heavyHit=crit;b.flash=.15;impact=.075;const had=b.hp;b.hp=Math.max(0,b.hp-n);tallyBlow(b,had-b.hp)
 gameSound?.strike(b,crit,blocked,a)
 if(crossing?.queue&&b===hero){
+ if(n>0&&(s.eq[1]?.relic==="silverhide"||s.eq[5]?.relic==="bellvow"))markWard(a,had)
  if(n>0)wearGear(n)
  if(!b.hp){fury.value=0;fury.queued=null}
  else if(n>0)fury.value=Math.min(100,fury.value+5)
@@ -434,7 +437,7 @@ for(let x of [-110,110]){rock(x,-345,25);line('#473638',5,x,-345,x,-417);poly('#
 }
 if(!world.halls)tracks();if(goal){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.ellipse(goal.x,goal.y,19,9,0,0,7);c.stroke()}
 for(let u of [...mobs,hero].sort((a,b)=>a.y-b.y))actor(u)
-}drawStrike();landmarks();drawCamp();if(west)storyMarker(c);if(!crossing?.combat||!render3d)for(let f of fx)label(f.txt,f.x,f.y-64*(.8-f.t),17,f.col)
+}drawHuntSigns();drawHealing();drawStrike();landmarks();drawCamp();if(west)storyMarker(c);if(!crossing?.combat||!render3d)for(let f of fx)label(f.txt,f.x,f.y-64*(.8-f.t),17,f.col)
 c.restore()
 if(render3d&&crossing?.combat)combatOverlay()
 else if(crossing?.queue)drawGroundDrops(crossing.reserved?.slice()||[],x=>W/2+(x-cx)*Z,y=>H*.53+(y-cam)*Z,mobs.some(u=>!u.dead&&D(u.x-hero.x,u.y-hero.y)<70))
@@ -447,8 +450,10 @@ if(h.lastHUD!==v){h.innerHTML=v;h.lastHUD=v}
 if(west?.valley)announceRegion(dt)
 let hint=crossing?.paused?'Торкнись землі або рушай клавішами':hero.dead?'Ви загинули · повернення за '+Math.ceil(hero.dead)+' с':until>time?msg:mobs.some(m=>!m.dead&&D(hero.x-m.x,hero.y-m.y)<70)?'Автобій · відійди, щоб відступити':locationHint()?locationHint():hero.y>0?'Табір Вільних · торкнись мешканця чи скрині':hero.y< -875?'Крижана брама · небезпека':alertPack?'Зграя переслідує тебе':hero.y< -280?'Вовча улоговина':'Північна стежка · Іклан'
 const prompt=west&&!mobs.some(u=>!u.dead&&D(u.x-hero.x,u.y-hero.y)<70)?storyHint():''
-const hintNode=$('hint'),nextHint=prompt?'quest:'+prompt:hint
+const hintNode=$("hint")
 if(crossing?.queue)hintNode.hidden=showTechniques()
+if(huntMessages.length&&!hintNode.hidden&&!hero.dead&&!prompt&&!crossing?.paused&&time>=until){hint=huntMessages.shift();say(hint)}
+const nextHint=prompt?"quest:"+prompt:hint
 if(hintNode.lastHint!==nextHint){
  hintNode.lastHint=nextHint
  hintNode.innerHTML=prompt?'<button onclick="followStory()">➤ '+prompt+'</button>':'<span>'+hint+'</span>'
@@ -463,6 +468,7 @@ if(refunded){try{draw(0)}catch{}
 openPanel('Нові правила бою','<p>Твій рівень і речі збережено. Очки характеристик повернуто: <b>'+refunded+'</b>. Розподіли їх заново.</p><p><small>Темп атак, швидкість і вампіризм тепер дають лише речі. Вороги ростуть разом із тобою.</small></p><button onclick="hide();stats()">Розподілити</button><button class="sub" onclick="hide()">Пізніше</button>',false);save()}
 if(crossing&&document.querySelector)crossingMenu()
 if(document.querySelector)gameSound=installSound(document.querySelector("#fieldMenu")||document.querySelector(crossing?"body > nav":"body > footer"))
+if(crossing?.journey&&document.querySelector)installFlasks()
 // Slow frames are played in short steps, so the clock of the fight does not depend on the frame rate.
 function loop(t){let dt=Math.min(.2,(t-last)/1000);last=t;if(!modal&&!crossing?.menuOpen){if(impact>0){let slow=Math.min(dt,impact);impact-=slow;dt-=slow*.69}if(!crossing?.paused)for(let n=Math.ceil(dt/.034-1e-6),k=n;k>0&&!modal&&!crossing?.menuOpen;k--)tick(dt/n);draw(dt);if(!modal)crossing?.sample?.(t)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop)
