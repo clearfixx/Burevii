@@ -42,7 +42,7 @@ function interact(u){
  }
  if(u.role==='smith')return smithTalk()
  if(u.role==='shop')return shop()
- if(u.role==='heal')return openPanel('Рута · цілителька','<p>'+u.line+'</p><p>Здоров’я '+Math.ceil(hero.hp)+' / '+calc().hp+'</p><button onclick="hero.hp=calc().hp;hide();say(\'Здоров’я відновлено\')">Зцілитися безкоштовно</button>',true,'ruta')
+ if(u.role==='heal')return openPanel('Рута · цілителька','<p>'+u.line+'</p><p>Здоров’я '+Math.ceil(hero.hp)+' / '+calc().hp+'</p><button onclick="hero.hp=calc().hp;hide();say(\'Здоров’я відновлено\')">Зцілитися безкоштовно</button><button onclick="beltPanel(true)">Придбати зілля</button>',true,'ruta')
  greet(u)
 }
 // Camp services share the original slot indices and currencies.
@@ -283,6 +283,7 @@ function walkTo(dest){
 function inCamp(){return !world.id&&Math.abs(hero.x)<=195&&hero.y>=55&&hero.y<=330}
 function gearLevel(o){return o.ilvl||o.level||1}
 function conditionBar(o,compact=false){
+ if(o.belt&&!wears(o))return compact?"":'<div class="condition">Місткість · '+beltCells(o)+' зіль · Не зношується</div>'
  const left=100-(o.wear||0)
  const bar='<i class="wearTrack" style="--left:'+left+'%;--ink:'+(left<25?'#df6550':left<60?'#e6b65d':'#7db998')+'"></i>'
  return compact?bar:'<div class="condition">Річ · рівень '+gearLevel(o)+'<br>Міцність '+left+'/100 · сила '+Math.round(condition(o)*100)+'%'+bar+'</div>'

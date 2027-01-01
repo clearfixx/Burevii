@@ -127,6 +127,7 @@ icons.push('M6 26L23 3L28 2L27 8L8 27M4 17L16 27')
 function icon(i,z=24){return '<svg width="'+z+'" height="'+z+'" viewBox="0 0 32 32"><path d="'+icons[i]+'" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>'}
 // Keep outlines for empty sockets. Art depends on item identity, never on tier.
 function gearArt(o,size,slot){
+ if((o?.j??slot)===6)return flaskArt(o?.belt||"worn",size||24,true,!o)
  if(!o)return icon(slot,24)
  const cell=o.storm?7:o.weapon==='sword'?6:o.j
  if(family(o)>0)return collectionArt(o,size,cell)
@@ -433,7 +434,7 @@ for(let x of [-110,110]){rock(x,-345,25);line('#473638',5,x,-345,x,-417);poly('#
 }
 if(!world.halls)tracks();if(goal){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.ellipse(goal.x,goal.y,19,9,0,0,7);c.stroke()}
 for(let u of [...mobs,hero].sort((a,b)=>a.y-b.y))actor(u)
-}drawStrike();landmarks();drawCamp();if(west)storyMarker(c);if(!crossing?.combat||!render3d)for(let f of fx)label(f.txt,f.x,f.y-64*(.8-f.t),17,f.col)
+}drawHealing();drawStrike();landmarks();drawCamp();if(west)storyMarker(c);if(!crossing?.combat||!render3d)for(let f of fx)label(f.txt,f.x,f.y-64*(.8-f.t),17,f.col)
 c.restore()
 if(render3d&&crossing?.combat)combatOverlay()
 else if(crossing?.queue)drawGroundDrops(crossing.reserved?.slice()||[],x=>W/2+(x-cx)*Z,y=>H*.53+(y-cam)*Z,mobs.some(u=>!u.dead&&D(u.x-hero.x,u.y-hero.y)<70))
@@ -462,6 +463,7 @@ if(refunded){try{draw(0)}catch{}
 openPanel('Нові правила бою','<p>Твій рівень і речі збережено. Очки характеристик повернуто: <b>'+refunded+'</b>. Розподіли їх заново.</p><p><small>Темп атак, швидкість і вампіризм тепер дають лише речі. Вороги ростуть разом із тобою.</small></p><button onclick="hide();stats()">Розподілити</button><button class="sub" onclick="hide()">Пізніше</button>',false);save()}
 if(crossing&&document.querySelector)crossingMenu()
 if(document.querySelector)gameSound=installSound(document.querySelector("#fieldMenu")||document.querySelector(crossing?"body > nav":"body > footer"))
+if(crossing?.journey&&document.querySelector)installFlasks()
 // Slow frames are played in short steps, so the clock of the fight does not depend on the frame rate.
 function loop(t){let dt=Math.min(.2,(t-last)/1000);last=t;if(!modal&&!crossing?.menuOpen){if(impact>0){let slow=Math.min(dt,impact);impact-=slow;dt-=slow*.69}if(!crossing?.paused)for(let n=Math.ceil(dt/.034-1e-6),k=n;k>0&&!modal&&!crossing?.menuOpen;k--)tick(dt/n);draw(dt);if(!modal)crossing?.sample?.(t)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop)

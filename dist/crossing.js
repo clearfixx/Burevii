@@ -2,7 +2,7 @@
 const crossing = (() => {
   const query = new URLSearchParams(globalThis.location?.search || '')
   const journey=query.get('journey')??(query.get('classic')==='1'?'legacy':null)
-  const campaign=/^(?:[123]|legacy)$/.test(journey)&&!query.has('art')&&!query.has('preview')
+  const campaign=/^(?:[1-6]|legacy)$/.test(journey)&&!query.has('art')&&!query.has('preview')
   if(campaign){
     const weather=globalThis.bureviiPrefs?.weather
     return {journey,lab:query.get('lab')==='1',west:true,day:true,light:true,pass:true,forest:true,articulated:true,sectors:true,
@@ -175,6 +175,7 @@ function crossingMenu() {
       drawer.open=false
       drawer.querySelector('summary').focus()
     })
+    action('Статистика','M4 21V13H8V21ZM10 21V3H14V21ZM16 21V8H20V21Z',()=>{bar.closest('details').open=false;showLedger()})
     action('Складність','M3 3L21 21M21 3L3 21M3 14L10 21M14 21L21 14',()=>{
       bar.closest('details').open=false
       difficultyScreen()
