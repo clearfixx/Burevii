@@ -1,0 +1,2897 @@
+{
+ "files": [
+  {
+   "file": "save-format.js",
+   "dev": false,
+   "lines": 70,
+   "bytes": 5360,
+   "longLines": 2,
+   "widest": 475,
+   "functions": 4,
+   "consts": 5,
+   "mutable": 0,
+   "needs": 0,
+   "neededBy": 14,
+   "writesInto": [],
+   "early": [],
+   "longest": [
+    [
+     "validateHero",
+     32,
+     3247
+    ],
+    [
+     "=> 41",
+     4,
+     706
+    ],
+    [
+     "decodeHeroData",
+     8,
+     306
+    ],
+    [
+     "=> 64",
+     2,
+     298
+    ]
+   ],
+   "touch": {
+    "core": 6,
+    "vis": 6
+   }
+  },
+  {
+   "file": "crossing.js",
+   "dev": false,
+   "lines": 542,
+   "bytes": 26038,
+   "longLines": 6,
+   "widest": 487,
+   "functions": 6,
+   "consts": 2,
+   "mutable": 0,
+   "needs": 11,
+   "neededBy": 22,
+   "writesInto": [
+    [
+     "game.js",
+     [
+      "cx",
+      "cam"
+     ]
+    ]
+   ],
+   "early": [],
+   "longest": [
+    [
+     "paintCrossing",
+     226,
+     10296
+    ],
+    [
+     "crossingMenu",
+     176,
+     8845
+    ],
+    [
+     "=> 2",
+     33,
+     3013
+    ],
+    [
+     "volumeRow",
+     21,
+     965
+    ]
+   ],
+   "touch": {
+    "core": 0,
+    "vis": 54
+   }
+  },
+  {
+   "file": "remains.js",
+   "dev": false,
+   "lines": 134,
+   "bytes": 5668,
+   "longLines": 0,
+   "widest": 186,
+   "functions": 3,
+   "consts": 2,
+   "mutable": 0,
+   "needs": 4,
+   "neededBy": 7,
+   "writesInto": [],
+   "early": [],
+   "longest": [
+    [
+     "buildRemains",
+     82,
+     3534
+    ],
+    [
+     "haunting",
+     38,
+     1719
+    ],
+    [
+     "spit",
+     15,
+     511
+    ],
+    [
+     "registerRemains",
+     10,
+     302
+    ]
+   ],
+   "touch": {
+    "core": 0,
+    "vis": 2
+   }
+  },
+  {
+   "file": "embers.js",
+   "dev": false,
+   "lines": 72,
+   "bytes": 4159,
+   "longLines": 4,
+   "widest": 305,
+   "functions": 8,
+   "consts": 2,
+   "mutable": 1,
+   "needs": 6,
+   "neededBy": 4,
+   "writesInto": [],
+   "early": [
+    [
+     "remains.js",
+     [
+      "ashes",
+      "bivouac"
+     ],
+     false
+    ]
+   ],
+   "longest": [
+    [
+     "storyInteract",
+     15,
+     1202
+    ],
+    [
+     "storyMarker",
+     14,
+     482
+    ],
+    [
+     "finishEmbers",
+     6,
+     405
+    ],
+    [
+     "storyHint",
+     9,
+     328
+    ]
+   ],
+   "touch": {
+    "core": 0,
+    "vis": 4
+   }
+  },
+  {
+   "file": "dungeon.js",
+   "dev": false,
+   "lines": 115,
+   "bytes": 4736,
+   "longLines": 0,
+   "widest": 125,
+   "functions": 3,
+   "consts": 2,
+   "mutable": 0,
+   "needs": 4,
+   "neededBy": 6,
+   "writesInto": [],
+   "early": [],
+   "longest": [
+    [
+     "makeDigger",
+     65,
+     2800
+    ],
+    [
+     "buildGate",
+     39,
+     1581
+    ],
+    [
+     "=> 84",
+     30,
+     1362
+    ],
+    [
+     "registerGate",
+     7,
+     185
+    ]
+   ],
+   "touch": {
+    "core": 0,
+    "vis": 2
+   }
+  },
+  {
+   "file": "west.js",
+   "dev": false,
+   "lines": 579,
+   "bytes": 31323,
+   "longLines": 2,
+   "widest": 231,
+   "functions": 29,
+   "consts": 4,
+   "mutable": 1,
+   "needs": 13,
+   "neededBy": 16,
+   "writesInto": [],
+   "early": [
+    [
+     "crossing.js",
+     [
+      "crossing"
+     ],
+     false
+    ]
+   ],
+   "longest": [
+    [
+     "westernPass",
+     69,
+     3514
+    ],
+    [
+     "openValley",
+     55,
+     3090
+    ],
+    [
+     "westernPatrol",
+     70,
+     2415
+    ],
+    [
+     "openNorth",
+     25,
+     1527
+    ]
+   ],
+   "touch": {
+    "core": 3,
+    "vis": 27
+   }
+  },
+  {
+   "file": "barbarian.js",
+   "dev": false,
+   "lines": 387,
+   "bytes": 20782,
+   "longLines": 2,
+   "widest": 218,
+   "functions": 1,
+   "consts": 0,
+   "mutable": 0,
+   "needs": 5,
+   "neededBy": 1,
+   "writesInto": [],
+   "early": [],
+   "longest": [
+    [
+     "makeBarbarian",
+     384,
+     20639
+    ],
+    [
+     "=> 345",
+     41,
+     2219
+    ],
+    [
+     "fitting",
+     48,
+     2016
+    ],
+    [
+     "=> 192",
+     44,
+     1915
+    ]
+   ],
+   "touch": {
+    "core": 0,
+    "vis": 11
+   }
+  },
+  {
+   "file": "woodland.js",
+   "dev": false,
+   "lines": 502,
+   "bytes": 20900,
+   "longLines": 0,
+   "widest": 135,
+   "functions": 12,
+   "consts": 5,
+   "mutable": 0,
+   "needs": 2,
+   "neededBy": 5,
+   "writesInto": [],
+   "early": [],
+   "longest": [
+    [
+     "forestPainter",
+     118,
+     4665
+    ],
+    [
+     "winterVerge",
+     67,
+     2818
+    ],
+    [
+     "spruce",
+     63,
+     2786
+    ],
+    [
+     "winterRim",
+     69,
+     2736
+    ]
+   ],
+   "touch": {
+    "core": 0,
+    "vis": 17
+   }
+  },
+  {
+   "file": "pass.js",
+   "dev": false,
+   "lines": 348,
+   "bytes": 15167,
+   "longLines": 0,
+   "widest": 130,
+   "functions": 10,
+   "consts": 7,
+   "mutable": 0,
+   "needs": 5,
+   "neededBy": 5,
+   "writesInto": [],
+   "early": [],
+   "longest": [
+    [
+     "buildPass",
+     146,
+     6875
+    ],
+    [
+     "span",
+     60,
+     2740
+    ],
+    [
+     "paintRiver",
+     56,
+     2358
+    ],
+    [
+     "riverGlints",
+     32,
+     1457
+    ]
+   ],
+   "touch": {
+    "core": 0,
+    "vis": 8
+   }
+  },
+  {
+   "file": "daylight.js",
+   "dev": false,
+   "lines": 351,
+   "bytes": 13415,
+   "longLines": 0,
+   "widest": 136,
+   "functions": 14,
+   "consts": 4,
+   "mutable": 0,
+   "needs": 4,
+   "neededBy": 10,
+   "writesInto": [],
+   "early": [
+    [
+     "crossing.js",
+     [
+      "crossing"
+     ],
+     false
+    ]
+   ],
+   "longest": [
+    [
+     "drawAir",
+     66,
+     3021
+    ],
+    [
+     "daylightGround",
+     36,
+     1300
+    ],
+    [
+     "bakeDayShadows",
+     28,
+     1023
+    ],
+    [
+     "chimneyAir",
+     20,
+     873
+    ]
+   ],
+   "touch": {
+    "core": 0,
+    "vis": 12
+   }
+  },
+  {
+   "file": "sectors.js",
+   "dev": false,
+   "lines": 123,
+   "bytes": 4837,
+   "longLines": 0,
+   "widest": 107,
+   "functions": 2,
+   "consts": 0,
+   "mutable": 0,
+   "needs": 1,
+   "neededBy": 1,
+   "writesInto": [],
+   "early": [],
+   "longest": [
+    [
+     "streamLand",
+     77,
+     3110
+    ],
+    [
+     "update",
+     62,
+     2460
+    ],
+    [
+     "partitionLand",
+     42,
+     1579
+    ],
+    [
+     "key",
+     7,
+     320
+    ]
+   ],
+   "touch": {
+    "core": 0,
+    "vis": 4
+   }
+  },
+  {
+   "file": "burrows.js",
+   "dev": false,
+   "lines": 199,
+   "bytes": 9260,
+   "longLines": 1,
+   "widest": 230,
+   "functions": 3,
+   "consts": 0,
+   "mutable": 0,
+   "needs": 4,
+   "neededBy": 1,
+   "writesInto": [],
+   "early": [],
+   "longest": [
+    [
+     "buildBurrows",
+     133,
+     6411
+    ],
+    [
+     "caveBody",
+     38,
+     1531
+    ],
+    [
+     "buildProp",
+     23,
+     1151
+    ],
+    [
+     "drawCave",
+     16,
+     792
+    ]
+   ],
+   "touch": {
+    "core": 0,
+    "vis": 2
+   }
+  },
+  {
+   "file": "scene.js",
+   "dev": false,
+   "lines": 2192,
+   "bytes": 90926,
+   "longLines": 5,
+   "widest": 344,
+   "functions": 24,
+   "consts": 0,
+   "mutable": 0,
+   "needs": 17,
+   "neededBy": 3,
+   "writesInto": [],
+   "early": [],
+   "longest": [
+    [
+     "createScene",
+     901,
+     38734
+    ],
+    [
+     "model",
+     280,
+     12355
+    ],
+    [
+     "fallenField",
+     179,
+     6475
+    ],
+    [
+     "passGuard",
+     133,
+     5455
+    ]
+   ],
+   "touch": {
+    "core": 0,
+    "vis": 56
+   }
+  },
+  {
+   "file": "camp.js",
+   "dev": false,
+   "lines": 46,
+   "bytes": 4464,
+   "longLines": 2,
+   "widest": 601,
+   "functions": 6,
+   "consts": 4,
+   "mutable": 1,
+   "needs": 5,
+   "neededBy": 16,
+   "writesInto": [],
+   "early": [],
+   "longest": [
+    [
+     "lakeRumor",
+     12,
+     993
+    ],
+    [
+     "drawCamp",
+     9,
+     707
+    ],
+    [
+     "routes",
+     4,
+     650
+    ],
+    [
+     "travel",
+     1,
+     230
+    ]
+   ],
+   "touch": {
+    "core": 0,
+    "vis": 7
+   }
+  },
+  {
+   "file": "space.js",
+   "dev": false,
+   "lines": 82,
+   "bytes": 4163,
+   "longLines": 0,
+   "widest": 163,
+   "functions": 8,
+   "consts": 4,
+   "mutable": 0,
+   "needs": 2,
+   "neededBy": 3,
+   "writesInto": [],
+   "early": [
+    [
+     "camp.js",
+     [
+      "solids"
+     ],
+     false
+    ]
+   ],
+   "longest": [
+    [
+     "solidsIn",
+     8,
+     615
+    ],
+    [
+     "bodiesNear",
+     16,
+     605
+    ],
+    [
+     "surveyGround",
+     12,
+     429
+    ],
+    [
+     "musterBodies",
+     13,
+     381
+    ]
+   ],
+   "touch": {
+    "core": 1,
+    "vis": 0
+   }
+  },
+  {
+   "file": "paths.js",
+   "dev": false,
+   "lines": 184,
+   "bytes": 8000,
+   "longLines": 0,
+   "widest": 137,
+   "functions": 10,
+   "consts": 2,
+   "mutable": 0,
+   "needs": 4,
+   "neededBy": 1,
+   "writesInto": [],
+   "early": [],
+   "longest": [
+    [
+     "seek",
+     47,
+     1503
+    ],
+    [
+     "lattice",
+     18,
+     922
+    ],
+    [
+     "findPath",
+     17,
+     867
+    ],
+    [
+     "standIn",
+     21,
+     847
+    ]
+   ],
+   "touch": {
+    "core": 2,
+    "vis": 0
+   }
+  },
+  {
+   "file": "frontier.js",
+   "dev": false,
+   "lines": 398,
+   "bytes": 23584,
+   "longLines": 4,
+   "widest": 302,
+   "functions": 41,
+   "consts": 4,
+   "mutable": 6,
+   "needs": 18,
+   "neededBy": 19,
+   "writesInto": [
+    [
+     "game.js",
+     [
+      "goal"
+     ]
+    ]
+   ],
+   "early": [
+    [
+     "camp.js",
+     [
+      "solids"
+     ],
+     false
+    ],
+    [
+     "crossing.js",
+     [
+      "crossing"
+     ],
+     false
+    ]
+   ],
+   "longest": [
+    [
+     "browseService",
+     31,
+     1917
+    ],
+    [
+     "locationHint",
+     24,
+     1562
+    ],
+    [
+     "acceptOffer",
+     30,
+     1405
+    ],
+    [
+     "interact",
+     25,
+     1360
+    ]
+   ],
+   "touch": {
+    "core": 5,
+    "vis": 38
+   }
+  },
+  {
+   "file": "survival.js",
+   "dev": false,
+   "lines": 227,
+   "bytes": 12798,
+   "longLines": 2,
+   "widest": 217,
+   "functions": 39,
+   "consts": 7,
+   "mutable": 3,
+   "needs": 10,
+   "neededBy": 11,
+   "writesInto": [],
+   "early": [
+    [
+     "save-format.js",
+     [
+      "potionWaitMax"
+     ],
+     false
+    ]
+   ],
+   "longest": [
+    [
+     "buyPotion",
+     13,
+     635
+    ],
+    [
+     "usePotion",
+     12,
+     594
+    ],
+    [
+     "quotePotions",
+     8,
+     592
+    ],
+    [
+     "getLifestealStats",
+     9,
+     514
+    ]
+   ],
+   "touch": {
+    "core": 7,
+    "vis": 0
+   }
+  },
+  {
+   "file": "items.js",
+   "dev": false,
+   "lines": 222,
+   "bytes": 14602,
+   "longLines": 6,
+   "widest": 455,
+   "functions": 28,
+   "consts": 6,
+   "mutable": 2,
+   "needs": 9,
+   "neededBy": 15,
+   "writesInto": [],
+   "early": [],
+   "longest": [
+    [
+     "openInventory",
+     35,
+     2607
+    ],
+    [
+     "equipmentBoard",
+     24,
+     1411
+    ],
+    [
+     "showSets",
+     17,
+     1190
+    ],
+    [
+     "bag",
+     10,
+     893
+    ]
+   ],
+   "touch": {
+    "core": 4,
+    "vis": 18
+   }
+  },
+  {
+   "file": "loot.js",
+   "dev": false,
+   "lines": 207,
+   "bytes": 13321,
+   "longLines": 0,
+   "widest": 180,
+   "functions": 16,
+   "consts": 7,
+   "mutable": 0,
+   "needs": 8,
+   "neededBy": 10,
+   "writesInto": [],
+   "early": [],
+   "longest": [
+    [
+     "generateItem",
+     44,
+     2466
+    ],
+    [
+     "itemFaults",
+     22,
+     1424
+    ],
+    [
+     "lootFrom",
+     11,
+     919
+    ],
+    [
+     "roll",
+     9,
+     587
+    ]
+   ],
+   "touch": {
+    "core": 9,
+    "vis": 3
+   }
+  },
+  {
+   "file": "gold.js",
+   "dev": false,
+   "lines": 57,
+   "bytes": 3129,
+   "longLines": 0,
+   "widest": 148,
+   "functions": 8,
+   "consts": 1,
+   "mutable": 1,
+   "needs": 9,
+   "neededBy": 2,
+   "writesInto": [],
+   "early": [],
+   "longest": [
+    [
+     "wantedPiece",
+     12,
+     841
+    ],
+    [
+     "showcase",
+     7,
+     420
+    ],
+    [
+     "refreshWares",
+     8,
+     335
+    ],
+    [
+     "coinsFrom",
+     4,
+     241
+    ]
+   ],
+   "touch": {
+    "core": 2,
+    "vis": 3
+   }
+  },
+  {
+   "file": "fortune.js",
+   "dev": false,
+   "lines": 79,
+   "bytes": 4677,
+   "longLines": 0,
+   "widest": 192,
+   "functions": 11,
+   "consts": 2,
+   "mutable": 1,
+   "needs": 7,
+   "neededBy": 1,
+   "writesInto": [],
+   "early": [],
+   "longest": [
+    [
+     "specialThing",
+     8,
+     663
+    ],
+    [
+     "fortuneFrom",
+     16,
+     537
+    ],
+    [
+     "beltFrom",
+     5,
+     404
+    ],
+    [
+     "potionFrom",
+     7,
+     387
+    ]
+   ],
+   "touch": {
+    "core": 5,
+    "vis": 0
+   }
+  },
+  {
+   "file": "atlas.js",
+   "dev": false,
+   "lines": 326,
+   "bytes": 17776,
+   "longLines": 8,
+   "widest": 327,
+   "functions": 17,
+   "consts": 2,
+   "mutable": 12,
+   "needs": 16,
+   "neededBy": 4,
+   "writesInto": [],
+   "early": [
+    [
+     "west.js",
+     [
+      "west"
+     ],
+     false
+    ],
+    [
+     "dungeon.js",
+     [
+      "sealedGate"
+     ],
+     false
+    ],
+    [
+     "remains.js",
+     [
+      "bivouac",
+      "ashes"
+     ],
+     false
+    ]
+   ],
+   "longest": [
+    [
+     "atlas",
+     81,
+     4161
+    ],
+    [
+     "showMap",
+     42,
+     2498
+    ],
+    [
+     "placeTitles",
+     30,
+     1666
+    ],
+    [
+     "winterMarks",
+     41,
+     1291
+    ]
+   ],
+   "touch": {
+    "core": 0,
+    "vis": 25
+   }
+  },
+  {
+   "file": "combat-ui.js",
+   "dev": false,
+   "lines": 240,
+   "bytes": 10290,
+   "longLines": 0,
+   "widest": 188,
+   "functions": 9,
+   "consts": 4,
+   "mutable": 0,
+   "needs": 7,
+   "neededBy": 3,
+   "writesInto": [],
+   "early": [],
+   "longest": [
+    [
+     "combatOverlay",
+     66,
+     2761
+    ],
+    [
+     "drawGroundDrops",
+     54,
+     2328
+    ],
+    [
+     "installCompactHud",
+     43,
+     1666
+    ],
+    [
+     "bar",
+     34,
+     1576
+    ]
+   ],
+   "touch": {
+    "core": 0,
+    "vis": 16
+   }
+  },
+  {
+   "file": "item-card.js",
+   "dev": false,
+   "lines": 152,
+   "bytes": 9448,
+   "longLines": 4,
+   "widest": 559,
+   "functions": 17,
+   "consts": 2,
+   "mutable": 0,
+   "needs": 5,
+   "neededBy": 9,
+   "writesInto": [],
+   "early": [],
+   "longest": [
+    [
+     "showItemCard",
+     28,
+     1537
+    ],
+    [
+     "itemIdentity",
+     14,
+     762
+    ],
+    [
+     "bannerArt",
+     6,
+     738
+    ],
+    [
+     "gearChanges",
+     13,
+     599
+    ]
+   ],
+   "touch": {
+    "core": 1,
+    "vis": 11
+   }
+  },
+  {
+   "file": "character.js",
+   "dev": false,
+   "lines": 180,
+   "bytes": 11346,
+   "longLines": 4,
+   "widest": 329,
+   "functions": 18,
+   "consts": 2,
+   "mutable": 2,
+   "needs": 4,
+   "neededBy": 7,
+   "writesInto": [],
+   "early": [],
+   "longest": [
+    [
+     "renderCharacter",
+     51,
+     3030
+    ],
+    [
+     "skillSheet",
+     23,
+     1721
+    ],
+    [
+     "attribute",
+     17,
+     1027
+    ],
+    [
+     "askTraining",
+     10,
+     715
+    ]
+   ],
+   "touch": {
+    "core": 1,
+    "vis": 7
+   }
+  },
+  {
+   "file": "fury.js",
+   "dev": false,
+   "lines": 205,
+   "bytes": 7699,
+   "longLines": 0,
+   "widest": 142,
+   "functions": 10,
+   "consts": 2,
+   "mutable": 0,
+   "needs": 8,
+   "neededBy": 3,
+   "writesInto": [],
+   "early": [],
+   "longest": [
+    [
+     "drawContacts",
+     48,
+     1805
+    ],
+    [
+     "drawStrike",
+     41,
+     1469
+    ],
+    [
+     "contactFragments",
+     27,
+     1037
+    ],
+    [
+     "barbarianStrike",
+     20,
+     859
+    ]
+   ],
+   "touch": {
+    "core": 2,
+    "vis": 7
+   }
+  },
+  {
+   "file": "pursuit.js",
+   "dev": false,
+   "lines": 247,
+   "bytes": 11955,
+   "longLines": 0,
+   "widest": 170,
+   "functions": 23,
+   "consts": 2,
+   "mutable": 0,
+   "needs": 6,
+   "neededBy": 5,
+   "writesInto": [
+    [
+     "camp.js",
+     [
+      "alertPack"
+     ]
+    ]
+   ],
+   "early": [],
+   "longest": [
+    [
+     "move",
+     55,
+     2540
+    ],
+    [
+     "pursue",
+     41,
+     2255
+    ],
+    [
+     "groundDistance",
+     9,
+     468
+    ],
+    [
+     "contact",
+     11,
+     414
+    ]
+   ],
+   "touch": {
+    "core": 4,
+    "vis": 9
+   }
+  },
+  {
+   "file": "crowd.js",
+   "dev": false,
+   "lines": 92,
+   "bytes": 4644,
+   "longLines": 0,
+   "widest": 126,
+   "functions": 12,
+   "consts": 2,
+   "mutable": 0,
+   "needs": 1,
+   "neededBy": 4,
+   "writesInto": [],
+   "early": [],
+   "longest": [
+    [
+     "rally",
+     32,
+     1472
+    ],
+    [
+     "reviewAll",
+     19,
+     839
+    ],
+    [
+     "wakeBand",
+     6,
+     162
+    ],
+    [
+     "lieDown",
+     4,
+     127
+    ]
+   ],
+   "touch": {
+    "core": 1,
+    "vis": 0
+   }
+  },
+  {
+   "file": "rules.js",
+   "dev": false,
+   "lines": 162,
+   "bytes": 9147,
+   "longLines": 0,
+   "widest": 179,
+   "functions": 23,
+   "consts": 4,
+   "mutable": 0,
+   "needs": 5,
+   "neededBy": 17,
+   "writesInto": [],
+   "early": [],
+   "longest": [
+    [
+     "heroStats",
+     35,
+     1878
+    ],
+    [
+     "foeStats",
+     10,
+     728
+    ],
+    [
+     "wearGear",
+     13,
+     463
+    ],
+    [
+     "fitFoe",
+     10,
+     406
+    ]
+   ],
+   "touch": {
+    "core": 6,
+    "vis": 8
+   }
+  },
+  {
+   "file": "regions.js",
+   "dev": false,
+   "lines": 50,
+   "bytes": 2830,
+   "longLines": 0,
+   "widest": 121,
+   "functions": 7,
+   "consts": 2,
+   "mutable": 0,
+   "needs": 4,
+   "neededBy": 8,
+   "writesInto": [],
+   "early": [],
+   "longest": [
+    [
+     "regionAt",
+     9,
+     367
+    ],
+    [
+     "regionInfo",
+     5,
+     316
+    ],
+    [
+     "victoryXp",
+     4,
+     180
+    ],
+    [
+     "regionDanger",
+     5,
+     155
+    ]
+   ],
+   "touch": {
+    "core": 2,
+    "vis": 0
+   }
+  },
+  {
+   "file": "worlds.js",
+   "dev": false,
+   "lines": 277,
+   "bytes": 17384,
+   "longLines": 5,
+   "widest": 300,
+   "functions": 30,
+   "consts": 7,
+   "mutable": 2,
+   "needs": 15,
+   "neededBy": 18,
+   "writesInto": [
+    [
+     "atlas.js",
+     [
+      "atlasY",
+      "atlasScale",
+      "prints",
+      "terrainCache"
+     ]
+    ],
+    [
+     "game.js",
+     [
+      "mobs",
+      "cx",
+      "cam",
+      "vy",
+      "vx",
+      "fx",
+      "render3d"
+     ]
+    ],
+    [
+     "camp.js",
+     [
+      "alertPack"
+     ]
+    ],
+    [
+     "west.js",
+     [
+      "west"
+     ]
+    ]
+   ],
+   "early": [
+    [
+     "west.js",
+     [
+      "west"
+     ],
+     false
+    ],
+    [
+     "dungeon.js",
+     [
+      "sealedGate"
+     ],
+     false
+    ],
+    [
+     "crossing.js",
+     [
+      "crossing"
+     ],
+     false
+    ],
+    [
+     "pass.js",
+     [
+      "riverSection"
+     ],
+     false
+    ]
+   ],
+   "longest": [
+    [
+     "planMap",
+     12,
+     776
+    ],
+    [
+     "drawPlan",
+     12,
+     702
+    ],
+    [
+     "chant",
+     16,
+     677
+    ],
+    [
+     "gatePanel",
+     5,
+     530
+    ]
+   ],
+   "touch": {
+    "core": 2,
+    "vis": 11
+   }
+  },
+  {
+   "file": "quest.js",
+   "dev": false,
+   "lines": 102,
+   "bytes": 9109,
+   "longLines": 3,
+   "widest": 294,
+   "functions": 16,
+   "consts": 4,
+   "mutable": 0,
+   "needs": 7,
+   "neededBy": 8,
+   "writesInto": [],
+   "early": [
+    [
+     "west.js",
+     [
+      "west"
+     ],
+     false
+    ],
+    [
+     "camp.js",
+     [
+      "people",
+      "solids"
+     ],
+     false
+    ],
+    [
+     "dungeon.js",
+     [
+      "sealedGate"
+     ],
+     false
+    ]
+   ],
+   "longest": [
+    [
+     "smithTalk",
+     12,
+     1237
+    ],
+    [
+     "hunterTalk",
+     13,
+     1038
+    ],
+    [
+     "bookEntry",
+     11,
+     749
+    ],
+    [
+     "questMarks",
+     12,
+     637
+    ]
+   ],
+   "touch": {
+    "core": 0,
+    "vis": 5
+   }
+  },
+  {
+   "file": "sound.js",
+   "dev": false,
+   "lines": 160,
+   "bytes": 6128,
+   "longLines": 1,
+   "widest": 304,
+   "functions": 1,
+   "consts": 0,
+   "mutable": 0,
+   "needs": 3,
+   "neededBy": 1,
+   "writesInto": [],
+   "early": [],
+   "longest": [
+    [
+     "installSound",
+     158,
+     5999
+    ],
+    [
+     "mix",
+     16,
+     710
+    ],
+    [
+     "source",
+     18,
+     668
+    ],
+    [
+     "=> 125",
+     11,
+     524
+    ]
+   ],
+   "touch": {
+    "core": 0,
+    "vis": 10
+   }
+  },
+  {
+   "file": "stats.js",
+   "dev": false,
+   "lines": 90,
+   "bytes": 5436,
+   "longLines": 0,
+   "widest": 186,
+   "functions": 15,
+   "consts": 8,
+   "mutable": 4,
+   "needs": 7,
+   "neededBy": 4,
+   "writesInto": [],
+   "early": [
+    [
+     "rules.js",
+     [
+      "foeKeys"
+     ],
+     false
+    ],
+    [
+     "save-format.js",
+     [
+      "potionKinds"
+     ],
+     false
+    ],
+    [
+     "survival.js",
+     [
+      "onSurvival"
+     ],
+     false
+    ]
+   ],
+   "longest": [
+    [
+     "statsView",
+     11,
+     1139
+    ],
+    [
+     "stepStats",
+     10,
+     421
+    ],
+    [
+     "soundStats",
+     5,
+     369
+    ],
+    [
+     "exportStatistics",
+     3,
+     217
+    ]
+   ],
+   "touch": {
+    "core": 1,
+    "vis": 1
+   }
+  },
+  {
+   "file": "hunt.js",
+   "dev": false,
+   "lines": 134,
+   "bytes": 7862,
+   "longLines": 0,
+   "widest": 171,
+   "functions": 18,
+   "consts": 6,
+   "mutable": 2,
+   "needs": 11,
+   "neededBy": 8,
+   "writesInto": [],
+   "early": [
+    [
+     "save-format.js",
+     [
+      "huntWaitMax"
+     ],
+     false
+    ],
+    [
+     "survival.js",
+     [
+      "survivalEvents",
+      "onSurvival"
+     ],
+     false
+    ],
+    [
+     "item-card.js",
+     [
+      "statNames",
+      "bonusMarks"
+     ],
+     false
+    ]
+   ],
+   "longest": [
+    [
+     "getBoss",
+     10,
+     687
+    ],
+    [
+     "exclusiveFrom",
+     13,
+     638
+    ],
+    [
+     "getExclusive",
+     7,
+     555
+    ],
+    [
+     "stepHunts",
+     14,
+     548
+    ]
+   ],
+   "touch": {
+    "core": 1,
+    "vis": 0
+   }
+  },
+  {
+   "file": "trophies.js",
+   "dev": false,
+   "lines": 64,
+   "bytes": 4525,
+   "longLines": 2,
+   "widest": 222,
+   "functions": 4,
+   "consts": 3,
+   "mutable": 1,
+   "needs": 7,
+   "neededBy": 2,
+   "writesInto": [],
+   "early": [
+    [
+     "item-card.js",
+     [
+      "bonusMarks"
+     ],
+     false
+    ],
+    [
+     "hunt.js",
+     [
+      "hunting"
+     ],
+     false
+    ]
+   ],
+   "longest": [
+    [
+     "trophyBook",
+     14,
+     1507
+    ],
+    [
+     "drawHuntSigns",
+     18,
+     613
+    ],
+    [
+     "=> 21",
+     3,
+     265
+    ],
+    [
+     "trophyArt",
+     4,
+     224
+    ]
+   ],
+   "touch": {
+    "core": 0,
+    "vis": 0
+   }
+  },
+  {
+   "file": "flasks.js",
+   "dev": false,
+   "lines": 143,
+   "bytes": 7659,
+   "longLines": 0,
+   "widest": 178,
+   "functions": 10,
+   "consts": 1,
+   "mutable": 0,
+   "needs": 8,
+   "neededBy": 2,
+   "writesInto": [],
+   "early": [],
+   "longest": [
+    [
+     "beltPanel",
+     27,
+     2157
+    ],
+    [
+     "installFlasks",
+     43,
+     1751
+    ],
+    [
+     "showLedger",
+     15,
+     1152
+    ],
+    [
+     "=> 12",
+     10,
+     829
+    ]
+   ],
+   "touch": {
+    "core": 0,
+    "vis": 2
+   }
+  },
+  {
+   "file": "game.js",
+   "dev": false,
+   "lines": 507,
+   "bytes": 37627,
+   "longLines": 29,
+   "widest": 1236,
+   "functions": 47,
+   "consts": 16,
+   "mutable": 33,
+   "needs": 32,
+   "neededBy": 38,
+   "writesInto": [
+    [
+     "embers.js",
+     [
+      "embers"
+     ]
+    ],
+    [
+     "frontier.js",
+     [
+      "offer",
+      "repairQuote"
+     ]
+    ],
+    [
+     "character.js",
+     [
+      "allocation"
+     ]
+    ],
+    [
+     "camp.js",
+     [
+      "alertPack"
+     ]
+    ]
+   ],
+   "early": [
+    [
+     "crossing.js",
+     [
+      "crossing",
+      "prepareCrossing",
+      "crossingMenu"
+     ],
+     false
+    ],
+    [
+     "save-format.js",
+     [
+      "validateHero",
+      "decodeHeroData"
+     ],
+     false
+    ],
+    [
+     "rules.js",
+     [
+      "migrate",
+      "fitFoe"
+     ],
+     false
+    ],
+    [
+     "camp.js",
+     [
+      "hunt"
+     ],
+     false
+    ],
+    [
+     "embers.js",
+     [
+      "embers"
+     ],
+     false
+    ],
+    [
+     "worlds.js",
+     [
+      "saveKey",
+      "preview",
+      "previewHero",
+      "enterWorld",
+      "world",
+      "settle",
+      "restoreDown",
+      "placeHero"
+     ],
+     false
+    ],
+    [
+     "survival.js",
+     [
+      "outfitBelt",
+      "renewItems"
+     ],
+     false
+    ],
+    [
+     "stats.js",
+     [
+      "record"
+     ],
+     false
+    ],
+    [
+     "frontier.js",
+     [
+      "expand",
+      "smith",
+      "shop",
+      "vault"
+     ],
+     false
+    ],
+    [
+     "west.js",
+     [
+      "west",
+      "westernPass"
+     ],
+     false
+    ],
+    [
+     "quest.js",
+     [
+      "clearRubble"
+     ],
+     false
+    ],
+    [
+     "hunt.js",
+     [
+      "restoreHunts"
+     ],
+     false
+    ],
+    [
+     "scene.js",
+     [
+      "createScene"
+     ],
+     false
+    ],
+    [
+     "sound.js",
+     [
+      "installSound"
+     ],
+     false
+    ],
+    [
+     "flasks.js",
+     [
+      "installFlasks"
+     ],
+     false
+    ],
+    [
+     "item-card.js",
+     [
+      "compareExample"
+     ],
+     false
+    ],
+    [
+     "character.js",
+     [
+      "openCharacter"
+     ],
+     false
+    ],
+    [
+     "items.js",
+     [
+      "openInventory"
+     ],
+     false
+    ]
+   ],
+   "longest": [
+    [
+     "draw",
+     59,
+     4926
+    ],
+    [
+     "tick",
+     63,
+     4278
+    ],
+    [
+     "actor",
+     36,
+     2993
+    ],
+    [
+     "save",
+     39,
+     1696
+    ]
+   ],
+   "touch": {
+    "core": 10,
+    "vis": 73
+   }
+  },
+  {
+   "file": "workshop.js",
+   "dev": true,
+   "lines": 191,
+   "bytes": 10664,
+   "longLines": 1,
+   "widest": 230,
+   "functions": 0,
+   "consts": 0,
+   "mutable": 0,
+   "needs": 11,
+   "neededBy": 0,
+   "writesInto": [
+    [
+     "game.js",
+     [
+      "s",
+      "loot",
+      "journeyRaw",
+      "journeyFailed",
+      "hit"
+     ]
+    ],
+    [
+     "frontier.js",
+     [
+      "offer",
+      "repairQuote"
+     ]
+    ],
+    [
+     "character.js",
+     [
+      "allocation",
+      "pendingTraining"
+     ]
+    ]
+   ],
+   "early": [],
+   "longest": [
+    [
+     "=> 3",
+     188,
+     10101
+    ],
+    [
+     "=> 143",
+     17,
+     1380
+    ],
+    [
+     "command",
+     26,
+     1212
+    ],
+    [
+     "=> 37",
+     24,
+     1172
+    ]
+   ],
+   "touch": {
+    "core": 3,
+    "vis": 3
+   }
+  },
+  {
+   "file": "laboratory.js",
+   "dev": true,
+   "lines": 230,
+   "bytes": 15138,
+   "longLines": 5,
+   "widest": 410,
+   "functions": 0,
+   "consts": 0,
+   "mutable": 0,
+   "needs": 5,
+   "neededBy": 0,
+   "writesInto": [
+    [
+     "game.js",
+     [
+      "s"
+     ]
+    ]
+   ],
+   "early": [],
+   "longest": [
+    [
+     "=> 3",
+     227,
+     14707
+    ],
+    [
+     "summary",
+     12,
+     1365
+    ],
+    [
+     "build",
+     20,
+     1269
+    ],
+    [
+     "terms",
+     10,
+     965
+    ]
+   ],
+   "touch": {
+    "core": 3,
+    "vis": 2
+   }
+  },
+  {
+   "file": "ui-workshop.js",
+   "dev": true,
+   "lines": 153,
+   "bytes": 9379,
+   "longLines": 3,
+   "widest": 236,
+   "functions": 0,
+   "consts": 0,
+   "mutable": 0,
+   "needs": 3,
+   "neededBy": 0,
+   "writesInto": [],
+   "early": [],
+   "longest": [
+    [
+     "=> 2",
+     151,
+     8433
+    ],
+    [
+     "draw",
+     108,
+     5982
+    ],
+    [
+     "=> 93",
+     57,
+     2480
+    ],
+    [
+     "=> 79",
+     6,
+     215
+    ]
+   ],
+   "touch": {
+    "core": 0,
+    "vis": 1
+   }
+  },
+  {
+   "file": "launch.js",
+   "dev": false,
+   "lines": 306,
+   "bytes": 17166,
+   "longLines": 3,
+   "widest": 283,
+   "functions": 0,
+   "consts": 0,
+   "mutable": 0,
+   "needs": 1,
+   "neededBy": 0,
+   "writesInto": [],
+   "early": [],
+   "longest": [
+    [
+     "=> 2",
+     304,
+     15534
+    ],
+    [
+     "bindBackups",
+     85,
+     3632
+    ],
+    [
+     "render",
+     48,
+     2235
+    ],
+    [
+     "backups",
+     33,
+     1956
+    ]
+   ],
+   "touch": {
+    "core": 1,
+    "vis": 73
+   }
+  }
+ ],
+ "globals": 772,
+ "mutable": [
+  [
+   "embers",
+   "embers.js",
+   [
+    "game.js"
+   ]
+  ],
+  [
+   "west",
+   "west.js",
+   [
+    "worlds.js"
+   ]
+  ],
+  [
+   "alertPack",
+   "camp.js",
+   [
+    "pursuit.js",
+    "worlds.js",
+    "game.js"
+   ]
+  ],
+  [
+   "offer",
+   "frontier.js",
+   [
+    "game.js",
+    "workshop.js"
+   ]
+  ],
+  [
+   "saleRows",
+   "frontier.js",
+   []
+  ],
+  [
+   "salePage",
+   "frontier.js",
+   []
+  ],
+  [
+   "vaultPage",
+   "frontier.js",
+   []
+  ],
+  [
+   "repairQuote",
+   "frontier.js",
+   [
+    "game.js",
+    "workshop.js"
+   ]
+  ],
+  [
+   "repairSerial",
+   "frontier.js",
+   []
+  ],
+  [
+   "blowSerial",
+   "survival.js",
+   []
+  ],
+  [
+   "survivalHeld",
+   "survival.js",
+   []
+  ],
+  [
+   "flask",
+   "survival.js",
+   []
+  ],
+  [
+   "chosenSlot",
+   "items.js",
+   []
+  ],
+  [
+   "badgeKey",
+   "items.js",
+   []
+  ],
+  [
+   "waresKey",
+   "gold.js",
+   []
+  ],
+  [
+   "toil",
+   "fortune.js",
+   []
+  ],
+  [
+   "atlasY",
+   "atlas.js",
+   [
+    "worlds.js"
+   ]
+  ],
+  [
+   "atlasScale",
+   "atlas.js",
+   [
+    "worlds.js"
+   ]
+  ],
+  [
+   "terrainCache",
+   "atlas.js",
+   [
+    "worlds.js"
+   ]
+  ],
+  [
+   "prints",
+   "atlas.js",
+   [
+    "worlds.js"
+   ]
+  ],
+  [
+   "lastPrint",
+   "atlas.js",
+   []
+  ],
+  [
+   "foot",
+   "atlas.js",
+   []
+  ],
+  [
+   "knownLand",
+   "atlas.js",
+   []
+  ],
+  [
+   "nextLand",
+   "atlas.js",
+   []
+  ],
+  [
+   "sinceLand",
+   "atlas.js",
+   []
+  ],
+  [
+   "remainingLand",
+   "atlas.js",
+   []
+  ],
+  [
+   "frostPuffs",
+   "atlas.js",
+   []
+  ],
+  [
+   "nextExhale",
+   "atlas.js",
+   []
+  ],
+  [
+   "allocation",
+   "character.js",
+   [
+    "game.js",
+    "workshop.js"
+   ]
+  ],
+  [
+   "pendingTraining",
+   "character.js",
+   [
+    "workshop.js"
+   ]
+  ],
+  [
+   "world",
+   "worlds.js",
+   []
+  ],
+  [
+   "outside",
+   "worlds.js",
+   []
+  ],
+  [
+   "session",
+   "stats.js",
+   []
+  ],
+  [
+   "idleFor",
+   "stats.js",
+   []
+  ],
+  [
+   "healthSeen",
+   "stats.js",
+   []
+  ],
+  [
+   "soundRecord",
+   "stats.js",
+   []
+  ],
+  [
+   "lull",
+   "hunt.js",
+   []
+  ],
+  [
+   "surgeLeft",
+   "hunt.js",
+   []
+  ],
+  [
+   "wardFlash",
+   "trophies.js",
+   []
+  ],
+  [
+   "gameSound",
+   "game.js",
+   []
+  ],
+  [
+   "W",
+   "game.js",
+   []
+  ],
+  [
+   "H",
+   "game.js",
+   []
+  ],
+  [
+   "Z",
+   "game.js",
+   []
+  ],
+  [
+   "cam",
+   "game.js",
+   [
+    "crossing.js",
+    "worlds.js"
+   ]
+  ],
+  [
+   "cx",
+   "game.js",
+   [
+    "crossing.js",
+    "worlds.js"
+   ]
+  ],
+  [
+   "time",
+   "game.js",
+   []
+  ],
+  [
+   "last",
+   "game.js",
+   []
+  ],
+  [
+   "modal",
+   "game.js",
+   []
+  ],
+  [
+   "goal",
+   "game.js",
+   [
+    "frontier.js"
+   ]
+  ],
+  [
+   "joy",
+   "game.js",
+   []
+  ],
+  [
+   "keys",
+   "game.js",
+   []
+  ],
+  [
+   "fx",
+   "game.js",
+   [
+    "worlds.js"
+   ]
+  ],
+  [
+   "msg",
+   "game.js",
+   []
+  ],
+  [
+   "until",
+   "game.js",
+   []
+  ],
+  [
+   "s",
+   "game.js",
+   [
+    "workshop.js",
+    "laboratory.js"
+   ]
+  ],
+  [
+   "refunded",
+   "game.js",
+   []
+  ],
+  [
+   "journeyRaw",
+   "game.js",
+   [
+    "workshop.js"
+   ]
+  ],
+  [
+   "journeyFailed",
+   "game.js",
+   [
+    "workshop.js"
+   ]
+  ],
+  [
+   "savedAt",
+   "game.js",
+   []
+  ],
+  [
+   "saveIssue",
+   "game.js",
+   []
+  ],
+  [
+   "copyIssue",
+   "game.js",
+   []
+  ],
+  [
+   "hero",
+   "game.js",
+   []
+  ],
+  [
+   "mobs",
+   "game.js",
+   [
+    "worlds.js"
+   ]
+  ],
+  [
+   "loot",
+   "game.js",
+   [
+    "workshop.js"
+   ]
+  ],
+  [
+   "noticeUntil",
+   "game.js",
+   []
+  ],
+  [
+   "draft",
+   "game.js",
+   []
+  ],
+  [
+   "seed",
+   "game.js",
+   []
+  ],
+  [
+   "trees",
+   "game.js",
+   []
+  ],
+  [
+   "render3d",
+   "game.js",
+   [
+    "worlds.js"
+   ]
+  ],
+  [
+   "impact",
+   "game.js",
+   []
+  ],
+  [
+   "vx",
+   "game.js",
+   [
+    "worlds.js"
+   ]
+  ],
+  [
+   "vy",
+   "game.js",
+   [
+    "worlds.js"
+   ]
+  ]
+ ],
+ "twice": [],
+ "circles": [
+  [
+   "sound.js",
+   "fortune.js",
+   "combat-ui.js",
+   "flasks.js",
+   "trophies.js",
+   "paths.js",
+   "stats.js",
+   "gold.js",
+   "fury.js",
+   "barbarian.js",
+   "sectors.js",
+   "burrows.js",
+   "scene.js",
+   "pass.js",
+   "regions.js",
+   "hunt.js",
+   "atlas.js",
+   "space.js",
+   "pursuit.js",
+   "crowd.js",
+   "woodland.js",
+   "quest.js",
+   "dungeon.js",
+   "embers.js",
+   "daylight.js",
+   "remains.js",
+   "west.js",
+   "worlds.js",
+   "camp.js",
+   "frontier.js",
+   "item-card.js",
+   "character.js",
+   "survival.js",
+   "loot.js",
+   "items.js",
+   "rules.js",
+   "game.js",
+   "crossing.js"
+  ]
+ ],
+ "widest": [
+  [
+   "hero",
+   "game.js",
+   27
+  ],
+  [
+   "s",
+   "game.js",
+   27
+  ],
+  [
+   "crossing",
+   "crossing.js",
+   22
+  ],
+  [
+   "mobs",
+   "game.js",
+   18
+  ],
+  [
+   "world",
+   "worlds.js",
+   18
+  ],
+  [
+   "west",
+   "west.js",
+   15
+  ],
+  [
+   "D",
+   "game.js",
+   15
+  ],
+  [
+   "time",
+   "game.js",
+   15
+  ],
+  [
+   "openPanel",
+   "game.js",
+   13
+  ],
+  [
+   "modal",
+   "game.js",
+   12
+  ],
+  [
+   "clamp",
+   "game.js",
+   12
+  ],
+  [
+   "calc",
+   "game.js",
+   12
+  ],
+  [
+   "rules",
+   "rules.js",
+   12
+  ],
+  [
+   "$",
+   "game.js",
+   11
+  ],
+  [
+   "solids",
+   "camp.js",
+   9
+  ],
+  [
+   "W",
+   "game.js",
+   9
+  ],
+  [
+   "Z",
+   "game.js",
+   9
+  ],
+  [
+   "stillAir",
+   "daylight.js",
+   9
+  ],
+  [
+   "collections",
+   "items.js",
+   9
+  ],
+  [
+   "save",
+   "game.js",
+   8
+  ],
+  [
+   "gameSound",
+   "game.js",
+   8
+  ],
+  [
+   "cx",
+   "game.js",
+   8
+  ],
+  [
+   "H",
+   "game.js",
+   8
+  ],
+  [
+   "people",
+   "camp.js",
+   8
+  ],
+  [
+   "c",
+   "game.js",
+   8
+  ]
+ ],
+ "inline": 54,
+ "other": [
+  [
+   "flasks.css",
+   {
+    "core": 0,
+    "vis": 2
+   }
+  ],
+  [
+   "index.html",
+   {
+    "core": 9,
+    "vis": 102
+   }
+  ],
+  [
+   "title.css",
+   {
+    "core": 0,
+    "vis": 8
+   }
+  ],
+  [
+   "field.css",
+   {
+    "core": 0,
+    "vis": 14
+   }
+  ],
+  [
+   "north.css",
+   {
+    "core": 0,
+    "vis": 8
+   }
+  ],
+  [
+   "sets.css",
+   {
+    "core": 0,
+    "vis": 1
+   }
+  ],
+  [
+   "audio-bank.json",
+   {
+    "core": 0,
+    "vis": 5
+   }
+  ],
+  [
+   "Cormorant-OFL.txt",
+   {
+    "core": 0,
+    "vis": 1
+   }
+  ],
+  [
+   "gear-art.css",
+   {
+    "core": 0,
+    "vis": 1
+   }
+  ],
+  [
+   "figures.css",
+   {
+    "core": 0,
+    "vis": 2
+   }
+  ],
+  [
+   "grain.svg",
+   {
+    "core": 0,
+    "vis": 1
+   }
+  ],
+  [
+   "three-license.txt",
+   {
+    "core": 0,
+    "vis": 1
+   }
+  ],
+  [
+   "three.min.js",
+   {
+    "core": 0,
+    "vis": 1
+   }
+  ]
+ ]
+}

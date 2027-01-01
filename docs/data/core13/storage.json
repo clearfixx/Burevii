@@ -1,0 +1,378 @@
+{
+ "drops": {
+  "development": {
+   "perVictory": 1,
+   "chars": 55.04066666666667
+  },
+  "release": {
+   "perVictory": 0.5385,
+   "chars": 55.445991952955744
+  }
+ },
+ "parts": {
+  "now": {
+   "bag": 3976,
+   "storage": 3976,
+   "down": 2905,
+   "stats": 1381,
+   "eq": 468,
+   "hunts": 194,
+   "potions": 177,
+   "quests": 135,
+   "found": 111,
+   "skills": 64,
+   "hunt": 26,
+   "a": 19,
+   "fortune": 19,
+   "played": 13,
+   "potion": 10,
+   "gold": 7,
+   "xp": 6,
+   "k": 6,
+   "embers": 6,
+   "deaths": 3,
+   "boss": 3,
+   "lv": 2,
+   "pendingDrops": 2,
+   "points": 1,
+   "v": 1,
+   "difficulty": 1,
+   "place": 1
+  },
+  "future": {
+   "storage": 39858,
+   "down": 29041,
+   "book": 9891,
+   "atlas": 9501,
+   "quests": 9425,
+   "hunts": 4741,
+   "bag": 3976,
+   "found": 1491,
+   "stats": 1381,
+   "runes": 1351,
+   "eq": 468,
+   "potions": 177,
+   "skills": 64,
+   "effects": 53,
+   "hunt": 26,
+   "a": 19,
+   "fortune": 19,
+   "played": 13,
+   "potion": 10,
+   "gold": 7,
+   "xp": 6,
+   "k": 6,
+   "embers": 6,
+   "deaths": 3,
+   "boss": 3,
+   "lv": 2,
+   "pendingDrops": 2,
+   "points": 1,
+   "v": 1,
+   "difficulty": 1,
+   "place": 1
+  }
+ },
+ "rows": [
+  {
+   "game": "зараз",
+   "pace": 160,
+   "hours": 100,
+   "profile": "development",
+   "collected": 13754,
+   "items": 16000,
+   "untouched": 910405
+  },
+  {
+   "game": "зараз",
+   "pace": 160,
+   "hours": 100,
+   "profile": "release",
+   "collected": 13754,
+   "items": 8616,
+   "untouched": 500093
+  },
+  {
+   "game": "зараз",
+   "pace": 160,
+   "hours": 500,
+   "profile": "development",
+   "collected": 13754,
+   "items": 80000,
+   "untouched": 4497007
+  },
+  {
+   "game": "зараз",
+   "pace": 160,
+   "hours": 500,
+   "profile": "release",
+   "collected": 13754,
+   "items": 43080,
+   "untouched": 2445447
+  },
+  {
+   "game": "зараз",
+   "pace": 160,
+   "hours": 1000,
+   "profile": "development",
+   "collected": 13755,
+   "items": 160000,
+   "untouched": 8980262
+  },
+  {
+   "game": "зараз",
+   "pace": 160,
+   "hours": 1000,
+   "profile": "release",
+   "collected": 13755,
+   "items": 86160,
+   "untouched": 4877142
+  },
+  {
+   "game": "зараз",
+   "pace": 338,
+   "hours": 100,
+   "profile": "development",
+   "collected": 13754,
+   "items": 33800,
+   "untouched": 1907929
+  },
+  {
+   "game": "зараз",
+   "pace": 338,
+   "hours": 100,
+   "profile": "release",
+   "collected": 13754,
+   "items": 18201,
+   "untouched": 1041144
+  },
+  {
+   "game": "зараз",
+   "pace": 338,
+   "hours": 500,
+   "profile": "development",
+   "collected": 13755,
+   "items": 169000,
+   "untouched": 9484628
+  },
+  {
+   "game": "зараз",
+   "pace": 338,
+   "hours": 500,
+   "profile": "release",
+   "collected": 13755,
+   "items": 91007,
+   "untouched": 5150707
+  },
+  {
+   "game": "зараз",
+   "pace": 338,
+   "hours": 1000,
+   "profile": "development",
+   "collected": 13755,
+   "items": 338000,
+   "untouched": 18955500
+  },
+  {
+   "game": "зараз",
+   "pace": 338,
+   "hours": 1000,
+   "profile": "release",
+   "collected": 13755,
+   "items": 182013,
+   "untouched": 10287659
+  },
+  {
+   "game": "велика гра",
+   "pace": 160,
+   "hours": 100,
+   "profile": "development",
+   "collected": 111822,
+   "items": 16000,
+   "untouched": 1008473
+  },
+  {
+   "game": "велика гра",
+   "pace": 160,
+   "hours": 100,
+   "profile": "release",
+   "collected": 111822,
+   "items": 8616,
+   "untouched": 598161
+  },
+  {
+   "game": "велика гра",
+   "pace": 160,
+   "hours": 500,
+   "profile": "development",
+   "collected": 111822,
+   "items": 80000,
+   "untouched": 4595075
+  },
+  {
+   "game": "велика гра",
+   "pace": 160,
+   "hours": 500,
+   "profile": "release",
+   "collected": 111822,
+   "items": 43080,
+   "untouched": 2543515
+  },
+  {
+   "game": "велика гра",
+   "pace": 160,
+   "hours": 1000,
+   "profile": "development",
+   "collected": 111823,
+   "items": 160000,
+   "untouched": 9078330
+  },
+  {
+   "game": "велика гра",
+   "pace": 160,
+   "hours": 1000,
+   "profile": "release",
+   "collected": 111823,
+   "items": 86160,
+   "untouched": 4975210
+  },
+  {
+   "game": "велика гра",
+   "pace": 338,
+   "hours": 100,
+   "profile": "development",
+   "collected": 111822,
+   "items": 33800,
+   "untouched": 2005997
+  },
+  {
+   "game": "велика гра",
+   "pace": 338,
+   "hours": 100,
+   "profile": "release",
+   "collected": 111822,
+   "items": 18201,
+   "untouched": 1139212
+  },
+  {
+   "game": "велика гра",
+   "pace": 338,
+   "hours": 500,
+   "profile": "development",
+   "collected": 111823,
+   "items": 169000,
+   "untouched": 9582696
+  },
+  {
+   "game": "велика гра",
+   "pace": 338,
+   "hours": 500,
+   "profile": "release",
+   "collected": 111823,
+   "items": 91007,
+   "untouched": 5248775
+  },
+  {
+   "game": "велика гра",
+   "pace": 338,
+   "hours": 1000,
+   "profile": "development",
+   "collected": 111823,
+   "items": 338000,
+   "untouched": 19053568
+  },
+  {
+   "game": "велика гра",
+   "pace": 338,
+   "hours": 1000,
+   "profile": "release",
+   "collected": 111823,
+   "items": 182013,
+   "untouched": 10385727
+  }
+ ],
+ "times": [
+  {
+   "items": 0,
+   "chars": 13755,
+   "saveMs": 0.31,
+   "loadMs": 1.5
+  },
+  {
+   "items": 300,
+   "chars": 46980,
+   "saveMs": 0.89,
+   "loadMs": 8.22
+  },
+  {
+   "items": 3000,
+   "chars": 346519,
+   "saveMs": 10.08,
+   "loadMs": 28.29
+  },
+  {
+   "items": 30000,
+   "chars": 3341404,
+   "saveMs": 81.07,
+   "loadMs": 411.36
+  }
+ ],
+ "hoursToFull": [
+  {
+   "pace": 160,
+   "profile": "development",
+   "quota": 5200000,
+   "copyLost": 288,
+   "saveFails": 578
+  },
+  {
+   "pace": 160,
+   "profile": "development",
+   "quota": 2600000,
+   "copyLost": 143,
+   "saveFails": 288
+  },
+  {
+   "pace": 160,
+   "profile": "release",
+   "quota": 5200000,
+   "copyLost": 532,
+   "saveFails": 1066
+  },
+  {
+   "pace": 160,
+   "profile": "release",
+   "quota": 2600000,
+   "copyLost": 264,
+   "saveFails": 532
+  },
+  {
+   "pace": 338,
+   "profile": "development",
+   "quota": 5200000,
+   "copyLost": 137,
+   "saveFails": 274
+  },
+  {
+   "pace": 338,
+   "profile": "development",
+   "quota": 2600000,
+   "copyLost": 68,
+   "saveFails": 137
+  },
+  {
+   "pace": 338,
+   "profile": "release",
+   "quota": 5200000,
+   "copyLost": 252,
+   "saveFails": 505
+  },
+  {
+   "pace": 338,
+   "profile": "release",
+   "quota": 2600000,
+   "copyLost": 125,
+   "saveFails": 252
+  }
+ ]
+}
