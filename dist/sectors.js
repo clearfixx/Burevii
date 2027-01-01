@@ -43,6 +43,24 @@ function partitionLand(xyz,rgb,sun,bend){
   return [...bins.values()]
 }
 
+// Sector faces are independent triangles. Compute one unit normal per face;
+// keep signed 16-bit attributes for the shadow shader's normal bias.
+function sectorNormals(p){
+  const out=new Int16Array(p.length),sqrt=Math.sqrt,round=Math.round
+  for(let i=0;i<p.length;i+=9){
+    const ax=p[i+3]-p[i],ay=p[i+4]-p[i+1],az=p[i+5]-p[i+2]
+    const bx=p[i+6]-p[i],by=p[i+7]-p[i+1],bz=p[i+8]-p[i+2]
+    const x=ay*bz-az*by,y=az*bx-ax*bz,z=ax*by-ay*bx
+    const length=sqrt(x*x+y*y+z*z)
+    if(!length)continue
+    const k=32767/length
+    out[i]=out[i+3]=out[i+6]=round(x*k)
+    out[i+1]=out[i+4]=out[i+7]=round(y*k)
+    out[i+2]=out[i+5]=out[i+8]=round(z*k)
+  }
+  return out
+}
+
 function streamLand(T,scene,renderer,bins,wind){
   const material=new T.MeshStandardMaterial({vertexColors:true,flatShading:true})
   if(wind)bindForestWind(material,wind)
@@ -86,7 +104,7 @@ function streamLand(T,scene,renderer,bins,wind){
         geo.setAttribute('position',new T.BufferAttribute(b.position,3))
         geo.setAttribute('color',new T.BufferAttribute(b.color,3,!b.hdr))
         if(b.bend)geo.setAttribute('treeBend',new T.BufferAttribute(b.bend,1,true))
-        geo.computeVertexNormals()
+        geo.setAttribute('normal',new T.BufferAttribute(sectorNormals(b.position),3,true))
         if(!b.sphere){
           geo.computeBoundingSphere()
           if(b.bend)geo.boundingSphere.radius+=10
@@ -94,6 +112,8 @@ function streamLand(T,scene,renderer,bins,wind){
         }else geo.boundingSphere=b.sphere
         stats.residentBytes+=b.bytes+geo.attributes.normal.array.byteLength
         b.mesh=new T.Mesh(geo,material)
+        // Coordinates are already in world space. Wind moves vertices in the shader.
+        b.mesh.matrixAutoUpdate=false
         b.mesh.name='land:'+b.id
         b.mesh.castShadow=b.mesh.receiveShadow=true
         scene.add(b.mesh)
