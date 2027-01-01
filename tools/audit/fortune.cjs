@@ -37,4 +37,4 @@ if(require.main===module){
    drought:Object.fromEntries([3,4,5].map(q=>[q,{half:round(top(r.gaps[q],.5)),p95:round(top(r.gaps[q],.95)),most:round(top(r.gaps[q],1))}])),firstSet:round(middle(sets.map(x=>x??60)),1),firstSetWorst:round(Math.max(...sets.map(x=>x??60)),1)})}
  write('core11/fortune.json',{hours,rows})
 }
-module.exports={MODELS}
+module.exports={MODELS,RUN}
