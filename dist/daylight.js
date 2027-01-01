@@ -2,8 +2,8 @@
 // Keep the first 130 map units of the northern approach clear.
 const daylight = Object.freeze({
   fill:1.48, direct:2.18, shadows:.32, fire:1,
-  sun:0xffdda6, sky:0xd2e4ff, bounce:0x9184ae, air:0xc2d6e4,
-  near:1098, far:1630, towardSun:[-870,930,510]
+  sun:0xffdfa9, sky:0xc7dfff, bounce:0x9184ae, air:0xc2d6e4,
+  near:1098, far:1540, towardSun:[-870,930,510]
 })
 
 const atmosphere = Object.freeze(crossing?.tempest ? {
@@ -11,8 +11,8 @@ const atmosphere = Object.freeze(crossing?.tempest ? {
   near:1060, far:1260, towardSun:[-970,530,340],
   fill:1.12, direct:.94, shadows:.24, fire:1.85
 } : crossing?.mode==='evening' ? {
-  sun:0xff9753, sky:0x9eaff4, bounce:0x836594, air:0x958aa8,
-  near:1085, far:1530, towardSun:[-970,530,340],
+  sun:0xffa15c, sky:0x99b5ef, bounce:0x836594, air:0x958aa8,
+  near:1098, far:1460, towardSun:[-970,530,340],
   fill:1.04, direct:1.36, shadows:.44, fire:1.8
 } : crossing?.mode==='snow' ? {
   sun:0xe0edff, sky:0xd1deef, bounce:0x9cabc2, air:0xc9d8e6,
@@ -119,7 +119,47 @@ function forestGust(t){
   const storm=crossing.mode==='snow'
   return storm?.25+.75*airGust(t):.06+.32*airGust(t*.48)
 }
+// The fronts run across the pass in map coordinates. The gradient repeats
+// at zero opacity, so crossing a cell boundary never resets the pattern.
+function passSky(ctx,t,dusk){
+  const w=W/Z,h=H/Z,left=cx-w/2,top=cam-h*.53
+  const low=globalThis.bureviiPrefs?.quality==='low'
+  ctx.save()
+  if(!low){
+    const span=840,offset=t*8
+    const first=Math.floor((left+.46*top-offset)/span)
+    const end=left+w+.46*(top+h)
+    const start=first*span+offset,tiles=Math.ceil((end-start)/span)
+    const dx=tiles*span/(1+.46*.46)
+    const shade=ctx.createLinearGradient(start,0,start+dx,.46*dx)
+    for(let i=0;i<tiles;i++){
+      shade.addColorStop(i/tiles,'#23386400')
+      shade.addColorStop((i+.18)/tiles,'#23386400')
+      shade.addColorStop((i+.35)/tiles,dusk?'#19225027':'#203c6322')
+      shade.addColorStop((i+.43)/tiles,'#263c600f')
+      shade.addColorStop((i+.57)/tiles,'#23386400')
+      shade.addColorStop((i+.72)/tiles,dusk?'#ffa35c1e':'#ffeab517')
+      shade.addColorStop((i+.93)/tiles,'#ffeab500')
+    }
+    shade.addColorStop(1,'#ffeab500')
+    ctx.fillStyle=shade
+    ctx.fillRect(left,top,w,h)
+  }
+  // Only the distant northern slopes take the last light.
+  const depth=h*.53-112
+  if(depth>0){
+    const veil=ctx.createLinearGradient(0,top,0,top+depth)
+    veil.addColorStop(0,dusk?'#f29a744a':'#a4c7ea46')
+    veil.addColorStop(.52,dusk?'#ab92c327':'#bcd6e91c')
+    veil.addColorStop(1,dusk?'#ab92c300':'#bcd6e900')
+    ctx.fillStyle=veil
+    ctx.fillRect(left,top,w,depth)
+  }
+  ctx.restore()
+}
 function drawAir(ctx,seconds){
+  if(crossing.mode==='light'||crossing.mode==='evening')
+    passSky(ctx,stillAir?0:seconds,crossing.mode==='evening')
   if(!stillAir&&typeof west!=="undefined"&&west?.valley&&globalThis.bureviiPrefs?.quality!=="low")driftSnow(ctx,seconds)
   if(crossing.pass&&crossing.hut)chimneyAir(ctx,stillAir?1.4:seconds)
   if(typeof west!=='undefined'&&west?.homeLights&&Math.abs(cx+129)<W/Z*.5+310&&Math.abs(cam)<H/Z*.55+350)
@@ -142,13 +182,14 @@ function drawAir(ctx,seconds){
     ctx.globalCompositeOperation='source-over'
   }
   if(crossing.mode==='snow'){
-    const t=stillAir?0:seconds
+    const storm=!!crossing.tempest
+    const t=stillAir?0:seconds*(storm?1:.62)
     const gust=airGust(t)
-    const wind=156*t-50*Math.cos(1.7*t)-16*Math.cos(3.1*t)
+    const wind=(storm?1:.58)*(156*t-50*Math.cos(1.7*t)-16*Math.cos(3.1*t))
     const w=W/Z,h=H/Z,left=cx-w/2,top=cam-h*.53
     // Keep melee range open even when the camera is zoomed in.
-    const fog=ctx.createRadialGradient(cx,cam-16,44,cx,cam-16,265)
-    for(const [at,alpha] of [[0,.04],[.22,.16],[.6,.49],[1,.83]])
+    const fog=ctx.createRadialGradient(cx,cam-16,62,cx,cam-16,storm?275:330)
+    for(const [at,alpha] of [[0,0],[.22,.12],[.6,.44],[1,storm?.83:.68]])
       fog.addColorStop(at,(crossing.tempest?'rgba(91,105,148,':'rgba(200,218,231,')+alpha+')')
     ctx.fillStyle=fog
     ctx.fillRect(left,top,w,h)
@@ -157,18 +198,19 @@ function drawAir(ctx,seconds){
     const bands=ctx.createLinearGradient(cx,cam+(offset-300)/Z,cx-160/Z,cam+(offset+300)/Z)
     for(const [at,a] of [[0,0],[.19,.29],[.34,0],[.57,.05],[.76,.34],[1,0]])
       bands.addColorStop(at,'rgba(237,248,255,'+a+')')
-    ctx.globalAlpha=.5+.5*gust
+    ctx.globalAlpha=(storm?.45:.22)*(1+gust)
     ctx.fillStyle=bands
     ctx.fillRect(left,top,w,h)
     const width=W+40,height=H+40
-    const count=Math.min(720,Math.ceil(W*H/800))
+    const low=globalThis.bureviiPrefs?.quality==='low'
+    const count=Math.ceil(Math.min(720,W*H/800)*(low?.58:1)*(storm?1:.75))
     ctx.strokeStyle='#fff'
     ctx.lineCap='round'
     for(let layer=0;layer<3;layer++){
       const scale=.65+layer*.57
       const length=(1.6+layer*1.7)*(1+gust)/Z
       ctx.lineWidth=(1.25+layer*.75)/Z
-      ctx.globalAlpha=.59+layer*.14
+      ctx.globalAlpha=(.59+layer*.14)*(storm?1:.85)
       ctx.beginPath()
       for(let i=0;i<Math.ceil(count*(1-layer*.28));i++){
         const phase=i*7.137+layer*43
@@ -178,7 +220,7 @@ function drawAir(ctx,seconds){
         const x=left+(((dx%width)+width)%width-20)/Z
         const y=top+(((dy%height)+height)%height-20)/Z
         ctx.moveTo(x,y)
-        ctx.lineTo(x+length,y+length*(.73-.45*gust+.19*wave))
+        ctx.lineTo(x+length*(storm?1:.44),y+length*((storm?.73:1.05)-.45*gust+.19*wave))
       }
       ctx.stroke()
     }

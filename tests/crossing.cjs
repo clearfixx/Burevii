@@ -1003,9 +1003,9 @@ assert.deepEqual(light,pass,'Daylight must preserve layout, spawn, storage and g
 for(const mode of ['evening','snow']){
   assert.deepEqual(run('?art='+mode+'&view=hut'),pass)
 }
-function flakes(reduced){
+function flakes(reduced,storm=false,low=false){
   const points=[]
-  const env={crossing:{mode:'snow'},W:393,H:852,Z:1,cx:0,cam:-610,
+  const env={bureviiPrefs:{quality:low?'low':'normal'},crossing:{mode:'snow',tempest:storm},W:393,H:852,Z:1,cx:0,cam:-610,
     matchMedia:()=>({matches:reduced})}
   const draw=vm.runInNewContext(read('daylight.js')+'\ndrawAir',env)
   const noop=()=>{}
@@ -1015,13 +1015,37 @@ function flakes(reduced){
     lineTo(x,y){assert.ok(Number.isFinite(x+y));points.push([x,y])}}
   draw(ctx,0)
   const first=points.splice(0)
-  assert.ok(first.length>850 && first.length<950)
+  const target=storm?905:680;assert(Math.abs(first.length-target*(low?.58:1))<10)
   draw(ctx,1)
   if(reduced)assert.deepEqual(points,first)
   else assert.notDeepEqual(points,first)
 }
 flakes(false)
 flakes(true)
+flakes(false,true)
+flakes(true,true,true)
+function testSky(reduced,quality){
+ const env={crossing:{mode:'light'},W:393,H:852,Z:1,cx:-2030,cam:-750,
+   bureviiPrefs:{quality},matchMedia:()=>({matches:reduced})}
+ const draw=vm.runInNewContext(read('daylight.js')+'\ndrawAir',env)
+ const gradients=[]
+ const ctx={save(){},restore(){},fillRect(){},createLinearGradient(...args){
+   assert(args.every(Number.isFinite))
+   gradients.push(args)
+   return {addColorStop(n){assert(n>=0&&n<=1)}}
+ }}
+ draw(ctx,20)
+ const first=gradients.splice(0)
+ assert.equal(first.length,quality==='low'?1:2)
+ assert.equal(first.at(-1)[3],env.cam-112)
+ draw(ctx,23)
+ if(reduced||quality==='low')assert.deepEqual(first,gradients)
+ else assert.notDeepEqual(first,gradients)
+ env.Z=2;env.cam=250;env.cx=100;draw(ctx,25)
+}
+testSky(false,'normal')
+testSky(true,'normal')
+testSky(false,'low')
 const probe=vm.runInNewContext(read('crossing.js')+'\nframeProbe',{URLSearchParams})
 const reports=[]
 const sample=probe(data=>reports.push(data))
