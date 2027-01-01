@@ -168,3 +168,22 @@
  #panel .difference span:nth-child(2){grid-row:2;grid-column:1/-1;padding-left:1.65em;color:#c6d0d5}
  #panel .difference b{grid-column:2;grid-row:1}
 }
+
+/* The action row and banner occupy their own space. Only the comparison scrolls. */
+#panel:has(> .inspectSheet){display:flex;flex-direction:column;overflow:hidden;padding-bottom:8px}
+#panel:has(> .inspectSheet)>.banner{position:static;flex:none;margin-bottom:0}
+#panel .inspectSheet{display:flex;flex-direction:column;min-height:0}
+.inspectSheet .itemScroll{overflow-y:auto;overscroll-behavior:contain;min-height:0;scroll-padding-block:8px;padding:3px 2px 9px}
+#panel .inspectSheet .itemActions{position:static;flex:none;margin:0;padding:8px 0 0;background:transparent;flex-wrap:nowrap;gap:6px}
+#panel .inspectSheet .itemActions button{flex:1 1 0;min-width:0;font-size:clamp(14px,4vw,17px);padding:5px 2px;line-height:1.2}
+#panel .inspectSheet .itemActions .itemBack{flex:0 0 44px;font-size:24px}
+.inspectSheet .discardArea:not(:empty){margin:12px 0 0;border-top:1px solid var(--rule);text-align:right}
+.inspectSheet .itemLead>div,.inspectSheet .wornNow>div{min-width:0}
+#panel .inspectSheet .difference{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name change" "values values";gap:2px 8px;line-height:1.35;font-size:14px}
+.inspectSheet .difference span:first-child{grid-area:name}
+.inspectSheet .difference span:nth-child(2){grid-area:values;padding-left:1.65em;font-size:13px;color:#ced4d6}
+.inspectSheet .difference b{grid-area:change;white-space:nowrap}
+@media(max-height:440px){
+ #panel:has(> .inspectSheet)>.banner{padding-block:0}
+ #panel:has(> .inspectSheet)>.banner h2{font-size:18px;margin:0;padding-block:7px}
+}
