@@ -830,7 +830,9 @@ const hearths=(west?.coal?.ovens||[]).map(p=>{
  }
  return {p,root,smoke}
 })
-const hare=west?.valley&&!stillAir?snowHare(scene,group,gem):null
+const printsWild=[]
+const stag=west?.valley&&!stillAir?winterStag(T,scene,group,mesh,gem,pipe,printsWild):null
+const hare=west?.valley&&!stillAir?snowHare(scene,group,gem,printsWild):null
 const birds=west?.caravan?ravens(T,scene):null
 const drawHero=model(hero)
 const ribbon=west?.bell?group(scene,west.south.mill[0]-74,47,west.south.mill[1]/.8+38):null
@@ -844,6 +846,7 @@ const active=new Map(),spares=new Map()
 const appearances=passAppearances(west?.valley?mobs:[])
 function drawField(dt){
  drawHero(dt)
+ stag?.(time,hero,cx,cam,W/Z,H/Z)
  hare?.(time,hero,cx,cam,W/Z,H/Z)
  birds?.(time,hero,cx,cam,W/Z,H/Z)
  for(const {p,root,smoke} of hearths){
@@ -920,6 +923,7 @@ bootLayer?.()
 renderer.render(scene,camera)
 if(crossing?.perf)crossing.calls=renderer.info?.render?.calls
 }
+drawPass.wildTracks=printsWild
 drawPass.bootLayer=!!bootLayer
 drawPass.renderer=renderer
 return drawPass
@@ -1360,6 +1364,15 @@ function campResident(T,scene,land,p,group,mesh,gem,pipe,box){
   }
   arm.rotation.x=guide?0:-(heal?.18+gesture*.99:.24+gesture*.54)
   arm.rotation.y=guide?0:-side*(.18+gesture*.36)
+  // The guide scans the trail, Ruta tilts her vial, Lada reads the scroll.
+  const inspect=still?0:Math.max(0,Math.sin(t*.46+1.8))**6
+  if(guide)head.rotation.y-=side*.66*inspect
+  if(heal)arm.rotation.z=side*.55*gesture
+  if(shop){
+   head.rotation.x+=.29*inspect
+   arm.rotation.x-=.56*inspect
+   arm.rotation.y-=side*.23*inspect
+  }
  }
 }
 
@@ -1836,7 +1849,7 @@ function fallenPines(land,group,mesh,gem,pipe,snow,field){
 function ravens(T,scene){
  const birds=[]
  const mat=new T.MeshStandardMaterial({color:0x242839,roughness:1,flatShading:true,side:T.DoubleSide})
- for(const [x,y] of [[-121,-2508],[30,-2593],[-2350,-3630],[-2110,-3770]]){
+ for(const [x,y] of [[-121,-2508],[30,-2593],[-2350,-3630],[-2110,-3770],[-360,75]]){
    for(let j=0;j<3;j++){
      const geo=new T.BufferGeometry()
      const pos=new T.Float32BufferAttribute([
@@ -1987,7 +2000,80 @@ function clothMotion(T,scene,cloths){
 }
 
 // A short, fixed run into the stand, off the navigation grid and outside combat.
-function snowHare(scene,group,gem){
+// A single clearing north-east of the sawmill. No combat actors or loot RNG.
+function winterStag(T,scene,group,mesh,gem,pipe,marks){
+ const root=group(scene),body=group(root,0,26,0),neck=group(body,0,4,10)
+ root.name='winter-stag'
+ const batch=jointPainter(T),coat=0x99613d,umber=0x613727,cream=0xefd9ad
+ gem(body,coat,0,0,0,8,9,20)
+ gem(body,umber,0,1,10,8,10,9)
+ gem(body,cream,0,1,-16,6,6,5)
+ gem(body,cream,0,5,-20,2,5,2).rotation.x=-.7
+ gem(neck,umber,0,7,4,6,12,6).rotation.x=.52
+ gem(neck,cream,0,8,9,4,8,2).rotation.x=.5
+ gem(neck,coat,0,16,10,5,6,8)
+ gem(neck,umber,0,14,16,4,4,6)
+ gem(neck,0x231d20,0,14,21,3,2,2)
+ const legs=[]
+ for(const side of [-1,1]){
+  gem(neck,0x151824,side*4,17,13,1.2,1.2,1.2)
+  gem(neck,coat,side*6,20,7,2,5,2).rotation.z=-side*.92
+  const horn=group(neck,side*3,19,9)
+  for(const [x,y,z,h,tilt,sweep] of [[3,5,-2,13,.56,-.32],[7,14,-6,11,.2,-.5],[4,9,0,8,.1,.6],[8,14,-1,9,.35,.36]]){
+   const o=mesh(horn,pipe,0xd2ae77,side*x,y,z,1,h,1)
+   o.rotation.set(sweep,0,-side*tilt)
+  }
+  batch(horn)
+  for(const front of [-1,1]){
+   const thigh=group(body,side*4,0,front*11)
+   gem(thigh,coat,0,-5,-front*1.5,3,8,front>0?3.5:5)
+   const shin=group(thigh,0,-11,-front*2)
+   mesh(shin,pipe,umber,0,-6,front,1.45,13,1.45).rotation.x=-front*.16
+   gem(shin,0x342829,0,-13,front*2+1,2,2,3)
+   batch(thigh);batch(shin)
+   legs.push({thigh,shin,front,side})
+  }
+ }
+ batch(body);batch(neck)
+ const shadow=new T.Mesh(new T.CircleGeometry(1,16),new T.MeshBasicMaterial({color:0x183450,transparent:true,opacity:.24,depthWrite:false}))
+ shadow.rotation.x=-Math.PI/2;shadow.position.y=2;shadow.scale.set(11,23,1);root.add(shadow)
+ let start=null,dir=1,step=0
+ return (now,player,x,y,w,h)=>{
+  const near=Math.hypot(player.x+1050,player.y+180)
+  if(start===null&&!player.dead&&near<130){
+   start=now;dir=player.x>-1050?-1:1;step=0
+  }
+  const elapsed=start===null?0:now-start
+  const run=Math.min(1,Math.max(0,(elapsed-.3)/2.4))
+  const px=-1050+dir*288*run
+  root.visible=run<1&&Math.abs(px-x)<w/2+55&&Math.abs(y+180)<h*.55+62
+  if(run===1&&near>450&&(Math.abs(x+1050)>w/2+350||Math.abs(y+180)>h*.55+90))start=null
+  if(!root.visible)return
+  root.position.set(px,1,-180/.8)
+  const turn=Math.min(1,elapsed/.3)
+  root.rotation.y=Math.PI/2-(dir<0?Math.PI*turn*turn*(3-2*turn):0)
+  root.scale.setScalar(Math.min(1,(1-run)*12))
+  const cycle=run*6,beat=cycle*Math.PI*2
+  const lift=run?Math.sin(beat/2)**2:0
+  body.position.y=26+lift*7
+  body.rotation.x=run?-.13*Math.sin(beat):0
+  neck.rotation.x=run?.32-.12*Math.sin(beat):start===null?.55+.53*Math.sin(now*1.2):-.12
+  neck.rotation.y=run?0:.25*Math.sin(now*1.9)
+  for(const {thigh,shin,front,side} of legs){
+   const phase=beat+side*.44
+   thigh.rotation.x=run?front*.61*Math.sin(phase):0
+   shin.rotation.x=run?front*.75*Math.max(0,-Math.cos(phase)):0
+  }
+  step=Math.max(step,Math.floor(cycle))
+  while(run&&step<=cycle){
+   for(const side of [-1,1])marks.push({x:-1050+dir*step*48+side*3,y:-180+side*4,t:now,hoof:true})
+   step++
+  }
+ }
+}
+
+function snowHare(scene,group,gem,marks=[]){
+ let landing=0
  const hare=group(scene),head=group(hare,0,10,7),ears=[]
  hare.name='snow-hare'
  gem(hare,0xc8c1ae,0,6,0,6,6,10)
@@ -2006,13 +2092,18 @@ function snowHare(scene,group,gem){
  let start=null
  return (t,player,x,y,w,h)=>{
    const near=Math.hypot(player.x+2180,player.y+1540)
-   if(start===null&&!player.dead&&near<78)start=t
+   if(start===null&&!player.dead&&near<78){start=t;landing=0}
    const u=start===null?0:Math.min(1,(t-start)/1.55)
    if(u===1&&near>300&&(Math.abs(x+2180)>w/2+150||Math.abs(y+1540)>h*.55+60))start=null
    const phase=u*4%1,hop=4*phase*(1-phase)
    const px=-2180-110*u,py=-1540-10*u-14*Math.sin(u*Math.PI)
    hare.visible=u<1&&Math.abs(px-x)<w/2+28&&Math.abs(py-y)<h*.55+45
    if(!hare.visible)return
+   landing=Math.max(landing,Math.floor(u*4))
+   while(start!==null&&landing<=u*4){
+     const f=landing++/4
+     marks.push({x:-2180-110*f,y:-1540-10*f-14*Math.sin(f*Math.PI),t})
+   }
    hare.position.set(px,hop*12,py/.8)
    hare.rotation.set(u?(phase-.5)*.52:0,-Math.PI/2-Math.atan((10+44*Math.cos(u*Math.PI))/88),0,'YXZ')
    hare.scale.setScalar(Math.min(1,(1-u)*9))

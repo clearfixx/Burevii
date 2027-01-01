@@ -283,6 +283,23 @@ function winterContact(rig,v,before,phase,stride,turn,travel){
  }
 }
 function winterMarks(){
+ const trail=render3d?.wildTracks
+ if(trail?.length){
+  const duration=crossing.mode==='snow'?3:9
+  while(trail.length&&time-trail[0].t>=duration)trail.shift()
+  c.save()
+  for(const p of trail){
+   if(Math.abs(p.x-cx)>W/Z/2+14||Math.abs(p.y-cam)>H/Z*.55+12||D(p.x-hero.x,p.y-hero.y)<14)continue
+   c.globalAlpha=.48*(1-(time-p.t)/duration)
+   for(const side of [-1,1]){
+    const y=p.y+side*(p.hoof?1.25:3)
+    oval(p.x+1,y+1,3,1.4,'#f2fbff')
+    oval(p.x,y,2.7,1.15,'#435970')
+   }
+   if(!p.hoof)oval(p.x+6,p.y,1.9,1.6,'#435970')
+  }
+  c.restore()
+ }
  const storm=crossing.mode==='snow',life=storm?3:7
  while(prints.length&&time-prints[0].t>=life)prints.shift()
  while(frostPuffs.length&&time-frostPuffs[0].t>=.92)frostPuffs.shift()
