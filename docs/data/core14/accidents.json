@@ -1,0 +1,90 @@
+{
+ "opened": {
+  "gold": 9688,
+  "queue": 650,
+  "record": 5852,
+  "parts": 6,
+  "before": 24867
+ },
+ "hidden": {
+  "gold": true,
+  "inQueue": true
+ },
+ "closedPage": {
+  "same": true
+ },
+ "twoTabs": {
+  "olderSaved": false,
+  "words": "Збереження змінилося в іншій вкладці. Ця вкладка не може його перезаписати.",
+  "kept": 4321
+ },
+ "twoTabsNewer": {
+  "saved": true
+ },
+ "full": {
+  "ok": false,
+  "kept": true,
+  "whole": "good",
+  "words": "Не вдалося зберегти. Перевір вільне місце та доступ до сховища браузера.",
+  "later": true,
+  "copied": true
+ },
+ "spoiledPart": {
+  "was": "частина лише нового покоління",
+  "gold": 900,
+  "queue": 400,
+  "words": "Останній запис пошкоджено. Відновлено попередній",
+  "failed": false,
+  "aside": true,
+  "saves": true
+ },
+ "spoiledRecord": {
+  "was": "обірваний запис",
+  "gold": 900,
+  "queue": 400,
+  "words": "Останній запис пошкоджено. Відновлено попередній",
+  "failed": false,
+  "aside": true,
+  "saves": true
+ },
+ "oldGame": {
+  "words": "Подорож недоступна. Перевір резервні копії у виборі героя.",
+  "untouched": true
+ },
+ "newAgain": {
+  "failed": false
+ },
+ "killedLocal": [
+  {
+   "secs": 75,
+   "victoriesLost": 4,
+   "secondsLost": 42,
+   "whole": true
+  },
+  {
+   "secs": 120,
+   "victoriesLost": 1,
+   "secondsLost": 11,
+   "whole": true
+  }
+ ],
+ "killedIndexed": [
+  {
+   "secs": 75,
+   "victoriesLost": 0,
+   "secondsLost": 0,
+   "whole": true
+  },
+  {
+   "secs": 120,
+   "victoriesLost": 0,
+   "secondsLost": 0,
+   "whole": true
+  }
+ ],
+ "indexedOpen": {
+  "shelf": true,
+  "local": "старий запис у localStorage лежить поруч"
+ },
+ "errors": []
+}

@@ -1,5 +1,7 @@
 # CORE-13B · Збереження: стан і шлях до мобільної гри
 
+> **Після CORE-14:** S1, S2, S6, S8 виправлено, S3 — інтерфейс і драйвери готові, у грі досі `localStorage`. Нижче — стан до CORE-14. [Підсумок](CORE_14_REPORT.md), [формат](SAVE_STORAGE.md).
+
 Дані: `storage.json`, `device.json`, `crash.json`, `endurance-keep.json` у `docs/data/core13/`. Файли гри не змінено. Формат описано в [SAVE_ARCHITECTURE](SAVE_ARCHITECTURE.md).
 
 ## Висновок

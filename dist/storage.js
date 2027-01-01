@@ -13,9 +13,9 @@ const shelf=globalThis.bureviiShelf||browserShelf
 const shelfIsFull=e=>['QuotaExceededError','NS_ERROR_DOM_QUOTA_REACHED'].includes(e?.name)
 // A short fingerprint of a text. It finds torn and damaged records; it is no protection from a player who edits his own save.
 function sealOf(text){
- let a=0xdeadbeef,b=0x41c6ce57
- for(let i=0;i<text.length;i++){const c=text.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
- a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909)
+ const mix=Math.imul,size=text.length;let a=0xdeadbeef,b=0x41c6ce57
+ for(let i=0;i<size;i++){const c=text.charCodeAt(i);a=mix(a^c,2654435761);b=mix(b^c,1597334677)}
+ a=mix(a^a>>>16,2246822507)^mix(b^b>>>13,3266489909);b=mix(b^b>>>16,2246822507)^mix(a^a>>>13,3266489909)
  return (4294967296*(2097151&b)+(a>>>0)).toString(36)
 }
 // CORE-14B. One hero on the shelf. space: bur for real heroes, bur.lab for the copies of the test mode. n: 1…6 or legacy.
@@ -81,9 +81,10 @@ function heroStorage(space='bur',on=shelf){
  }
  // One open journey. found: what read() gave. It never writes over a record it has not read or written itself.
  function session(n,found){
-  let text=found.text,gen=found.gen||0,first=true,old=false,spoiled=found.spoiled
+  let text=found.text,said,gen=found.gen||0,first=true,old=false,spoiled=found.spoiled
   // May the newest record become the older generation? Not if it is damaged or still of an older format.
   let sound=found.state==='good'&&text!=null&&found.format===heroFormat
+  if(sound)said=text.replace(/,"gen":\d+,"seal":"\w+"\}$/,'}')
   // A hero of an older format keeps that record aside before the first new one.
   let aside=found.state==='good'&&text!=null&&found.format<heroFormat?text:null
   let mainIds=found.ids||[],copyIds=look(n,copyKey(n),{light:true}).ids||[],home
@@ -122,9 +123,9 @@ function heroStorage(space='bur',on=shelf){
   function saveNew(hero,careful){
    const {pendingDrops=[],...rest}=hero,{chunks,tail}=arrange(pendingDrops,careful||first),fresh=[]
    for(const c of chunks)if(!c.id){const own=JSON.stringify(c.items);c.id=(gen+1).toString(36)+'-'+fresh.length+'-'+sealOf(own);fresh.push([partKey(n,c.id),own])}
-   const record=gen=>{const body=JSON.stringify({...rest,pendingDrops:tail,v:heroFormat,gen,parts:chunks.map(c=>[c.id,c.items.length])});return body.slice(0,-1)+',"seal":"'+sealOf(body)+'"}'}
-   if(sound&&!fresh.length&&record(gen)===text)return // the same hero at the same moment
-   const next=record(gen+1),had=copyIds,taken=[]
+   const all=JSON.stringify({...rest,pendingDrops:tail,v:heroFormat,parts:chunks.map(c=>[c.id,c.items.length])})
+   if(sound&&all===said)return // the same hero at the same moment
+   const body=all.slice(0,-1)+',"gen":'+(gen+1)+'}',next=body.slice(0,-1)+',"seal":"'+sealOf(body)+'"}',had=copyIds,taken=[]
    if(spoiled){try{on.set(brokenKey(n),JSON.stringify(spoiled))}catch{}spoiled=null}
    // Out of room, what is older gives way to the hero himself; the newest record stays on the shelf meanwhile.
    const give=aside!=null?['copy']:['before','copy'];let withCopy=sound
@@ -149,7 +150,7 @@ function heroStorage(space='bur',on=shelf){
     for(const key of keys){const was=on.get(key);if(was!=null){taken.push([key,was]);on.remove(key)}}
     if(what==='copy'){copyIds=[];withCopy=false}
    }
-   text=next;gen++;mainIds=chunks.map(c=>c.id);
+   text=next;said=all;gen++;mainIds=chunks.map(c=>c.id);
    // The very first record has nothing before it: it is its own copy.
    if(give.includes('copy')&&on.get(copyKey(n))==null)try{on.set(copyKey(n),next);copyIds=mainIds}catch{}
    me.copied=on.get(copyKey(n))!=null
@@ -158,6 +159,8 @@ function heroStorage(space='bur',on=shelf){
   }
   const me={
    copied:true,
+   // The things of the queue that the next record will write anew. The others have been checked and lie in their parts.
+   loose(queue,careful=false){const {chunks,tail}=arrange(queue,careful||first||old);return [...chunks.filter(c=>!c.id).flatMap(c=>c.items),...tail]},
    // Gives null, or why nothing was written: elsewhere or storage. The previous generation is whole in both cases.
    // careful: things of the queue may have changed in place. The first record of a session is always careful.
    save(hero,careful=false){

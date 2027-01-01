@@ -55,9 +55,10 @@ function save(careful=false){
      if(west?.bell)rememberPass()
      const snapshot={...s,hunt,embers,pendingDrops,played}
      saveIssue='Некоректні дані героя. Попередні збереження залишено без змін.'
-     validateHero(snapshot,false,crossing.lab)
+     careful=careful===true||crossing.lab
+     validateHero({...snapshot,pendingDrops:journey.loose(pendingDrops,careful)},false,crossing.lab)
      saveIssue=''
-     const refusal=journey.save(snapshot,careful===true||crossing.lab)
+     const refusal=journey.save(snapshot,careful)
      if(refusal==='elsewhere')saveIssue='Збереження змінилося в іншій вкладці. Ця вкладка не може його перезаписати.'
      if(refusal)throw Error()
      savedAt=played
