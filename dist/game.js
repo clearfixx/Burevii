@@ -511,8 +511,79 @@ openPanel('Нові правила бою','<p>Твій рівень і речі
 if(crossing&&document.querySelector)crossingMenu()
 if(document.querySelector)gameSound=installSound(document.querySelector("#fieldMenu")||document.querySelector(crossing?"body > nav":"body > footer"))
 if(crossing?.journey&&document.querySelector)installFlasks()
+// Three registers its restore handler when creating the renderer. Verify a
+// fresh frame after that handler, without advancing the simulation.
+function guardDisplay(canvas){
+ let panel,message,resume,reload,ready=false
+ function visibility(){
+  loop.hidden=document.hidden
+  last=null
+  if(loop.hidden)stop()
+  else if(loop.blocked&&!ready)probe()
+ }
+ document.addEventListener('visibilitychange',visibility)
+ loop.hidden=document.hidden
+ function probe(){
+  if(loop.hidden||!loop.blocked)return
+  try{
+   const gl=canvas.getContext('webgl2')
+   if(!gl||gl.isContextLost())return
+   if(render3d)render3d(0)
+   else draw(0)
+   if(gl.isContextLost())return
+   ready=true
+   message.textContent='Зображення відновлено. Гра на паузі.'
+   resume.hidden=false
+   reload.hidden=true
+   resume.focus()
+  }catch{
+   message.textContent='Не вдалося відновити зображення. Гра на паузі.'
+  }
+ }
+ function lost(e){
+  e.preventDefault()
+  ready=false
+  loop.blocked=true
+  stop()
+  gameSound?.refresh()
+  if(!panel){
+   panel=document.createElement('dialog')
+   panel.id='displayPause'
+   panel.setAttribute('aria-label','Гра на паузі')
+   panel.innerHTML='<h2>Гра на паузі</h2><p role="status"></p><button>Продовжити</button><button>Перезавантажити гру</button>'
+   document.body.append(panel)
+   message=panel.querySelector('p')
+   ;[resume,reload]=panel.querySelectorAll('button')
+   panel.oncancel=e=>e.preventDefault()
+   resume.onclick=()=>{
+    if(!ready||loop.hidden)return
+    panel.close()
+    loop.blocked=false
+    last=null
+    gameSound?.refresh()
+   }
+   reload.onclick=()=>{
+    if(journeyKey&&!save()){message.textContent=saveIssue;return}
+    location.reload()
+   }
+  }
+  resume.hidden=true
+  reload.hidden=false
+  message.textContent='Зникло зображення. Чекаємо на відновлення…'
+  if(!panel.open)panel.showModal()
+  if(journeyKey&&!save())message.textContent=saveIssue
+ }
+ canvas.addEventListener('webglcontextlost',lost)
+ canvas.addEventListener('webglcontextrestored',probe)
+ window.addEventListener('keydown',e=>{
+  if(loop.blocked)e.stopPropagation()
+ },true)
+}
+if(document.body&&$('scene')?.addEventListener)guardDisplay($('scene'))
 // Slow frames are played in short steps, so the clock of the fight does not depend on the frame rate.
-function loop(t){let dt=Math.min(.2,(t-last)/1000);last=t;if(!modal&&!crossing?.menuOpen){if(impact>0){let slow=Math.min(dt,impact);impact-=slow;dt-=slow*.69}if(!crossing?.paused)for(let n=Math.ceil(dt/.034-1e-6),k=n;k>0&&!modal&&!crossing?.menuOpen;k--)tick(dt/n);draw(dt);if(!modal)crossing?.sample?.(t)}requestAnimationFrame(loop)}
+function loop(t){
+ if(loop.blocked||loop.hidden){last=null;requestAnimationFrame(loop);return}
+ let dt=last===null?0:Math.min(.2,(t-last)/1000);last=t;if(!modal&&!crossing?.menuOpen){if(impact>0){let slow=Math.min(dt,impact);impact-=slow;dt-=slow*.69}if(!crossing?.paused)for(let n=Math.ceil(dt/.034-1e-6),k=n;k>0&&!modal&&!crossing?.menuOpen;k--)tick(dt/n);draw(dt);if(!modal)crossing?.sample?.(t)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop)
 
 // Direct links for reviewing each live sheet in the disposable camp.
