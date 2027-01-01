@@ -8,7 +8,7 @@
  if(!params.has('art')&&!params.has('preview')&&requested!=null){
    const slot=inspect(requested)
    if(!/^(?:[1-6]|legacy)$/.test(requested)||slot.blocked||(requested==='legacy'&&!slot.data)){
-     document.body.innerHTML='<p>Подорож недоступна. Перевір резервні копії у виборі героя.</p><a style="color:inherit" href="./#heroes">Вибір героя</a>'
+     document.body.innerHTML='<p>'+(slot.newer?'Цього героя збережено новішою версією гри. Онови гру: запис не змінено.':'Подорож недоступна. Перевір резервні копії у виборі героя.')+'</p><a style="color:inherit" href="./#heroes">Вибір героя</a>'
      return
    }
  }
@@ -77,7 +77,7 @@
    </nav>`
  }
  function backupText(n){
-   const text=heroFile(n.startsWith('copy.')?places.readCopy(n.slice(5)):places.read(n).hero)
+   const text=heroFile(n.startsWith('copy.')?places.readCopy(n.slice(5)):n.startsWith('before.')?places.readBefore(n.slice(7)):places.read(n).hero)
    parseBackup(text)
    return text
  }
@@ -94,14 +94,14 @@
        <button type="button" data-export="${n}">Зберегти у файл</button>
        ${canShare?`<button type="button" data-export="${n}" data-share="yes">Поділитися…</button>`:''}</div>`).join('')
    const free=slots.some(o=>!o.data&&!o.blocked)
-   const copies=[...ids,'legacy'].map(n=>{
-     const key='copy.'+n
+   const copies=[...ids,'legacy'].flatMap(n=>['copy.'+n,'before.'+n]).map(key=>{
+     const [kind,slot]=key.split('.'),n=slot==='legacy'?slot:+slot
      try{
        const h=JSON.parse(backupText(key)).hero
        const date=new Date(h.played)
        const when=Number.isFinite(date.getTime())?date.toLocaleString('uk-UA'):''
        return `<div class="backupHero"><strong>${n==='legacy'?'Спадок':'Варвар '+n} · Рівень ${h.lv}</strong>
-         <small>${when}</small>
+         <small>${kind==='before'?'До оновлення збережень · ':''}${when}</small>
          ${free?`<button type="button" data-copy="${key}">Відновити копію</button>`:''}
          <button type="button" data-export="${key}">Зберегти у файл</button></div>`
      }catch{return ''}
@@ -173,7 +173,7 @@
      try{
        if(file.size>maxBackup){note.textContent='Файл завеликий. Максимальний розмір — '+maxBackup/1048576+' МіБ.';return}
        preview(await file.text())
-     }catch{note.textContent='Файл пошкоджений або несумісний із цією версією гри.'}
+     }catch(e){note.textContent=e.newer?'Цей герой із новішої версії гри. Спочатку онови гру.':'Файл пошкоджений або несумісний із цією версією гри.'}
      finally{input.disabled=false;input.value=''}
    }
    function preview(text){
@@ -206,11 +206,11 @@
    }
  }
  function heroes(){
-   const rows=slots.map(({n,data,blocked})=>{
+   const rows=slots.map(({n,data,blocked,newer})=>{
      const numeral=numerals[n-1]||'С'
      const recent=n===latest?.n
      const stats=data?`Золото · ${Number(data.gold)||0} &nbsp; Перемоги · ${Number(data.k)||0}`:'Вільне місце'
-     const row=blocked?`<div class="slot locked"><span class="vacant">!</span><span>Недоступно<small>Перевір резервні копії нижче</small></span><span>${numeral}</span></div>`:`<a href="?journey=${n}" class="slot" data-recent="${recent}">
+     const row=blocked?`<div class="slot locked"><span class="vacant">!</span><span>${newer?'Потрібна новіша гра<small>Запис цілий. Онови гру, щоб продовжити</small>':'Недоступно<small>Перевір резервні копії нижче</small>'}</span><span>${numeral}</span></div>`:`<a href="?journey=${n}" class="slot" data-recent="${recent}">
        <span class="${data?'warrior':'vacant'}">${data?'':'＋'}</span>
        <span>${recent?'<em>Остання подорож</em>':''}${data?(n==='legacy'?'Спадок':'Варвар')+' · рівень '+level(data):'Новий Варвар'}<small>${stats}</small></span>
        <span>${numeral}</span></a>`
