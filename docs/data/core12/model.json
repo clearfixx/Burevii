@@ -45,6 +45,14 @@
   { "guard": "гарантія після 2/p невдач", "p": 0.15, "first": { "mean": 5.9865, "median": 5, "p90": 14, "p95": 14, "p99": 14}, "all": { "mean": 32.8902, "median": 29, "p90": 57, "p95": 68, "p99": 95}, "copies": 2.4968, "secondIsCopy": 0.3338, "anyCopy": 0.7757
 },
   { "guard": "гарантія після 2/p невдач", "p": 0.2, "first": { "mean": 4.4659, "median": 4, "p90": 10, "p95": 10, "p99": 10}, "all": { "mean": 24.5412, "median": 22, "p90": 42, "p95": 51, "p99": 70}, "copies": 2.4979, "secondIsCopy": 0.3335, "anyCopy": 0.7771
+},
+  { "guard": "затверджено в CORE-12B", "p": 0.05, "first": { "mean": 9.4306, "median": 9, "p90": 18, "p95": 20, "p99": 26}, "all": { "mean": 37.0036, "median": 34, "p90": 58, "p95": 68, "p99": 89}, "copies": 0.9248, "secondIsCopy": 0.1131, "anyCopy": 0.5067
+},
+  { "guard": "затверджено в CORE-12B", "p": 0.1, "first": { "mean": 5.9315, "median": 5, "p90": 11, "p95": 13, "p99": 17}, "all": { "mean": 23.3176, "median": 22, "p90": 37, "p95": 43, "p99": 57}, "copies": 0.9283, "secondIsCopy": 0.111, "anyCopy": 0.5084
+},
+  { "guard": "затверджено в CORE-12B", "p": 0.15, "first": { "mean": 4.4628, "median": 4, "p90": 9, "p95": 10, "p99": 13}, "all": { "mean": 17.5177, "median": 16, "p90": 28, "p95": 32, "p99": 43}, "copies": 0.9231, "secondIsCopy": 0.1107, "anyCopy": 0.5056
+},
+  { "guard": "затверджено в CORE-12B", "p": 0.2, "first": { "mean": 3.6316, "median": 3, "p90": 7, "p95": 8, "p99": 11}, "all": { "mean": 14.2392, "median": 13, "p90": 23, "p95": 26, "p99": 35}, "copies": 0.9233, "secondIsCopy": 0.1111, "anyCopy": 0.5063
 }
 ]
 }
