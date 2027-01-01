@@ -14,16 +14,16 @@ function launchGame(){
  }
  if(['art','preview','journey','classic'].some(key=>params.has(key))){
    const play=()=>{
-     const scripts=[...runtime.content.querySelectorAll('script')]
-     for(const script of scripts)script.remove()
-     document.body.append(runtime.content)
-     for(const script of scripts){
-       if(script.dataset?.dev!=null&&params.get('lab')!=='1')continue // developer tools only for the test copy
-       const tag=document.createElement('script')
-       tag.async=false;tag.src=script.getAttribute('src')+'?v=138'
-       tag.onerror=()=>{document.body.textContent='Гру не вдалося завантажити. Онови сторінку.'}
-       document.body.append(tag)
-     }
+   const scripts=[...runtime.content.querySelectorAll('script')]
+   for(const script of scripts)script.remove()
+   document.body.append(runtime.content)
+   for(const script of scripts){
+     if(script.dataset?.dev!=null&&params.get('lab')!=='1')continue // developer tools only for the test copy
+     const tag=document.createElement('script')
+     tag.async=false;tag.src=script.getAttribute('src')+'?v=138'
+     tag.onerror=()=>{document.body.textContent='Гру не вдалося завантажити. Онови сторінку.'}
+     document.body.append(tag)
+   }
    }
    // One open tab for one hero. Without claims the game starts at once, as before.
    const claim=requested!=null&&globalThis.navigator?.locks?claimJourney(requested):null
@@ -297,7 +297,7 @@ const storageTrial=(()=>{
  try{if(wanted==='db')browserShelf.set(flag,'db');if(wanted==='local')browserShelf.remove(flag);return browserShelf.get(flag)==='db'}catch{return false}
 })()
 if(storageTrial){
- const tag=document.createElement('script');tag.src='storage-db.js?v=138'
+ const tag=document.createElement('script');tag.src='storage-db.js'+(/\?.*$/.exec(document.currentScript?.src||'')?.[0]||'')
  const refuse=e=>{document.body.innerHTML='<p>'+(e?.slot?'Героя '+e.slot+' відкрито в іншій вкладці. Закрий її й онови сторінку.':'Нове сховище недоступне. Героїв не змінено.')+'</p><a style="color:inherit" href="./?storage=local">Повернутися до звичайного сховища</a>'}
  tag.onerror=refuse
  tag.onload=async()=>{try{const db=await openDatabaseShelf(),moved=await moveHeroes(db);useShelf(db);globalThis.bureviiStorage=()=>({mode:'db',moved,...db.state()});launchGame()}catch(e){refuse(e)}}
