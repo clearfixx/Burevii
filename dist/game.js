@@ -22,7 +22,13 @@ if(journeyKey){
  const slot=crossing.journey,places=heroStorage(journeySpace);let found=places.read(slot,crossing.lab)
  journey=places.session(slot,found,globalThis.journeyClaim)
  // Another tab asks for the hero: this one saves for the last time.
- if(globalThis.journeyClaim)journeyClaim.onleave=()=>save(true)
+ if(globalThis.journeyClaim)journeyClaim.onleave=()=>{save(true);return shelf.flush()}
+ // A shelf that answers later can refuse after save() has said yes.
+ shelf.onTrouble?.((kind,slots)=>{
+  if(!slots.includes(String(slot)))return
+  saveIssue=kind==='elsewhere'?'Збереження змінилося в іншій вкладці. Ця вкладка не може його перезаписати.':'Останні зміни ще не записано. Перевір вільне місце: гра спробує ще раз.'
+  say('Не вдалося зберегти прогрес');crossing.refreshSave?.()
+ })
  if(crossing.lab&&found.state==='empty')found=heroStorage().read(slot,true)
  journeyState=found.state
  if(['broken','newer'].includes(found.state))journeyFailed=true
@@ -131,7 +137,7 @@ const pendingDrops=journeyKey&&Array.isArray(s.pendingDrops)?s.pendingDrops:[]
 if(journeyKey){
  if(pendingDrops.length)refreshDrops()
  if(save()&&['recovered','partial'].includes(journeyState))say(journeyState==='recovered'?'Останній запис пошкоджено. Відновлено попередній':'Частину черги здобичі не вдалося прочитати')
- globalThis.addEventListener?.('pagehide',()=>save(true))
+ globalThis.addEventListener?.('pagehide',()=>{save(true);shelf.rescue?.()})
  document.addEventListener?.('visibilitychange',()=>{if(document.hidden)save(true)})
 }
 function refreshDrops(){

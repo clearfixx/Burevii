@@ -1,0 +1,41 @@
+{
+ "rows": [
+  {
+   "way": "indexed",
+   "queue": 1000,
+   "every": 5.3,
+   "runs": [
+    {
+     "seconds": 65,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    },
+    {
+     "seconds": 95,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    },
+    {
+     "seconds": 130,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    },
+    {
+     "seconds": 170,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    },
+    {
+     "seconds": 215,
+     "state": "good",
+     "lost": 2.1,
+     "behind": 0
+    }
+   ]
+  }
+ ]
+}

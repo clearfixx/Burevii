@@ -1,11 +1,9 @@
-// CORE-14D, CORE-14E. The real game in Chrome: hidden, closed, killed, out of room, in two tabs, with spoiled parts, and above IndexedDB instead of localStorage.
+// CORE-14D, CORE-14E. The real game in Chrome: hidden, closed, killed, out of room, in two tabs, with spoiled parts.
 // OLD=/folder/of/v138/dist PLAYWRIGHT=… CHROME=… node tools/audit/save-accidents.cjs     → docs/data/core14/accidents.json
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),os=require('node:os'),{chromium}=require(process.env.PLAYWRIGHT||'playwright'),root=path.join(__dirname,'../..'),now=root+'/dist',out={}
 const hero={...JSON.parse(fs.readFileSync(root+'/tests/fixtures/save-v138.json')),pendingDrops:Array.from({length:650},(_,i)=>({j:i%6,q:i%4,n:9+i%90,level:20}))},note=(k,v)=>{out[k]=v;console.log(k,JSON.stringify(v))},wait=ms=>new Promise(r=>setTimeout(r,ms))
-const TYPES={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',svg:'image/svg+xml'};let dist=now,indexed=false
-// The prototype: launch.js waits for the other shelf, storage.js takes it. Only in the copy this server gives; dist/ knows nothing of it.
-const proto=(f,b)=>indexed&&f==='/index.html'?String(b).replace(/<script src="storage\.js[^>]*><\/script>/,'<script src="/shelves.js"></script>').replace(/<script[^>]*src="launch\.js[^>]*><\/script>/,`<script>bureviiShelves.remembered(bureviiShelves.indexed()).then(async on=>{globalThis.bureviiShelf=on;for(const f of ['storage.js','launch.js'])await new Promise(ok=>{const t=document.createElement('script');t.src=f;t.onload=ok;document.body.append(t)})})</script>`):b
-const server=http.createServer((q,r)=>{const f=decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html');fs.readFile(f==='/shelves.js'?root+'/tools/saves/shelves.cjs':dist+f,(e,b)=>{r.writeHead(e?404:200,{'content-type':(TYPES[f.split('.').pop()]||'application/octet-stream')+';charset=utf-8','cache-control':'no-store'});r.end(e?'':proto(f,b))})}).listen(0)
+const TYPES={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',svg:'image/svg+xml'};let dist=now
+const server=http.createServer((q,r)=>{const f=decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html');fs.readFile(dist+f,(e,b)=>{r.writeHead(e?404:200,{'content-type':(TYPES[f.split('.').pop()]||'application/octet-stream')+';charset=utf-8','cache-control':'no-store'});r.end(b)})}).listen(0)
 const opts={executablePath:process.env.CHROME||'/usr/bin/google-chrome',viewport:{width:390,height:844},args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}
 ;(async()=>{
  const site='http://127.0.0.1:'+server.address().port+'/',dir=fs.mkdtempSync(os.tmpdir()+'/acc-'),errors=[];let c,p
@@ -28,11 +26,9 @@ const opts={executablePath:process.env.CHROME||'/usr/bin/google-chrome',viewport
  note('spoiledRecord',await spoil(()=>{localStorage['bur.hero.1']=localStorage['bur.hero.1'].slice(0,-40);return 'обірваний запис'}))
  // The old game over the new record, and the new one again.
  if(process.env.OLD){const text=await p.evaluate(()=>localStorage['bur.hero.1']);dist=path.resolve(process.env.OLD);await p.goto('about:blank');await p.goto(site+'?journey=1');await wait(2500);const mid=await p.evaluate(()=>[document.body.innerText.slice(0,80),localStorage['bur.hero.1']]);dist=now;note('oldGame',{words:mid[0].split('\n')[0],untouched:mid[1].length>=text.length-400});await play();note('newAgain',{failed:await p.evaluate(()=>journeyFailed)})}
- // Killed while playing: real victories, one each 10.6 seconds. First localStorage, then the prototype.
+ // Killed while playing: real victories, one each 10.6 seconds. IndexedDB: database.cjs
  const fight=async secs=>{const t0=Date.now();while(Date.now()-t0<secs*1000){await p.evaluate(()=>{hide();crossing.paused=false;hero.hp=calc().hp;const u=mobs.find(u=>!u.dead&&!u.pack&&!u.hunted);if(u)hit(hero,u,1e9);window.seen=[s.k,s.gold,pendingDrops.length]});await wait(10600)}return p.evaluate(()=>window.seen)}
  const check=async secs=>{const a=await fight(secs);await kill();await play();const b=await p.evaluate(()=>[s.k,s.gold,pendingDrops.length]);return {victoriesLost:a[0]-b[0],secondsLost:Math.round((a[0]-b[0])*10.6),whole:!(await p.evaluate(()=>journeyFailed))}}
  const rows=[];for(const secs of [75,120])rows.push({secs,...await check(secs)});note('killedLocal',rows)
- indexed=true;await p.goto('about:blank');await p.goto(site);await p.waitForFunction(()=>globalThis.bureviiShelf&&typeof heroStorage==='function');await p.evaluate(h=>{heroStorage().create('1',validateHero(h));return bureviiShelf.flush()},hero);await play();const other=[];for(const secs of [75,120])other.push({secs,...await check(secs)});note('killedIndexed',other)
- note('indexedOpen',await p.evaluate(()=>({shelf:shelf===bureviiShelf,local:Object.keys(localStorage).filter(k=>k==='bur.hero.1').length?'старий запис у localStorage лежить поруч':'немає'})))
  note('errors',errors);fs.writeFileSync(root+'/docs/data/core14/accidents.json',JSON.stringify(out,null,1)+'\n');await c.close();process.exit()
 })().catch(e=>{console.log('!!',e.stack);process.exit(1)})

@@ -1,5 +1,5 @@
 // Keep the title screen independent of WebGL and of the active game simulation.
-;(()=>{
+function launchGame(){
  const params=new URLSearchParams(location.search)
  const places=heroStorage()
  const prefs=globalThis.bureviiPrefs={quality:'normal',volume:70,weather:'light',ambience:100,effects:100,...readNote('bur.settings')}
@@ -27,7 +27,8 @@
    }
    // One open tab for one hero. Without claims the game starts at once, as before.
    const claim=requested!=null&&globalThis.navigator?.locks?claimJourney(requested):null
-   if(claim)claim.then(c=>{globalThis.journeyClaim=c},()=>{}).then(play);else play()
+   // The older tab has written its last before it let go: what it wrote is read from the disk.
+   if(claim)claim.then(c=>{globalThis.journeyClaim=c},()=>{}).then(()=>shelf.reload?.()).then(play);else play()
    return
  }
  const link=document.createElement('link')
@@ -203,7 +204,7 @@
              }
              restoreBackup(n,text)
              reset()
-             location.reload()
+             afterSaving(()=>location.reload(),()=>{note.textContent='Запис недоступний. Перевір вільний простір у браузері.'})
            }catch{note.textContent='Запис недоступний. Перевір вільний простір у браузері.'}
          }
        }
@@ -267,12 +268,12 @@
        const info=data?' · Варвар · рівень '+level(data):' · недоступне збереження'
        if(!window.confirm(name+info+'\nВидалити збереження та його місцеву резервну копію назавжди? Завантажені файли залишаться.'))return
        try{
-         const now=places.marks(n)
-         if(!now||now.some((v,i)=>v!==original[i])){
-           window.alert('Збереження змінилося. Онови сторінку й перевір героя.')
-           return
-         }
-         withSlot(n,()=>{if(places.remove(n)){location.reload();return}throw Error()}).then(free=>{if(!free)window.alert('Цього героя відкрито в іншій вкладці. Спочатку закрий її.')},()=>window.alert('Не вдалося завершити видалення. Перевір сховище браузера.'))
+         withSlot(n,()=>{
+           const now=places.marks(n)
+           if(!now||now.some((v,i)=>v!==original[i])){window.alert('Збереження змінилося. Онови сторінку й перевір героя.');return}
+           if(!places.remove(n))throw Error()
+           afterSaving(()=>location.reload())
+         }).then(free=>{if(!free)window.alert('Цього героя відкрито в іншій вкладці. Спочатку закрий її.')},()=>window.alert('Не вдалося завершити видалення. Перевір сховище браузера.'))
        }catch{window.alert('Не вдалося завершити видалення. Перевір сховище браузера.')}
      }
      for(const a of el.querySelectorAll('a.slot'))a.onclick=e=>{
@@ -289,4 +290,16 @@
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&location.hash)location.hash=''})
  render()
+}
+// CORE-15A. ?storage=db turns the trial of IndexedDB on in this browser, ?storage=local turns it off. The heroes of localStorage stay there.
+const storageTrial=(()=>{
+ const wanted=new URLSearchParams(location.search).get('storage'),flag='bur.storage'
+ try{if(wanted==='db')browserShelf.set(flag,'db');if(wanted==='local')browserShelf.remove(flag);return browserShelf.get(flag)==='db'}catch{return false}
 })()
+if(storageTrial){
+ const tag=document.createElement('script');tag.src='storage-db.js?v=138'
+ const refuse=e=>{document.body.innerHTML='<p>'+(e?.slot?'Героя '+e.slot+' відкрито в іншій вкладці. Закрий її й онови сторінку.':'Нове сховище недоступне. Героїв не змінено.')+'</p><a style="color:inherit" href="./?storage=local">Повернутися до звичайного сховища</a>'}
+ tag.onerror=refuse
+ tag.onload=async()=>{try{const db=await openDatabaseShelf(),moved=await moveHeroes(db);useShelf(db);globalThis.bureviiStorage=()=>({mode:'db',moved,...db.state()});launchGame()}catch(e){refuse(e)}}
+ document.body.append(tag)
+}else launchGame()

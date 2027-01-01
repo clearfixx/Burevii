@@ -1,7 +1,8 @@
 // CORE-14A. The only file that knows where the heroes are kept. Loaded by the title screen and by the game. docs/SAVE_STORAGE.md
 // A shelf keeps texts under names. What every shelf promises: calls take effect one after another, each one whole,
 // so after a crash a beginning of them is found. flush() resolves when everything so far is on the disk, if the shelf can know it.
-// IndexedDB and files answer later than the game can wait: tools/saves/shelves.cjs puts a memory in front of them.
+// IndexedDB and files answer later than the game can wait: a memory stands in front of them, storage-db.js and tools/saves/shelves.cjs.
+// Such a shelf says later: true and has reload(), refuses(key) and onTrouble(f) besides.
 const browserShelf={
  get:key=>localStorage[key]??null,
  set(key,text){localStorage[key]=text},
@@ -9,7 +10,10 @@ const browserShelf={
  keys:()=>Object.keys(localStorage),
  flush:()=>Promise.resolve()
 }
-const shelf=globalThis.bureviiShelf||browserShelf
+let shelf=globalThis.bureviiShelf||browserShelf
+const useShelf=other=>{shelf=other}
+// Before the page goes away. If the last save has not reached the disk, the page stays.
+const afterSaving=(go,stay=()=>{})=>{if(shelf.later)shelf.flush().then(go,stay);else go()}
 const shelfIsFull=e=>['QuotaExceededError','NS_ERROR_DOM_QUOTA_REACHED'].includes(e?.name)
 // A short fingerprint of a text. It finds torn and damaged records; it is no protection from a player who edits his own save.
 function sealOf(text){
@@ -40,13 +44,15 @@ async function claimJourney(n,patience=1500){
    if(!got)await ask({steal:true})
   }
  }catch{return null}
- talk.onmessage=e=>{if(e.data==='leave'&&claim.held){try{claim.onleave?.()}catch{}claim.leave()}}
+ talk.onmessage=async e=>{if(e.data!=='leave'||!claim.held)return;try{await claim.onleave?.()}catch{}claim.leave()}
  return claim
 }
 // A deed of the title screen with one slot: deleting, or bringing a hero in. false: the hero is being played in another tab.
 async function withSlot(n,deed){
- const locks=globalThis.navigator?.locks;if(!locks)return deed(),true
- return locks.request(slotClaim(n),{ifAvailable:true},lock=>lock?(deed(),true):false)
+ const locks=globalThis.navigator?.locks
+ if(!locks&&!shelf.later)return deed(),true
+ const run=async()=>{if(shelf.later)await shelf.reload();await deed();if(shelf.later)await shelf.flush();return true}
+ return locks?locks.request(slotClaim(n),{ifAvailable:true},lock=>lock?run():false):run()
 }
 let writers=0
 // CORE-14B. One hero on the shelf. space: bur for real heroes, bur.lab for the copies of the test mode. n: 1…6 or legacy.
@@ -226,7 +232,7 @@ function heroStorage(space='bur',on=shelf){
    save(hero,careful=false){
     note=null
     try{
-     if(claim?.lost||on.get(mainKey(n))!==text)return 'elsewhere'
+     if(claim?.lost||on.refuses?.(mainKey(n))||on.get(mainKey(n))!==text)return 'elsewhere'
      note=noteWithRoom();if(!note)return 'busy'
      // What was true before the note may have changed while it was being written.
      still();old?saveOld(hero):saveNew(hero,careful);return null
@@ -244,6 +250,8 @@ function heroStorage(space='bur',on=shelf){
   readCopy:n=>whole(n,copyKey(n)),readBefore:n=>whole(n,beforeKey(n)),
   // A hero from a file takes a free place, whole or not at all.
   create(n,hero){if(!vacant(n)||session(n,{state:'empty',text:null}).save(hero))throw Error()},
+  // Every text of a slot, for carrying him to another shelf.
+  everything(n){return [...new Set([...keysOf(n),beforeKey(n),brokenKey(n),...partsOf(n)])].map(key=>[key,on.get(key)]).filter(r=>r[1]!=null).sort((a,b)=>a[0]<b[0]?-1:1)},
   // To notice that a slot has changed between a question and the answer.
   marks(n){try{return keysOf(n).map(on.get)}catch{return null}},
   // The newest record goes last but for its parts: if this stops halfway, the hero is still there, or there is none.

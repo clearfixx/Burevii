@@ -160,13 +160,13 @@
   onChange(f){listeners.add(f);return ()=>listeners.delete(f)},
   // A fresh copy of the real hero. The page reloads.
   resetCopy(){
-   drop();location.reload();return {ok:true,command:'resetCopy'}
+   drop();afterSaving(()=>location.reload());return {ok:true,command:'resetCopy'}
   },
   // Back to the title screen. The copy waits for the next visit unless it is thrown away.
   leave({discard=false}={}){
    if(discard)drop()
    else if(!journeyFailed&&save()===false)return {ok:false,command:'leave',code:'storage',message:messages.storage,detail:saveIssue}
-   location.assign(location.pathname);return {ok:true,command:'leave'}
+   afterSaving(()=>location.assign(location.pathname));return {ok:true,command:'leave'}
   }
  }
  // Once the keys are gone the page can no longer write: save() sees that the slot is not its own.

@@ -1,5 +1,5 @@
-// CORE-14A. Shelves for later: IndexedDB in a browser and files in a shell. The game does not load this yet. docs/SAVE_STORAGE.md
-// Both answer later than the game can wait, so a memory stands in front: reads come from it at once, writes go on in the same order.
+// CORE-14A. A shelf for later: files in a shell. The game does not load this yet. docs/SAVE_STORAGE.md. IndexedDB: dist/storage-db.js
+// Files answer later than the game can wait, so a memory stands in front: reads come from it at once, writes go on in the same order.
 // This file has no Node in its first part, so a page can load it too: audits do.
 ;(where=>{
  // disk: {open():Promise<[name,text][]>, write(steps):Promise}. steps: [name, text or null]; they must land in this order.
@@ -25,22 +25,6 @@
    onTrouble:f=>trouble.push(f)
   }
  }
- // One transaction for all steps of one moment: IndexedDB keeps them together or not at all.
- function indexed(name='burevii',durability='relaxed'){
-  let db;const done=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})
-  return {
-   async open(){
-    const r=indexedDB.open(name,1);r.onupgradeneeded=()=>r.result.createObjectStore('texts');db=await done(r)
-    const t=db.transaction('texts').objectStore('texts'),[keys,texts]=await Promise.all([done(t.getAllKeys()),done(t.getAll())])
-    return keys.map((k,i)=>[k,texts[i]])
-   },
-   write:steps=>new Promise((ok,no)=>{
-    const t=db.transaction('texts','readwrite',{durability}),o=t.objectStore('texts')
-    for(const [key,text] of steps)text==null?o.delete(key):o.put(text,key)
-    t.oncomplete=()=>ok();t.onabort=()=>no(t.error)
-   })
-  }
- }
  // files: {list(), read(name), write(name,text), rename(from,to), remove(name)}, every one a Promise. Capacitor Filesystem and Node both can give that.
  // A text is written beside and then takes the name: a torn file never has a good name.
  function filed(files){
@@ -60,6 +44,6 @@
    }
   }
  }
- const all={remembered,indexed,filed}
+ const all={remembered,filed}
  if(where)where.exports=all;else globalThis.bureviiShelves=all
 })(typeof module==='object'?module:null)
