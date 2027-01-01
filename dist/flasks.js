@@ -6,36 +6,39 @@ function flaskArt(id,size=40,belt=false,empty=false){
 }
 function beltPanel(shop=false,notice=''){
  const b=survival.getBeltState()
- const cells=Array.from({length:b.capacity},(_,i)=>{
-   const id=b.cells[i]
-   return id?`<button aria-label="${potionKinds[id].name} · викинути" onclick="removeFlask(${i},${shop})">${flaskArt(id,33)}</button>`:'<span></span>'
- }).join('')
+ const cells=b.cells.map((id,i)=>id?
+   `<button aria-pressed="${id===b.active}" aria-label="Вибрати · ${potionKinds[id].name}" onclick="pickFlask('${id}',${shop})">${flaskArt(id,35)}</button>`:
+   `<span aria-label="Вільне місце">${i+1}</span>`).join('')
  const rows=survival.getPotionTypes().filter(p=>shop||p.count).map(p=>{
-   const quote=shop?survival.quotePotions(p.id):null
-   const n=quote?.ok?quote.affordable:0
-   const controls=shop?
-    `<button onclick="purchaseFlasks('${p.id}',1)" ${quote.ok?'':'disabled'}>1 · ${p.price} ${coinArt()}</button>
-     ${n>1?`<button onclick="purchaseFlasks('${p.id}',${n})">${n} · ${n*p.price} ${coinArt()}</button>`:''}`:
-    `<button aria-pressed="${b.active===p.id}" onclick="pickFlask('${p.id}')">${b.active===p.id?'Вибрано':'Вибрати'}</button>`
-   return `<section><div>${flaskArt(p.id,48)}<span>${p.name}<small>+${p.heal} HP · У поясі ${p.count}${!p.open?' · Від рівня '+p.level:''}</small></span></div><div>${controls}</div></section>`
+   const q=shop?survival.quotePotions(p.id):null,n=q?.affordable||0
+   const controls=shop?(q.ok?
+    `<button onclick="purchaseFlasks('${p.id}',1)">Купити 1 · ${p.price} ${coinArt()}</button>
+     ${n>1?`<button onclick="purchaseFlasks('${p.id}',${n})">${n===b.free?'Заповнити':'Купити'} (${n}) · ${n*p.price} ${coinArt()}</button>`:''}`:
+    `<small>${p.price} ${coinArt()} · ${p.open?q.message:'Від рівня '+p.level}</small>`):
+    `<button aria-pressed="${b.active===p.id}" onclick="pickFlask('${p.id}',false)">${b.active===p.id?'Вибрано':'Вибрати'}</button>
+     <button class="sub" onclick="removeFlask(${b.cells.lastIndexOf(p.id)},false)">Викинути 1</button>`
+   return `<section><div>${flaskArt(p.id,46)}<span>${p.name}<small>+${p.heal} HP · У поясі ${p.count}</small></span></div><div>${controls}</div></section>`
  }).join('')
+ const info=!b.belt?'Щоб носити зілля, вдягни пояс.':!b.free?'Пояс повний. Після використання зілля звільниться місце.':
+   shop?'Куплені зілля одразу потрапляють у пояс.':'Знайдені зілля автоматично займають вільні місця. Докупити можна в Рути в таборі.'
  openPanel(shop?'Зілля Рути':'Пояс',`<div class="flasks">
- <div>${flaskArt(b.belt?.kind,48,true,!b.belt)}<b>${b.belt?.name||'Спочатку вдягни пояс'} · ${b.used}/${b.capacity}</b></div>
- ${shop?'<p>'+coinArt()+s.gold+' · Вільно місць '+b.free+'</p>':''}
+ <div>${flaskArt(b.belt?.kind,44,true,!b.belt)}<b>${b.belt?.name||'Без пояса'} · ${b.used}/${b.capacity}</b></div>
+ <div class="beltCells">${cells}</div>
  <small role="status">${notice}</small>
- ${rows||'<p>Зілля можна придбати в Рути у таборі.</p>'}
- ${b.used?'<small>Щоб викинути пляшечку, торкнися її в комірці нижче.</small>':''}
- <aside>${cells}</aside>
- <button class="sub" onclick="openInventory(true)">Спорядження</button></div>`,true,shop?'ruta':'')
+ <p>${info}</p>
+ ${shop?'<p>'+coinArt()+s.gold+' · Вільно місць '+b.free+'</p>':b.used?'<small>Торкнися пляшечки, щоб вибрати її для бою.</small>':''}
+ ${!shop&&b.free&&b.belt&&inCamp()?'<button onclick="beltPanel(true)">Купити в Рути</button>':''}
+ ${rows}
+ <div><button class="sub" onclick="openInventory(true)">Спорядження</button><button onclick="hide()">Закрити</button></div></div>`,true,shop?'ruta':'')
 }
 function purchaseFlasks(id,n){
  const r=survival.buyPotion(id,n)
- beltPanel(true,r.ok?'Придбано · '+n:r.message)
+ beltPanel(true,r.ok?'Додано в пояс · '+n:r.message)
 }
-function pickFlask(id){
+function pickFlask(id,shop=false){
  const r=survival.selectPotion(id)
- if(r.ok)hide()
- else beltPanel(false,r.message)
+ if(r.ok&&!shop)hide()
+ else beltPanel(shop,r.ok?'Вибрано · '+potionKinds[id].name:r.message)
 }
 function removeFlask(i,shop){
  const id=survival.getBeltState().cells[i]
@@ -47,7 +50,7 @@ function drinkFlask(){
  if(modal||crossing.menuOpen||crossing.paused||hero.dead)return
  const r=survival.usePotion()
  if(!r.ok){
-   if(s.eq[6]&&s.potions.some(Boolean)&&!s.potions.includes(s.potion))beltPanel()
+   if(s.eq[6]&&!s.potions.includes(s.potion))beltPanel()
    else say(r.message)
  }
 }
@@ -56,6 +59,10 @@ function installFlasks(){
  btn.id='quickFlask'
  btn.title='Випити · Q. Утримуй, щоб вибрати зілля'
  $('fieldMenu').append(btn)
+ const pickup=document.createElement('span')
+ pickup.id='flaskPickup'
+ pickup.setAttribute('role','status')
+ $('fieldMenu').append(pickup)
  let timer,held=false,last=''
  btn.onpointerdown=e=>{
    if(!e.isPrimary||e.button!==0)return
@@ -77,6 +84,14 @@ function installFlasks(){
    btn.setAttribute('aria-label',b.belt?(potionKinds[id]?.name||'Зілля')+' · '+n+' · усього '+b.used:'Потрібен пояс')
    btn.innerHTML=flaskArt(id,43,false,!n)+`<i style="--wait:${cd*10/b.cooldown.total}%"></i><b>${cd?Math.ceil(cd/10)+' с':n===b.used?n+'/'+b.capacity:n+' з '+b.used}</b>`
  }
+ survival.on('potionAcquired',e=>{
+   if(e.source==='loot'){
+     pickup.classList.remove('refilled')
+     void pickup.offsetWidth
+     pickup.classList.add('refilled')
+     pickup.textContent='+'+e.count+' · '+potionKinds[e.potion].name
+   }
+ })
  refresh()
  crossing.refreshFlask=refresh
  survival.on('lifestealHeal',e=>healingFX.push({...e,t:time}))

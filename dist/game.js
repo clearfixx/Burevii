@@ -327,6 +327,9 @@ let blocked=rand()*100<a.block
 hit(foe,hero,Math.round(takenDamage(a,foe,blocked)*rage(foe.fury)),false,blocked);if(hero.dead)break}}
 cam+=(hero.y-cam)*Math.min(1,dt*6);cx+=(hero.x*(west?1:.94)-cx)*Math.min(1,dt*6)}
 function pos(e){return [(e.clientX-W/2)/Z+cx,(e.clientY-H*.53)/Z+cam]}
+// Keep native selection and the long-press magnifier off the movement surface only.
+cv.addEventListener?.("touchstart",e=>{if(e.cancelable)e.preventDefault()},{passive:false})
+cv.oncontextmenu=e=>e.preventDefault()
 cv.onpointerdown=e=>{if(crossing?.menuOpen||modal||hero.dead)return;if(crossing)crossing.paused=false;cv.setPointerCapture(e.pointerId);let [x,y]=pos(e);joy={x:e.clientX,y:e.clientY,dx:0,dy:0,target:findTarget(x,y),drop:crossing?.queue&&groundHit(e.clientX,e.clientY)};goal=null}
 cv.onpointermove=e=>{if(joy){let x=e.clientX-joy.x,y=e.clientY-joy.y;if(D(x,y)>6||joy.drag)Object.assign(joy,{dx:x,dy:y,drag:true})}}
 cv.onpointerup=()=>{

@@ -2,7 +2,7 @@
 // It only counts. Nothing in the game reads these numbers, no random draws are made here, nothing leaves the device.
 // s.stats lives in the save of the hero; the session begins with the page. docs/STATISTICS.md, docs/CORE_11_UI_API.md.
 const statsRules={idle:30,least:60} // seconds without a step or a fight that still count; active seconds before a rate means anything
-const bossIds=Object.entries(foeKeys).filter(([name])=>['miniboss','boss'].includes(lootRank({name}))).map(([,id])=>id)
+const bossIds=[...new Set(Object.entries(foeKeys).filter(([name])=>['miniboss','boss'].includes(lootRank({name}))).map(([,id])=>id))]
 const goldIn=['coins','sales','rewards'],goldOut=['potions','repair','forge','goods','other'],healWays=['regen','potion','leech','other']
 const flaskKinds=Object.keys(potionKinds)
 const statKeys=new Set(['active','battle','victories','deaths','dealt','taken','belts',...[0,1,2,3,4,5].map(q=>'loot.'+q),
