@@ -698,6 +698,7 @@ function pose(dt){
   .08,-.15-.36*strike-.64*down)
 }
 let fresh=false
+const stamp=beastPose&&!stillAir&&west?.valley?beastTracks():null
 function update(dt){
 if(cave&&!h&&(Math.abs(cx-u.x)>W/(2*Z)+110||Math.abs(cam-u.y)>H*.55/Z+145)){root.visible=shadow.visible=false;return}
 for(let [j,o] of kit){let item=s.eq[j];o.visible=!!item
@@ -766,14 +767,16 @@ if(h){
  }
  return
 }
-if(guardRig){guardRig.pose(time,step,prep,slash,flinch,fall,(u.home?.[0]||0)*.1,u.western?Math.cos(u.stride||0)*patrolWeight:u.walk?Math.cos(phase):0);return}
+const rest=fieldRest(u,time,D(hero.x-u.x,hero.y-u.y),stillAir)
+if(guardRig){guardRig.pose(time,step,prep,slash,flinch,fall,(u.home?.[0]||0)*.1,u.western?Math.cos(u.stride||0)*patrolWeight:u.walk?Math.cos(phase):0,rest);return}
 if(wolfPose){
- wolfPose(dt,time,fall,prep,slash,flinch,u,fresh)
+ wolfPose(dt,time,fall,prep,slash,flinch,u,fresh,rest)
  return
 }
 if(beastPose){
  if(beastPose.bear)shadow.scale.set(32*scale,26*scale,1)
- beastPose.animate(u,dt,time,fall,prep,slash,flinch,fresh)
+ stamp?.(u,fresh,beastPose.bear,time,printsWild)
+ beastPose.animate(u,dt,time,fall,prep,slash,flinch,fresh,rest)
  return
 }
 if(crossing?.articulated&&legs.length===4){
@@ -1071,6 +1074,36 @@ function passAppearances(roster){
  }
  return looks
 }
+// Visual state belongs to a pooled rig, never to the save or combat actor.
+function fieldRest(u,now,range,reduced){
+ if(reduced||range<95||u.walk||u.dead||u.spawn||u.stun>0||u.wind||u.swing>0||u.flash>0)return 0
+ if(u.western?u.intent!=='rest':u.state&&u.state!=='idle')return 0
+ const phase=(u.home?.[0]??u.x)*.071+(u.home?.[1]??u.y)*.037
+ const wave=Math.max(0,Math.sin(now*1.06+phase))
+ return wave*wave*Math.min(1,(range-95)/55)
+}
+function beastTracks(){
+ let x,y,side=1
+ return (u,reset,bear,now,trail)=>{
+  if(reset||!u.walk||u.dead||u.spawn||x==null){
+   x=u.x;y=u.y;side=1;return
+  }
+  const dx=u.x-x,dy=(u.y-y)/.8,d=Math.hypot(dx,dy)
+  if(d>64){x=u.x;y=u.y;return}
+  const spacing=bear?23:18
+  if(d<spacing)return
+  const angle=Math.atan2(dx,dy)
+  for(let i=spacing;i<=d;i+=spacing){
+   x+=dx*spacing/d;y+=dy*.8*spacing/d
+   const offset=side*(bear?10:6)
+   side=-side
+   const px=x+dy*offset/d,py=y-.8*dx*offset/d
+   if(Math.hypot((px-226)/156,(py+500)/152)<1||Math.abs(py+755)<75)continue
+   if(trail.length>=64)trail.shift()
+   trail.push({x:px,y:py,t:now,angle,bear})
+  }
+ }
+}
 function winterWolf(T,root,body,u,group,gem,tip,mesh,look=0){
  root.name='winter-wolf'
  const pale=u.leader, dark=0x242731, cream=pale?0xe9e3d5:0xc2b6a0
@@ -1110,7 +1143,7 @@ function winterWolf(T,root,body,u,group,gem,tip,mesh,look=0){
   part.scale.y=Math.hypot(dy,dz)*.59
  }
  let amount=0,phase=0
- return (dt,time,fall,prep,bite,hit,current,reset)=>{
+ return (dt,time,fall,prep,bite,hit,current,reset,rest=0)=>{
   if(current)u=current
   if(reset)amount=phase=0
   const walking=u.walk&&!u.dead&&!u.spawn
@@ -1124,6 +1157,10 @@ function winterWolf(T,root,body,u,group,gem,tip,mesh,look=0){
   body.position.set(0,lift,reach)
   body.rotation.set(.12*bite-.09*prep,.045*cycle,.05*cycle)
   skull.rotation.set(.09*prep-.14*bite+.035*breath-.23*hit,.06*breath+.13*hit,-.1*hit)
+  const sniff=rest*(1-amount)
+  body.rotation.x+=sniff*.21
+  skull.rotation.x+=sniff*(.67+.065*Math.sin(time*10))
+  skull.rotation.y+=sniff*.39*Math.sin(time*3.1)
   jaw.rotation.x=.34*prep+.12*bite
   brush.rotation.set(.18*amount+.07*breath,.18*cycle+.1*breath,0)
   root.rotation.z=fall*1.52
@@ -1238,7 +1275,7 @@ function woodlandBeast(T,root,body,bear,group,gem,tip,mesh,silver=false,look=0){
  if(!bear)for(let i=0;i<5;i++)
    mesh(torso,tip,back,0,36+Math.sin(i*.7)*4,12-i*5,3.7,11-i,4).rotation.x=-.72
  let weight=0
- function animate(u,dt,time,fall,prep,impact,hit,reset){
+ function animate(u,dt,time,fall,prep,impact,hit,reset,rest=0){
   if(reset)weight=0
   const moving=u.walk&&!u.dead&&!u.spawn
   weight+=((moving?1:0)-weight)*(1-Math.exp(-dt*18))
@@ -1250,6 +1287,16 @@ function woodlandBeast(T,root,body,bear,group,gem,tip,mesh,silver=false,look=0){
   torso.position.set((bear?2:1)*sway+(bear?3*prep:0),breath*.55+sway*sway+(bear?4:-3)*prep,impact*(bear?5:8)-3*prep-hit*2)
   torso.rotation.set((bear?-.16:.13)*prep,.12*prep-.18*impact,.04*sway)
   head.rotation.set(.07+breath*.03+(bear?-.25:.38)*prep+(bear?.25:-.26)*impact+.19*hit,.035*breath-.1*hit,.06*hit)
+  const idle=rest*(1-weight)
+  if(bear){
+   head.rotation.x-=idle*.36
+   head.rotation.y+=idle*.45*Math.sin(time*1.8)
+  }else{
+   const dig=idle*(.76+.24*Math.sin(time*8))
+   torso.rotation.x+=dig*.085
+   head.rotation.x+=dig*.29
+   head.rotation.y+=idle*.28*Math.sin(time*4)
+  }
   const length=bear?27:16
   // Western patrols and ordinary pursuit accumulate distance in different units.
   const span=bear&&u.western?44:2*Math.PI/(u.western?.1:.125)
@@ -2253,13 +2300,15 @@ function passGuard(T,body,group,mesh,gem,pipe,box,tip,spirit,bell,lake,look=0){
    gem(crown,0xae76d6,0,11,11,2,3,2)
    batch(crown)
  }
- return {crown,pose(t,step,prep,slash,hit,fall,offset,swing=0){
+ return {crown,pose(t,step,prep,slash,hit,fall,offset,swing=0,rest=0){
    const drift=Math.sin(t*2+offset)
    body.rotation.x=fall*1.55
    body.position.set(0,fall*11+(spirit?drift*3.5:0),0)
    chest.position.set(0,34+(spirit?0:step*step*1.4),slash*7-prep*3-hit*4)
    chest.rotation.set(.13*slash-.17*hit,.13*step+.48*prep-.46*slash,.08*hit)
-   head.rotation.set(.13*prep-.18*hit,.24*(slash-prep),0)
+   const scan=spirit?0:rest*Math.sin(t*1.45+offset)
+   chest.rotation.y+=scan*.17
+   head.rotation.set(.13*prep-.18*hit,.24*(slash-prep)+scan*.73,0)
    arms[0].rotation.set(-.33-.16*step-.35*prep,.18,.18)
    arms[1].rotation.set(spirit?-.4+.13*drift-1.2*slash:.35*step-.86*prep+1.55*slash,-.25*slash,spirit?-.21:-.18-.5*prep)
    for(const {leg,shin,side} of legs){
