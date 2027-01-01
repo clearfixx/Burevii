@@ -17,4 +17,10 @@ function load({store={},random=Math.random,search='',now=1e12,open=false,dev=fal
   if(dev)for(const f of tools)vm.runInContext(read(f),env)
   return Object.assign(code=>vm.runInContext(code,env),{store,elements,env,clock})
 }
-module.exports={load,seeded}
+// A hero as the game would read him from a store, in one piece and with the number of a plain text, so it can be put into a slot again. copy: the older generation.
+function heroIn(store,slot='1',{space='bur',copy=false}={}){
+  const env={localStorage:store};vm.runInNewContext(read('save-format.js')+'\n'+read('storage.js')+'\n;this.places=heroStorage('+JSON.stringify(space)+')',env)
+  const found=copy?{hero:env.places.readCopy(slot),state:'copy'}:env.places.read(slot);if(!found.hero)throw Error('no hero: '+found.state)
+  return {...JSON.parse(JSON.stringify(found.hero)),v:2}
+}
+module.exports={load,seeded,heroIn}

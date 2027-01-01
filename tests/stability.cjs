@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict')
-const {load}=require('./runtime.js')
+const {load,heroIn}=require('./runtime.js')
 const store={}
 const g=load({store,search:'?journey=1'})
 g('s.gold=400;s.bag=[0,1].map(j=>({j,n:10,q:3,wear:30}));save();repairScreen()')
@@ -8,7 +8,7 @@ g('mend(0,'+price+','+id+');mend(0,'+price+','+id+')')
 assert.equal(g('s.gold'),400-price)
 assert.equal(g('s.bag[1].wear'),30)
 const snapshot=g('JSON.stringify(s)')
-const other=JSON.stringify({...JSON.parse(store['bur.hero.1']),gold:100})
+const other=JSON.stringify({...heroIn(store),gold:100})
 store['bur.hero.1']=other
 for(const action of ['repairScreen();mend(-1,'+price+')','viewOffer("sell",1);acceptOffer()','viewOffer("buy",1);acceptOffer()','viewOffer("store",1);acceptOffer()']){
  g(action)

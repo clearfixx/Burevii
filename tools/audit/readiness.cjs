@@ -108,10 +108,10 @@ function tabs(){
 function recovery(){
  const rows=[],add=(name,ok)=>rows.push({name,ok:check(ok,name)}),full=JSON.stringify(hero({gold:77,quests:{book:4,bell:{silent:true,paid:true},coal:2,silver:{won:true,paid:false},caravan:{seen:['cart'],paid:false}}}))
  let store={[COPY]:full},g=open(store);add('основного запису немає — береться копія',g('s.gold===77&&west.bell.paid&&west.coal.step===2&&west.tracking.won&&west.caravan.sites[0].seen')===true)
- store={[KEY]:full.slice(0,-9),[COPY]:full};g=open(store);add('пошкоджений запис не затирається',g('journeyFailed')&&g('save()')===false&&store[KEY]===full.slice(0,-9)&&store[COPY]===full)
+ store={[KEY]:full.slice(0,-9),[COPY]:full};g=open(store);add('пошкоджений запис відкладено, герой відкрито з копії',!g('journeyFailed')&&g('s.gold')===77&&JSON.parse(store['bur.broken.1'])[0]===full.slice(0,-9));store={[KEY]:full.slice(0,-9),[COPY]:'{'};g=open(store);add('пошкоджено все: нічого не затирається',g('journeyFailed')&&g('save()')===false&&store[KEY]===full.slice(0,-9)&&store[COPY]==='{')
  const strange=[{bell:7,silver:'x',coal:99,caravan:null},{bell:{silent:'yes',paid:1},silver:[],coal:-1,caravan:{seen:'cart',paid:'no'}},{}];add('чужі значення в історіях не ламають гру',strange.every(q=>{const st={[KEY]:JSON.stringify(hero({quests:{book:4,...q}}))},g=open(st);return !g('journeyFailed')&&!g('west.bell.silent||west.bell.paid||west.coal.step||west.tracking.won||west.caravan.paid')&&g('save()')===true}))
  {const b=box();b.data[KEY]=full;const g=open(b.store);g(DEEDS_LOOT);b.fill(true);g('var u=mobs.find(u=>!u.dead&&!u.pack);hit(hero,u,1e7);deeds.trader()');const stays=b.data[KEY]===full||JSON.parse(b.data[KEY]).k===40,drops=g('pendingDrops.length');b.fill(false);g('save()');add('місце скінчилося: старий запис цілий, пізніше все дописується',stays&&drops===1&&JSON.parse(b.data[KEY]).pendingDrops.length===1)}
- {const st={[KEY]:full},g=open(st);const text=JSON.stringify({format:'burevii-hero-1',hero:JSON.parse(st[KEY])});const back=JSON.parse(g('JSON.stringify(parseBackup('+JSON.stringify(text)+'))'));add('резервна копія зберігає всі історії',JSON.stringify(back)===JSON.stringify(JSON.parse(st[KEY])))}
+ {const st={[KEY]:full},g=open(st);g('save()');const was=g("heroFile(heroStorage().read('1').hero)"),back=g('heroFile(parseBackup('+JSON.stringify(was)+'))');add('резервна копія зберігає всі історії',back===was&&JSON.parse(was).hero.quests.caravan.seen[0]==='cart')}
  return rows
 }
 // ---- 8. A bag that is full and a queue nobody empties: does it still save, and how long does it take?

@@ -1,5 +1,5 @@
 // CORE-11D. The separate channel of epic things, sets and uniques; belts and flasks from enemies.
-const {load,seeded}=require('./runtime.js'),assert=require('node:assert/strict')
+const {load,seeded,heroIn}=require('./runtime.js'),assert=require('node:assert/strict')
 const KEY='bur.hero.1',open=(store={},seed=11,search='?journey=1')=>{const g=load({store,search,random:seeded(seed),now:1.8e12});g.json=c=>JSON.parse(g('JSON.stringify('+c+')'));g('hide();crossing.paused=false');return g}
 const near=(a,b,part,m)=>assert(Math.abs(a/b-1)<=part,[m,a,b].join())
 const g=open();g("s.lv=20;s.k=50;for(const u of mobs)fitFoe(u,true);var plain={...mobs.find(u=>u.name==='Вепр'),might:undefined,region:null,lv:20}")
@@ -49,7 +49,7 @@ const rate=(seconds,count=20000,code='plain')=>g.json(`(()=>{const q=[0,0,0,0,0,
 }
 // ---- 7. In the save: together with the victory, whole numbers, and a reload throws nothing anew.
 {
- const store={},h=open(store,31);h("s.k=50;toil=60;hit(hero,mobs.find(u=>!u.pack&&!u.dead),1e7)");const kept=JSON.parse(store[KEY]);assert.equal(kept.fortune.length,3);assert(kept.fortune.every(Number.isSafeInteger)&&kept.fortune.some(n=>n>0));const again=open(store,99);assert.deepEqual(again.json('s.fortune'),kept.fortune);assert.equal(again('toil'),0);assert.deepEqual(again.json('pendingDrops'),kept.pendingDrops)
+ const store={},h=open(store,31);h("s.k=50;toil=60;hit(hero,mobs.find(u=>!u.pack&&!u.dead),1e7)");const kept=heroIn(store);assert.equal(kept.fortune.length,3);assert(kept.fortune.every(Number.isSafeInteger)&&kept.fortune.some(n=>n>0));const again=open(store,99);assert.deepEqual(again.json('s.fortune'),kept.fortune);assert.equal(again('toil'),0);assert.deepEqual(again.json('pendingDrops'),kept.pendingDrops)
  for(const bad of [[1,2],[1,2,-3],[1,2,.5],[1,2,6e4],'x',{0:1}])assert.equal(open({[KEY]:JSON.stringify({...kept,fortune:bad})})('journeyFailed'),true,JSON.stringify(bad));const {fortune,...old}=kept;assert.equal(open({[KEY]:JSON.stringify(old)})('journeyFailed'),false)
 }
 // ---- 8. Room for CORE-12: a boss with a table of his own. Two lines of data, no other code; here they are only a probe.

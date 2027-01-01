@@ -40,8 +40,10 @@ console.log('launch passed')
 assert.equal(settings.match(/type="range"/g).length,3)
 
 const invalid={...store,'bur.hero.2':JSON.stringify({...hero,lv:21,bag:[{j:99,q:1,n:7}]}),'bur.copy.2':store['bur.hero.2']}
-assert.deepEqual(start('?journey=2','',invalid).loaded,[])
-assert.match(start('','',invalid).html,/journey=1.*Продовжити/)
+// CORE-14B. The newest record is damaged, the one before it is whole: the hero opens from it, older but alive.
+assert.equal(start('?journey=2','',invalid).loaded.length,files.length)
+assert.match(start('','',invalid).html,/journey=2.*Продовжити/)
+assert.deepEqual(start('?journey=2','',{...invalid,'bur.copy.2':'{'}).loaded,[])
 assert.match(start('','#heroes',invalid).html,/data-copy="copy.2"/)
 
 function erase(data,n,confirm){

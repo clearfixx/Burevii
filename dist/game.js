@@ -4,13 +4,13 @@ let W,H,Z,cam=80,cx=0,time=0,last=0,modal=false,goal=null,joy=null,keys={},fx=[]
 function resize(){W=innerWidth;H=innerHeight;Z=Math.min(W/414,H/735,1.65)*(crossing?.zoom||1);let d=Math.min(devicePixelRatio,2);cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0)}
 onresize=resize;resize()
 const slots=['Зброя','Броня','Щит','Взуття','Аксесуар','Шолом','Пояс'],attr=['Сила','Статура','Спритність','Пильність','Стійкість','Воля'],desc=['Більше шкоди','Більше здоров’я','Ухилення, пробиття, трохи шкоди','Шанс і сила криту','Захист і блок','Відновлення здоров’я']
-let s={a:[0,0,0,0,0,0],eq:Array(6).fill(null),bag:[],lv:1,xp:0,points:0,gold:0,k:0,deaths:0,boss:0,v:2}
+let s={a:[0,0,0,0,0,0],eq:Array(6).fill(null),bag:[],lv:1,xp:0,points:0,gold:0,k:0,deaths:0,boss:0,v:heroFormat}
 if(crossing?.queue)s.skills={}
 let refunded=0
 // ?lab=1 plays a copy: other keys, so the real hero is only ever read.
 const journeySpace=crossing?.lab?'bur.lab':'bur'
 const journeyKey=crossing?.journey?journeySpace+'.hero.'+crossing.journey:null
-let journey,journeyFailed=false
+let journey,journeyFailed=false,journeyState
 let savedAt=0,saveIssue='',copyIssue=false
 function journeyStatus(){
  if(saveIssue)return saveIssue
@@ -20,13 +20,14 @@ function journeyStatus(){
 }
 if(journeyKey){
  const slot=crossing.journey,places=heroStorage(journeySpace);let found=places.read(slot,crossing.lab)
- journey=places.session(slot,found.text)
+ journey=places.session(slot,found)
  if(crossing.lab&&found.state==='empty')found=heroStorage().read(slot,true)
- if(found.state==='broken')journeyFailed=true
+ journeyState=found.state
+ if(['broken','newer'].includes(found.state))journeyFailed=true
  if(found.hero){
    s=found.hero
    // Keep bur1 untouched. Only the dedicated legacy slot receives future saves.
-   if(found.state==='first'){refunded=migrate(s);s.skills??={}}
+   if(found.state==='first'){refunded=migrate(s);modernHero(s);s.skills??={}}
    Object.assign(hunt,s.hunt)
    embers=s.embers||'new'
  }
@@ -43,11 +44,12 @@ if(!crossing)try{
 outfitBelt(s)
 renewItems(s)
 record()
-function save(){
+// careful: on leaving, every thing of the queue is looked through once more.
+function save(careful=false){
  if(journeyKey){
    try{
      saveIssue=''
-     if(journeyFailed)saveIssue='Не вдалося прочитати подорож. Запис заблоковано.'
+     if(journeyFailed)saveIssue=journeyState==='newer'?'Героя збережено новішою версією гри. Онови гру, запис не змінено.':'Не вдалося прочитати подорож. Запис заблоковано.'
      if(saveIssue)throw Error()
      const played=Date.now()
      if(west?.bell)rememberPass()
@@ -55,7 +57,7 @@ function save(){
      saveIssue='Некоректні дані героя. Попередні збереження залишено без змін.'
      validateHero(snapshot,false,crossing.lab)
      saveIssue=''
-     const refusal=journey.save(snapshot)
+     const refusal=journey.save(snapshot,careful===true||crossing.lab)
      if(refusal==='elsewhere')saveIssue='Збереження змінилося в іншій вкладці. Ця вкладка не може його перезаписати.'
      if(refusal)throw Error()
      savedAt=played
@@ -121,9 +123,9 @@ let loot=null
 const pendingDrops=journeyKey&&Array.isArray(s.pendingDrops)?s.pendingDrops:[]
 if(journeyKey){
  if(pendingDrops.length)refreshDrops()
- save()
- globalThis.addEventListener?.('pagehide',save)
- document.addEventListener?.('visibilitychange',()=>{if(document.hidden)save()})
+ if(save()&&['recovered','partial'].includes(journeyState))say(journeyState==='recovered'?'Останній запис пошкоджено. Відновлено попередній':'Частину черги здобичі не вдалося прочитати')
+ globalThis.addEventListener?.('pagehide',()=>save(true))
+ document.addEventListener?.('visibilitychange',()=>{if(document.hidden)save(true)})
 }
 function refreshDrops(){
   dropTargets.length=0

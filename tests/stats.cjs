@@ -1,5 +1,5 @@
 // CORE-11G. The record of the game: it counts right, changes nothing, and a damaged one never costs the hero.
-const {load,seeded}=require('./runtime.js'),assert=require('node:assert/strict')
+const {load,seeded,heroIn}=require('./runtime.js'),assert=require('node:assert/strict')
 const KEY='bur.hero.1',gear=[0,1,2,3,4,5].map(j=>({j,q:3,n:24,level:20})),hero=(o={})=>({a:[20,20,0,0,17,0],eq:[...gear,{j:6,q:0,n:12,level:20,belt:'warrior'}],potions:Array(12).fill(null),potion:'major',bag:[],storage:[],lv:20,xp:0,points:0,gold:5000,k:40,deaths:2,boss:0,v:2,skills:{},found:[],quests:{},...o})
 const open=(h,store={},{seed=3,patch,slot='1'}={})=>{if(h)store['bur.hero.'+slot]=JSON.stringify(h);const draw=seeded(seed);let draws=0;const g=load({store,search:'?journey='+slot,random:()=>(draws++,draw()),now:1.8e12,...(patch?{patch}:{})});g.json=c=>JSON.parse(g('JSON.stringify('+c+')'));g.store=store;g.draws=()=>draws
  if(!g('journeyFailed'))g("hide();crossing.paused=false;var play=(t,dt=1/60)=>{for(let i=0;i<Math.round(t/dt);i++)tick(dt)},near=()=>mobs.filter(u=>!u.dead&&!u.pack).sort((a,b)=>D(a.x-hero.x,a.y-hero.y)-D(b.x-hero.x,b.y-hero.y))[0],chase=t=>{for(let i=0;i<t*60;i++){const u=near();if(!goal||goal.dead)goal=u;tick(1/60)}}");return g}
@@ -8,7 +8,7 @@ const NAMES=['stepStats','tallyBlow','tallyVictory','tallyLoot','tallyGold','tal
 // ---- 1. The same fights with and without the counting: every draw, every number, every thing is the same.
 {
  const run=quiet=>{const g=open(hero({k:90}),{},{seed:11});if(quiet)for(const n of NAMES)g(n+'=()=>{}');g("chase(200);s.gold+=9;hero.x=0;hero.y=120;buyPotion('minor',3);hero.hp=30;usePotion('minor');chase(120);save()")
-  const saved=JSON.parse(g.store[KEY]);delete saved.stats;return [g.draws(),JSON.stringify(saved),g("JSON.stringify([hero.hp,hero.x,hero.y,time,mobs.map(u=>[u.hp,u.x,u.y,u.dead])])"),g.json('getStatistics().hero')]}
+  const saved=heroIn(g.store);delete saved.stats;return [g.draws(),JSON.stringify(saved),g("JSON.stringify([hero.hp,hero.x,hero.y,time,mobs.map(u=>[u.hp,u.x,u.y,u.dead])])"),g.json('getStatistics().hero')]}
  const [a,b]=[run(false),run(true)];assert.equal(a[0],b[0],'random draws');assert.equal(a[1],b[1]);assert.equal(a[2],b[2]);assert(a[3].victories>5&&a[3].damage.taken>0&&a[3].healing.regen>0,'there was something to count');assert.equal(b[3].victories,0)
 }
 // ---- 2. Time: steps and fights. Not standing about, not a hidden page; a menu and a pause make no steps at all.
