@@ -125,7 +125,8 @@ function restoreDown(){
  for(const u of mobs){
   if(u.bell||u.silver){
     const won=u.bell?west.bell.silent:west.tracking.won
-    u.dead=won?1:0;u.hp=won?0:u.max
+    if(won&&s.hunts?.[quarryOf(u)]?.left===0){riseQuarry(u);u.spawn=0}
+    else{u.dead=won?1:0;u.hp=won?0:u.max}
     continue
   }
   const left=((s.down||{})[downKey(u)]-Date.now())/1000

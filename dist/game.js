@@ -106,7 +106,7 @@ if(world.id)settle()
 for(let u of mobs)fitFoe(u,true)
 if(crossing?.lv){hero.hp=calc().hp;clearRubble()}
 if(crossing)prepareCrossing()
-if(journeyKey){restoreDown();clearRubble()}
+if(journeyKey){restoreHunts();restoreDown();clearRubble()}
 else if(!crossing){placeHero();restoreDown()}
 function say(t){msg=t;until=time+3}
 function stop(){goal=joy=null;keys={};vx=vy=0}
@@ -147,7 +147,7 @@ function refreshDrops(){
   $('dropCount').textContent='Здобич · '+pendingDrops.length
 }
 function collectDrop(enemy){
-  const found=[...lootFrom(enemy),...fortuneFrom(enemy)].filter(Boolean)
+  const found=[...lootFrom(enemy),...fortuneFrom(enemy),...exclusiveFrom(enemy)].filter(Boolean)
   potionFrom(enemy)
   tallyLoot(found)
   if(!found.length)return
@@ -251,18 +251,18 @@ if(crossing?.queue&&b===hero){
  else if(n>0)fury.value=Math.min(100,fury.value+5)
 }
 fx.push({x:b.x+rand()*24-12,y:b.y-60,t:.8,contact:meleeContact(a,b,crit,blocked),txt:(blocked?'Блок ':crit?'✦ ':'')+'−'+n,col:blocked?'#99e6ff':crit?'#ffc059':b===hero?'#ff9683':'#ffe397'})
-if(!b.hp){b.wind=0;b.dead=b===hero?3:b.delay;if(!crossing?.queue||b===hero)stop();else if(goal===b)goal=null;if(b===hero){s.deaths++;a.hp=a.max;for(let o of mobs)o.wind=0;alertPack=false;save()}else if(b.raised){save()}else{if(b.bell&&!west.bell.silent){
+if(!b.hp){b.wind=0;b.dead=b===hero?3:b.delay;if(!crossing?.queue||b===hero)stop();else if(goal===b)goal=null;if(b===hero){s.deaths++;a.hp=a.max;for(let o of mobs)o.wind=0;alertPack=false;save()}else if(b.raised){afterKill();save()}else{afterKill();if(b.bell&&!west.bell.silent){
  west.bell.silent=true
  say('Дзвін стих. Перевір журнал.')
 }
-if(b.silver){
+if(b.silver&&!west.tracking.won){
  west.tracking.won=true
  say('Сиволап упав. Повернись до скрині мисливця.')
 }
-if(b.crowned)hunt.won=true;s.k++;tallyVictory(b);s.boss+=b.leader?1:b.i;if(crossing?.queue){const purse=coinsFrom(b);s.gold+=purse;tallyGold('in.coins',purse);fx.push({x:b.x,y:b.y-84,t:1.1,txt:'+'+purse+' зол.',col:'#ffd873'})}gain(victoryXp(b));markDown(b);if(crossing?.queue)collectDrop(b);else b.reward=.85;save()}}}
-function tick(dt){time+=dt;stepStats(dt);if(crossing?.queue)advanceDrops();let a=calc();stepPotions(dt,a.hp);stepFortune(dt);fx=fx.filter(f=>(f.t-=dt)>0)
+if(b.crowned)hunt.won=true;s.k++;tallyVictory(b);slayQuarry(b);s.boss+=b.leader?1:b.i;if(crossing?.queue){const purse=coinsFrom(b);s.gold+=purse;tallyGold('in.coins',purse);fx.push({x:b.x,y:b.y-84,t:1.1,txt:'+'+purse+' зол.',col:'#ffd873'})}gain(victoryXp(b));markDown(b);if(crossing?.queue)collectDrop(b);else b.reward=.85;save()}}}
+function tick(dt){time+=dt;stepStats(dt);stepHunts(dt);if(crossing?.queue)advanceDrops();let a=calc();stepPotions(dt,a.hp);stepFortune(dt);fx=fx.filter(f=>(f.t-=dt)>0)
 rally(dt)
-for(let u of [hero,...timed()]){const t=u.clockLag||dt;for(let k of ['flash','swing','spawn'])u[k]=Math.max(0,(u[k]||0)-t*(k==='swing'&&u.pace||1))
+for(let u of [hero,...timed()]){const t=u.clockLag||dt;for(let k of ['flash','swing','spawn','stun'])u[k]=Math.max(0,(u[k]||0)-t*(k==='swing'&&u.pace||1))
 if(u.reward>0&&(u.reward-=t)<=0){drop(u);return}
 if(u.dead&&(u.dead-=t)<=0){if(u.bell||u.silver){u.dead=1;continue}if(u!==hero&&keepsVigil(u)){u.dead=.01;continue}u.dead=0;u.raised=false;if(u.lake)lakeSpawn(u);u.spawn=.8;u.fury=0;if(u===hero)u.hp=a.hp;else fitFoe(u,true);if(u.pack){let i=mobs.filter(m=>m.pack).indexOf(u);u.x=world.pack.x+[0,-52,52][i];u.y=world.pack.y+(i?47:0);u.walk=false;u.wind=u.swing=0}else if(u.home){[u.x,u.y]=u.home;if(u.western){resetPatrol(u);u.wind=u.swing=u.cd=0;u.stride=0}}if(u===hero){vx=vy=0;const wild=crossing&&!crossing.journey&&crossing.view!=='free'&&!world.id;hero.x=wild?0:world.home[0];cx=hero.x*.94;cam=hero.y=wild?-610:world.home[1];stop();say('Ти повернувся до вогню')}}}
 if(hero.dead || timed().some(o=>o.reward>0)){for(let u of [hero,...timed()])cooldown(u,u.clockLag||dt);for(let u of acting()){u.walk=false;u.gait=0};return}
@@ -272,7 +272,7 @@ chant(dt)
 if(west)westernPatrol(dt)
 if(goal?.line&&D(goal.x-hero.x,goal.y-hero.y)<57){interact(goal);return}
 let x=0,y=0;if(joy){x=joy.dx;y=joy.dy}else if(goal){x=goal.x-hero.x;y=goal.y-hero.y;if(D(x,y)<(goal.max?49:goal.next?4:5)){goal=goal.next||null;x=y=0}}else{x=+(keys.KeyD||keys.ArrowRight||0)-(keys.KeyA||keys.ArrowLeft||0);y=+(keys.KeyS||keys.ArrowDown||0)-(keys.KeyW||keys.ArrowUp||0)}
-let len=D(x,y),speed=a.speed*(joy?Math.min(1,len/37):1)
+let len=D(x,y),speed=a.speed*surging(a)*(joy?Math.min(1,len/37):1)
 if(len){hero.heading=Math.atan2(x,y/.8);hero.dir=Math.sign(x)||hero.dir}
 let ease=1-Math.exp(-dt*(len?19:35))
 vx+=((len?x/len*speed:0)-vx)*ease;vy+=((len?y/len*speed:0)-vy)*ease
@@ -302,7 +302,7 @@ gameSound?.move(D(hero.x-oldX,(hero.y-oldY)/.8))
 let nearby=bodiesNear(hero.x,hero.y,pursuit.range).filter(o=>!o.dead&&contact(o))
 let m=nearby[0]
 if(!m)fury.queued=null
-hero.strife=m?rules.battle.calm:Math.max(0,(hero.strife||0)-dt)
+hero.strife=m?hinder(rules.battle.calm,a):Math.max(0,(hero.strife||0)-dt)
 {const was=hero.hp;hero.hp=Math.min(a.hp,was+dt*recovery(a));tallyHeal('regen',hero.hp-was)}
 for(let u of [hero,...timed()])if(!m||u!==hero&&!nearby.includes(u))disengage(u,u.clockLag||dt)
 if(m){
@@ -311,6 +311,7 @@ hero.pace=.4/(1/a.rate-a.raw.wind) // the follow-through fills the rest of the i
 barbarianStrike(m,a)}
 for(let foe of nearby){
 if(foe.dead)continue // the others keep their pace when a companion falls
+if(foe.stun>0){foe.wind=0;continue}
 let calm=(foe.fury||0)<=rules.fury.after
 foe.fury=(foe.fury||0)+dt
 if(calm&&foe.fury>rules.fury.after)say(foe.name+' лютішає!')

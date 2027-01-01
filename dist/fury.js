@@ -27,6 +27,7 @@ function barbarianStrike(target,a){
    const had=enemy.dead?0:enemy.hp
    hit(hero,enemy,n,cr)
    stealLife(enemy,had-enemy.hp,a,id||'strike')
+   stunFoe(enemy,a)
  }
 }
 function shieldSurface(item){

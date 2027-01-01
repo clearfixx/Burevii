@@ -180,6 +180,7 @@ function openWay(x0,y0,x1,y1){
  return true
 }
 function move(u,spot,dt){
+ if(u.stun>0){u.walk=false;u.gait=0;return}
  const follow=u.state==='fight'||u.state==='chase'
  // Inside walls the way back is the way out: the last places that were certainly passable.
  if(world.halls){

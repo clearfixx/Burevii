@@ -125,7 +125,7 @@ function usePotion(type=s.potion){
  const can=canUsePotion(type)
  if(!can.ok)return can
  const cell=s.potions.indexOf(type),{heal}=potionKinds[type]
- s.potions[cell]=null;s.potionWait=potionRules.wait
+ s.potions[cell]=null;s.potionWait=hinder(potionRules.wait,calc())
  const healed=healHero(heal*potionRules.instant),rest=heal*(1-potionRules.instant)
  flask={type,left:rest,rate:rest/potionRules.over,done:0,since:0}
  emitSurvival('potionUsed',{potion:type,cell,x:hero.x,y:hero.y,left:potionCount(type)})
@@ -205,7 +205,7 @@ function fillBelt(type=s.potion){
 function getPotionTypes(){
  return Object.entries(potionKinds).map(([id,p])=>({id,...p,open:s.lv>=p.level,count:potionCount(id)}))
 }
-function getPotionCooldown(){return {left:s.potionWait||0,total:potionRules.wait,ready:!(s.potionWait>0)}}
+function getPotionCooldown(){return {left:s.potionWait||0,total:Math.max(s.potionWait||0,hinder(potionRules.wait,calc())),ready:!(s.potionWait>0)}}
 function getActivePotion(){
  const type=s.potion??null
  return type&&{id:type,...potionKinds[type],count:potionCount(type),can:canUsePotion(type)}

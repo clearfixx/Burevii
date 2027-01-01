@@ -152,7 +152,7 @@
     weapons:[{id:'axe',name:'Сокира'},{id:'sword',name:'Меч'}],
     prefixes:affix(prefix),suffixes:affix(suffix),
     sets:collections.map((set,id)=>({id,name:set.name,bonuses:bonuses(id).map(([stat,value,text],i)=>({pieces:2*(i+1),stat,value,text}))})),
-    uniques:Object.entries(uniques).map(([id,u])=>({id,name:title({j:u.slot,q:5,storm:u.storm}),slot:u.slot,only:u.only||null})),
+    uniques:Object.entries(uniques).map(([id,u])=>({id,name:title({j:u.slot,q:5,storm:u.storm,...(u.traits?{relic:id}:{})}),slot:u.slot,only:u.only||null})),
     profiles:Object.entries(lootProfiles).map(([id,p])=>({id,name:p.name})),
     difficulties:challenge.map(({name},id)=>({id,name}))
    }

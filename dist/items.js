@@ -50,6 +50,7 @@ function collectionLabel(eq){
 
 // What one affix gives this hero right now: with the item worn, against the same item without the affix.
 function worth(o,key,plain){
+ if(specials[key])return {k:key,text:specials[key].text(Math.round(mods(o).find(m=>m[1]===key)[2]*condition(o)))}
  const k={haste:'rate',evade:'dodge'}[key]||key,worn=s.eq.slice(),bare=s.eq.slice()
  worn[o.j]=o;bare[o.j]=plain
  const gain=calc(worn)[k]-calc(bare)[k]
@@ -57,7 +58,7 @@ function worth(o,key,plain){
 }
 function affixEffect(o,index){
  const {k,text}=worth(o,mods(o)[index][1],{...o,mute:index})
- return labels[Object.keys(calc()).indexOf(k)]+' '+text
+ return (specials[k]?.name||labels[Object.keys(calc()).indexOf(k)])+' '+text
 }
 function details(o){
  let lines=mods(o).map((_,i)=>affixEffect(o,i))
