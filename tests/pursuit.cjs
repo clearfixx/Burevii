@@ -141,6 +141,6 @@ console.log('slowest way home',worst.toFixed(1),'s')
     for(let i=0;i<60*12;i++)tick(1/60);save()`)
   assert.ok(game('seen'));assert.ok(game('fought')>=2,'fought '+game('fought'))
   assert.equal(game('alertPack'),false);assert.ok(game("mobs.every(m=>m.state==='idle')"))
-  assert.deepEqual(Object.keys(JSON.parse(game.saved.at(-1))).sort(),['a','bag','boss','deaths','eq','found','gold','k','lv','place','points','potion','potionWait','potions','storage','v','xp'])
+  assert.deepEqual(Object.keys(JSON.parse(game.saved.at(-1))).sort(),['a','bag','boss','deaths','eq','found','gold','k','lv','place','points','potion','potionWait','potions','stats','storage','v','xp'])
 }
 console.log('pursuit checks passed')

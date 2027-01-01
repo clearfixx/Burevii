@@ -211,6 +211,7 @@ function acceptOffer(){
    else source.splice(i,0,(mode==='store'?s.storage:s.bag).pop())
    return browseService(mode,'Дію скасовано. '+saveIssue,scroll,group)
  }
+ tallyGold({buy:'out.goods',sell:'in.sales',forge:'out.forge'}[mode],price)
  if(mode==='forge'){
    gameSound?.cue('forge')
    return forgeDetail(o,price,'',{power,plus:plus||0})
@@ -322,6 +323,7 @@ function mend(index,price,id=repairQuote?.id){
    gear.forEach((o,i)=>{o.wear=previous[i][0];if(previous[i][1]!=null)o.wearCarry=previous[i][1]})
    return repairScreen('<p>Ремонт скасовано. '+saveIssue+'</p>')
  }
+ tallyGold('out.repair',cost)
  gameSound?.cue('forge');repairScreen('<p>Полагоджено · '+gear.length+'</p>')
 }
 function difficultyScreen(){

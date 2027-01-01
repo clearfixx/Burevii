@@ -1,6 +1,8 @@
 # CORE-05.8 · Виправлення після аудиту й архітектура збережень
 
 > **Доповнено в CORE-11:** сім речей на героєві та поля `potions`, `potion`, `potionWait`, `fortune` — [POTIONS_AND_BELTS](POTIONS_AND_BELTS.md).
+>
+> **CORE-11G:** поле `stats` — лічильники для перевірки балансу. Необов'язкове; пошкоджене очищується, а не закриває героя. [STATISTICS](STATISTICS.md).
 
 База — `a5fdf8e` (HEAD #79). Регресійний тест: `node tests/audit.cjs`.
 
