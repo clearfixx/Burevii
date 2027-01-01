@@ -185,7 +185,7 @@ function crossingMenu() {
       save()
     })
     action('Зберегти й вийти','M12 3H4V21H12 M9 12H22M16 6L22 12 16 18',()=>{
-      if(save())location.assign(location.pathname)
+      if(save())afterSaving(()=>location.assign(location.pathname),()=>crossing.refreshSave?.())
     })
     const prefs=globalThis.bureviiPrefs??={}
     function volumeRow(key,name){

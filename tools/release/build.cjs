@@ -11,7 +11,8 @@ for(const [,file] of html.matchAll(tag))fs.rmSync(path.join(out,file))
 fs.writeFileSync(page,html.replace(tag,''))
 // Without the tools there is no test mode either: ?lab=1 is an unknown word and the ordinary journey opens.
 // Each switch must be found exactly once. If the source changes, the build stops instead of shipping the mode.
-for(const [file,from,to] of [['crossing.js',"lab:query.get('lab')==='1'",'lab:false'],
+fs.rmSync(path.join(out,'storage-db.js')) // the trial of IndexedDB, CORE-15A
+for(const [file,from,to] of [['launch.js','const storageTrial=(()=>{','const storageTrial=false&&(()=>{'],['crossing.js',"lab:query.get('lab')==='1'",'lab:false'],
  ['launch.js',"if(script.dataset?.dev!=null&&params.get('lab')!=='1')continue // developer tools only for the test copy\n",'']]){
  const target=path.join(out,file),parts=fs.readFileSync(target,'utf8').split(from)
  if(parts.length!==2)throw Error('Тестовий режим не вимкнено: '+file)

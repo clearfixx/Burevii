@@ -1,0 +1,200 @@
+{
+ "moved": {
+  "mode": "db",
+  "moved": [
+   {
+    "slot": "1",
+    "result": "moved"
+   },
+   {
+    "slot": "2",
+    "result": "moved"
+   }
+  ],
+  "waiting": 0,
+  "trouble": null,
+  "lost": [],
+  "heroes": 2,
+  "same": true,
+  "oldPlace": true,
+  "ms": 1690
+ },
+ "leaving": {
+  "адреса": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "вкладку закрито": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "кнопка виходу": [
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "hiddenThenKilled": [
+  true,
+  true,
+  true
+ ],
+ "twoTabs": {
+  "newerHas": 4321,
+  "older": {
+   "saves": false,
+   "words": "Збереження змінилося в іншій вкладці. Ця вкладка не може його перезаписати."
+  },
+  "newerSaves": true
+ },
+ "twoTabsNoClaims": {
+  "first": true,
+  "then": false,
+  "words": "Збереження змінилося в іншій вкладці. Ця вкладка не може його перезаписати.",
+  "kept": 8888
+ },
+ "price": [
+  {
+   "queue": 0,
+   "slow": 1,
+   "thread": [
+    0.5,
+    0.7
+   ],
+   "onDisk": [
+    1.7,
+    2.2
+   ]
+  },
+  {
+   "queue": 0,
+   "slow": 6,
+   "thread": [
+    3.3,
+    4
+   ],
+   "onDisk": [
+    10.4,
+    13.7
+   ]
+  },
+  {
+   "queue": 1000,
+   "slow": 1,
+   "thread": [
+    0.6,
+    0.8
+   ],
+   "onDisk": [
+    1.8,
+    2.6
+   ]
+  },
+  {
+   "queue": 1000,
+   "slow": 6,
+   "thread": [
+    3.6,
+    4.8
+   ],
+   "onDisk": [
+    11.3,
+    15.6
+   ]
+  },
+  {
+   "queue": 6000,
+   "slow": 1,
+   "thread": [
+    0.6,
+    0.7
+   ],
+   "onDisk": [
+    1.7,
+    2.5
+   ]
+  },
+  {
+   "queue": 6000,
+   "slow": 6,
+   "thread": [
+    3.6,
+    4.4
+   ],
+   "onDisk": [
+    10.5,
+    13.9
+   ]
+  },
+  {
+   "queue": 20000,
+   "slow": 1,
+   "thread": [
+    0.7,
+    0.8
+   ],
+   "onDisk": [
+    3.1,
+    3.7
+   ]
+  },
+  {
+   "queue": 20000,
+   "slow": 6,
+   "thread": [
+    5,
+    6.2
+   ],
+   "onDisk": [
+    13.5,
+    17.9
+   ]
+  }
+ ],
+ "opening": [
+  {
+   "queue": 1000,
+   "shelf": 14,
+   "hero": 2,
+   "state": "good"
+  },
+  {
+   "queue": 6000,
+   "shelf": 9,
+   "hero": 11,
+   "state": "good"
+  },
+  {
+   "queue": 20000,
+   "shelf": 8,
+   "hero": 21,
+   "state": "good"
+  }
+ ],
+ "killed": [
+  {
+   "queue": 1000,
+   "victoriesLost": 0,
+   "thingsLost": 0
+  },
+  {
+   "queue": 20000,
+   "victoriesLost": 0,
+   "thingsLost": 0
+  }
+ ],
+ "switchedOff": {
+  "same": true
+ },
+ "noDatabase": [
+  "Нове сховище недоступне. Героїв не змінено.",
+  "Повернутися до звичайного сховища"
+ ],
+ "wayBack": true,
+ "errors": []
+}

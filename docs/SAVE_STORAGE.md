@@ -15,8 +15,8 @@ get(key) → text | null    set(key, text)    remove(key)    keys()    flush() �
 | Полиця | Де | Стан |
 | --- | --- | --- |
 | `browserShelf` | `localStorage` | працює в грі |
-| `remembered(indexed())` | IndexedDB | `tools/saves/shelves.cjs`, у грі не ввімкнено |
-| `remembered(filed(files))` | файли: Capacitor Filesystem, Electron, Node | там само, у грі не ввімкнено |
+| `openDatabaseShelf()` | IndexedDB | `dist/storage-db.js`, лише в пробному режимі: [SAVE_INDEXEDDB](SAVE_INDEXEDDB.md) |
+| `remembered(filed(files))` | файли: Capacitor Filesystem, Electron, Node | `tools/saves/shelves.cjs`, у грі не ввімкнено |
 
 IndexedDB і файли відповідають із затримкою, а гра читає й пише одразу. Тому перед ними стоїть пам'ять: читання — з неї, запис іде далі в тому самому порядку. Невдалий запис не губиться: його повторює наступний або `flush()`.
 
