@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),{load}=require('./runtime.js')
 const store={},g=load({store,search:'?journey=6'})
 g(`let flaskButton,shortcut
-$('fieldMenu').append=b=>flaskButton=b
+$('fieldMenu').append=b=>{if(b.id==="quickFlask")flaskButton=b}
 document.addEventListener=(type,f)=>shortcut=f
 installFlasks()
 hero.spawn=0;hero.hp=40;s.gold=16;draw(0)`)
@@ -26,3 +26,23 @@ assert.match(g('$("panel").innerHTML'),/Вампіризм/)
 assert.equal(g('statistics.get().session.potions[0].used'),1)
 assert.equal(load({store,search:'?journey=6'})('s.gold'),8)
 console.log('Flask UI passed')
+const page=require('node:fs').readFileSync(__dirname+'/../dist/index.html','utf8')
+assert(!/\baside\s*\{position:fixed/.test(page))
+assert.match(page,/#veil\{position:fixed/)
+for(const shop of [false,true]){
+ g('beltPanel('+shop+')')
+ const panel=g('$("panel").innerHTML')
+ assert(!panel.includes('<aside'))
+ assert.match(panel,/Пояс повний/)
+ assert.match(panel,/onclick="hide\(\)">Закрити/)
+ assert.match(panel,/onclick="pickFlask\('minor'/)
+ assert(!panel.includes('onclick="purchaseFlasks'))
+ g('hide()')
+ assert(g('!modal&&$("veil").hidden'))
+}
+g('s.gold=24;s.potions=[null,null,null,"minor"];beltPanel(true)')
+assert.match(g('$("panel").innerHTML'),/Заповнити \(3\)/)
+g('purchaseFlasks("minor",3)')
+assert.equal(g('s.gold'),0)
+assert.equal(g('flasksIn()'),4)
+assert(g('statistics.get().hero.bosses.every((b,i,a)=>a.findIndex(v=>v.id===b.id)===i)'))
