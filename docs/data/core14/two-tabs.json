@@ -1,0 +1,74 @@
+{
+ "renderers": 4,
+ "noteOnly": {
+  "writers": [
+   {
+    "saved": 3606,
+    "busy": 228,
+    "elsewhere": 1390,
+    "storage": 0,
+    "spoiled": 0
+   },
+   {
+    "saved": 3433,
+    "busy": 424,
+    "elsewhere": 1444,
+    "storage": 0,
+    "spoiled": 0
+   }
+  ],
+  "end": {
+   "state": "good",
+   "queue": 401,
+   "leftovers": 0,
+   "note": null
+  }
+ },
+ "claims": {
+  "writers": [
+   {
+    "saved": 1,
+    "busy": 0,
+    "elsewhere": 1,
+    "storage": 0,
+    "spoiled": 0
+   },
+   {
+    "saved": 2072,
+    "busy": 0,
+    "elsewhere": 0,
+    "storage": 0,
+    "spoiled": 0
+   }
+  ],
+  "end": {
+   "state": "good",
+   "queue": 472,
+   "leftovers": 0,
+   "note": null
+  }
+ },
+ "game": {
+  "second": {
+   "gold": 123456,
+   "held": true,
+   "saves": true
+  },
+  "first": {
+   "lost": true,
+   "saves": false,
+   "words": "Збереження змінилося в іншій вкладці. Ця вкладка не може його перезаписати."
+  },
+  "secondAgain": true,
+  "openedMs": 1859
+ },
+ "deleteWhilePlayed": {
+  "words": [
+   "Місце I · Варвар · рівень 24",
+   "Цього героя відкрито в іншій вкладці. Спочатку закрий її.",
+   "Місце I · Варвар · рівень 24"
+  ],
+  "still": true
+ },
+ "deleteAfter": []
+}

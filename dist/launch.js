@@ -13,16 +13,21 @@
    }
  }
  if(['art','preview','journey','classic'].some(key=>params.has(key))){
-   const scripts=[...runtime.content.querySelectorAll('script')]
-   for(const script of scripts)script.remove()
-   document.body.append(runtime.content)
-   for(const script of scripts){
-     if(script.dataset?.dev!=null&&params.get('lab')!=='1')continue // developer tools only for the test copy
-     const tag=document.createElement('script')
-     tag.async=false;tag.src=script.getAttribute('src')+'?v=138'
-     tag.onerror=()=>{document.body.textContent='Гру не вдалося завантажити. Онови сторінку.'}
-     document.body.append(tag)
+   const play=()=>{
+     const scripts=[...runtime.content.querySelectorAll('script')]
+     for(const script of scripts)script.remove()
+     document.body.append(runtime.content)
+     for(const script of scripts){
+       if(script.dataset?.dev!=null&&params.get('lab')!=='1')continue // developer tools only for the test copy
+       const tag=document.createElement('script')
+       tag.async=false;tag.src=script.getAttribute('src')+'?v=138'
+       tag.onerror=()=>{document.body.textContent='Гру не вдалося завантажити. Онови сторінку.'}
+       document.body.append(tag)
+     }
    }
+   // One open tab for one hero. Without claims the game starts at once, as before.
+   const claim=requested!=null&&globalThis.navigator?.locks?claimJourney(requested):null
+   if(claim)claim.then(c=>{globalThis.journeyClaim=c},()=>{}).then(play);else play()
    return
  }
  const link=document.createElement('link')
@@ -267,8 +272,7 @@
            window.alert('Збереження змінилося. Онови сторінку й перевір героя.')
            return
          }
-         places.remove(n)
-         location.reload()
+         withSlot(n,()=>{if(places.remove(n)){location.reload();return}throw Error()}).then(free=>{if(!free)window.alert('Цього героя відкрито в іншій вкладці. Спочатку закрий її.')},()=>window.alert('Не вдалося завершити видалення. Перевір сховище браузера.'))
        }catch{window.alert('Не вдалося завершити видалення. Перевір сховище браузера.')}
      }
      for(const a of el.querySelectorAll('a.slot'))a.onclick=e=>{

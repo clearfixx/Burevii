@@ -18,20 +18,60 @@ function sealOf(text){
  a=mix(a^a>>>16,2246822507)^mix(b^b>>>13,3266489909);b=mix(b^b>>>16,2246822507)^mix(a^a>>>13,3266489909)
  return (4294967296*(2097151&b)+(a>>>0)).toString(36)
 }
+// CORE-14F. Who may write. Two walls, because neither is enough alone.
+// 1. A claim: the browser gives the slot to one open journey and takes it back by itself when the page dies. The newest journey
+//    asks the older one to save and to step aside; one that does not answer is put aside by force.
+// 2. A note beside the hero, for the length of one write: lock.N. Whoever finds it writes and deletes nothing. It also works where
+//    there are no claims. A note left by a dead page is void after lockLife, or at once for the holder of the claim.
+const lockLife=10000,slotClaim=n=>'burevii.hero.'+n
+// Gives a claim, or null where the browser has none. claim.lost: another journey has the slot now. claim.onleave: the last chance to save.
+async function claimJourney(n,patience=1500){
+ const locks=globalThis.navigator?.locks;if(!locks||!globalThis.BroadcastChannel)return null
+ const claim={held:false,lost:false,onleave:null},talk=new BroadcastChannel(slotClaim(n))
+ const ask=options=>new Promise((ok,no)=>locks.request(slotClaim(n),options,lock=>{
+  if(!lock)return ok(false)
+  claim.held=true;ok(true);return new Promise(free=>claim.leave=()=>{claim.held=false;claim.lost=true;free()})
+ }).catch(e=>{if(claim.held){claim.held=false;claim.lost=true}no(e)}))
+ try{
+  if(!await ask({ifAvailable:true})){
+   talk.postMessage('leave')
+   const limit=new AbortController,timer=setTimeout(()=>limit.abort(),patience)
+   const got=await ask({signal:limit.signal}).catch(()=>false);clearTimeout(timer)
+   if(!got)await ask({steal:true})
+  }
+ }catch{return null}
+ talk.onmessage=e=>{if(e.data==='leave'&&claim.held){try{claim.onleave?.()}catch{}claim.leave()}}
+ return claim
+}
+// A deed of the title screen with one slot: deleting, or bringing a hero in. false: the hero is being played in another tab.
+async function withSlot(n,deed){
+ const locks=globalThis.navigator?.locks;if(!locks)return deed(),true
+ return locks.request(slotClaim(n),{ifAvailable:true},lock=>lock?(deed(),true):false)
+}
+let writers=0
 // CORE-14B. One hero on the shelf. space: bur for real heroes, bur.lab for the copies of the test mode. n: 1…6 or legacy.
 //  hero.N  the newest generation: the whole hero, the last things of the loot queue and the list of its parts
 //  copy.N  the generation before it
 //  part.N.…  a hundred things of the queue. A written part is never changed; both generations may point at it
 //  before.N  the hero as he was before his record changed its format
 //  broken.N  a damaged record that the copy has replaced
+//  lock.N  somebody is writing right now
 // Writing hero.N is the one moment when the new generation becomes real: gold, bag, queue and quests change together or not at all.
 const partSize=100
 function heroStorage(space='bur',on=shelf){
- const name=kind=>n=>space+'.'+kind+'.'+n,mainKey=name('hero'),copyKey=name('copy'),beforeKey=name('before'),brokenKey=name('broken')
+ const name=kind=>n=>space+'.'+kind+'.'+n,mainKey=name('hero'),copyKey=name('copy'),beforeKey=name('before'),brokenKey=name('broken'),lockKey=name('lock')
  const partKey=(n,id)=>space+'.part.'+n+'.'+id
  // The very first format has one hero, outside the slots. It is only read.
  const firstKey=n=>n==='legacy'&&space==='bur'?'bur1':null
  const keysOf=n=>[copyKey(n),...(firstKey(n)?[firstKey(n)]:[]),mainKey(n)]
+ // Takes the note and gives its text, or null if somebody else is writing. sure: a claim says that there is nobody else.
+ const noteIsFresh=text=>{const age=Date.now()-Number(text.split(' ')[0]);return age>-1000&&age<lockLife}
+ function takeNote(n,sure){
+  const other=on.get(lockKey(n));if(other!=null&&!sure&&noteIsFresh(other))return null
+  const note=Date.now()+' '+(globalThis.crypto?.getRandomValues?.(new Uint32Array(2)).join('')??(globalThis.performance?.now()??0)+'-'+ ++writers)
+  on.set(lockKey(n),note);return on.get(lockKey(n))===note?note:null
+ }
+ const dropNote=(n,note)=>{if(on.get(lockKey(n))===note)on.remove(lockKey(n))}
  const partsOf=n=>on.keys().filter(key=>key.startsWith(partKey(n,'')))
  // One record. state: none, good, partial (the hero is whole, a part of his queue is not), newer or broken.
  // light leaves the queue unread and only checks that its parts are whole: for lists of heroes.
@@ -80,8 +120,9 @@ function heroStorage(space='bur',on=shelf){
   try{return {state:'first',hero:validateHero(decodeHeroData(old),true,lab),text:main.text}}catch{return {state:'broken'}}
  }
  // One open journey. found: what read() gave. It never writes over a record it has not read or written itself.
- function session(n,found){
-  let text=found.text,said,gen=found.gen||0,first=true,old=false,spoiled=found.spoiled
+ // claim: what claimJourney() gave, if anything.
+ function session(n,found,claim=null){
+  let note,text=found.text,said,gen=found.gen||0,first=true,old=false,spoiled=found.spoiled
   // May the newest record become the older generation? Not if it is damaged or still of an older format.
   let sound=found.state==='good'&&text!=null&&found.format===heroFormat
   if(sound)said=text.replace(/,"gen":\d+,"seal":"\w+"\}$/,'}')
@@ -104,6 +145,9 @@ function heroStorage(space='bur',on=shelf){
    cut(partSize)
    return {chunks,tail:loose}
   }
+  // The last look before the hero himself: the slot is still ours and nobody has written since.
+  function still(){if(claim?.lost||on.get(lockKey(n))!==note||on.get(mainKey(n))!==text)throw Object.assign(Error('elsewhere'),{elsewhere:true})}
+  // Only under the note: what nobody points at is then a leftover, not the unfinished work of another tab.
   function tidy(){
    if(first)for(const key of partsOf(n))onShelf.add(key.slice(partKey(n,'').length))
    const needed=new Set([...mainIds,...copyIds])
@@ -112,6 +156,7 @@ function heroStorage(space='bur',on=shelf){
   // No room for two records, and so no safe way to the new format: the hero stays in the old one until he is opened again.
   function saveOld(hero){
    const next=JSON.stringify({...hero,v:2})
+   still()
    try{on.set(mainKey(n),next)}
    catch(e){
     const copy=on.get(copyKey(n));if(!shelfIsFull(e)||copy==null)throw e
@@ -119,6 +164,16 @@ function heroStorage(space='bur',on=shelf){
     try{on.set(mainKey(n),next)}catch(e){try{on.set(copyKey(n),copy)}catch{}throw e}
    }
    text=next;old=true;me.copied=false
+  }
+  // A full shelf has no room even for the note. Then older texts go first, as they would a moment later.
+  function noteWithRoom(){
+   const taken=[],had=copyIds
+   for(const key of [null,brokenKey(n),beforeKey(n),copyKey(n)])try{
+    if(key){const was=on.get(key);if(was==null||on.get(lockKey(n))!=null)continue;taken.push([key,was]);on.remove(key);if(key===copyKey(n))copyIds=[]}
+    return takeNote(n,claim?.held)
+   }catch(e){if(!shelfIsFull(e))throw e}
+   for(const [key,was] of taken.reverse())try{on.set(key,was);if(key===copyKey(n))copyIds=had}catch{}
+   throw Error()
   }
   function saveNew(hero,careful){
    const {pendingDrops=[],...rest}=hero,{chunks,tail}=arrange(pendingDrops,careful||first),fresh=[]
@@ -133,11 +188,16 @@ function heroStorage(space='bur',on=shelf){
     if(aside!=null)on.set(beforeKey(n),aside)
     for(const [key,own] of fresh)on.set(key,own)
     // A shelf that refuses only the copy must not stop the hero.
+    still()
     if(withCopy)try{on.set(copyKey(n),text);copyIds=mainIds}catch(e){if(shelfIsFull(e))throw e}
+    still()
     on.set(mainKey(n),next)
     if(on.get(mainKey(n))!==next)throw Error()
+    // Browsers without claims keep no promise between two processes: whatever was swept meanwhile is put back.
+    for(const [key,own] of fresh)if(on.get(key)==null)on.set(key,own)
     break
    }catch(e){
+    if(e.elsewhere&&on.get(lockKey(n))!==note)throw e // not our slot any more: nothing here is ours to clean
     for(const [key] of fresh)on.remove(key)
     const what=shelfIsFull(e)&&text!=null?give.shift():null
     const keys=what==='before'?[beforeKey(n),brokenKey(n)]:what?[copyKey(n),...copyIds.filter(id=>!mainIds.includes(id)).map(id=>partKey(n,id))]:[]
@@ -161,13 +221,17 @@ function heroStorage(space='bur',on=shelf){
    copied:true,
    // The things of the queue that the next record will write anew. The others have been checked and lie in their parts.
    loose(queue,careful=false){const {chunks,tail}=arrange(queue,careful||first||old);return [...chunks.filter(c=>!c.id).flatMap(c=>c.items),...tail]},
-   // Gives null, or why nothing was written: elsewhere or storage. The previous generation is whole in both cases.
+   // Gives null, or why nothing was written: elsewhere, busy (another tab is writing this moment, ask again) or storage. The previous generation is whole in both cases.
    // careful: things of the queue may have changed in place. The first record of a session is always careful.
    save(hero,careful=false){
+    note=null
     try{
-     if(on.get(mainKey(n))!==text)return 'elsewhere'
-     old?saveOld(hero):saveNew(hero,careful);return null
-    }catch{return 'storage'}
+     if(claim?.lost||on.get(mainKey(n))!==text)return 'elsewhere'
+     note=noteWithRoom();if(!note)return 'busy'
+     // What was true before the note may have changed while it was being written.
+     still();old?saveOld(hero):saveNew(hero,careful);return null
+    }catch(e){return e.elsewhere?'elsewhere':'storage'}
+    finally{try{if(note)dropNote(n,note)}catch{}}
    }
   }
   return me
@@ -182,8 +246,14 @@ function heroStorage(space='bur',on=shelf){
   create(n,hero){if(!vacant(n)||session(n,{state:'empty',text:null}).save(hero))throw Error()},
   // To notice that a slot has changed between a question and the answer.
   marks(n){try{return keysOf(n).map(on.get)}catch{return null}},
-  // The older generation goes first: if this stops halfway, the newest hero is still there, or there is none.
-  remove(n){for(const key of [...keysOf(n),beforeKey(n),brokenKey(n),...partsOf(n)])on.remove(key)}
+  // The newest record goes last but for its parts: if this stops halfway, the hero is still there, or there is none.
+  // False: somebody is writing him at this moment, and nothing was deleted.
+  remove(n){
+   let note=null;try{note=takeNote(n)}catch(e){if(!shelfIsFull(e))throw e;on.remove(beforeKey(n));on.remove(brokenKey(n));on.remove(copyKey(n));note=takeNote(n)}
+   if(!note)return false
+   try{for(const key of [beforeKey(n),brokenKey(n),...keysOf(n),...partsOf(n)])on.remove(key)}finally{dropNote(n,note)}
+   return true
+  }
  }
 }
 // Settings and the single hero of the old test pages: a name and a value.
