@@ -1,10 +1,8 @@
 // Keep the title screen independent of WebGL and of the active game simulation.
 ;(()=>{
  const params=new URLSearchParams(location.search)
- function read(key){
-   try{return JSON.parse(localStorage[key]||'null')}catch{return null}
- }
- const prefs=globalThis.bureviiPrefs={quality:'normal',volume:70,weather:'light',ambience:100,effects:100,...read('bur.settings')}
+ const places=heroStorage()
+ const prefs=globalThis.bureviiPrefs={quality:'normal',volume:70,weather:'light',ambience:100,effects:100,...readNote('bur.settings')}
  const runtime=document.getElementById('runtime')
  const requested=params.get('journey')??(params.get('classic')==='1'?'legacy':null)
  if(!params.has('art')&&!params.has('preview')&&requested!=null){
@@ -33,25 +31,14 @@
  el.id='titleScreen';document.body.append(el)
  // Match the journey loader before offering Continue.
  function inspect(n){
-   try{
-     const saved=localStorage['bur.hero.'+n]??localStorage['bur.copy.'+n]
-     const raw=saved??(n==='legacy'?localStorage.bur1:null)
-     if(raw==null)return {n}
-     return {n,data:validateHero(decodeHeroData(raw),saved==null)}
-   }catch{}
-   return {n,blocked:true}
+   const {state,hero}=places.read(n)
+   return {n,data:hero,blocked:state==='broken'}
  }
  const ids=[1,2,3,4,5,6],numerals=['I','II','III','IV','V','VI']
- function keys(n){
-   return ['bur.copy.'+n,...(n==='legacy'?['bur1']:[]),'bur.hero.'+n]
- }
- function snapshot(n){
-   try{return keys(n).map(k=>localStorage[k])}catch{return null}
- }
  const slots=ids.map(inspect)
  const legacy=inspect('legacy')
  if(legacy.data||legacy.blocked)slots.push(legacy)
- for(const o of slots)o.original=snapshot(o.n)
+ for(const o of slots)o.original=places.marks(o.n)
  const latest=slots.filter(o=>Array.isArray(o.data?.eq)).sort((a,b)=>(Number(b.data.played)||0)-(Number(a.data.played)||0))[0]
  const level=o=>Number(o.lv)||1
  const symbols={
@@ -90,19 +77,16 @@
    </nav>`
  }
  function backupText(n){
-   const data=n.startsWith('copy.')?read('bur.'+n):inspect(n).data
+   const data=n.startsWith('copy.')?places.readCopy(n.slice(5)):inspect(n).data
    const text=JSON.stringify({format:'burevii-hero-1',hero:data})
    parseBackup(text)
    return text
  }
- function vacant(n){
-   return localStorage['bur.hero.'+n]==null&&localStorage['bur.copy.'+n]==null
- }
+ const vacant=n=>places.vacant(n)
  function restoreBackup(n,text){
    const h=parseBackup(text)
-   const key='bur.hero.'+n
-   if(!ids.includes(n)||!vacant(n))throw Error()
-   localStorage[key]=JSON.stringify({...h,played:Date.now()})
+   if(!ids.includes(n))throw Error()
+   places.create(n,{...h,played:Date.now()})
  }
  function backups(){
    const canShare=typeof File==='function'&&globalThis.navigator?.share&&navigator.canShare
@@ -264,7 +248,7 @@
        input.oninput=()=>{
          prefs[input.name||input.id]=percent?+input.value:input.value
          if(percent)percent.value=input.value+'%'
-         try{localStorage['bur.settings']=JSON.stringify(prefs)}
+         try{writeNote('bur.settings',prefs)}
          catch{status.textContent='Налаштування не вдалося зберегти.'}
        }
      }
@@ -279,12 +263,12 @@
        const info=data?' · Варвар · рівень '+level(data):' · недоступне збереження'
        if(!window.confirm(name+info+'\nВидалити збереження та його місцеву резервну копію назавжди? Завантажені файли залишаться.'))return
        try{
-         const now=snapshot(n)
+         const now=places.marks(n)
          if(!now||now.some((v,i)=>v!==original[i])){
            window.alert('Збереження змінилося. Онови сторінку й перевір героя.')
            return
          }
-         for(const key of keys(n))localStorage.removeItem(key)
+         places.remove(n)
          location.reload()
        }catch{window.alert('Не вдалося завершити видалення. Перевір сховище браузера.')}
      }
@@ -292,7 +276,7 @@
        try{
          const current=inspect(new URL(a.href).searchParams.get('journey'))
          if(current.blocked)throw Error()
-         localStorage['bur.settings']=JSON.stringify(prefs)
+         writeNote('bur.settings',prefs)
        }catch{e.preventDefault();status.textContent='Слот недоступний. Перевір сховище браузера.'}
      }
    }

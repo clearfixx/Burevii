@@ -1,0 +1,2119 @@
+{
+ "queue": "sell",
+ "level": 20,
+ "dt": 0.03333333333333333,
+ "rows": [
+  {
+   "hours": 0.5,
+   "level": 20,
+   "victories": 126,
+   "deaths": 5,
+   "stepMs": {
+    "p50": 0.161,
+    "p95": 0.413,
+    "p99": 0.956,
+    "worst": 1.998
+   },
+   "heapMB": 7.71,
+   "saveBytes": 2074,
+   "writes": 520,
+   "written": 2914606,
+   "calls": {
+    "calc": 109120,
+    "heroStats": 109120,
+    "findPath": 907,
+    "blocked": 265862,
+    "solidsIn": 101616,
+    "generateItem": 131,
+    "save": 258,
+    "validateHero": 258,
+    "fitFoe": 123
+   },
+   "clock": {
+    "active": 1799.9999999990202,
+    "battle": 1169.099999999594,
+    "victories": 126
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 1,
+    "mobs": 137,
+    "solids": 769,
+    "down": 45,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 1,
+   "level": 20,
+   "victories": 122,
+   "deaths": 9,
+   "stepMs": {
+    "p50": 0.161,
+    "p95": 0.304,
+    "p99": 0.599,
+    "worst": 1.432
+   },
+   "heapMB": 8.01,
+   "saveBytes": 2274,
+   "writes": 498,
+   "written": 2849550,
+   "calls": {
+    "calc": 109043,
+    "heroStats": 109043,
+    "solidsIn": 96492,
+    "blocked": 245834,
+    "findPath": 744,
+    "fitFoe": 123,
+    "generateItem": 124,
+    "save": 249,
+    "validateHero": 249
+   },
+   "clock": {
+    "active": 3599.9999999973834,
+    "battle": 2345.233333331858,
+    "victories": 248
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 53,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 1.5,
+   "level": 20,
+   "victories": 107,
+   "deaths": 14,
+   "stepMs": {
+    "p50": 0.165,
+    "p95": 0.32,
+    "p99": 0.52,
+    "worst": 1.101
+   },
+   "heapMB": 8.06,
+   "saveBytes": 2610,
+   "writes": 440,
+   "written": 2544392,
+   "calls": {
+    "calc": 109019,
+    "heroStats": 109019,
+    "blocked": 238710,
+    "solidsIn": 96204,
+    "findPath": 800,
+    "fitFoe": 106,
+    "generateItem": 112,
+    "save": 220,
+    "validateHero": 220
+   },
+   "clock": {
+    "active": 5400.000000013536,
+    "battle": 3448.899999997521,
+    "victories": 355
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 69,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 2,
+   "level": 20,
+   "victories": 128,
+   "deaths": 19,
+   "stepMs": {
+    "p50": 0.161,
+    "p95": 0.265,
+    "p99": 0.411,
+    "worst": 1.724
+   },
+   "heapMB": 8.2,
+   "saveBytes": 2694,
+   "writes": 524,
+   "written": 3398506,
+   "calls": {
+    "calc": 109102,
+    "heroStats": 109102,
+    "blocked": 254720,
+    "solidsIn": 94851,
+    "findPath": 772,
+    "fitFoe": 130,
+    "generateItem": 131,
+    "save": 262,
+    "validateHero": 262
+   },
+   "clock": {
+    "active": 7200.000000036455,
+    "battle": 4599.766666670013,
+    "victories": 483
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 73,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 2.5,
+   "level": 20,
+   "victories": 129,
+   "deaths": 24,
+   "stepMs": {
+    "p50": 0.142,
+    "p95": 0.277,
+    "p99": 0.391,
+    "worst": 0.681
+   },
+   "heapMB": 8.21,
+   "saveBytes": 2719,
+   "writes": 528,
+   "written": 3415164,
+   "calls": {
+    "calc": 109111,
+    "heroStats": 109111,
+    "solidsIn": 97911,
+    "findPath": 763,
+    "blocked": 249642,
+    "generateItem": 132,
+    "save": 264,
+    "validateHero": 264,
+    "fitFoe": 127
+   },
+   "clock": {
+    "active": 9000.000000037327,
+    "battle": 5756.233333351405,
+    "victories": 612
+   },
+   "sizes": {
+    "fx": 1,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 74,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 3,
+   "level": 20,
+   "victories": 110,
+   "deaths": 28,
+   "stepMs": {
+    "p50": 0.153,
+    "p95": 0.232,
+    "p99": 0.328,
+    "worst": 0.558
+   },
+   "heapMB": 8.21,
+   "saveBytes": 2735,
+   "writes": 450,
+   "written": 2663206,
+   "calls": {
+    "calc": 109069,
+    "heroStats": 109069,
+    "blocked": 250164,
+    "solidsIn": 95162,
+    "generateItem": 112,
+    "save": 225,
+    "validateHero": 225,
+    "fitFoe": 111,
+    "findPath": 787
+   },
+   "clock": {
+    "active": 10800.000000011134,
+    "battle": 6887.500000032476,
+    "victories": 722
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 74,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 3.5,
+   "level": 21,
+   "victories": 109,
+   "deaths": 32,
+   "stepMs": {
+    "p50": 0.163,
+    "p95": 0.264,
+    "p99": 0.367,
+    "worst": 0.97
+   },
+   "heapMB": 8.24,
+   "saveBytes": 2906,
+   "writes": 446,
+   "written": 2747446,
+   "calls": {
+    "calc": 109047,
+    "heroStats": 109047,
+    "solidsIn": 90297,
+    "findPath": 681,
+    "blocked": 232975,
+    "fitFoe": 245,
+    "generateItem": 112,
+    "save": 223,
+    "validateHero": 223
+   },
+   "clock": {
+    "active": 12599.99999998494,
+    "battle": 7985.866666713128,
+    "victories": 831
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 82,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 4,
+   "level": 21,
+   "victories": 116,
+   "deaths": 38,
+   "stepMs": {
+    "p50": 0.152,
+    "p95": 0.247,
+    "p99": 0.355,
+    "worst": 0.993
+   },
+   "heapMB": 8.22,
+   "saveBytes": 2908,
+   "writes": 478,
+   "written": 3030290,
+   "calls": {
+    "calc": 109072,
+    "heroStats": 109072,
+    "blocked": 253576,
+    "solidsIn": 100449,
+    "findPath": 798,
+    "fitFoe": 117,
+    "generateItem": 118,
+    "save": 239,
+    "validateHero": 239
+   },
+   "clock": {
+    "active": 14399.999999958747,
+    "battle": 9130.200000035433,
+    "victories": 947
+   },
+   "sizes": {
+    "fx": 2,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 82,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 4.5,
+   "level": 21,
+   "victories": 107,
+   "deaths": 41,
+   "stepMs": {
+    "p50": 0.157,
+    "p95": 0.298,
+    "p99": 0.391,
+    "worst": 9.909
+   },
+   "heapMB": 8.28,
+   "saveBytes": 3061,
+   "writes": 436,
+   "written": 2708316,
+   "calls": {
+    "calc": 108925,
+    "heroStats": 108925,
+    "solidsIn": 86103,
+    "blocked": 222036,
+    "generateItem": 110,
+    "save": 218,
+    "validateHero": 218,
+    "findPath": 634,
+    "fitFoe": 107
+   },
+   "clock": {
+    "active": 16199.999999932554,
+    "battle": 10237.200000019324,
+    "victories": 1054
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 89,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 5,
+   "level": 21,
+   "victories": 134,
+   "deaths": 46,
+   "stepMs": {
+    "p50": 0.121,
+    "p95": 0.229,
+    "p99": 0.33,
+    "worst": 0.778
+   },
+   "heapMB": 8.32,
+   "saveBytes": 3060,
+   "writes": 548,
+   "written": 3813430,
+   "calls": {
+    "calc": 109111,
+    "heroStats": 109111,
+    "solidsIn": 93539,
+    "blocked": 277440,
+    "findPath": 931,
+    "generateItem": 137,
+    "save": 274,
+    "validateHero": 274,
+    "fitFoe": 133
+   },
+   "clock": {
+    "active": 17999.999999906362,
+    "battle": 11399.433333335744,
+    "victories": 1188
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 89,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 5.5,
+   "level": 21,
+   "victories": 137,
+   "deaths": 51,
+   "stepMs": {
+    "p50": 0.135,
+    "p95": 0.233,
+    "p99": 0.346,
+    "worst": 0.931
+   },
+   "heapMB": 8.36,
+   "saveBytes": 3058,
+   "writes": 560,
+   "written": 3942404,
+   "calls": {
+    "calc": 109152,
+    "heroStats": 109152,
+    "blocked": 330884,
+    "solidsIn": 102371,
+    "findPath": 1164,
+    "fitFoe": 137,
+    "generateItem": 140,
+    "save": 280,
+    "validateHero": 280
+   },
+   "clock": {
+    "active": 19799.99999988017,
+    "battle": 12622.69999998461,
+    "victories": 1325
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 89,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 6,
+   "level": 21,
+   "victories": 119,
+   "deaths": 54,
+   "stepMs": {
+    "p50": 0.154,
+    "p95": 0.25,
+    "p99": 0.363,
+    "worst": 0.884
+   },
+   "heapMB": 8.36,
+   "saveBytes": 3081,
+   "writes": 484,
+   "written": 3123408,
+   "calls": {
+    "calc": 109074,
+    "heroStats": 109074,
+    "blocked": 267347,
+    "solidsIn": 95009,
+    "fitFoe": 120,
+    "findPath": 845,
+    "generateItem": 123,
+    "save": 242,
+    "validateHero": 242
+   },
+   "clock": {
+    "active": 21599.999999853975,
+    "battle": 13762.533333301357,
+    "victories": 1444
+   },
+   "sizes": {
+    "fx": 1,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 90,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 6.5,
+   "level": 21,
+   "victories": 104,
+   "deaths": 58,
+   "stepMs": {
+    "p50": 0.126,
+    "p95": 0.229,
+    "p99": 0.312,
+    "worst": 0.635
+   },
+   "heapMB": 8.38,
+   "saveBytes": 3080,
+   "writes": 426,
+   "written": 2667786,
+   "calls": {
+    "calc": 109013,
+    "heroStats": 109013,
+    "solidsIn": 91657,
+    "blocked": 218456,
+    "generateItem": 107,
+    "save": 213,
+    "validateHero": 213,
+    "fitFoe": 105,
+    "findPath": 668
+   },
+   "clock": {
+    "active": 23399.99999982778,
+    "battle": 14845.666666618929,
+    "victories": 1548
+   },
+   "sizes": {
+    "fx": 2,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 90,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 7,
+   "level": 21,
+   "victories": 125,
+   "deaths": 64,
+   "stepMs": {
+    "p50": 0.133,
+    "p95": 0.307,
+    "p99": 0.976,
+    "worst": 1.606
+   },
+   "heapMB": 8.38,
+   "saveBytes": 3081,
+   "writes": 514,
+   "written": 3473024,
+   "calls": {
+    "calc": 109104,
+    "heroStats": 109104,
+    "solidsIn": 97289,
+    "blocked": 252832,
+    "generateItem": 129,
+    "save": 257,
+    "validateHero": 257,
+    "findPath": 850,
+    "fitFoe": 122
+   },
+   "clock": {
+    "active": 25199.99999980159,
+    "battle": 15985.033333269015,
+    "victories": 1673
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 90,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 7.5,
+   "level": 21,
+   "victories": 116,
+   "deaths": 68,
+   "stepMs": {
+    "p50": 0.1,
+    "p95": 0.197,
+    "p99": 0.264,
+    "worst": 0.497
+   },
+   "heapMB": 8.4,
+   "saveBytes": 3082,
+   "writes": 474,
+   "written": 3018880,
+   "calls": {
+    "calc": 109036,
+    "heroStats": 109036,
+    "solidsIn": 90644,
+    "blocked": 249720,
+    "findPath": 738,
+    "fitFoe": 118,
+    "generateItem": 118,
+    "save": 237,
+    "validateHero": 237
+   },
+   "clock": {
+    "active": 26999.999999775395,
+    "battle": 17121.89999991914,
+    "victories": 1789
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 90,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 8,
+   "level": 22,
+   "victories": 110,
+   "deaths": 73,
+   "stepMs": {
+    "p50": 0.101,
+    "p95": 0.283,
+    "p99": 0.406,
+    "worst": 0.799
+   },
+   "heapMB": 8.38,
+   "saveBytes": 3082,
+   "writes": 452,
+   "written": 2845080,
+   "calls": {
+    "calc": 109033,
+    "heroStats": 109033,
+    "blocked": 226296,
+    "solidsIn": 94414,
+    "findPath": 688,
+    "fitFoe": 246,
+    "generateItem": 112,
+    "save": 226,
+    "validateHero": 226
+   },
+   "clock": {
+    "active": 28799.9999997492,
+    "battle": 18273.799999902378,
+    "victories": 1899
+   },
+   "sizes": {
+    "fx": 2,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 90,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 8.5,
+   "level": 22,
+   "victories": 129,
+   "deaths": 78,
+   "stepMs": {
+    "p50": 0.109,
+    "p95": 0.204,
+    "p99": 0.267,
+    "worst": 1.006
+   },
+   "heapMB": 8.4,
+   "saveBytes": 3087,
+   "writes": 528,
+   "written": 3576684,
+   "calls": {
+    "calc": 109131,
+    "heroStats": 109131,
+    "blocked": 294529,
+    "solidsIn": 101883,
+    "fitFoe": 130,
+    "findPath": 1016,
+    "generateItem": 132,
+    "save": 264,
+    "validateHero": 264
+   },
+   "clock": {
+    "active": 30599.999999723008,
+    "battle": 19460.333333218445,
+    "victories": 2028
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 90,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 9,
+   "level": 22,
+   "victories": 123,
+   "deaths": 84,
+   "stepMs": {
+    "p50": 0.144,
+    "p95": 0.239,
+    "p99": 0.343,
+    "worst": 0.562
+   },
+   "heapMB": 8.41,
+   "saveBytes": 3085,
+   "writes": 506,
+   "written": 3382534,
+   "calls": {
+    "calc": 109132,
+    "heroStats": 109132,
+    "solidsIn": 101489,
+    "blocked": 266538,
+    "findPath": 895,
+    "generateItem": 127,
+    "save": 253,
+    "validateHero": 253,
+    "fitFoe": 122
+   },
+   "clock": {
+    "active": 32399.999999696814,
+    "battle": 20637.166666534653,
+    "victories": 2151
+   },
+   "sizes": {
+    "fx": 4,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 90,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 9.5,
+   "level": 22,
+   "victories": 118,
+   "deaths": 89,
+   "stepMs": {
+    "p50": 0.094,
+    "p95": 0.196,
+    "p99": 0.263,
+    "worst": 0.729
+   },
+   "heapMB": 8.42,
+   "saveBytes": 3084,
+   "writes": 484,
+   "written": 3075840,
+   "calls": {
+    "calc": 109066,
+    "heroStats": 109066,
+    "solidsIn": 97797,
+    "blocked": 298058,
+    "findPath": 1004,
+    "generateItem": 120,
+    "save": 242,
+    "validateHero": 242,
+    "fitFoe": 115
+   },
+   "clock": {
+    "active": 34199.999999670625,
+    "battle": 21769.699999851506,
+    "victories": 2269
+   },
+   "sizes": {
+    "fx": 2,
+    "queue": 0,
+    "messages": 0,
+    "notices": 1,
+    "mobs": 137,
+    "solids": 769,
+    "down": 90,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 10,
+   "level": 22,
+   "victories": 132,
+   "deaths": 97,
+   "stepMs": {
+    "p50": 0.151,
+    "p95": 0.256,
+    "p99": 0.359,
+    "worst": 0.518
+   },
+   "heapMB": 8.41,
+   "saveBytes": 3084,
+   "writes": 546,
+   "written": 3729330,
+   "calls": {
+    "calc": 109155,
+    "heroStats": 109155,
+    "solidsIn": 102681,
+    "blocked": 324779,
+    "findPath": 1219,
+    "generateItem": 134,
+    "save": 273,
+    "validateHero": 273,
+    "fitFoe": 134
+   },
+   "clock": {
+    "active": 35999.99999964443,
+    "battle": 22959.099999834198,
+    "victories": 2401
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 90,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 10.5,
+   "level": 22,
+   "victories": 128,
+   "deaths": 104,
+   "stepMs": {
+    "p50": 0.129,
+    "p95": 0.214,
+    "p99": 0.313,
+    "worst": 0.442
+   },
+   "heapMB": 8.44,
+   "saveBytes": 3084,
+   "writes": 528,
+   "written": 3594810,
+   "calls": {
+    "calc": 109157,
+    "heroStats": 109157,
+    "solidsIn": 105513,
+    "blocked": 280442,
+    "findPath": 955,
+    "fitFoe": 130,
+    "generateItem": 132,
+    "save": 264,
+    "validateHero": 264
+   },
+   "clock": {
+    "active": 37799.99999961824,
+    "battle": 24171.499999816555,
+    "victories": 2529
+   },
+   "sizes": {
+    "fx": 2,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 90,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 11,
+   "level": 22,
+   "victories": 120,
+   "deaths": 110,
+   "stepMs": {
+    "p50": 0.157,
+    "p95": 0.257,
+    "p99": 0.379,
+    "worst": 0.709
+   },
+   "heapMB": 8.46,
+   "saveBytes": 3087,
+   "writes": 494,
+   "written": 3277048,
+   "calls": {
+    "calc": 109128,
+    "heroStats": 109128,
+    "solidsIn": 99229,
+    "blocked": 282806,
+    "generateItem": 123,
+    "save": 247,
+    "validateHero": 247,
+    "findPath": 973,
+    "fitFoe": 119
+   },
+   "clock": {
+    "active": 39599.999999592044,
+    "battle": 25324.133333133115,
+    "victories": 2649
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 90,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 11.5,
+   "level": 22,
+   "victories": 129,
+   "deaths": 115,
+   "stepMs": {
+    "p50": 0.116,
+    "p95": 0.21,
+    "p99": 0.295,
+    "worst": 0.524
+   },
+   "heapMB": 8.46,
+   "saveBytes": 3085,
+   "writes": 528,
+   "written": 3529628,
+   "calls": {
+    "calc": 109133,
+    "heroStats": 109133,
+    "blocked": 291014,
+    "solidsIn": 98289,
+    "fitFoe": 129,
+    "findPath": 971,
+    "generateItem": 130,
+    "save": 264,
+    "validateHero": 264
+   },
+   "clock": {
+    "active": 41399.99999956585,
+    "battle": 26491.23333311613,
+    "victories": 2778
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 90,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 12,
+   "level": 22,
+   "victories": 128,
+   "deaths": 120,
+   "stepMs": {
+    "p50": 0.092,
+    "p95": 0.172,
+    "p99": 0.263,
+    "worst": 0.693
+   },
+   "heapMB": 8.49,
+   "saveBytes": 3084,
+   "writes": 524,
+   "written": 3511590,
+   "calls": {
+    "calc": 109119,
+    "heroStats": 109119,
+    "blocked": 265891,
+    "solidsIn": 98485,
+    "findPath": 845,
+    "generateItem": 129,
+    "save": 262,
+    "validateHero": 262,
+    "fitFoe": 128
+   },
+   "clock": {
+    "active": 43199.99999953966,
+    "battle": 27678.59999976552,
+    "victories": 2906
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 90,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 12.5,
+   "level": 22,
+   "victories": 129,
+   "deaths": 123,
+   "stepMs": {
+    "p50": 0.093,
+    "p95": 0.17,
+    "p99": 0.239,
+    "worst": 0.494
+   },
+   "heapMB": 8.61,
+   "saveBytes": 3088,
+   "writes": 524,
+   "written": 3630726,
+   "calls": {
+    "calc": 109049,
+    "heroStats": 109049,
+    "solidsIn": 92023,
+    "blocked": 241460,
+    "findPath": 717,
+    "fitFoe": 128,
+    "generateItem": 131,
+    "save": 262,
+    "validateHero": 262
+   },
+   "clock": {
+    "active": 44999.999999513464,
+    "battle": 28843.06666641524,
+    "victories": 3035
+   },
+   "sizes": {
+    "fx": 2,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 90,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 13,
+   "level": 22,
+   "victories": 121,
+   "deaths": 130,
+   "stepMs": {
+    "p50": 0.102,
+    "p95": 0.194,
+    "p99": 0.268,
+    "worst": 0.382
+   },
+   "heapMB": 8.57,
+   "saveBytes": 3085,
+   "writes": 500,
+   "written": 3327646,
+   "calls": {
+    "calc": 109135,
+    "heroStats": 109135,
+    "blocked": 254305,
+    "solidsIn": 103890,
+    "findPath": 909,
+    "generateItem": 125,
+    "save": 250,
+    "validateHero": 250,
+    "fitFoe": 121
+   },
+   "clock": {
+    "active": 46799.99999948727,
+    "battle": 30025.29999973137,
+    "victories": 3156
+   },
+   "sizes": {
+    "fx": 3,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 90,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 13.5,
+   "level": 22,
+   "victories": 123,
+   "deaths": 137,
+   "stepMs": {
+    "p50": 0.138,
+    "p95": 0.222,
+    "p99": 0.336,
+    "worst": 0.517
+   },
+   "heapMB": 8.58,
+   "saveBytes": 3087,
+   "writes": 508,
+   "written": 3420430,
+   "calls": {
+    "calc": 109058,
+    "heroStats": 109058,
+    "solidsIn": 97009,
+    "blocked": 243190,
+    "fitFoe": 123,
+    "findPath": 810,
+    "generateItem": 127,
+    "save": 254,
+    "validateHero": 254
+   },
+   "clock": {
+    "active": 48599.99999946108,
+    "battle": 31182.83333304786,
+    "victories": 3279
+   },
+   "sizes": {
+    "fx": 1,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 90,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 14,
+   "level": 23,
+   "victories": 138,
+   "deaths": 144,
+   "stepMs": {
+    "p50": 0.104,
+    "p95": 0.216,
+    "p99": 0.335,
+    "worst": 0.817
+   },
+   "heapMB": 8.57,
+   "saveBytes": 3087,
+   "writes": 568,
+   "written": 4023288,
+   "calls": {
+    "calc": 109246,
+    "heroStats": 109246,
+    "blocked": 332025,
+    "solidsIn": 108015,
+    "generateItem": 140,
+    "save": 284,
+    "validateHero": 284,
+    "findPath": 1304,
+    "fitFoe": 277
+   },
+   "clock": {
+    "active": 50399.999999434884,
+    "battle": 32416.69999969657,
+    "victories": 3417
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 90,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 14.5,
+   "level": 23,
+   "victories": 120,
+   "deaths": 153,
+   "stepMs": {
+    "p50": 0.09,
+    "p95": 0.147,
+    "p99": 0.196,
+    "worst": 0.605
+   },
+   "heapMB": 8.58,
+   "saveBytes": 3088,
+   "writes": 500,
+   "written": 3295334,
+   "calls": {
+    "calc": 109116,
+    "heroStats": 109116,
+    "blocked": 260553,
+    "solidsIn": 99932,
+    "findPath": 891,
+    "generateItem": 121,
+    "save": 250,
+    "validateHero": 250,
+    "fitFoe": 119
+   },
+   "clock": {
+    "active": 52199.99999940869,
+    "battle": 33593.36666634612,
+    "victories": 3537
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 90,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 15,
+   "level": 23,
+   "victories": 127,
+   "deaths": 158,
+   "stepMs": {
+    "p50": 0.09,
+    "p95": 0.145,
+    "p99": 0.195,
+    "worst": 0.879
+   },
+   "heapMB": 8.58,
+   "saveBytes": 3085,
+   "writes": 520,
+   "written": 3526348,
+   "calls": {
+    "calc": 109125,
+    "heroStats": 109125,
+    "solidsIn": 98427,
+    "fitFoe": 125,
+    "findPath": 915,
+    "blocked": 266022,
+    "generateItem": 130,
+    "save": 260,
+    "validateHero": 260
+   },
+   "clock": {
+    "active": 53999.9999993825,
+    "battle": 34776.033332995576,
+    "victories": 3664
+   },
+   "sizes": {
+    "fx": 2,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 90,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 15.5,
+   "level": 23,
+   "victories": 119,
+   "deaths": 164,
+   "stepMs": {
+    "p50": 0.091,
+    "p95": 0.173,
+    "p99": 0.229,
+    "worst": 0.462
+   },
+   "heapMB": 8.59,
+   "saveBytes": 3086,
+   "writes": 490,
+   "written": 3194440,
+   "calls": {
+    "calc": 109115,
+    "heroStats": 109115,
+    "blocked": 271407,
+    "solidsIn": 99967,
+    "generateItem": 121,
+    "save": 245,
+    "validateHero": 245,
+    "findPath": 882,
+    "fitFoe": 122
+   },
+   "clock": {
+    "active": 55799.9999993563,
+    "battle": 35937.73333297867,
+    "victories": 3783
+   },
+   "sizes": {
+    "fx": 3,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 90,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 16,
+   "level": 23,
+   "victories": 126,
+   "deaths": 169,
+   "stepMs": {
+    "p50": 0.139,
+    "p95": 0.203,
+    "p99": 0.297,
+    "worst": 0.824
+   },
+   "heapMB": 8.59,
+   "saveBytes": 3085,
+   "writes": 516,
+   "written": 3531534,
+   "calls": {
+    "calc": 109091,
+    "heroStats": 109091,
+    "solidsIn": 98900,
+    "blocked": 264982,
+    "findPath": 815,
+    "generateItem": 129,
+    "save": 258,
+    "validateHero": 258,
+    "fitFoe": 123
+   },
+   "clock": {
+    "active": 57599.99999933011,
+    "battle": 37103.43333296171,
+    "victories": 3909
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 90,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 16.5,
+   "level": 23,
+   "victories": 127,
+   "deaths": 176,
+   "stepMs": {
+    "p50": 0.159,
+    "p95": 0.296,
+    "p99": 0.439,
+    "worst": 0.79
+   },
+   "heapMB": 8.6,
+   "saveBytes": 3088,
+   "writes": 524,
+   "written": 3529726,
+   "calls": {
+    "calc": 109157,
+    "heroStats": 109157,
+    "solidsIn": 102979,
+    "findPath": 1072,
+    "blocked": 294512,
+    "fitFoe": 128,
+    "generateItem": 128,
+    "save": 262,
+    "validateHero": 262
+   },
+   "clock": {
+    "active": 59399.99999930392,
+    "battle": 38304.69999961089,
+    "victories": 4036
+   },
+   "sizes": {
+    "fx": 3,
+    "queue": 0,
+    "messages": 0,
+    "notices": 1,
+    "mobs": 137,
+    "solids": 769,
+    "down": 90,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 17,
+   "level": 23,
+   "victories": 134,
+   "deaths": 180,
+   "stepMs": {
+    "p50": 0.166,
+    "p95": 0.279,
+    "p99": 0.407,
+    "worst": 0.578
+   },
+   "heapMB": 8.6,
+   "saveBytes": 3086,
+   "writes": 546,
+   "written": 3824598,
+   "calls": {
+    "calc": 109114,
+    "heroStats": 109114,
+    "solidsIn": 97283,
+    "blocked": 236207,
+    "findPath": 701,
+    "generateItem": 136,
+    "save": 273,
+    "validateHero": 273,
+    "fitFoe": 134
+   },
+   "clock": {
+    "active": 61199.99999927772,
+    "battle": 39509.86666626002,
+    "victories": 4170
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 90,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 17.5,
+   "level": 23,
+   "victories": 126,
+   "deaths": 185,
+   "stepMs": {
+    "p50": 0.143,
+    "p95": 0.252,
+    "p99": 0.377,
+    "worst": 0.713
+   },
+   "heapMB": 8.61,
+   "saveBytes": 3131,
+   "writes": 516,
+   "written": 3457118,
+   "calls": {
+    "calc": 109119,
+    "heroStats": 109119,
+    "solidsIn": 98421,
+    "blocked": 311615,
+    "findPath": 1130,
+    "fitFoe": 128,
+    "generateItem": 128,
+    "save": 258,
+    "validateHero": 258
+   },
+   "clock": {
+    "active": 62999.99999925153,
+    "battle": 40634.099999576996,
+    "victories": 4296
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 92,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 18,
+   "level": 23,
+   "victories": 125,
+   "deaths": 188,
+   "stepMs": {
+    "p50": 0.241,
+    "p95": 0.455,
+    "p99": 0.574,
+    "worst": 1.958
+   },
+   "heapMB": 8.61,
+   "saveBytes": 3129,
+   "writes": 508,
+   "written": 3420544,
+   "calls": {
+    "calc": 109057,
+    "heroStats": 109057,
+    "blocked": 261424,
+    "solidsIn": 92588,
+    "fitFoe": 124,
+    "generateItem": 129,
+    "save": 254,
+    "validateHero": 254,
+    "findPath": 789
+   },
+   "clock": {
+    "active": 64799.999999225336,
+    "battle": 41784.89999956025,
+    "victories": 4421
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 92,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 18.5,
+   "level": 23,
+   "victories": 129,
+   "deaths": 195,
+   "stepMs": {
+    "p50": 0.106,
+    "p95": 0.225,
+    "p99": 0.335,
+    "worst": 0.817
+   },
+   "heapMB": 8.63,
+   "saveBytes": 3132,
+   "writes": 532,
+   "written": 3681628,
+   "calls": {
+    "calc": 109132,
+    "heroStats": 109132,
+    "solidsIn": 100637,
+    "findPath": 882,
+    "blocked": 267530,
+    "fitFoe": 130,
+    "generateItem": 130,
+    "save": 266,
+    "validateHero": 266
+   },
+   "clock": {
+    "active": 66599.99999943138,
+    "battle": 42981.43333287617,
+    "victories": 4550
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 92,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 19,
+   "level": 23,
+   "victories": 106,
+   "deaths": 198,
+   "stepMs": {
+    "p50": 0.09,
+    "p95": 0.152,
+    "p99": 0.206,
+    "worst": 0.543
+   },
+   "heapMB": 8.61,
+   "saveBytes": 3130,
+   "writes": 432,
+   "written": 2727480,
+   "calls": {
+    "calc": 109047,
+    "heroStats": 109047,
+    "solidsIn": 96565,
+    "blocked": 245765,
+    "findPath": 795,
+    "generateItem": 109,
+    "save": 216,
+    "validateHero": 216,
+    "fitFoe": 104
+   },
+   "clock": {
+    "active": 68399.99999979809,
+    "battle": 44092.433332860004,
+    "victories": 4656
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 92,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 19.5,
+   "level": 23,
+   "victories": 130,
+   "deaths": 203,
+   "stepMs": {
+    "p50": 0.098,
+    "p95": 0.176,
+    "p99": 0.233,
+    "worst": 0.464
+   },
+   "heapMB": 8.62,
+   "saveBytes": 3128,
+   "writes": 532,
+   "written": 3650592,
+   "calls": {
+    "calc": 109139,
+    "heroStats": 109139,
+    "blocked": 289026,
+    "solidsIn": 99968,
+    "findPath": 940,
+    "fitFoe": 132,
+    "generateItem": 132,
+    "save": 266,
+    "validateHero": 266
+   },
+   "clock": {
+    "active": 70200.0000001648,
+    "battle": 45292.7999995092,
+    "victories": 4786
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 92,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 20,
+   "level": 23,
+   "victories": 109,
+   "deaths": 208,
+   "stepMs": {
+    "p50": 0.099,
+    "p95": 0.193,
+    "p99": 0.272,
+    "worst": 0.432
+   },
+   "heapMB": 8.62,
+   "saveBytes": 3131,
+   "writes": 448,
+   "written": 2812882,
+   "calls": {
+    "calc": 109037,
+    "heroStats": 109037,
+    "solidsIn": 94996,
+    "findPath": 648,
+    "blocked": 223369,
+    "fitFoe": 109,
+    "generateItem": 111,
+    "save": 224,
+    "validateHero": 224
+   },
+   "clock": {
+    "active": 72000.00000053151,
+    "battle": 46436.899999492554,
+    "victories": 4895
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 92,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 20.5,
+   "level": 24,
+   "victories": 127,
+   "deaths": 214,
+   "stepMs": {
+    "p50": 0.1,
+    "p95": 0.201,
+    "p99": 0.281,
+    "worst": 0.951
+   },
+   "heapMB": 8.63,
+   "saveBytes": 3130,
+   "writes": 522,
+   "written": 3518306,
+   "calls": {
+    "calc": 109164,
+    "heroStats": 109164,
+    "blocked": 279570,
+    "solidsIn": 102133,
+    "fitFoe": 260,
+    "findPath": 983,
+    "generateItem": 128,
+    "save": 261,
+    "validateHero": 261
+   },
+   "clock": {
+    "active": 73800.00000089822,
+    "battle": 47627.233332808566,
+    "victories": 5022
+   },
+   "sizes": {
+    "fx": 2,
+    "queue": 0,
+    "messages": 0,
+    "notices": 1,
+    "mobs": 137,
+    "solids": 769,
+    "down": 92,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 21,
+   "level": 24,
+   "victories": 123,
+   "deaths": 219,
+   "stepMs": {
+    "p50": 0.09,
+    "p95": 0.136,
+    "p99": 0.189,
+    "worst": 0.326
+   },
+   "heapMB": 8.62,
+   "saveBytes": 3131,
+   "writes": 504,
+   "written": 3350388,
+   "calls": {
+    "calc": 109105,
+    "heroStats": 109105,
+    "solidsIn": 93793,
+    "fitFoe": 124,
+    "findPath": 712,
+    "blocked": 240084,
+    "generateItem": 125,
+    "save": 252,
+    "validateHero": 252
+   },
+   "clock": {
+    "active": 75600.00000126493,
+    "battle": 48798.83333279152,
+    "victories": 5145
+   },
+   "sizes": {
+    "fx": 2,
+    "queue": 0,
+    "messages": 0,
+    "notices": 1,
+    "mobs": 137,
+    "solids": 769,
+    "down": 92,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 21.5,
+   "level": 24,
+   "victories": 116,
+   "deaths": 225,
+   "stepMs": {
+    "p50": 0.094,
+    "p95": 0.25,
+    "p99": 0.962,
+    "worst": 2.123
+   },
+   "heapMB": 8.63,
+   "saveBytes": 3128,
+   "writes": 478,
+   "written": 3082464,
+   "calls": {
+    "calc": 109081,
+    "heroStats": 109081,
+    "solidsIn": 95616,
+    "fitFoe": 119,
+    "findPath": 798,
+    "blocked": 239298,
+    "generateItem": 120,
+    "save": 239,
+    "validateHero": 239
+   },
+   "clock": {
+    "active": 77400.00000163163,
+    "battle": 49939.53333277492,
+    "victories": 5261
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 92,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 22,
+   "level": 24,
+   "victories": 110,
+   "deaths": 229,
+   "stepMs": {
+    "p50": 0.097,
+    "p95": 0.224,
+    "p99": 0.287,
+    "worst": 0.501
+   },
+   "heapMB": 8.61,
+   "saveBytes": 3128,
+   "writes": 450,
+   "written": 2883276,
+   "calls": {
+    "calc": 109023,
+    "heroStats": 109023,
+    "blocked": 233695,
+    "solidsIn": 91639,
+    "findPath": 663,
+    "fitFoe": 108,
+    "generateItem": 113,
+    "save": 225,
+    "validateHero": 225
+   },
+   "clock": {
+    "active": 79200.00000199834,
+    "battle": 51101.56666609134,
+    "victories": 5371
+   },
+   "sizes": {
+    "fx": 1,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 92,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 22.5,
+   "level": 24,
+   "victories": 113,
+   "deaths": 235,
+   "stepMs": {
+    "p50": 0.093,
+    "p95": 0.231,
+    "p99": 0.355,
+    "worst": 0.617
+   },
+   "heapMB": 8.64,
+   "saveBytes": 3131,
+   "writes": 466,
+   "written": 2972904,
+   "calls": {
+    "calc": 109075,
+    "heroStats": 109075,
+    "solidsIn": 98900,
+    "findPath": 817,
+    "blocked": 244437,
+    "generateItem": 116,
+    "save": 233,
+    "validateHero": 233,
+    "fitFoe": 115
+   },
+   "clock": {
+    "active": 81000.00000236505,
+    "battle": 52235.66666607484,
+    "victories": 5484
+   },
+   "sizes": {
+    "fx": 1,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 92,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 23,
+   "level": 24,
+   "victories": 134,
+   "deaths": 239,
+   "stepMs": {
+    "p50": 0.158,
+    "p95": 0.261,
+    "p99": 0.361,
+    "worst": 0.526
+   },
+   "heapMB": 8.65,
+   "saveBytes": 3132,
+   "writes": 546,
+   "written": 3756350,
+   "calls": {
+    "calc": 109127,
+    "heroStats": 109127,
+    "solidsIn": 97183,
+    "blocked": 257302,
+    "generateItem": 134,
+    "save": 273,
+    "validateHero": 273,
+    "findPath": 776,
+    "fitFoe": 133
+   },
+   "clock": {
+    "active": 82800.00000273176,
+    "battle": 53422.73333272423,
+    "victories": 5618
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 92,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 23.5,
+   "level": 24,
+   "victories": 128,
+   "deaths": 244,
+   "stepMs": {
+    "p50": 0.091,
+    "p95": 0.165,
+    "p99": 0.233,
+    "worst": 0.491
+   },
+   "heapMB": 8.65,
+   "saveBytes": 3133,
+   "writes": 524,
+   "written": 3643096,
+   "calls": {
+    "calc": 109108,
+    "heroStats": 109108,
+    "blocked": 238593,
+    "solidsIn": 98720,
+    "findPath": 716,
+    "fitFoe": 128,
+    "generateItem": 132,
+    "save": 262,
+    "validateHero": 262
+   },
+   "clock": {
+    "active": 84600.00000309847,
+    "battle": 54626.39999937338,
+    "victories": 5746
+   },
+   "sizes": {
+    "fx": 1,
+    "queue": 0,
+    "messages": 0,
+    "notices": 0,
+    "mobs": 137,
+    "solids": 769,
+    "down": 92,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  },
+  {
+   "hours": 24,
+   "level": 24,
+   "victories": 131,
+   "deaths": 249,
+   "stepMs": {
+    "p50": 0.114,
+    "p95": 0.223,
+    "p99": 0.326,
+    "worst": 0.725
+   },
+   "heapMB": 8.65,
+   "saveBytes": 3133,
+   "writes": 536,
+   "written": 3732812,
+   "calls": {
+    "calc": 109125,
+    "heroStats": 109125,
+    "solidsIn": 96930,
+    "blocked": 259443,
+    "fitFoe": 129,
+    "generateItem": 133,
+    "save": 268,
+    "validateHero": 268,
+    "findPath": 852
+   },
+   "clock": {
+    "active": 86400.00000346517,
+    "battle": 55820.56666602267,
+    "victories": 5877
+   },
+   "sizes": {
+    "fx": 0,
+    "queue": 0,
+    "messages": 0,
+    "notices": 1,
+    "mobs": 137,
+    "solids": 769,
+    "down": 92,
+    "prints": 0,
+    "keep": 0
+   },
+   "steps": 54000
+  }
+ ]
+}

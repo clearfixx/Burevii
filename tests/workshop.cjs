@@ -80,7 +80,7 @@ const real=data=>JSON.stringify([data[KEY],data['bur.copy.1'],data['bur.hero.2']
 for(const search of ['?journey=1','?art=light&world=west&ux=hud&view=free','?journey=1&lab=0'])assert.equal(open(store(),search)('typeof workshop'),'undefined')
 {
  const vm=require('node:vm'),read=f=>fs.readFileSync(path.join(__dirname,'../dist',f),'utf8')
- const start=search=>{const got=[],tag=(file,dev)=>({remove(){},dataset:dev?{dev:''}:{},getAttribute:()=>file});vm.runInNewContext(read('save-format.js')+'\n'+read('launch.js'),{location:{search,hash:''},URLSearchParams,localStorage:{},window:{},
+ const start=search=>{const got=[],tag=(file,dev)=>({remove(){},dataset:dev?{dev:''}:{},getAttribute:()=>file});vm.runInNewContext(['save-format.js','storage.js','launch.js'].map(read).join('\n'),{location:{search,hash:''},URLSearchParams,localStorage:{},window:{},
   document:{getElementById:()=>({content:{querySelectorAll:()=>[tag('game.js'),tag('workshop.js',true)]}}),createElement:()=>({}),body:{append(n){if(n.src)got.push(n.src.split('?')[0])}}}});return got}
  assert.deepEqual(start('?journey=1'),['game.js']);assert.deepEqual(start('?journey=1&lab=1'),['game.js','workshop.js'])
 }

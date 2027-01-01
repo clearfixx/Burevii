@@ -1,0 +1,41 @@
+{
+ "hours": 300,
+ "rows": [
+  { "model": "D · час праці, перемога й терпіння", "lv": 3, "rate": 160, "items": 175.2, "epic": 9.5, "set": 3.8, "unique": 1.36, "firstSet": 5.3
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 3, "rate": 338, "items": 355.5, "epic": 12.2, "set": 5, "unique": 1.75, "firstSet": 4.1
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 12, "rate": 160, "items": 175.2, "epic": 9.2, "set": 3.9, "unique": 1.33, "firstSet": 7.4
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 12, "rate": 338, "items": 356, "epic": 12.1, "set": 4.8, "unique": 1.74, "firstSet": 4.7
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 30, "rate": 160, "items": 176.6, "epic": 9.3, "set": 3.8, "unique": 1.3, "firstSet": 6.2
+},
+  { "model": "D · час праці, перемога й терпіння", "lv": 30, "rate": 338, "items": 356.4, "epic": 12.1, "set": 5, "unique": 1.71, "firstSet": 4.7
+},
+  { "model": "release · як є", "lv": 3, "rate": 160, "items": 85.5, "epic": 6.5, "set": 1.4, "unique": 0.33, "firstSet": 23.2
+},
+  { "model": "release · як є", "lv": 3, "rate": 338, "items": 180.8, "epic": 13.7, "set": 3, "unique": 0.7, "firstSet": 11
+},
+  { "model": "release · як є", "lv": 12, "rate": 160, "items": 87.2, "epic": 6, "set": 1.2, "unique": 0.35, "firstSet": 29.1
+},
+  { "model": "release · як є", "lv": 12, "rate": 338, "items": 184.3, "epic": 12.4, "set": 2.6, "unique": 0.7, "firstSet": 13.8
+},
+  { "model": "release · як є", "lv": 30, "rate": 160, "items": 90.6, "epic": 5.6, "set": 1.2, "unique": 0.28, "firstSet": 31.8
+},
+  { "model": "release · як є", "lv": 30, "rate": 338, "items": 190.8, "epic": 11.7, "set": 2.4, "unique": 0.61, "firstSet": 15
+},
+  { "model": "release · з каналом ×0,6", "lv": 3, "rate": 160, "items": 93.9, "epic": 5.6, "set": 2.3, "unique": 0.76, "firstSet": 9.3
+},
+  { "model": "release · з каналом ×0,6", "lv": 3, "rate": 338, "items": 191.8, "epic": 7.3, "set": 3, "unique": 1.04, "firstSet": 6.6
+},
+  { "model": "release · з каналом ×0,6", "lv": 12, "rate": 160, "items": 95.5, "epic": 5.6, "set": 2.3, "unique": 0.78, "firstSet": 10.1
+},
+  { "model": "release · з каналом ×0,6", "lv": 12, "rate": 338, "items": 195.8, "epic": 7.3, "set": 3.1, "unique": 1.07, "firstSet": 8
+},
+  { "model": "release · з каналом ×0,6", "lv": 30, "rate": 160, "items": 99.5, "epic": 5.9, "set": 2.3, "unique": 0.81, "firstSet": 9.5
+},
+  { "model": "release · з каналом ×0,6", "lv": 30, "rate": 338, "items": 201.3, "epic": 7.5, "set": 3, "unique": 1.04, "firstSet": 7.4
+}
+]
+}

@@ -1,12 +1,12 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm')
 const read=f=>fs.readFileSync(__dirname+'/../dist/'+f,'utf8')
-const files=[...read('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]).filter(f=>f!=='save-format.js')
+const files=[...read('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]).filter(f=>!['save-format.js','storage.js'].includes(f))
 function start(search='',hash='',localStorage={}){
  const loaded=[],events={},main={querySelector:key=>key==='.backups'?null:({}),querySelectorAll:()=>[]}
  const content={querySelectorAll:()=>files.map(file=>({remove(){},getAttribute:()=>file}))}
  const document={getElementById:()=>({content}),body:{append(node){if(node.src)loaded.push(node.src)}},
    head:{append(){}},createElement:type=>type==='main'?main:{}}
- vm.runInNewContext(read('save-format.js')+'\n'+read('launch.js'),{location:{search,hash},document,window:{addEventListener(k,v){events[k]=v}},URLSearchParams,localStorage})
+ vm.runInNewContext(['save-format.js','storage.js','launch.js'].map(read).join('\n'),{location:{search,hash},document,window:{addEventListener(k,v){events[k]=v}},URLSearchParams,localStorage})
  return {loaded,html:main.innerHTML}
 }
 const first=start()
@@ -49,7 +49,7 @@ function erase(data,n,confirm){
  const main={querySelector:()=>null,querySelectorAll:q=>q==='[data-erase]'?[button]:[]}
  const document={body:{append(){}},head:{append(){}},createElement:t=>t==='main'?main:{},getElementById:()=>({})}
  let result=''
- vm.runInNewContext(read('save-format.js')+'\n'+read('launch.js'),{
+ vm.runInNewContext(['save-format.js','storage.js','launch.js'].map(read).join('\n'),{
    location:{search:'',hash:'#heroes',reload(){result='reload'}},document,
    window:{addEventListener(){},confirm,alert(){result='blocked'}},URLSearchParams,
    localStorage:new Proxy(data,{get:(o,k)=>k==='removeItem'?key=>delete o[key]:o[k]})
