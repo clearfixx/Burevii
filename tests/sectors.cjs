@@ -2,7 +2,7 @@ const assert=require('node:assert/strict')
 const T=require('../dist/three.min.js')
 const vm=require('node:vm')
 const {partitionLand,streamLand}=vm.runInNewContext(
-  require('node:fs').readFileSync(__dirname+'/../dist/sectors.js','utf8')+'\n;({partitionLand,streamLand})',{Uint16Array,Float32Array})
+  require('node:fs').readFileSync(__dirname+'/../dist/sectors.js','utf8')+'\n;({partitionLand,streamLand})',{Uint16Array,Float32Array,Int16Array})
 const faces=[0,0,0, 5,0,0, 0,0,5, 520,300,0, 525,300,0, 520,300,5, 1500,0,0, 1510,0,0, 1500,0,10]
 const bins=partitionLand(faces,faces,[520,300,0])
 assert.equal(bins.reduce((n,b)=>n+b.length,0),faces.length)
@@ -68,7 +68,7 @@ for(const side of [1,2,3]){
   const end=(side*8-4)*320
   probe.update(1280,1280,393,852)
   const budget=probe.stats.residentBytes
-  assert.equal(budget,3*3*(12+6+12))
+  assert.equal(budget,3*3*(12+6+6))
   for(let n=0;n<10;n++){
     probe.update(end,end,393,852)
     assert.equal(probe.stats.residentBytes,budget)
@@ -76,4 +76,22 @@ for(const side of [1,2,3]){
     assert.equal(probe.stats.residentBytes,budget)
   }
   console.log('Area',side**2,'catalogue',probe.stats.retained,'resident',budget)
+}
+
+// Compare inclined faces, reversed winding and degenerate triangles to Three.
+const sample=[]
+for(let i=0;i<900;i++)sample.push(Math.sin(i*.14)*150)
+sample.push(0,0,0,0,0,0,0,0,0, 0,0,0,0,4,0,3,0,0)
+const slopes=partitionLand(sample,sample.map(()=>.25),[1,1,1])
+streamLand(T,new T.Scene(),{shadowMap:{}},slopes).update(0,0,2000,2000)
+for(const b of slopes){
+  assert.equal(b.mesh.matrixAutoUpdate,false)
+  const g=b.mesh.geometry,ref=new T.BufferGeometry()
+  ref.setAttribute('position',g.attributes.position)
+  ref.computeVertexNormals()
+  const a=g.attributes.normal,n=ref.attributes.normal
+  assert.equal(a.array.byteLength,n.array.byteLength/2)
+  for(let i=0;i<n.count;i++)for(const key of ['getX','getY','getZ']){
+    assert(Math.abs(a[key](i)-n[key](i))<.000016)
+  }
 }
