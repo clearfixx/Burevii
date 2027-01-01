@@ -107,7 +107,15 @@ function drawContacts(){
        c.rotate(-.64)
        c.beginPath();c.moveTo(-reach*(1-t),0);c.lineTo(0,-3);c.lineTo(reach*(.65+t),0);c.lineTo(0,2);c.closePath()
        c.fillStyle=tint;c.fill()
-       if(crit)line('#fff2b2',3,-4,-14,2,0,6,15)
+       if(crit){
+         line('#fff2b2',3,-4,-14,2,0,6,15)
+         if(!stillAir&&u<.56){
+           const radius=18*(1-u/.56)
+           oval(0,0,radius,radius,'#ff9d3255')
+           oval(0,0,radius*.55,radius*.55,'#ffd570a0')
+           oval(0,0,radius*.32,radius*.32,'#fffbd7')
+         }
+       }
      }
      c.restore()
      if(!stillAir)contactFragments(p,t,crit,guard)
