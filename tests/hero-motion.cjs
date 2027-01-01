@@ -55,3 +55,20 @@ for(const set of [1,2,3,1,0]){
  edges.add(JSON.stringify([...new Set(profile)].sort()))
 }
 assert.equal(edges.size,4)
+
+// Different preparations share a planted stance and a single contact point.
+const testStroke=(variant,back,strike,follow,power=0)=>{
+ const arc=variant*back,carry=variant*follow
+ rig.pose({phase:0,gait:0,forward:1,lateral:0,walk:0,arc,carry,power,
+  shift:2*back-2.4*strike+.9*arc-1.2*power,
+  dip:3*back+3.6*strike+1.5*follow+1.4*power,
+  down:0,breath:0,back,strike,follow,armBack:back,reach:strike,crouch:0,recoil:0})
+ boots.forEach((boot,j)=>assert(world(boot).distanceTo(stance[j])<.001))
+ return world(rig.blade)
+}
+const base=testStroke(0,1,0,0),contact=testStroke(0,0,1,0)
+for(const v of [-1,1]){
+ assert(testStroke(v,1,0,0).distanceTo(base)>3)
+ assert(testStroke(v,0,1,0).distanceTo(contact)<.001)
+ assert(testStroke(v,0,.9,.8,.8).distanceTo(testStroke(v,0,.9,.8))>1)
+}

@@ -654,15 +654,25 @@ function pose(dt){
  const strike=cut+recovery*(1-load),back=load-cut
  const follow=Math.sin(Math.PI*clamp(elapsed/.22,0,1))*recovery
  const armBack=load-armCut,reach=armCut+recovery*(1-load)
+ // Wind-up uses the upcoming swing. At contact the hand converges on
+ // the same cutting point, then the previous swing carries through.
+ const variation=stillAir||!rig||weaponType(s.eq)!=='axe'?0:
+   [0,1,-1][(swingPose.count-(wind?0:recovery?1:0)+3)%3]
+ const power=!stillAir&&swingPose.heavy?follow*(1-load):0
+ const arc=variation*armBack
+ const carry=variation*follow*(1-load)
+ const brace=Math.max(load,recovery)
+ const upperWalk=walk*(1-.85*brace)
  const bob=2.1*lift*lift-.65*gait
- const shift=2.2*lift+2*back-2.4*strike
+ const shift=2.2*lift+2*back-2.4*strike+.9*arc-1.2*power
  const recoil=Math.sin(Math.PI*ease((u.flash||0)/.15))
- const dip=7*crouch+3*back+3.6*strike+1.5*follow
+ const dip=7*crouch+3*back+3.6*strike+1.5*follow+1.4*power
  body.position.set(shift,bob-dip+12*down, -10*down)
  body.rotation.x=-1.57*down+.09*Math.sin(Math.PI*ease((age-.67)/.19))
  chest.position.set(0,21+.55*breath,7*strike+2*follow-3*back-3*recoil)
  chest.rotation.set(.11*gait+.28*crouch-.18*back+.26*strike+.09*follow-.23*recoil+.018*breath,
-  -.16*walk+.68*back-.39*strike-.32*follow,.045*walk-.11*back+.13*recoil)
+  -.16*upperWalk+.68*back-.39*strike-.32*follow+.21*arc-.15*carry-.12*power,
+  .045*upperWalk-.11*back+.13*recoil+.13*arc-.08*carry)
  if(rig){
   let glance=0
   if(winterPose&&!stillAir){
@@ -680,7 +690,7 @@ function pose(dt){
   }
   // The edge trails the wrist through recovery, with a smaller arc for the sword.
   const lag=follow*(weaponType(s.eq)==='sword'?.065:.16)
-  rig.pose({lag,glance,phase,gait,forward,lateral,walk,shift,dip,down,breath,back,strike,follow,
+  rig.pose({lag,glance,phase,gait,forward,lateral,walk:upperWalk,arc,carry,power,shift,dip,down,breath,back,strike,follow,
    armBack,reach,crouch,recoil})
   if(winterPose)winterContact(rig,winterPose,before,phase,stride,turn,travel)
   return
@@ -798,7 +808,20 @@ body.rotation.set(fall*1.58-.16*flinch+slash*.3-prep*.23,(u.pack?.14:1)*(prep*.8
 legs.forEach((l,i)=>l.rotation.x=(legs.length===4?(i===0||i===3?1:-1):i%2?1:-1)*step*.62)
 arms.forEach((a,i)=>{a.rotation.x=(i?1:-1)*step*.46-(i||b?prep*2+slash*1.22:.3);a.rotation.z=i?prep*.81:-.2})
 }
-if(h||cave)return update
+// Rotate around the ground contact, not the collision position. Each
+// enemy in a whirl has its own outward axis in unprojected space.
+const axis=h?null:new T.Vector3()
+function renderActor(dt){
+ if(!h)root.rotation.set(0,0,0)
+ update(dt)
+ if(h||!root.visible||u.dead||u.spawn||!(u.flash>0)||stillAir)return
+ const dir=hitDirections.get(u)
+ if(!dir)return
+ const progress=clamp(1-u.flash/.15,0,1)
+ const strength=(u.heavyHit?.19:.105)*(beastPose?.bear?.54:u.i?.68:1)
+ root.rotateOnWorldAxis(axis.set(dir.x,0,dir.z),strength*Math.sin(Math.PI*progress)*(1-progress*.45))
+}
+if(h||cave)return renderActor
 if(lit&&renderer.info)root.traverse(o=>{if(o.isMesh)o.receiveShadow=true})
 root.userData.fieldEnemy=true
 root.userData.look=look
@@ -814,7 +837,7 @@ return {
   phase=patrolWeight=gait=0
   fresh=true
  },
- draw(dt){update(dt);fresh=false}
+ draw(dt){renderActor(dt);fresh=false}
 }
 }
 const dig=west?makeDigger(T,scene,group,mesh,gem,box,pipe):null
