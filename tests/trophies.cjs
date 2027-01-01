@@ -15,3 +15,15 @@ assert.equal(g('new Set(hunting.getBosses().flatMap(b=>b.things.map(t=>gearArt({
 g('trophyBook("bell")')
 assert.match(panel(),/Каплиця/)
 console.log('Trophies passed')
+for(const boss of ['silver','bell']){
+ g(`s.hunts.${boss}={wins:3,left:0,misses:0,found:quarry.${boss}.things.slice()};trophyBook('${boss}')`)
+ assert.equal(panel().match(/<details name="relicStudy"/g).length,3)
+ assert.match(panel(),/Реліквії · 3\/3/)
+ if(boss==='silver')assert.match(panel(),/У скрині/)
+ for(const id of g(`quarry.${boss}.things`)){
+  const card=g(`itemIdentity({j:uniques.${id}.slot,n:15,q:5,relic:'${id}',leech:12})`)
+  assert.equal(card.match(/class="property relicPower"/g)?.length,1)
+  assert(card.includes(g(`quarry.${boss}.name`)))
+ }
+}
+assert(!g('itemIdentity({j:0,n:2,q:1})').includes('relicPower'))
