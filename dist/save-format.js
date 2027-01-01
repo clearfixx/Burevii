@@ -19,7 +19,7 @@ const potionKinds={
   major:{name:'Велике лікувальне зілля',heal:160,level:20,price:100},
   superior:{name:'Вишукане лікувальне зілля',heal:280,level:30,price:200}
 }
-const potionWaitMax=5
+const potionWaitMax=5,huntWaitMax=1200
 function decodeHeroData(text){
   return JSON.parse(text,(key,value)=>{
     if(['__proto__','prototype','constructor'].includes(key)||/[<>"`&]/.test(key)||
@@ -60,6 +60,9 @@ function validateHero(h,legacy=false,lab=false){
   if(h.potionWait!=null&&!(Number.isFinite(h.potionWait)&&h.potionWait>=0&&h.potionWait<=potionWaitMax))throw Error()
   // CORE-11. How long epic things, set pieces and uniques have been awaited, in ten-thousandths of one.
   if(h.fortune!=null&&(!Array.isArray(h.fortune)||h.fortune.length!==3||!h.fortune.every(n=>nat(n)&&n<=5e4)))throw Error()
+  // CORE-12B. The hunts: victories, seconds until the return, throws in vain, things ever found.
+  if(h.hunts!=null&&(typeof h.hunts!=='object'||Array.isArray(h.hunts)||!Object.entries(h.hunts).every(([id,x])=>['silver','bell'].includes(id)&&x&&nat(x.wins)&&x.wins>0&&
+    Number.isFinite(x.left)&&x.left>=0&&x.left<=huntWaitMax&&nat(x.misses)&&Array.isArray(x.found)&&x.found.length<=24&&new Set(x.found).size===x.found.length&&x.found.every(key=>typeof key==='string'&&/^[a-z]{2,24}$/i.test(key)))))throw Error()
   h.skills??={}
   for(const [id,n] of Object.entries(h.skills))if(!['axe','sword','parry','stamina','recovery'].includes(id)||!nat(n)||n<1||n>100)throw Error()
   return h

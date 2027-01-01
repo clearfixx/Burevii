@@ -180,7 +180,7 @@ function westernPatrol(span){
    if(!u.intent)resetPatrol(u)
    if(distance>380&&u.intent==='rest'&&!u.waypoint)continue
    const bear=u.kind==='bear',style=patrolStyle[u.kind]
-   if(u.wind||u.swing>0){u.walk=false;u.pivot=0;continue}
+   if(u.wind||u.swing>0||u.stun>0){u.walk=false;u.pivot=0;continue}
    const bank=sectionAt(hero.x)
    const chase=!hero.dead&&distance<(bear?128:157)&&D(hero.x-x,hero.y-y)<(bear?155:194)&&
      (hero.y-bank.y)*(y-sectionAt(x).y)>0&&Math.abs(hero.y-bank.y)>bank.half

@@ -60,7 +60,7 @@ function heroStats(lv,a,eq){
   if(j===6)return // a belt carries flasks and gives no numbers
   add(['atk','item','block','speed','crit','armor'][j],o.n*condition(o))
   // Life steal is a plain percentage of the thing itself and does not grow with its level.
-  for(const [,k,n] of mods(o))add(k,n*(k==='leech'?1:affixScale(o))*condition(o))
+  for(const [,k,n] of mods(o))add(k,n*(k==='leech'||specials[k]?1:affixScale(o))*condition(o))
  })
  if(eq.some(o=>o?.q===4)){
    for(let id=0;id<collections.length;id++){
@@ -84,11 +84,11 @@ function heroStats(lv,a,eq){
   leech:Math.min(R.leechCap,g('leech')),
   dodge:R.dodge*share(evade,mitigation(lv))}
  // Ratings against enemies of another level. Hidden from the stat lists.
- Object.defineProperty(stats,'raw',{value:{armor,evade,wind:.35/rate,natural:exact*R.regen[0]/100,leech:g('leech')}})
+ Object.defineProperty(stats,'raw',{value:{armor,evade,wind:.35/rate,natural:exact*R.regen[0]/100,leech:g('leech'),...Object.fromEntries(Object.keys(specials).map(k=>[k,g(k)]))}})
  return stats
 }
 const strikeDamage=(a,foe,crit)=>Math.max(1,Math.round(a.atk*(crit?a.power/100:1)*(1-absorbed(foe.armor*(1-a.pierce/100),foe.lv))))
-const takenDamage=(a,foe,blocked)=>Math.max(1,Math.round(foe.atk*(1-absorbed(a.raw.armor,foe.lv))*(blocked?1-rules.blockCut:1)))
+const takenDamage=(a,foe,blocked)=>Math.max(1,Math.round(foe.atk*(1-absorbed(a.raw.armor,foe.lv))*(blocked?1-rules.blockCut:1)*warded(a,foe)))
 const rage=t=>1+rules.fury.rate*Math.max(0,t-rules.fury.after)
 
 const foeKeys={'Дзвонар':'bell','Іклан':'fang','Вовк':'wolf','Сивогрив':'leader','Вепр':'boar','Крижаний дух':'spirit','Вартовий руїн':'knight','Вартовий криги':'guardian',
@@ -123,7 +123,7 @@ function experience(lv){
 function fitFoe(u,full=false){
  const part=full||!u.max?1:u.hp/u.max
  const land=regionOf(u);u.region=land?.id
- Object.assign(u,foeStats(foeKeys[u.name],s.lv,zoneOf(world.id),land))
+ Object.assign(u,u.hunted?huntStats(u,land):foeStats(foeKeys[u.name],s.lv,zoneOf(world.id),land))
  const mode=challengeRules()
  u.max=Math.round(u.max*mode.hp);u.atk*=mode.attack
  if(u.rest)u.delay=u.rest

@@ -21,11 +21,18 @@ const lootDefault='development'
 const lootSettings={profile:lootDefault,amount:1,minQuality:0}
 
 // Every unique item there is. `only` binds it to its owners in all profiles.
-// CORE-12 adds things of single bosses at the end: key:{slot,only:[owner],name,traits:[[title,stat,value],…]}. An item with traits
+// Things of single bosses stand at the end: key:{slot,only:[owner],name,traits:[[title,stat,value],…]}. An item with traits
 // remembers its key as `relic`, so several of them can share a slot. Life steal in traits: slots 0 and 4 only, 8…15 percent.
 const uniques={
  tooth:{slot:0,only:['Сивогрив']},cuirass:{slot:1},gate:{slot:2},trail:{slot:3},silence:{slot:4},crown:{slot:5},
- storm:{slot:4,storm:true,only:['Вінець Бурі']}
+ storm:{slot:4,storm:true,only:['Вінець Бурі']},
+ // CORE-12B. Only by the throw of exclusiveFrom() in hunt.js: no other table, channel or trader knows them. Keys are for ever.
+ silverfang:{slot:4,exclusive:true,only:['Сиволап'],name:'Ікло Сиволапа',traits:[['Спрага','leech',12],['Хватка','crit',30]]},
+ silverhide:{slot:1,exclusive:true,only:['Сиволап'],name:'Шкура ватажка',traits:[['Загривок','beast',20],['Міць','hp',45]]},
+ silverstep:{slot:3,exclusive:true,only:['Сиволап'],name:'Вовчий крок',traits:[['Погоня','surge',30],['Лють','haste',40]]},
+ lastpeal:{slot:0,exclusive:true,only:['Дзвонар'],name:'Останній передзвін',traits:[['Передзвін','stun',15],['Відлуння','atk',5]]},
+ bellseal:{slot:4,exclusive:true,only:['Дзвонар'],name:'Печатка мовчання',traits:[['Мовчання','lasting',30],['Спокій','regen',30]]},
+ bellvow:{slot:5,exclusive:true,only:['Дзвонар'],name:'Обітниця Дзвонаря',traits:[['Обітниця','vow',30],['Віра','armor',18]]}
 }
 // CORE-10.1. What a named enemy of a story certainly leaves, in every profile and on every difficulty. The weights go by the
 // quality number of an item: 2 rare, 3 epic, 4 a piece of a set, 5 unique. docs/MINIBOSS_LOOT.md
@@ -167,7 +174,7 @@ function enemyReward(enemy,most=5){
 // A unique thing of this enemy: his own ones in half of the cases, otherwise any that is not bound to somebody else.
 function uniqueFrom(enemy,spec,random){
  const own=(lootTables[enemy.name]?.uniques||[]).filter(id=>owns(id,enemy.name))
- const pool=own.length&&random()<(lootTables[enemy.name].share??.5)?own:Object.keys(uniques).filter(id=>!uniques[id].storm&&owns(id,enemy.name))
+ const pool=own.length&&random()<(lootTables[enemy.name].share??.5)?own:Object.keys(uniques).filter(id=>!uniques[id].storm&&!uniques[id].exclusive&&owns(id,enemy.name))
  return generateItem({...spec,unique:pool[Math.floor(random()*pool.length)]},random)
 }
 // The level is that of his land, as with everything else, so the hero who won can always wear it.
@@ -190,7 +197,7 @@ function lootFrom(enemy,random=rand){
  if(enemy.raised)return []
  const P=lootProfiles[lootSettings.profile],whole=x=>Math.floor(x)+(x%1&&random()<x%1?1:0)
  // A named enemy falls once in a campaign and never leaves the hero with empty hands: his first thing has a table of its own.
- const least=lootTables[enemy.name]?.trophy?1:0,things=(count,make)=>Array.from({length:Math.max(least,count)},(_,i)=>i<least?trophyFrom(enemy,random):make())
+ const least=lootTables[enemy.name]?.trophy&&!enemy.hunted?1:0,things=(count,make)=>Array.from({length:Math.max(least,count)},(_,i)=>i<least?trophyFrom(enemy,random):make())
  if(P.always)return things(whole(lootSettings.amount),()=>enemyReward(enemy,P.fortune?2:5))
  if(s.k===1&&!least)return [firstWeapon()]
  if(lootTables[enemy.name]?.always)return Array.from({length:Math.max(1,whole(lootSettings.amount))},()=>stormEye(spoilsLevel(enemy)))

@@ -43,4 +43,7 @@ function regionInfo(x=hero.x,y=hero.y,lv=s.lv){
 }
 // The level at which a victory is paid: never far above the hero, so a weak one gains nothing by hunting the strong.
 const spoilsLevel=u=>u.region?Math.min(u.lv,s.lv+regional.reach):s.lv
-function victoryXp(u){return foeReward(foeKeys[u.name],s.lv,zoneOf(world.id),u.region&&regions.find(r=>r.id===u.region))}
+function victoryXp(u){
+ const land=u.region&&regions.find(r=>r.id===u.region)
+ return foeReward(foeKeys[u.name],s.lv,zoneOf(world.id),land&&u.hunted?{...land,max:rules.cap}:land)
+}
