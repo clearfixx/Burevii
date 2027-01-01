@@ -32,12 +32,12 @@ for(const [name,[deed,make]] of Object.entries(DEEDS)){
  for(let k=0;k<=steps.length;k++)for(const torn of steps[k]?.[1]?[false,true]:[false]){
   const data={...before};for(const [key,t] of steps.slice(0,k))t===null?delete data[key]:data[key]=t
   if(torn)data[steps[k][0]]=steps[k][1].slice(0,-9)
-  const a=open(data,77),state=a(WORTH);cuts++;assert.equal(a('journeyFailed'),false);assert(state===start||state===end,`${name}: step ${k} of ${steps.length}${torn?', torn':''} leaves a half of the deed\n${state}\n${start}`);seen.add(state)
+  const noted='bur.lock.1' in data,a=open(data,77,1.8e12+(noted?11000:0)),state=a(WORTH);cuts++;assert.equal(a('journeyFailed'),false);assert(state===start||state===end,`${name}: step ${k} of ${steps.length}${torn?', torn':''} leaves a half of the deed\n${state}\n${start}`);seen.add(state)
   // Once more from there: the reward of a whole deed cannot be had again.
   if(state===end&&start!==end){
    if(name==='книга коваля'){a(deed);assert.equal(a(WORTH),end)}
    if(name==='трофей Сиволапа'){assert.equal(a(silver+'.dead>0'),true,'he does not rise for a second trophy');assert.equal(a('hunting.getBoss(\'silver\').state'),'waiting');assert.equal(a('s.hunts.silver.wins'),4);assert.equal(a('[...s.bag,...pendingDrops].filter(o=>o.relic).length'),JSON.parse(end).things.filter(x=>/^[^/]*\/[a-z]/i.test(x)).length)}
-   if(name==='звичайна перемога')assert.equal(a('s.k===61&&mobs.filter(u=>u.dead).length'),1)
+   if(name==='звичайна перемога'&&!noted)assert.equal(a('s.k===61&&mobs.filter(u=>u.dead).length'),1)
   }
  }
  assert(start===end||seen.size===2,name+': both outcomes must be met, '+seen.size)

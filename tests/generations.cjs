@@ -7,7 +7,7 @@ function shelf(data={},room=Infinity){
  return {data,steps,get:k=>data[k]??null,keys:()=>Object.keys(data),remove(k){if(k in data){steps.push([k,null]);delete data[k]}},
   set(k,t){if(room<Infinity&&size()-(k in data?k.length+data[k].length:0)+k.length+t.length>room)throw Object.assign(Error('full'),{name:'QuotaExceededError'});steps.push([k,t]);data[k]=t}}
 }
-const at=on=>{const env={};vm.createContext(env);code.runInContext(env);return env.make('bur',on)}
+const at=(on,later=0)=>{const env={Date:{now:()=>Date.now()+later}};vm.createContext(env);code.runInContext(env);return env.make('bur',on)}
 const hero=(o={})=>({a:[20,20,0,0,10,0],eq:Array(6).fill(null),bag:[],storage:[],lv:20,xp:0,points:7,gold:0,k:9,deaths:0,boss:0,v:3,skills:{},quests:{book:2},pendingDrops:[],...o})
 let serial=0,alone=0;const thing=()=>({j:serial%6,q:serial%4,n:9+serial%9,level:20,uid:++serial}),things=n=>Array.from({length:n},thing)
 const KEY='bur.hero.1',same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),plain=h=>JSON.parse(JSON.stringify(h)),orphans=on=>{const used=new Set([KEY,'bur.copy.1'].flatMap(k=>on.data[k]?JSON.parse(on.data[k]).parts?.map(p=>'bur.part.1.'+p[0])||[]:[]));return Object.keys(on.data).filter(k=>k.startsWith('bur.part.')&&!used.has(k))}
@@ -45,7 +45,7 @@ function play(seed,room,plainStart){
    const got=plain(found.hero);assert(same(got,now)||last&&same(got,last),`seed ${seed}, turn ${turn}, step ${k}/${steps.length}, torn ${torn}: ${found.state}, gold ${got.gold}`)
    const uids=[...got.bag,...got.pendingDrops].map(o=>o.uid);assert.equal(new Set(uids).size,uids.length,'doubled')
    // Life goes on from there, and the leftovers are swept.
-   if(cuts%5===0){const next=shelf(data),t=at(next).session('1',at(next).read('1'));assert.equal(t.save({...found.hero,gold:5000}),null);assert.equal(at(next).read('1').hero.gold,5000);assert.deepEqual(orphans(next),[])}
+   if(cuts%5===0){const next=shelf(data),noted=data['bur.lock.1']!=null,t=at(next).session('1',at(next).read('1'));const first=t.save({...found.hero,gold:5000});assert(first===null||noted&&first==='busy');if(first)assert.equal(at(next,11000).session('1',at(next).read('1')).save({...found.hero,gold:5000}),null,'the note of a dead page is void after a while');assert.equal(at(next).read('1').hero.gold,5000);assert.deepEqual(orphans(next),[])}
   }
   last=now;assert.deepEqual(orphans(on),[])
   if(pick(6)===0){const f=at(on).read('1');h=f.hero;s=at(on).session('1',f)}

@@ -11,7 +11,7 @@ let refunded=0
 const journeySpace=crossing?.lab?'bur.lab':'bur'
 const journeyKey=crossing?.journey?journeySpace+'.hero.'+crossing.journey:null
 let journey,journeyFailed=false,journeyState
-let savedAt=0,saveIssue='',copyIssue=false
+let saveAgain=0,savedAt=0,saveIssue='',copyIssue=false
 function journeyStatus(){
  if(saveIssue)return saveIssue
  if(copyIssue)return 'Героя збережено, але автокопію не оновлено.'
@@ -20,7 +20,9 @@ function journeyStatus(){
 }
 if(journeyKey){
  const slot=crossing.journey,places=heroStorage(journeySpace);let found=places.read(slot,crossing.lab)
- journey=places.session(slot,found)
+ journey=places.session(slot,found,globalThis.journeyClaim)
+ // Another tab asks for the hero: this one saves for the last time.
+ if(globalThis.journeyClaim)journeyClaim.onleave=()=>save(true)
  if(crossing.lab&&found.state==='empty')found=heroStorage().read(slot,true)
  journeyState=found.state
  if(['broken','newer'].includes(found.state))journeyFailed=true
@@ -60,6 +62,10 @@ function save(careful=false){
      saveIssue=''
      const refusal=journey.save(snapshot,careful)
      if(refusal==='elsewhere')saveIssue='Збереження змінилося в іншій вкладці. Ця вкладка не може його перезаписати.'
+     if(refusal==='busy'){
+       saveIssue='Інша вкладка саме зараз зберігає цього героя. Спробуй ще раз за кілька секунд.'
+       globalThis.clearTimeout?.(saveAgain);saveAgain=globalThis.setTimeout?.(save,1500)
+     }
      if(refusal)throw Error()
      savedAt=played
      copyIssue=!journey.copied
