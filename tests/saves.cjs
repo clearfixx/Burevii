@@ -1,5 +1,5 @@
 // CORE-04.5. Run with node tests/saves.cjs. Items are never lost or doubled, whatever happens to the page or the storage.
-const assert=require('node:assert/strict'),{load,seeded}=require('./runtime.js'),{run,box,setup,KEY}=require('../tools/saves/ledger.cjs')
+const assert=require('node:assert/strict'),{load,seeded,heroIn}=require('./runtime.js'),{run,box,setup,KEY}=require('../tools/saves/ledger.cjs')
 const hero=(o={})=>({a:[20,20,0,0,10,0],eq:[{j:0,q:4,set:1,n:20,level:20,protected:true},null,null,null,null,null],bag:[],storage:[],lv:20,xp:0,points:7,gold:500,k:9,deaths:0,boss:0,v:2,skills:{},quests:{book:2},...o})
 const things=(n,o={})=>Array.from({length:n},(_,i)=>({j:i%6,q:i%5,n:9+i%9,level:20,uid:'t'+i,...(i%5===4?{set:i%4}:{}),...o}))
 const open=(store,seed=1,now=1e12)=>{const g=load({store,search:'?journey=1',random:seeded(seed),now});g(setup);return g}
@@ -57,7 +57,7 @@ for(const caves of [false,true]){
  const count=h=>[...h.eq,...h.bag,...h.storage||[],...h.pendingDrops||[]].filter(Boolean).length
  for(const [name,key,h] of [['legacy','bur1',old],['legacy','bur1',{...old,storage:[{j:3,q:1,n:4}],found:[1,2]}],[1,KEY,{...old,v:2}],[1,KEY,{...old,v:2,pendingDrops:things(200),place:2,arrival:{from:0,hp:4}}],[1,KEY,{...old,v:2,bag:things(36),storage:things(36)}]]){
   const text=JSON.stringify(h),store={[key]:text},g=load({store,search:'?journey='+name,random:seeded(1)})
-  g("hide();crossing.paused=false;var prey=mobs.find(m=>!m.dead),purse=coinsFrom(prey);hit(hero,prey,1e9)");const a=load({store,search:'?journey='+name,random:seeded(2)}),now=JSON.parse(store['bur.hero.'+name])
+  g("hide();crossing.paused=false;var prey=mobs.find(m=>!m.dead),purse=coinsFrom(prey);hit(hero,prey,1e9)");const a=load({store,search:'?journey='+name,random:seeded(2)}),now=heroIn(store,String(name))
   assert.equal(count(now),count(h)+2);assert.deepEqual([now.gold,now.lv,a('journeyFailed')],[77+g('purse'),12,false]);if(key==='bur1')assert.equal(store.bur1,text)
   assert.ok(now.eq[0].protected&&now.eq[0].set===1);assert.equal(now.points+now.a.reduce((x,y)=>x+y),7)
  }

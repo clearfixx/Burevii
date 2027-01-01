@@ -32,18 +32,32 @@ function parseBackup(text){
   if(text.length>maxBackup)throw Error()
   const file=decodeHeroData(text)
   if(file.format!=='burevii-hero-1')throw Error()
+  // The record of a slot taken by hand is no file: its queue lies elsewhere.
+  if(file.hero.parts?.length)throw Error()
+  delete file.hero.parts;delete file.hero.gen;delete file.hero.seal
   return validateHero(file.hero)
 }
+// CORE-14C. The number of the format a hero is written in. 1: the first game. 2: one text with the whole queue. 3: generations, docs/SAVE_STORAGE.md
+// Every step knows only the format before it. Step 1 needs the rules of the game and stays there: migrate().
+const heroFormat=3,heroSteps={
+  2(h){h.v=3} // the same hero, only kept in another way
+}
+const isNewer=h=>Number.isSafeInteger(h?.v)&&h.v>heroFormat
+function modernHero(h){while(heroSteps[h.v])heroSteps[h.v](h);return h}
+// A file says 2 as long as the hero himself has not changed since: the games before CORE-14 can open it too.
+function heroFile(h){return JSON.stringify({format:'burevii-hero-1',hero:h.v===heroFormat?{...h,v:2}:h})}
 // lab marks a hero of the test mode. It never opens as a real one: not from a slot, not from a backup.
 function validateHero(h,legacy=false,lab=false){
+  if(isNewer(h))throw Object.assign(Error('newer'),{newer:true})
   if(h.lab&&!lab)throw Error()
+  modernHero(h)
   const nat=n=>Number.isSafeInteger(n)&&n>=0
   const item=o=>o&&(o.wearCarry==null||nat(o.wearCarry)&&o.wearCarry<10)&&(o.level==null||nat(o.level)&&o.level<=100)&&(o.wear==null||nat(o.wear)&&o.wear<=100)&&(o.ilvl==null||nat(o.ilvl)&&o.ilvl>0&&o.ilvl<=100)&&nat(o.j)&&o.j<7&&(o.j===6?Object.hasOwn(beltKinds,String(o.belt))&&o.q<4&&o.pre==null&&o.post==null&&o.set===undefined:o.belt==null)&&nat(o.q)&&o.q<6&&nat(o.n)&&(o.plus==null||nat(o.plus)&&o.plus<=forgeCap(o))&&(o.set===undefined||o.q===4&&nat(o.set)&&o.set<4)&&
     (o.pre==null||nat(o.pre)&&o.pre<5)&&(o.post==null||nat(o.post)&&o.post<6)&&
     (o.leech==null||nat(o.leech)&&o.leech<=15&&(o.j===0||o.j===4)&&o.q>3)&&
     (o.relic==null||o.q===5&&typeof o.relic==='string'&&/^[a-z]{2,24}$/i.test(o.relic))
   if(h.difficulty!=null&&(!nat(h.difficulty)||h.difficulty>2))throw Error()
-  if((h.v!==2&&!(legacy&&(h.v===1||h.v==null)))||!nat(h.lv)||h.lv<1||h.lv>60||
+  if((h.v!==heroFormat&&!(legacy&&(h.v===1||h.v==null)))||!nat(h.lv)||h.lv<1||h.lv>60||
     ![h.gold,h.xp,h.points,h.k].every(nat)||!Array.isArray(h.a)||h.a.length!==6||!h.a.every(nat)||
     !Array.isArray(h.eq)||![6,7].includes(h.eq.length)||!h.eq.every((o,j)=>o===null||item(o)&&o.j===j)||
     !Array.isArray(h.bag)||h.bag.length>36||!h.bag.every(item))throw Error()

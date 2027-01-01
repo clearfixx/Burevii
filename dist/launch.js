@@ -31,8 +31,8 @@
  el.id='titleScreen';document.body.append(el)
  // Match the journey loader before offering Continue.
  function inspect(n){
-   const {state,hero}=places.read(n)
-   return {n,data:hero,blocked:state==='broken'}
+   const {state,hero}=places.read(n,false,true)
+   return {n,data:hero,newer:state==='newer',blocked:['broken','newer'].includes(state)}
  }
  const ids=[1,2,3,4,5,6],numerals=['I','II','III','IV','V','VI']
  const slots=ids.map(inspect)
@@ -77,8 +77,7 @@
    </nav>`
  }
  function backupText(n){
-   const data=n.startsWith('copy.')?places.readCopy(n.slice(5)):inspect(n).data
-   const text=JSON.stringify({format:'burevii-hero-1',hero:data})
+   const text=heroFile(n.startsWith('copy.')?places.readCopy(n.slice(5)):places.read(n).hero)
    parseBackup(text)
    return text
  }
