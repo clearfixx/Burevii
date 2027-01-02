@@ -166,3 +166,19 @@ env.s.eq[0]={j:0,q:2}
 assert(equipped().every(o=>hunter.includes(o)))
 env.s.eq=[]
 assert.equal(equipped().length,0)
+env.shieldSurface=o=>o.pre?'steel':'wood'
+env.s.eq=Array.from({length:6},(_,j)=>({j,q:1}))
+const full=equipped()
+assert.equal(full.filter(o=>o.name==='outfit-hunter-3').length,4)
+const pendant=full.find(o=>o.name==='outfit-hunter-4')
+const depth=pendant.parent.position.z
+env.s.eq[1]=null
+assert(equipped().includes(pendant)&&pendant.parent.position.z<depth)
+for(const pre of [1,0,1]){
+ env.s.eq[2].pre=pre
+ const shield=equipped().find(o=>o.name.endsWith('-2'))
+ assert.equal(shield.name,pre?'outfit-steel-2':'outfit-wood-2')
+ assert(shield.geometry.attributes.position.array.every(Number.isFinite))
+}
+env.s.eq=[]
+assert.equal(equipped().length,0)

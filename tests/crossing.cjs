@@ -189,11 +189,11 @@ function run(search) {
       const seen=new Set()
       scene.traverseVisible(o=>{if(o.name.startsWith('outfit-')){
         if(set)assert.equal(+o.name.split('-')[1],set)
-        else assert(/^outfit-(steel-2|hunter-[015])$/.test(o.name))
+        else assert(/^outfit-(steel-2|hunter-[01345])$/.test(o.name))
         assert(o.geometry.attributes.position.array.every(Number.isFinite))
         seen.add(o.name)
       }})
-      assert.equal(seen.size,set?6:4)
+      assert.equal(seen.size,6)
     }
     for(const relic of ['silverfang','silverhide','silverstep','lastpeal','bellseal','bellvow']){
       env.relicId=relic
