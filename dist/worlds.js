@@ -114,7 +114,10 @@ function placeHero(){
 }
 
 // The respawn clock keeps running while the page is closed or the hero is in another location.
-const downKey=u=>world.id+':'+mobs.indexOf(u)
+// An enemy is known by his kind and his home: a new one in the list does not take his place. Records before CORE-15 gave the number in the list.
+// Those who have no home written are remembered where they first stood: restoreDown() looks before anybody has moved.
+const lairs=new WeakMap,lairOf=u=>{if(!lairs.has(u))lairs.set(u,(u.home||[u.x,u.y]).map(Math.round).join());return lairs.get(u)}
+const downKey=u=>world.id+':'+foeKeys[u.name]+'@'+lairOf(u),oldDownKey=u=>world.id+':'+mobs.indexOf(u)
 function markDown(u){
  if(u.bell||u.silver)return
  const now=Date.now()
@@ -122,6 +125,7 @@ function markDown(u){
  s.down[downKey(u)]=now+u.delay*1000
 }
 function restoreDown(){
+ mobs.forEach(lairOf)
  for(const u of mobs){
   if(u.bell||u.silver){
     const won=u.bell?west.bell.silent:west.tracking.won
@@ -129,7 +133,7 @@ function restoreDown(){
     else{u.dead=won?1:0;u.hp=won?0:u.max}
     continue
   }
-  const left=((s.down||{})[downKey(u)]-Date.now())/1000
+  const left=((s.down?.[downKey(u)]??s.down?.[oldDownKey(u)])-Date.now())/1000
   if(left>0){u.dead=Math.min(left,u.delay);u.hp=0}
  }
 }

@@ -63,7 +63,7 @@ let writers=0
 //  broken.N  a damaged record that the copy has replaced
 //  lock.N  somebody is writing right now
 // Writing hero.N is the one moment when the new generation becomes real: gold, bag, queue and quests change together or not at all.
-const partSize=100
+const partSize=100,partText=c=>JSON.stringify(c.items.map(namedThing))
 function heroStorage(space='bur',on=shelf){
  const name=kind=>n=>space+'.'+kind+'.'+n,mainKey=name('hero'),copyKey=name('copy'),beforeKey=name('before'),brokenKey=name('broken'),lockKey=name('lock')
  const partKey=(n,id)=>space+'.part.'+n+'.'+id
@@ -104,8 +104,8 @@ function heroStorage(space='bur',on=shelf){
     gen=hero.gen;hero.pendingDrops=[...chunks.flatMap(c=>c.items),...hero.pendingDrops]
     delete hero.gen;delete hero.parts;delete hero.seal
    }
-   return {state:lost?'partial':'good',hero:validateHero(hero,false,lab),text,format,gen,ids,chunks,lost,bad}
-  }catch{return {state:'broken',text}}
+   return {state:lost?'partial':'good',hero:validateHero(strictNames(hero),false,lab),text,format,gen,ids,chunks,lost,bad}
+  }catch(e){return {state:e.newer?'newer':'broken',text}} // a thing this game has never heard of is no damage
  }
  // state: empty, good, first (a hero of the very first format), recovered (from the older generation), partial, newer or broken.
  function read(n,lab=false,light=false){
@@ -135,7 +135,10 @@ function heroStorage(space='bur',on=shelf){
   // A hero of an older format keeps that record aside before the first new one.
   let aside=found.state==='good'&&text!=null&&found.format<heroFormat?text:null
   let mainIds=found.ids||[],copyIds=look(n,copyKey(n),{light:true}).ids||[],home
-  const onShelf=new Set([...mainIds,...copyIds])
+  // The record kept aside may be one of format 3, whose queue lies in parts as well.
+  const idsAside=text=>{try{return JSON.parse(text)?.parts?.map(p=>p[0])||[]}catch{return []}}
+  let asideIds=idsAside(aside??on.get(beforeKey(n)))
+  const onShelf=new Set([...mainIds,...copyIds,...asideIds])
   const settle=chunks=>{home=new WeakMap;for(const c of chunks)home.set(c.items[0],c)}
   settle(found.chunks||[])
   // Parts that are still the same stay. The rest is cut anew; the last things travel in the record of the hero.
@@ -145,7 +148,7 @@ function heroStorage(space='bur',on=shelf){
    const cut=least=>{while(loose.length>=least)put({items:loose.splice(0,partSize)})}
    for(let i=0;i<queue.length;){
     const c=home.get(queue[i])
-    if(c&&c.items.every((o,k)=>queue[i+k]===o)&&(!careful||c.id.endsWith('-'+sealOf(JSON.stringify(c.items))))){cut(1);put(c);i+=c.items.length}
+    if(c&&c.items.every((o,k)=>queue[i+k]===o)&&(!careful||c.id.endsWith('-'+sealOf(partText(c))))){cut(1);put(c);i+=c.items.length}
     else loose.push(queue[i++])
    }
    cut(partSize)
@@ -156,12 +159,12 @@ function heroStorage(space='bur',on=shelf){
   // Only under the note: what nobody points at is then a leftover, not the unfinished work of another tab.
   function tidy(){
    if(first)for(const key of partsOf(n))onShelf.add(key.slice(partKey(n,'').length))
-   const needed=new Set([...mainIds,...copyIds])
+   const needed=new Set([...mainIds,...copyIds,...asideIds])
    for(const id of onShelf)if(!needed.has(id)){on.remove(partKey(n,id));onShelf.delete(id)}
   }
   // No room for two records, and so no safe way to the new format: the hero stays in the old one until he is opened again.
   function saveOld(hero){
-   const next=JSON.stringify({...hero,v:2})
+   const next=JSON.stringify({...withThings(hero,oldThing),v:2})
    still()
    try{on.set(mainKey(n),next)}
    catch(e){
@@ -183,8 +186,8 @@ function heroStorage(space='bur',on=shelf){
   }
   function saveNew(hero,careful){
    const {pendingDrops=[],...rest}=hero,{chunks,tail}=arrange(pendingDrops,careful||first),fresh=[]
-   for(const c of chunks)if(!c.id){const own=JSON.stringify(c.items);c.id=(gen+1).toString(36)+'-'+fresh.length+'-'+sealOf(own);fresh.push([partKey(n,c.id),own])}
-   const all=JSON.stringify({...rest,pendingDrops:tail,v:heroFormat,parts:chunks.map(c=>[c.id,c.items.length])})
+   for(const c of chunks)if(!c.id){const own=partText(c);c.id=(gen+1).toString(36)+'-'+fresh.length+'-'+sealOf(own);fresh.push([partKey(n,c.id),own])}
+   const all=JSON.stringify({...withThings({...rest,pendingDrops:tail},namedThing),v:heroFormat,parts:chunks.map(c=>[c.id,c.items.length])})
    if(sound&&all===said)return // the same hero at the same moment
    const body=all.slice(0,-1)+',"gen":'+(gen+1)+'}',next=body.slice(0,-1)+',"seal":"'+sealOf(body)+'"}',had=copyIds,taken=[]
    if(spoiled){try{on.set(brokenKey(n),JSON.stringify(spoiled))}catch{}spoiled=null}
@@ -206,7 +209,7 @@ function heroStorage(space='bur',on=shelf){
     if(e.elsewhere&&on.get(lockKey(n))!==note)throw e // not our slot any more: nothing here is ours to clean
     for(const [key] of fresh)on.remove(key)
     const what=shelfIsFull(e)&&text!=null?give.shift():null
-    const keys=what==='before'?[beforeKey(n),brokenKey(n)]:what?[copyKey(n),...copyIds.filter(id=>!mainIds.includes(id)).map(id=>partKey(n,id))]:[]
+    const keys=what==='before'?[beforeKey(n),brokenKey(n),...asideIds.filter(id=>!mainIds.includes(id)&&!copyIds.includes(id)).map(id=>partKey(n,id))]:what?[copyKey(n),...copyIds.filter(id=>!mainIds.includes(id)&&!asideIds.includes(id)).map(id=>partKey(n,id))]:[]
     if(!what){
      // It did not help: everything returns to its place.
      for(const [key,was] of taken.reverse())try{on.set(key,was);if(key===copyKey(n))copyIds=had}catch{}
@@ -215,6 +218,7 @@ function heroStorage(space='bur',on=shelf){
     }
     for(const key of keys){const was=on.get(key);if(was!=null){taken.push([key,was]);on.remove(key)}}
     if(what==='copy'){copyIds=[];withCopy=false}
+    if(what==='before')asideIds=[]
    }
    text=next;said=all;gen++;mainIds=chunks.map(c=>c.id);
    // The very first record has nothing before it: it is its own copy.

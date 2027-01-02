@@ -121,7 +121,7 @@ function showItemCard(idx,worn){
 // Read-only example with two set pieces. Never seed the player's equipment.
 function compareExample(){
  const before=[{j:0,n:6,q:4},{j:1,n:6,q:4},null,null,null,null]
- const sword={j:0,weapon:'sword',q:3,n:11,pre:1,post:0}
+ const sword={j:0,weapon:'sword',q:3,n:11,pre:rowOf('pre','frost'),post:rowOf('post','falcon')}
  const after=before.slice()
  after[0]=sword
  openPanel('Приклад заміни','<section class="itemCard">'+itemIdentity(sword)+

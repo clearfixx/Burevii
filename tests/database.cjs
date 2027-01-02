@@ -11,7 +11,7 @@ function disk(kept=new Map){
     const next=new Map(kept);for(const [k,t] of steps)t==null?next.delete(k):next.set(k,t);let size=0;for(const [k,t] of next)size+=k.length+t.length;if(size>d.room)throw Object.assign(Error(),{name:'QuotaExceededError'})
     kept.clear();for(const [k,t] of next)kept.set(k,t)},r=line.then(work);line=r.catch(()=>{});return r}};return d}
 let serial=0;const things=n=>Array.from({length:n},()=>({j:serial%6,q:serial%4,n:9+serial%9,level:20,uid:++serial}))
-const hero=(o={})=>({a:[20,20,0,0,10,0],eq:Array(6).fill(null),bag:[],storage:[],lv:20,xp:0,points:7,gold:0,k:9,deaths:0,boss:0,v:3,skills:{},quests:{book:2},pendingDrops:[],...o})
+const hero=(o={})=>({a:[20,20,0,0,10,0],eq:Array(6).fill(null),bag:[],storage:[],lv:20,xp:0,points:7,gold:0,k:9,deaths:0,boss:0,v:4,skills:{},quests:{book:2},pendingDrops:[],...o})
 const fresh=async d=>{const w=world(),on=await w.deferredShelf(d);return {on,places:w.heroStorage('bur',on),open(n='1'){const f=this.places.read(n),s=this.places.session(n,f);return {f,save:o=>s.save({...f.hero,...o})}}}}
 const onDisk=async d=>{const t=await fresh(disk(new Map(d.kept))),f=t.places.read('1');return {state:f.state,gold:f.hero?.gold,queue:f.hero?.pendingDrops.length}}
 ;(async()=>{

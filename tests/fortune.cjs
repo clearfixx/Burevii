@@ -45,7 +45,7 @@ const rate=(seconds,count=20000,code='plain')=>g.json(`(()=>{const q=[0,0,0,0,0,
 // ---- 6b. A real victory hands the special thing over, next to the ordinary ones, and saves it at once.
 {
  const store={},h=open(store,37);h("s.k=50;const gift=generateItem({slot:3,quality:4,set:1,level:1},1);const before=fortuneFrom;fortuneFrom=e=>{before(e);return [gift]};hit(hero,mobs.find(u=>!u.pack&&!u.dead),1e7)")
- const gift=h.json('gift');assert.equal(h.json('pendingDrops').filter(o=>JSON.stringify(o)===JSON.stringify(gift)).length,1);assert.deepEqual(JSON.parse(store[KEY]).pendingDrops,h.json('pendingDrops'))
+ const gift=h.json('gift');assert.equal(h.json('pendingDrops').filter(o=>JSON.stringify(o)===JSON.stringify(gift)).length,1);assert.deepEqual(heroIn(store).pendingDrops,h.json('pendingDrops'))
 }
 // ---- 7. In the save: together with the victory, whole numbers, and a reload throws nothing anew.
 {

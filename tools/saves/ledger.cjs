@@ -10,7 +10,7 @@ const setup=`hide();crossing.paused=false;const reward=enemyReward;enemyReward=e
  const extras=fortuneFrom;fortuneFrom=(...a)=>{const l=extras(...a);for(const o of l)o.uid=s.uid=(s.uid||0)+1;return l}
  var ids=()=>[...s.eq,...s.bag,...s.storage,...pendingDrops].filter(Boolean).map(o=>o.uid??'x')
  var state=()=>JSON.stringify({gold:s.gold,xp:s.xp,lv:s.lv,k:s.k,eq:s.eq,bag:s.bag,storage:s.storage,drops:pendingDrops,book:s.quests?.book||0,found:s.found,potions:s.potions,potion:s.potion,fortune:s.fortune})
- var kept=()=>{const h=JSON.parse(localStorage['bur.hero.1']);return JSON.stringify({gold:h.gold,xp:h.xp,lv:h.lv,k:h.k,eq:h.eq,bag:h.bag,storage:h.storage,drops:h.pendingDrops,book:h.quests?.book||0,found:h.found,potions:h.potions,potion:h.potion,fortune:h.fortune})}`
+ var kept=()=>{const h=heroStorage().read('1').hero;return JSON.stringify({gold:h.gold,xp:h.xp,lv:h.lv,k:h.k,eq:h.eq,bag:h.bag,storage:h.storage,drops:h.pendingDrops,book:h.quests?.book||0,found:h.found,potions:h.potions,potion:h.potion,fortune:h.fortune})}`
 const pick='Math.floor(rand()*'
 const OPS={
  kill:"{const a=mobs.filter(m=>!m.dead&&m!==mobs[6]);if(a.length&&!hero.dead){hide();hit(hero,a["+pick+"a.length)],1e9)}}",

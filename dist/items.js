@@ -1,9 +1,11 @@
 const tiers=['Звичайна','Добротна','Рідкісна','Епічна','Комплектна','Унікальна']
 // Values are written for item level 30. The fourth entry lists allowed slots:
 // A fifth entry, where there is one, lists allowed qualities.
-// 0 weapon, 1 armour, 2 shield, 3 boots, 4 trinket, 5 helmet. Order is part of the save format: only append.
-const prefix=[['Сталев','armor',9,[1,2,5]],['Морозн','atk',3,[0,4]],['Спритн','speed',20,[1,3]],['Гартован','hp',30,[1,2,4,5]],['Стрімк','haste',45,[0,3,4]]]
-const suffix=[['сокола','crit',30,[0,4]],['припливу','regen',12,[1,2,5]],['тиші','pierce',30,[0,4]],['люті','power',22,[0,4,5]],['крові','leech',10,[0,4],[4]],['тіні','evade',16,[1,3,5]]]
+// 0 weapon, 1 armour, 2 shield, 3 boots, 4 trinket, 5 helmet.
+// The first word is the name in saves: it never changes and is never given to another row. Rows may be moved and added. docs/SAVE_NAMES.md
+const affixRow=(id,...row)=>Object.assign(row,{id})
+const prefix=[affixRow('steel','Сталев','armor',9,[1,2,5]),affixRow('frost','Морозн','atk',3,[0,4]),affixRow('nimble','Спритн','speed',20,[1,3]),affixRow('tempered','Гартован','hp',30,[1,2,4,5]),affixRow('swift','Стрімк','haste',45,[0,3,4])]
+const suffix=[affixRow('falcon','сокола','crit',30,[0,4]),affixRow('surge','припливу','regen',12,[1,2,5]),affixRow('silence','тиші','pierce',30,[0,4]),affixRow('fury','люті','power',22,[0,4,5]),affixRow('blood','крові','leech',10,[0,4],[4]),affixRow('shadow','тіні','evade',16,[1,3,5])]
 const relics=['Зуб Сивогрива','Кіраса першої варти','Брама зими','Слід хуртовини','Серце Тиші','Корона інею']
 function title(o){
  if(o.belt)return beltKinds[o.belt].name
@@ -27,18 +29,22 @@ function mods(o){
 }
 // A muted affix is left out: that is how a card finds what the affix is worth.
 function heard(o,list){return list.filter((_,i)=>i!==o.mute)}
+// look: the row of pictures in the painted things. The first set is the plain one, without pictures of its own; it stays first.
 const collections=[
- {name:'Варта перевалу'},
- {name:'Гнів Андилара',metal:0x93221e,edge:0xcc8851,gem:0x42cfa7,
+ {id:'watch',look:0,name:'Варта перевалу'},
+ {id:'andilar',look:1,name:'Гнів Андилара',metal:0x93221e,edge:0xcc8851,gem:0x42cfa7,
   names:['Сікач Андилара','Багряний панцир','Щит кривавої клятви','Залізні пазурі','Серце горнила','Рогата личина Андилара','Клинок Андилара'],
   perks:[['atkPct',5,'+5% шкоди'],['power',18,'+18 до сили криту'],['leech',5,'+5% вампіризму']]},
- {name:'Ікла Кригохребта',metal:0x32577c,edge:0x94b9d5,gem:0x7cc8de,
+ {id:'icefang',look:2,name:'Ікла Кригохребта',metal:0x32577c,edge:0x94b9d5,gem:0x7cc8de,
   names:['Льодоруб велета','Панцир мерзлоти','Крижаний бастіон','Крок льодовика','Осколок полюса','Вінець Кригохребта','Лезо мерзлоти'],
   perks:[['hpPct',6,'+6% здоров’я'],['block',25,'+25 до блокування'],['regen',40,'+40 до відновлення']]},
- {name:'Чорне крило',metal:0x29243c,edge:0xcb8651,gem:0xe591e4,
+ {id:'blackwing',look:3,name:'Чорне крило',metal:0x29243c,edge:0xcb8651,gem:0xe591e4,
   names:['Дзьоб крука','Оперення ночі','Заслін ворона','Тиха хода','Вороняче око','Крилата маска','Перо ночі'],
   perks:[['speed',18,'+18 до швидкості'],['crit',24,'+24 до шансу криту'],['haste',38,'+38 до темпу атак']]}
 ]
+// The saves learn the order of the rows from the tables themselves.
+function nameTables(){for(const [kind,list] of [['set',collections],['pre',prefix],['post',suffix]])catalogue[kind]=list.map(x=>x.id)} // called by game.js before it reads a hero
+const rowOf=(kind,name)=>catalogue[kind].indexOf(name)
 function family(o){return o?.q===4?(o.set??0):-1}
 function pieces(eq,id=0){return eq.filter(o=>family(o)===id).length}
 function bonuses(id){
@@ -172,7 +178,7 @@ function chooseSlot(j){
 }
 
 function collectionArt(o,size,cell){
- return `<span aria-hidden="true" class="gearArt art${cell} painted${o.protected?' kept':''}" style="--size:${size}px;--rim:${colors[o.q]};background-position:${100*cell/6}% ${50*(o.set-1)}%"></span>`
+ return `<span aria-hidden="true" class="gearArt art${cell} painted${o.protected?' kept':''}" style="--size:${size}px;--rim:${colors[o.q]};background-position:${100*cell/6}% ${50*(collections[o.set].look-1)}%"></span>`
 }
 function armoredPortrait(){
  const id=family(s.eq[1])

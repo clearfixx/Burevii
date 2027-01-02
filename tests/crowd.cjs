@@ -68,7 +68,7 @@ const allAwake="rally=()=>{for(const u of mobs)u.lag=u.tier=0;Object.assign(crow
 {
  const store={},g=make();run(g,.2)
  g('var n=7;hero.x=mobs[n].x+40;hero.y=mobs[n].y');run(g,.1);g('hit(hero,mobs[n],1e6)')
- assert.equal(g("Object.keys(s.down).join()"),'0:7')
+ assert.equal(g("Object.keys(s.down).join()"),'0:knight@-209,-912')
 }
 // ---- A patrol stops when out of care and goes on from the same spot.
 {

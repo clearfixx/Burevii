@@ -156,7 +156,7 @@ function roll(boss,random=rand,level=s.lv,most=5){
 const wornFrom=level=>level<s.lv?{level}:{}
 // The very first victory always brings a decent weapon.
 function firstWeapon(){
- return {j:0,n:8+[0,2,4][s.difficulty||0],...(s.difficulty?{level:s.lv,ilvl:s.lv+[0,3,7][s.difficulty]}:{}),q:1,pre:1,...(s.skills&&weaponType(s.eq)==='sword'?{weapon:'sword'}:{})}
+ return {j:0,n:8+[0,2,4][s.difficulty||0],...(s.difficulty?{level:s.lv,ilvl:s.lv+[0,3,7][s.difficulty]}:{}),q:1,pre:rowOf('pre','frost'),...(s.skills&&weaponType(s.eq)==='sword'?{weapon:'sword'}:{})}
 }
 function stormEye(level=s.lv){
  const ilvl=level+challengeRules().levels

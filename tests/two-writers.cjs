@@ -7,7 +7,7 @@ function shelf(data={}){const on={data,step:0,before:null,get:k=>data[k]??null,k
  set(k,t){on.step++;on.before?.(k,t);data[k]=String(t)},remove(k){if(k in data){on.step++;on.before?.(k,null);delete data[k]}}};return on}
 const at=(on,later=0,claim)=>{const p=world({Date:{now:()=>Date.now()+later}}).make('bur',on);return {...p,open(n='1'){const f=p.read(n),s=p.session(n,f,claim);return {f,save:(o,careful)=>s.save({...f.hero,...o},careful)}}}}
 let serial=0;const things=n=>Array.from({length:n},()=>({j:serial%6,q:serial%4,n:9+serial%9,level:20,uid:++serial}))
-const hero=(o={})=>({a:[20,20,0,0,10,0],eq:Array(6).fill(null),bag:[],storage:[],lv:20,xp:0,points:7,gold:0,k:9,deaths:0,boss:0,v:3,skills:{},quests:{book:2},pendingDrops:things(150),...o})
+const hero=(o={})=>({a:[20,20,0,0,10,0],eq:Array(6).fill(null),bag:[],storage:[],lv:20,xp:0,points:7,gold:0,k:9,deaths:0,boss:0,v:4,skills:{},quests:{book:2},pendingDrops:things(150),...o})
 const start=()=>{const on=shelf();at(on).create('1',hero());const s=at(on).open();s.save({gold:0,k:10});on.step=0;return on}
 const found=on=>{const f=at(on).read('1');return {state:f.state,gold:f.hero?.gold,queue:f.hero?.pendingDrops.length}}
 // Neither the newest nor the older generation may point at a part that is gone, and nothing lies about for ever.

@@ -6,20 +6,21 @@ const potionRules={instant:.4,over:3,wait:potionWaitMax}
 const leechRange={4:[5,10],5:[8,15]}
 const steals=o=>(o.j===0||o.j===4)&&(o.q===4&&suffix[o.post]?.[1]==='leech'||o.q===5&&!o.storm&&(o.relic?!!uniques[o.relic]?.traits?.some(t=>t[1]==='leech'):o.j===0))
 // The same thing always gets the same number, on every device and at every loading.
-function thingSeed(o){return lootSeed([o.j,o.q,o.n-(o.plus||0),o.level||1,o.ilvl||0,o.pre??'',o.set??'',o.weapon||'',o.relic||''].join())}
+// The rows of the time when this was first rolled, so moving a table changes nobody's thing.
+const oldRow=(kind,o)=>{if(o[kind]==null)return '';const id=catalogue[kind][o[kind]],row=order3[kind].indexOf(id);return row<0?id:row}
+function thingSeed(o){return lootSeed([o.j,o.q,o.n-(o.plus||0),o.level||1,o.ilvl||0,oldRow('pre',o),oldRow('set',o),o.weapon||'',o.relic||''].join())}
 function leechRoll(o){const [low,high]=leechRange[o.q];return low+Math.floor(thingSeed(o)()*(high-low+1))}
 const leechOf=o=>steals(o)?o.leech??leechRoll(o):0
 // Things of the time before these rules. Forbidden life steal becomes a property the slot may have, chosen by its slot alone:
 // recovery on a shield, power of critical blows on a weapon or a trinket. Quality, level, strength, forging and set are not touched.
-const leechHeirs={0:3,2:1,4:3}
+const leechHeirs={0:'fury',2:'surge',4:'fury'}
 function renewItem(o){
  if(o?.j===6&&!rules.beltWear&&(o.wear!=null||o.wearCarry!=null)){delete o.wear;delete o.wearCarry;return true}
  if(!o||o.relic&&!Object.hasOwn(uniques,o.relic))return false // a thing of a newer game is left as it is
  if(steals(o)){if(o.leech!=null)return false;o.leech=leechRoll(o);return true}
  delete o.leech
  if(suffix[o.post]?.[1]!=='leech')return false
- o.post=leechHeirs[o.j]??null
- if(o.post==null)delete o.post
+ if(leechHeirs[o.j])o.post=rowOf('post',leechHeirs[o.j]);else delete o.post
  return true
 }
 function renewItems(h){
