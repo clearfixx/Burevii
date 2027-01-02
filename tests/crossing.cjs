@@ -28,6 +28,34 @@ function run(search) {
     location:{search},localStorage:storage,innerWidth:393,innerHeight:852,devicePixelRatio:3,
     requestAnimationFrame:noop,URLSearchParams,console,performance}
   const state=vm.runInNewContext(source+'\nrender3d(.016);save();({hero,mobs,seed,solids,crossing})',env)
+  if(search.includes('injuryTest')){
+    const frame=vm.runInNewContext(`(()=>{
+      hero.spawn=0;hero.walk=false;hero.flash=hero.swing=hero.wind=0
+      const max=calc().hp
+      return (pct,n,attack=false)=>{
+        hero.hp=max*pct;hero.swing=attack?.36:0
+        for(let i=0;i<n;i++)draw(.05)
+        return hero.hp/max
+      }
+    })()`,env)
+    const head=scene.getObjectByName('barbarian-head')
+    const blade=scene.getObjectByName('edge')
+    const left=head.parent.children.find(o=>o.position.x===-12.4).children[0].children[0]
+    const point=o=>o.getWorldPosition(new three.Vector3())
+    frame(.26,1)
+    const base=point(left)
+    frame(.26,1,true)
+    const hit=point(blade)
+    assert.equal(frame(.25,24),.25)
+    const hand=head.parent.worldToLocal(point(left))
+    assert(head.rotation.x>.12&&hand.x> -11&&hand.x< -5&&hand.y>3&&hand.z>6)
+    frame(.25,1,true)
+    assert(point(blade).distanceTo(hit)<.001)
+    frame(.1,20)
+    frame(.8,26)
+    assert(point(left).distanceTo(base)<.01)
+    return
+  }
   if(search.includes('battleTest')){
     const step=vm.runInNewContext(`(()=>{
       const foe=mobs.find(u=>u.kind==='knight')
@@ -977,6 +1005,7 @@ function run(search) {
   }
   return result
 }
+run('?world=west&art=light&view=free&ux=hud&march=4&lv=12&injuryTest=1')
 run('?world=west&art=light&view=free&ux=hud&march=4&lv=12&battleTest=1')
 run('?world=west&art=light&view=free&ux=hud&march=4&lv=12&sealTest=1')
 run('?world=west&art=light&view=chapel&ux=hud&march=4&lv=12')

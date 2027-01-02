@@ -650,7 +650,7 @@ else if(h){
   chest.add(part);part.position.y-=21
  }
 }
-let forward=1,lateral=0,rest=0
+let forward=1,lateral=0,rest=0,strain=0,guardSide=0
 const winterPose=h&&rig&&lit&&west?.valley?new T.Vector3():null
 function pose(dt){
  const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)}
@@ -676,7 +676,9 @@ function pose(dt){
  const before=phase
  phase=(phase+stride*(rig?Math.PI/(26*Math.max(.45,gait)):.096))%(2*Math.PI)
  const cycle=Math.sin(phase)*gait,walk=cycle*forward,lift=-Math.cos(phase)*gait
- const breath=Math.sin(time*2.65)
+ const hurt=u.wind||u.swing||u.flash||u.stun?0:strain*(1-.55*gait)
+ const pant=Math.sin(time*5.4)
+ const breath=Math.sin(time*2.65)*(1-hurt)+1.85*pant*hurt
  const wind=u.wind&&!u.dead?1-u.wind/u.duration:0
  // Hips lead the axe. Both arrive at contact when wind reaches 1.
  const load=ease(wind/.56),cut=ease((wind-.56)/.44)
@@ -706,10 +708,12 @@ function pose(dt){
   -.16*upperWalk+.68*back-.39*strike-.32*follow+.21*arc-.15*carry-.12*power,
   .045*upperWalk-.11*back+.13*recoil+.13*arc-.08*carry)
  if(rig){
+  chest.rotation.x+=hurt*(.21+.038*pant)
+  chest.rotation.z+=hurt*.095
   let glance=0
   if(winterPose&&!stillAir){
     const busy=u.dead||u.spawn||u.swing||u.wind||u.flash||u.pivot||u.walk||u.stun||travel>=30
-    rest=busy||stride||dt>.25?0:rest+dt
+    rest=busy||strain>.01||stride||dt>.25?0:rest+dt
     const look=Math.max(0,rest-6)%42
     glance=look<4?.42*Math.sin(look*Math.PI/2)*Math.sin(look*Math.PI/4)**2:0
     chest.rotation.y+=glance*.42
@@ -722,7 +726,7 @@ function pose(dt){
   }
   // The edge trails the wrist through recovery, with a smaller arc for the sword.
   const lag=follow*(weaponType(s.eq)==='sword'?.065:.16)
-  rig.pose({dt,turn,rest,reset:stillAir||u.dead||u.spawn||travel>=30,lag,glance,phase,gait,forward,lateral,walk:upperWalk,arc,carry,power,shift,dip,down,breath,back,strike,follow,
+  rig.pose({dt,turn,rest,hurt,guardSide,reset:stillAir||u.dead||u.spawn||travel>=30,lag,glance,phase,gait,forward,lateral,walk:upperWalk,arc,carry,power,shift,dip,down,breath,back,strike,follow,
    armBack,reach,crouch,recoil})
   if(winterPose)winterContact(rig,winterPose,before,phase,stride,turn,travel)
   return
@@ -851,7 +855,14 @@ arms.forEach((a,i)=>{a.rotation.x=(i?1:-1)*step*.46-(i||b?prep*2+slash*1.22:.3);
 // enemy in a whirl has its own outward axis in unprojected space.
 const muzzle=rig?.head||body.getObjectByName(wolfPose?'wolf-head':'beast-head')
 const axis=h?null:new T.Vector3()
-function renderActor(dt){
+function renderActor(dt,critical=false){
+ if(h&&rig){
+  const reset=stillAir||u.dead||u.spawn
+  const blend=1-Math.exp(-Math.min(.1,Math.max(0,dt||0))*7)
+  strain=reset?0:strain+((critical?1:0)-strain)*blend
+  guardSide=reset||u.swing||u.wind||u.flash||u.stun?0:
+   guardSide+((critical&&!u.walk?1:0)-guardSide)*blend
+ }
  if(!h)root.rotation.set(0,0,0)
  update(dt)
  if(!h&&u.dead&&root.visible&&field){
@@ -864,7 +875,7 @@ function renderActor(dt){
  }else if(!h)shadow.material.opacity=.29
  if(vapor&&muzzle&&root.visible&&!u.dead&&!u.spawn){
   const bear=beastPose?.bear
-  vapor.breathe(u,muzzle,h?3:wolfPose?-6:bear?-5:-9,h?9:wolfPose?22:bear?28:26,time,u.walk||u.swing||u.wind||u.flash,crossing.mode==='snow',bear)
+  vapor.breathe(u,muzzle,h?3:wolfPose?-6:bear?-5:-9,h?9:wolfPose?22:bear?28:26,time,strain>.5||u.walk||u.swing||u.wind||u.flash,crossing.mode==='snow',bear)
  }
  if(h||!root.visible||u.dead||u.spawn||!(u.flash>0)||stillAir)return
  const dir=hitDirections.get(u)
@@ -922,9 +933,9 @@ let oldW,oldH,oldZ
 // One pool per scene. Reuse only identical meshes and coat variants.
 const active=new Map(),spares=new Map()
 const appearances=passAppearances(west?.valley?mobs:[])
-function drawField(dt){
+function drawField(dt,critical){
  field?.expire()
- drawHero(dt)
+ drawHero(dt,critical)
  stag?.(time,hero,cx,cam,W/Z,H/Z)
  hare?.(time,hero,cx,cam,W/Z,H/Z)
  birds?.(time,hero,cx,cam,W/Z,H/Z)
@@ -970,7 +981,7 @@ if(lit&&renderer.info){
 }
 const bootLayer=renderer.info&&lit&&west?.valley&&!cave&&crossing.articulated?bootDecals(T,scene,field?.scars):null
 const powder=field&&renderer.info&&!stillAir?battleSnow(T,scene,recipes||[],quality==='low'?24:60):null
-const drawPass=dt=>{
+const drawPass=(dt,critical)=>{
 if(oldW!==W||oldH!==H||oldZ!==Z){oldW=W;oldH=H;oldZ=Z;renderer.setSize(W,H,false)
 Object.assign(camera,{left:-W/2/Z,right:W/2/Z,top:H*.53/Z,bottom:-H*.47/Z});camera.updateProjectionMatrix()}
 camera.position.set(cx,800,cam/.8+600);camera.lookAt(cx,0,cam/.8)
@@ -978,7 +989,7 @@ if(hearth){
  const flicker=stillAir?1:1+.055*Math.sin(time*6.7)+.033*Math.sin(time*11.3)
  hearth.intensity=14800*atmosphere.fire*flicker
 }
-fire.intensity=(lit?atmosphere.fire:1)*(10800+1300*Math.sin(time*9)+600*Math.sin(time*22));drawField(dt);flames.forEach((o,i)=>o.scale.y=27+Math.sin(time*11+i)*11)
+fire.intensity=(lit?atmosphere.fire:1)*(10800+1300*Math.sin(time*9)+600*Math.sin(time*22));drawField(dt,critical);flames.forEach((o,i)=>o.scale.y=27+Math.sin(time*11+i)*11)
 campTime+=Math.min(dt||0,.05)
 if(lit)crossing.forgeTime=campTime
 for(const pose of residents){

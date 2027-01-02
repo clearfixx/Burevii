@@ -173,7 +173,7 @@ function buildBurrows({T,renderer,scene,camera,sun,model,group,mesh,gem,stone,bo
  const mage=mobs.find(m=>m.raiser)
  const actors=[hero,...mobs].map(model)
  let width,height,zoom
- function drawCave(dt){
+ function drawCave(dt,critical){
    if(width!==W||height!==H||zoom!==Z){
      width=W;height=H;zoom=Z;renderer.setSize(W,H,false)
      Object.assign(camera,{left:-W/2/Z,right:W/2/Z,top:H*.53/Z,bottom:-H*.47/Z})
@@ -187,7 +187,7 @@ function buildBurrows({T,renderer,scene,camera,sun,model,group,mesh,gem,stone,bo
    aura.position.set(mage.x,60,mage.y/.8+28)
    aura.intensity=mage.dead?0:mage.chant?9500+2700*Math.cos(time*9):2200
    flames.forEach((f,i)=>{f.scale.y=19+4*Math.sin(i*4+time*12);f.rotation.z=.17*Math.cos(i+time*7)})
-   actors.forEach(pose=>pose(dt));renderer.render(scene,camera)
+   actors.forEach(pose=>pose(dt,critical));renderer.render(scene,camera)
  }
  drawCave.dispose=()=>{
    const assets=new Set()

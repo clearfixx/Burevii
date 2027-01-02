@@ -399,7 +399,8 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     strap.rotation.set(-.12-(dt?.21*gait+.14*recoil:0),0,.16+flap)
     charm.rotation.set(-.14-(dt?.12*gait:0),0,-.1+swing)
     // Animate only the upper body. No idle pose touches the attack clock.
-    const idle=p.reset?0:(p.rest||0)%42
+    const {hurt=0,guardSide=0}=p
+    const idle=p.reset||hurt>.01?0:(p.rest||0)%42
     const roll=gesture(idle,12,0,14.6),cycle=(idle-12)*Math.PI*2/2.6
     const check=gesture(idle,20,.9,22.6),tilt=check*Math.sin((idle-20.4)*3)
     const belt=gesture(idle,31,.5,33),tug=belt*Math.sin((idle-31.7)*8)
@@ -414,7 +415,7 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     waist.rotation.z=.024*walk
     chest.position.set(0,hip+1+.27*breath,2.9*strike-.45*back-1.2*recoil)
     head.rotation.set(-.32*chest.rotation.x,-.55*chest.rotation.y+(p.glance||0),-.45*chest.rotation.z)
-    head.rotation.x+=(sword.visible?.07:.32)*glanceDown+.47*adjust+.11*roll
+    head.rotation.x+=.26*hurt+(sword.visible?.07:.32)*glanceDown+.47*adjust+.11*roll
     head.rotation.y+=(sword.visible?.08:-.1)*glanceDown-.23*adjust
     head.rotation.z+=.11*tilt+.14*roll*Math.cos(cycle)
     strap.rotation.z+=.09*tug
@@ -439,10 +440,10 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
       arm.position.z=1.55*roll*Math.sin(cycle+side*.78)
       arm.rotation.z+=side*.18*lift
       if(!right){
-        arm.rotation.x-=.26*adjust
-        arm.rotation.z+=.35*belt
-        arm.rotation.y+=.57*belt
-        elbow.rotation.x-=.39*belt+.07*tug
+        arm.rotation.x-=.26*adjust+.23*guardSide
+        arm.rotation.z+=.35*belt+.22*guardSide
+        arm.rotation.y+=.57*belt+.41*guardSide
+        elbow.rotation.x-=.39*belt+.07*tug+.91*guardSide
       }
       if(right){
         arm.rotation.x-=.39*check
