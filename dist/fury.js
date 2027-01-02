@@ -78,6 +78,7 @@ function contactFragments(p,t,crit,guard){
 // No random samples here: the same combat seed must yield the same fight and loot.
 function meleeContact(a,b,crit,blocked){
  if(a===hero&&b!==hero){
+   if(!b.hp)render3d?.markBattle?.(b)
    const dx=b.x-a.x,dz=(b.y-a.y)/.8,len=Math.hypot(dx,dz)
    if(len>0&&!blocked)hitDirections.set(b,{x:dz/len,z:-dx/len})
    else hitDirections.delete(b)
@@ -139,7 +140,14 @@ function drawContacts(){
    for(let j=0;j<9;j++){
      const a=j*2.4,r=(9+28*t)*(1+j%3*.2)
      const x=p.x+Math.cos(a)*r,y=p.y+Math.sin(a)*r*.48
-     if(rise)line(shade,2,x,y-42*t,x+2,y-42*t-7*(1-t))
+     if(p.fall==='frost'){
+       const y0=y-18*(1-t)-34*t*(1-t)
+       c.save();c.translate(x,y0);c.rotate(a+t*4)
+       c.scale(1-t*.7,1-t*.7)
+       poly('#4189b3',-3,2,0,-10,4,3,0,6)
+       poly('#e2feff',-3,2,0,-10,0,5)
+       c.restore()
+     }else if(rise)line(shade,2,x,y-42*t,x+2,y-42*t-7*(1-t))
      else oval(x,y-11*Math.sin(Math.PI*t),3+3*t,1.7+2*t,shade)
    }
  }

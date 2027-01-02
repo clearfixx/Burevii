@@ -36,7 +36,7 @@ for(const spirit of [false,true]){
      count++
      for(const v of o.geometry.attributes.color.array)sum+=v
    }})
-   assert.equal(count,spirit?4:8)
+   assert.equal(count,spirit?4:9)
    signatures.add(sum)
  }
  assert.equal(signatures.size,4)
