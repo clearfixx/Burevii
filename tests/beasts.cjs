@@ -31,6 +31,14 @@ for(const bear of [true,false]){
  frame(1)
  if(bear){
   assert(pos(paws[1]).y>rest[1].y+20)
+  assert(pos(paws[3]).y>rest[3].y+25)
+  assert(pos(head).y>initial.y+30)
+  for(let j=0;j<=30;j++){
+   frame(1-j/30)
+   for(const i of [0,2])assert.deepEqual(pos(paws[i]),rest[i])
+  }
+  assert.deepEqual(paws.map(pos),rest)
+  animate(u,1/60,0,0,1,0,0,false,0,0)
   for(const i of [0,2,3])assert.deepEqual(pos(paws[i]),rest[i])
  }else assert(pos(head).y<initial.y-3)
  frame(0,1);assert(pos(head).z>initial.z)
