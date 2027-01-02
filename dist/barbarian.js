@@ -385,8 +385,29 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
   fitting(chest,1,(id,{metal,edge,gem},put,draft)=>{
     shape(draft,0,0,0,[[-1,10,8,0,dark],[3,10,8,0,metal],[9,12,8,0,dark],[11,13.6,9,0,metal],[16,15.6,10.8,0,metal],[19,14,9,0,metal],[21,10,7,0,dark],[23,6,5,0,mail]],16)
     for(let k=0;k<3;k++)shape(draft,0,2+k*3,0,[[0,11+k,8.8,0,edge],[.55,11+k,8.9,0,metal],[2.6,10.7+k,8.3,0,dark]],14)
+    // Anchor the mantle to the spine so it keeps its silhouette during attacks.
+    for(const side of [-1,1]){
+      if(id===1){
+        for(let j=0;j<3;j++){
+          shape(draft,side*(10+j*3),18-j,0,[[0,4,6,0,dark],[2,4,6,0,edge],[3,4,6,0,metal],[6,3,4,0,metal],[7,1,2,0,edge]],10)
+        }
+        put(spike,0xf3cc93,side*17,23,-1,2.6,12,2.6,-side*.68)
+      }else if(id===2){
+        for(let j=0;j<4;j++){
+          const h=[9,14,11,7][j]
+          shape(draft,side*(7+j*3),19-j*.5,-5,[[0,3,3,0,metal],[h*.61,2.4,2,0,gem],[h,.08,.08,0,0xe4faff]],5).rotation.z=-side*(.18+j*.16)
+          put(spike,0xe2f6fa,side*(6+j*2.4),17-j*.65,6,1.6,8-j,1.4,Math.PI+side*.26)
+        }
+      }else{
+        for(let j=0;j<6;j++){
+          const h=18-j*1.65
+          const plume=shape(draft,side*(7+j*1.45),16-j*.8,-6,[[0,2,2,0,dark],[5,3,1.9,0,metal],[h*.74,2,1,-1,j%2?0x514565:0x39334f],[h,.06,.06,-2,j%3?0x746489:edge]],6)
+          plume.rotation.set(-.32,0,-side*(.52+j*.23))
+        }
+      }
+    }
     const mantle=[0,0x593728,0xb8b4a4,0x342f3e][id]
-    for(const side of [-1,1])for(let j=0;j<5;j++){
+    for(const side of [-1,1])for(let j=0;j<(id===1?2:5);j++){
       const length=id===3?6+j*1.4:id===2?5+j%3:3
       shape(draft,side*(5+j*2),20-j*.6,0,[[-length,1.25,2.4,-7,dark],[0,3,7,-2,metal],
         [2,4,7,0,mantle],[4+(j%2),2,4,0,id===2?0xe0d5bb:mantle,.55]],8)
@@ -429,8 +450,28 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     })
   }
   fitting(arms[0].elbow,2,(id,{metal,edge,gem},put,draft)=>{
+    if(id===1){
+      for(const [x,r,h,c] of [[-6,14,3,edge],[-7.5,12.8,1,metal],[-8,7,1,edge],[-9,5,2,dark],[-10,3,2,gem]])
+        put(pipe,c,x,-6,3,r,h,r,Math.PI/2)
+      for(let i=0;i<8;i++){
+        const a=i*Math.PI/4
+        put(spike,edge,-8.5,-6+9*Math.cos(a),3+9*Math.sin(a),1.6,6,1.6,0,a)
+      }
+      return
+    }
+    if(id===2){
+      for(let j=-2;j<=2;j++){
+        const h=16-Math.abs(j)*2
+        shape(draft,-6,-6,3+j*4.8,[[-h,1,.1,0,gem],[-h+6,2,2.55,0,metal],[h-7,2.7,2.55,0,edge],[h,.1,.1,0,0xe5ffff]],6)
+      }
+      put(box,metal,-9,-6,3,1,6,23)
+      put(box,gem,-10,-6,3,2,6,6,0,.785)
+      return
+    }
     const shield=shape(draft,0,-6,3,[[-15,1,1,0,edge],[-5,2,11,0,metal],[7,2,12,0,metal],[9,2,12,0,edge],[12,1,5,0,metal]],8)
     shield.position.x=-6
+    for(const side of [-1,1])for(let j=0;j<3;j++)
+      shape(draft,-7,-5+j*4,3+side*(7+j),[[-12,.2,.2,0,edge],[-4,1.4,3,0,0x514565],[4,1.3,2,0,metal]],6).rotation.x=-side*.42
     for(const side of [-1,1]){
       put(box,edge,-7.8,-5,3+side*9,1,15,1)
       for(let k=0;k<3;k++)put(box,edge,-8,-9+k*4,3+side*4,1,1,10,0,-side*.55)
