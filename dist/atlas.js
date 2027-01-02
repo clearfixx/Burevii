@@ -283,6 +283,33 @@ function winterContact(rig,v,before,phase,stride,turn,travel){
  }
 }
 function winterMarks(){
+ const trail=render3d?.wildTracks
+ if(trail?.length){
+  const duration=crossing.mode==='snow'?3:9
+  while(trail.length&&time-trail[0].t>=duration)trail.shift()
+  c.save()
+  for(const p of trail){
+   if(Math.abs(p.x-cx)>W/Z/2+14||Math.abs(p.y-cam)>H/Z*.55+12||D(p.x-hero.x,p.y-hero.y)<14)continue
+   c.globalAlpha=.48*(1-(time-p.t)/duration)
+   if(p.angle!=null){
+    c.save();c.translate(p.x,p.y);c.scale(1,.8);c.rotate(-p.angle)
+    if(p.bear){
+     oval(0,-1,4.5,3.8,'#52687b')
+     for(let j=-2;j<=2;j++)oval(j*2.45,4-j*j*.42,1.12,1.65,'#40586c')
+    }else{
+     for(const side of [-1,1])oval(side*1.65,0,1.3,3.6,'#435970')
+    }
+    c.restore();continue
+   }
+   for(const side of [-1,1]){
+    const y=p.y+side*(p.hoof?1.25:3)
+    oval(p.x+1,y+1,3,1.4,'#f2fbff')
+    oval(p.x,y,2.7,1.15,'#435970')
+   }
+   if(!p.hoof)oval(p.x+6,p.y,1.9,1.6,'#435970')
+  }
+  c.restore()
+ }
  const storm=crossing.mode==='snow',life=storm?3:7
  while(prints.length&&time-prints[0].t>=life)prints.shift()
  while(frostPuffs.length&&time-frostPuffs[0].t>=.92)frostPuffs.shift()

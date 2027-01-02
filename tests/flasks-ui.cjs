@@ -46,3 +46,21 @@ g('purchaseFlasks("minor",3)')
 assert.equal(g('s.gold'),0)
 assert.equal(g('flasksIn()'),4)
 assert(g('statistics.get().hero.bosses.every((b,i,a)=>a.findIndex(v=>v.id===b.id)===i)'))
+
+// Multiple blows in one frame share a number but retain distinct origins.
+g(`hide();healingFX.length=0;hero.hp=100
+const marks22=[],ink22=[]
+c.fillText=t=>marks22.push(t);c.fill=()=>ink22.push(c.fillStyle)
+const siphon22=()=>stealLife(mobs[0],20,{hp:100,leech:10},'test')
+siphon22();recordHealing({amount:0})`)
+assert.equal(g('healingFX.length'),0)
+g(`hero.hp=50;siphon22();siphon22()
+recordHealing({phase:'instant',amount:14});time+=.15;drawHealing()`)
+assert.equal(g('marks22.join()'),'+14,+4')
+assert(g("ink22.includes('#ffdbad')&&ink22.includes('#29ff9855')"))
+g('time+=1;drawHealing()')
+assert.equal(g('healingFX.length'),0)
+g('for(let i=0;i<30;i++)siphon22()')
+assert.equal(g('healingFX.length'),12)
+g('hero.dead=1;drawHealing()')
+assert.equal(g('healingFX.length'),0)

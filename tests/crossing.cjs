@@ -28,6 +28,24 @@ function run(search) {
     location:{search},localStorage:storage,innerWidth:393,innerHeight:852,devicePixelRatio:3,
     requestAnimationFrame:noop,URLSearchParams,console,performance}
   const state=vm.runInNewContext(source+'\nrender3d(.016);save();({hero,mobs,seed,solids,crossing})',env)
+  if(search.includes('battleTest')){
+    const step=vm.runInNewContext(`(()=>{
+      const foe=mobs.find(u=>u.kind==='knight')
+      hero.x=cx=foe.x-30;hero.y=cam=foe.y
+      time=0;foe.dead=0;foe.hp=5;foe.delay=25;render3d(.016)
+      hit(hero,foe,10)
+      return t=>{time=t;foe.dead=Math.max(.01,25-t);render3d(.016)}
+    })()`,env)
+    const here=()=>scene.children.find(o=>o.userData.fieldEnemy&&o.position.x===state.hero.x+30&&o.position.z===state.hero.y/.8)
+    step(.1);assert(scene.children.some(o=>o.name==="battle-snow"&&o.visible))
+    step(1);assert(here()?.visible)
+    assert(here().getObjectByName('watch-sword'))
+    const batch=scene.children.find(o=>o.isInstancedMesh&&o.instanceMatrix.count===192)
+    assert.equal(batch.count,6)
+    step(13);assert(!here()?.visible);assert.equal(batch.count,6)
+    step(91);assert.equal(batch.count,0)
+    return
+  }
   if(search.includes("sealTest")){
     const frame=vm.runInNewContext('(u)=>{cx=u.x;cam=u.y;render3d(.016)}',env)
     const bosses=vm.runInNewContext('mobs.filter(hasBossSeal)',env)
@@ -40,6 +58,16 @@ function run(search) {
       assert(seal&&seal.material.depthTest&&!seal.material.depthWrite)
       if(geo)assert.equal(geo,seal.geometry)
       geo=seal.geometry
+      const cue=seal.getObjectByName('boss-windup')
+      assert(cue&&!cue.visible)
+      const before={wind:u.wind,duration:u.duration,stun:u.stun,spawn:u.spawn}
+      Object.assign(u,{wind:.4,duration:.4,stun:0,spawn:0})
+      frame(u);assert(cue.visible)
+      const start=cue.scale.x
+      u.wind=.05;frame(u);assert(cue.scale.x<start)
+      u.stun=.1;frame(u);assert(!cue.visible)
+      u.stun=0;u.wind=0;frame(u);assert(!cue.visible)
+      Object.assign(u,before)
       u.dead=u.delay||3;frame(u);assert(!marks().includes(seal))
       u.dead=0;frame(u);assert(marks().includes(seal))
     }
@@ -949,6 +977,7 @@ function run(search) {
   }
   return result
 }
+run('?world=west&art=light&view=free&ux=hud&march=4&lv=12&battleTest=1')
 run('?world=west&art=light&view=free&ux=hud&march=4&lv=12&sealTest=1')
 run('?world=west&art=light&view=chapel&ux=hud&march=4&lv=12')
 run('?world=west&art=light&view=mill&ux=hud&march=3&lv=12')
@@ -1003,9 +1032,9 @@ assert.deepEqual(light,pass,'Daylight must preserve layout, spawn, storage and g
 for(const mode of ['evening','snow']){
   assert.deepEqual(run('?art='+mode+'&view=hut'),pass)
 }
-function flakes(reduced){
+function flakes(reduced,storm=false,low=false){
   const points=[]
-  const env={crossing:{mode:'snow'},W:393,H:852,Z:1,cx:0,cam:-610,
+  const env={bureviiPrefs:{quality:low?'low':'normal'},crossing:{mode:'snow',tempest:storm},W:393,H:852,Z:1,cx:0,cam:-610,
     matchMedia:()=>({matches:reduced})}
   const draw=vm.runInNewContext(read('daylight.js')+'\ndrawAir',env)
   const noop=()=>{}
@@ -1015,13 +1044,37 @@ function flakes(reduced){
     lineTo(x,y){assert.ok(Number.isFinite(x+y));points.push([x,y])}}
   draw(ctx,0)
   const first=points.splice(0)
-  assert.ok(first.length>850 && first.length<950)
+  const target=storm?905:680;assert(Math.abs(first.length-target*(low?.58:1))<10)
   draw(ctx,1)
   if(reduced)assert.deepEqual(points,first)
   else assert.notDeepEqual(points,first)
 }
 flakes(false)
 flakes(true)
+flakes(false,true)
+flakes(true,true,true)
+function testSky(reduced,quality){
+ const env={crossing:{mode:'light'},W:393,H:852,Z:1,cx:-2030,cam:-750,
+   bureviiPrefs:{quality},matchMedia:()=>({matches:reduced})}
+ const draw=vm.runInNewContext(read('daylight.js')+'\ndrawAir',env)
+ const gradients=[]
+ const ctx={save(){},restore(){},fillRect(){},createLinearGradient(...args){
+   assert(args.every(Number.isFinite))
+   gradients.push(args)
+   return {addColorStop(n){assert(n>=0&&n<=1)}}
+ }}
+ draw(ctx,20)
+ const first=gradients.splice(0)
+ assert.equal(first.length,quality==='low'?1:2)
+ assert.equal(first.at(-1)[3],env.cam-112)
+ draw(ctx,23)
+ if(reduced||quality==='low')assert.deepEqual(first,gradients)
+ else assert.notDeepEqual(first,gradients)
+ env.Z=2;env.cam=250;env.cx=100;draw(ctx,25)
+}
+testSky(false,'normal')
+testSky(true,'normal')
+testSky(false,'low')
 const probe=vm.runInNewContext(read('crossing.js')+'\nframeProbe',{URLSearchParams})
 const reports=[]
 const sample=probe(data=>reports.push(data))

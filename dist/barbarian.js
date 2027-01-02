@@ -352,9 +352,9 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     if(sword.visible)blade.position.set(0,0,43)
     else blade.position.set(0,13,24)
     const {phase,gait,forward,lateral,walk,shift,dip,down,breath,back,strike,follow,
-      armBack,reach,crouch,recoil}=p
+      armBack,reach,crouch,recoil,arc=0,carry=0,power=0}=p
     // Load the rear foot, then carry the hips through the cut.
-    const transfer=2.1*strike+1.1*follow-1.75*back
+    const transfer=2.1*strike+1.1*follow-1.75*back+.85*power-.45*arc
     const sway=shift*.57, bob=-2.7*gait*Math.sin(phase)**2
     locks.rotation.x=.1*breath+.22*gait*Math.cos(phase)+.32*strike
     body.position.set(sway,bob-dip+7*down,transfer-6*down)
@@ -378,8 +378,11 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
       elbow.rotation.x=-.51-.15*gait+.12*side*walk-(right?.48*armBack-.3*reach:.35*back+.25*recoil)
       hand.rotation.x=.19+(right?.25*armBack+.11*reach+.29*follow:0)
       if(right){
-        hand.rotation.y=.7*reach
-        axe.rotation.z=Math.PI-.83+.3*reach+(p.lag||0)
+        arm.rotation.x+=.32*arc+.19*carry+.14*power
+        arm.rotation.z+=.41*arc-.2*carry
+        elbow.rotation.x-=.19*arc
+        hand.rotation.y=.7*reach+.18*arc-.12*carry
+        axe.rotation.z=Math.PI-.83+.3*reach+(p.lag||0)+.24*arc+.15*power
       }
     }
   }}

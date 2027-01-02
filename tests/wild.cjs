@@ -26,3 +26,23 @@ const g=load({search:'?world=west&art=light&march=4&view=brook&ux=hud'})
 assert(g('mobs.every(u=>!blocked(u.x,u.y))'))
 assert(g('!blocked(hero.x,hero.y)&&west.snags.every(([x,y])=>blocked(x,y))'))
 assert(g('[west.north,west.south,west.valley].every(v=>v.trails.every(t=>t.slice(1).every(([x,y],i)=>openWay(...t[i],x,y))))'))
+
+// Combat reaches farther than footsteps, without disturbing distant flocks.
+draw.startle(14,-142,-2360,180)
+frame(14.4)
+assert(bird.position.y>ground+25)
+assert.equal(scene.children[6].position.y,0)
+const snow=require('node:vm').runInNewContext(require('node:fs').readFileSync(__dirname+'/../dist/scene.js','utf8')+'\nbattleSnow')
+const clearing=new T.Scene(),storm=snow(T,clearing,[[10,0,130,0,true],[2,0,100,0,false]],24)
+const batch=clearing.children[0]
+storm.hit(0,0,0);storm.draw(.18)
+assert.equal(batch.count,24)
+storm.draw(2);assert(!batch.visible)
+storm.hit(2,0,0);storm.draw(2.18)
+assert.equal(batch.count,10)
+storm.hit(5,0,0);storm.draw(5.18)
+assert.equal(batch.count,24)
+storm.hit(7,226,-500);storm.draw(7.1)
+assert.equal(batch.count,0)
+for(let i=0;i<90;i++){storm.hit(9+i*.16,0,0);storm.draw(9+i*.16);assert(batch.count<=24)}
+storm.draw(30);assert(!batch.visible)
