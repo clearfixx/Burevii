@@ -139,3 +139,30 @@ for(const weapon of ['axe','sword']){
   assert(world(shoulder).distanceTo(relaxed)<.001)
  }
 }
+
+// Swapping a hunter's kit for a set and back must reuse the original attachments.
+env.weaponType=eq=>eq[0]?.weapon||'axe'
+env.s.eq=[{j:0,q:1},{j:1,q:1},null,null,null,{j:5,q:1}]
+const equipped=()=>{
+ pose(0,0,0)
+ const parts=[]
+ body.traverseVisible(o=>{if(o.name.startsWith('outfit-'))parts.push(o)})
+ return parts
+}
+const hunter=equipped()
+assert.equal(hunter.filter(o=>o.name==='outfit-hunter-1').length,4)
+assert(hunter.some(o=>o.name==='outfit-hunter-5'))
+const signatures=new Set()
+for(const set of [0,1,2,3]){
+ env.s.eq[0]={j:0,set,weapon:'sword'}
+ const blade=equipped().find(o=>o.name==='outfit-'+(set||'hunter')+'-0')
+ assert(blade&&blade.parent.name==='training-sword')
+ const p=blade.geometry.attributes.position.array
+ assert(p.every(Number.isFinite))
+ signatures.add(JSON.stringify(p))
+}
+assert.equal(signatures.size,4)
+env.s.eq[0]={j:0,q:2}
+assert(equipped().every(o=>hunter.includes(o)))
+env.s.eq=[]
+assert.equal(equipped().length,0)
