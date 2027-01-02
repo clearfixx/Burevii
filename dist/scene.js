@@ -39,6 +39,7 @@ function mesh(p,shape,color,x,y,z,w,h,d){if(!mat.has(color))mat.set(color,new T.
 function gem(p,k,...v){return mesh(p,stone,k,...v)}
 const snow=0xe2f3fa,iron=0x233149,ice=0x57e8fc,gold=0xffb439,red=0xbf3b22
 const field=!cave&&west?.valley?battlefield(quality==='low'?4:8):null
+const vapor=field&&renderer.info&&!stillAir?winterBreath(T,scene,quality==='low'?18:48):null
 if(cave)return buildBurrows({T,renderer,scene,camera,sun,model,group,mesh,gem,stone,box,pipe,tip})
 let land=group(scene)
 mesh(land,box,0x689db2,0,-28,0,4000,10,4000)
@@ -848,6 +849,7 @@ arms.forEach((a,i)=>{a.rotation.x=(i?1:-1)*step*.46-(i||b?prep*2+slash*1.22:.3);
 }
 // Rotate around the ground contact, not the collision position. Each
 // enemy in a whirl has its own outward axis in unprojected space.
+const muzzle=rig?.head||body.getObjectByName(wolfPose?'wolf-head':'beast-head')
 const axis=h?null:new T.Vector3()
 function renderActor(dt){
  if(!h)root.rotation.set(0,0,0)
@@ -860,6 +862,10 @@ function renderActor(dt){
    shadow.material.opacity=.29*(1-fade)
   }
  }else if(!h)shadow.material.opacity=.29
+ if(vapor&&muzzle&&root.visible&&!u.dead&&!u.spawn){
+  const bear=beastPose?.bear
+  vapor.breathe(u,muzzle,h?3:wolfPose?-6:bear?-5:-9,h?9:wolfPose?22:bear?28:26,time,u.walk||u.swing||u.wind||u.flash,crossing.mode==='snow',bear)
+ }
  if(h||!root.visible||u.dead||u.spawn||!(u.flash>0)||stillAir)return
  const dir=hitDirections.get(u)
  if(!dir)return
@@ -975,7 +981,11 @@ if(hearth){
 fire.intensity=(lit?atmosphere.fire:1)*(10800+1300*Math.sin(time*9)+600*Math.sin(time*22));drawField(dt);flames.forEach((o,i)=>o.scale.y=27+Math.sin(time*11+i)*11)
 campTime+=Math.min(dt||0,.05)
 if(lit)crossing.forgeTime=campTime
-for(const pose of residents)pose(campTime,cx,cam,W/Z,H/Z,stillAir)
+for(const pose of residents){
+ pose(campTime,cx,cam,W/Z,H/Z,stillAir)
+ if(vapor)pose.exhale(vapor,time,crossing.mode==='snow')
+}
+vapor?.draw(time)
 dig?.(dt)
 heap?.()
 if(wind){
@@ -1192,6 +1202,7 @@ function winterWolf(T,root,body,u,group,gem,tip,mesh,look=0){
   [13,26,12,pale?16:14,pale?0xa7b5bc:guard,flank,cream],[18,30,10,12,pale?cream:guard,flank,cream],
   [24,31,6,7,guard,flank,cream]])
  const skull=group(body,0,33,22),brush=group(body,0,25,-19)
+ skull.name='wolf-head'
  pelt(brush,[[-27,-16,1,1,dark,dark,dark],[-19,-13,4,5,guard,flank,cream],
   [-9,-5,5,6,guard,flank,flank],[1,0,3,4,guard,flank,flank]])
  pelt(skull,[[-5,0,6,7,guard,flank,cream],[2,0,10,9,guard,flank,cream],
@@ -1466,7 +1477,7 @@ function campResident(T,scene,land,p,group,mesh,gem,pipe,box){
   mesh(arm,pipe,0x913932,0,3,12,2.8,3,2.8).rotation.z=1.32
  }
  batch(head);batch(arm);batch(body)
- return (time,x,y,w,h,still)=>{
+ function pose(time,x,y,w,h,still){
   root.visible=Math.abs(p.x-x)<w/2+40&&Math.abs(p.y-y)<h*.53+65
   if(!root.visible)return
   const t=time*(1+phase*.038)+phase
@@ -1498,6 +1509,8 @@ function campResident(T,scene,land,p,group,mesh,gem,pipe,box){
    arm.rotation.y-=side*.23*inspect
   }
  }
+ pose.exhale=(vapor,now,storm)=>{if(root.visible)vapor.breathe(p,head,2,10,now,false,storm)}
+ return pose
 }
 
 // A pair of blows followed by a longer inspection. Impact at 0 and 1.2 s.
@@ -2523,4 +2536,75 @@ function bootDecals(T,scene,scars=[]){
    mesh.visible=i>0
    if(i)tint.needsUpdate=mesh.instanceMatrix.needsUpdate=true
  }
+}
+
+// Detached wisps share a single depth-tested draw. Only sample animated joints on exhale.
+function winterBreath(T,scene,capacity){
+ const geo=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(2,2))
+ const centers=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4)
+ const opacity=new T.InstancedBufferAttribute(new Float32Array(capacity),1)
+ geo.setAttribute('puff',centers);geo.setAttribute('density',opacity)
+ const material=new T.ShaderMaterial({
+  transparent:true,depthWrite:false,
+  vertexShader:`
+   attribute vec4 puff;
+   attribute float density;
+   varying vec2 local;
+   varying float strength;
+   void main(){
+    local=position.xy;strength=density;
+    vec4 center=modelViewMatrix*vec4(puff.xyz,1.);
+    center.xy+=local*vec2(1.2,.91)*puff.w;
+    gl_Position=projectionMatrix*center;
+   }`,
+  fragmentShader:`
+   varying vec2 local;
+   varying float strength;
+   void main(){
+    float mist=1.-smoothstep(.02,1.,dot(local,local));
+    gl_FragColor=vec4(.87,.94,1.,strength*mist*mist);
+    #include <colorspace_fragment>
+   }`
+ })
+ const cloud=new T.Mesh(geo,material)
+ cloud.name='winter-breath';cloud.frustumCulled=false;cloud.visible=false
+ scene.add(cloud)
+ const cycles=new WeakMap(),pool=[],point=new T.Vector3(),axis=new T.Vector3()
+ let cursor=0
+ function breathe(who,head,y,z,now,busy,storm,large=false){
+  let cycle=cycles.get(who)
+  if(!cycle){
+   const offset=Math.abs(Math.sin((who.x||0)*.13+(who.y||0)*.07))
+   cycles.set(who,cycle={next:now+.14+offset*1.45,left:0,offset})
+  }
+  if(busy&&!cycle.left)cycle.next=Math.min(cycle.next,now+.65)
+  if(now<cycle.next)return
+  if(!cycle.left)cycle.left=3
+  const n=3-cycle.left--
+  cycle.next=now+(cycle.left?.085:(busy?.79:2.07)+cycle.offset*.48)
+  head.localToWorld(point.set(0,y,z))
+  axis.set(0,0,1).transformDirection(head.matrixWorld)
+  const p=pool[cursor]??={}
+  cursor=(cursor+1)%capacity
+  p.at=now;p.x=point.x;p.y=point.y;p.z=point.z
+  const speed=(busy?32:22)-4*n
+  p.dx=axis.x*speed;p.dz=axis.z*speed
+  p.lift=11+n*3;p.radius=(large?14:10)*(busy?1.17:1)
+  p.wind=storm?45:9
+  p.life=storm?.68:.92
+  p.strength=(storm?.41:.26)*(busy?1.16:1)
+ }
+ function draw(now){
+  let i=0
+  for(const p of pool){
+   const age=now-p.at,t=age/p.life
+   if(t<0||t>=1)continue
+   const drift=age*(1-.46*t)
+   centers.setXYZW(i,p.x+p.dx*drift+p.wind*age*age,p.y+p.lift*age,p.z+p.dz*drift,3+p.radius*t)
+   opacity.setX(i++,p.strength*Math.min(1,t*7)*(1-t)*(1-t))
+  }
+  geo.instanceCount=i;cloud.visible=i>0
+  if(i)centers.needsUpdate=opacity.needsUpdate=true
+ }
+ return {breathe,draw}
 }
