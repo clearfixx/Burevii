@@ -140,8 +140,8 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
   }
   haft(sword,[[-12,1,1,0,bronze],[-10,2.6,2.6,0,bronze],[-8,1.5,1.5,0,fur],
     [6,1.45,1.45,0,leather],[8,2,2,0,bronze]])
-  mesh(sword,box,bronze,0,0,8,3,16,3)
-  haft(sword,[[9,1.45,3.2,0,steel],[12,1.2,3,0,0xb3c6ce],[34,.9,2.5,0,0x8da3b3],
+  const guard=mesh(sword,box,bronze,0,0,8,3,16,3)
+  const starterBlade=haft(sword,[[9,1.45,3.2,0,steel],[12,1.2,3,0,0xb3c6ce],[34,.9,2.5,0,0x8da3b3],
     [38,.7,2,0,0xc5d2da],[43,.08,.08,0,0xe8ecea]],4)
   sword.visible=false
   haft(axeHead,[[-14,1.8,1.8,0,steel],[-12,2,2,0,bronze],[-11,1.6,1.6,0,fur],
@@ -181,7 +181,7 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     return cuttingEdge
   }
   const plainEdge=forgeEdge(axeHead,profiles[0],0x344554,0x758997)
-  kit.push([0,mesh(axeHead,box,bronze,0,4,26,6,2,9)])
+
   // Bake each attachment into one vertex-coloured mesh per moving joint.
   const fittings=[]
   const spike=new T.ConeGeometry(1,1,7)
@@ -219,6 +219,63 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     }else return false
     return true
   }
+  // The painted hunter's kit. Bake trim and fur into the same mesh as each joint.
+  function hunterPart(parent,draft,put){
+    const hide=0x643b28,seam=0xb27d4a,iron=0x424854,rim=0xe1b565
+    if(parent===head){
+      shape(draft,0,0,0,[[7.7,8,8.5,0,iron],[8,8.4,8.9,0,rim],[8.5,8.5,9,0,bronze],
+        [10,8.4,8.9,0,bronze],[10.4,8,8.4,0,rim],[11,7.9,8.3,0,iron],
+        [14,6.3,6.9,0,0x677686],[16.5,3.3,3.8,0,0x94a4ae],[17.4,.8,1,0,bronze]],16)
+      // Leather neck guard behind the cheek plates.
+      shape(draft,0,0,-5,[[-1,6.5,2,-.6,bronze],[0,6.6,2.1,-.6,iron],[5,7,2.6,-.4,mail],[8,7,3,0,iron]],12)
+      // A raised brass strip follows the dome from brow to nape.
+      for(let k=-4;k<=4;k++){
+        const a=k*.34
+        put(box,bronze,0,10+7.45*Math.cos(a),8.55*Math.sin(a),1.75,.85,3.1,0,-a)
+      }
+      for(let k=0;k<12;k++){
+        const a=k*Math.PI/6
+        put(box,rim,8.45*Math.sin(a),9.2,8.96*Math.cos(a),.92,.92,.92,.785)
+      }
+      shape(draft,0,0,9.1,[[-.5,.3,.45,.9,rim],[1,1.3,.6,.8,steel],[7,1,.8,0,iron],[10,1.5,.6,0,rim]],6)
+      for(const side of [-1,1]){
+        shape(draft,side*6.8,0,0,[[-2,1,3,-3,rim],[-1,1.4,4,-2,iron],[5,1.6,6,-1,steel],[8,1.6,6,0,iron]],8)
+      }
+    }else if(parent===chest){
+      shape(draft,0,0,0,[[-1,10,8,0,0x321f19],[1,10,8,0,seam],[3,10,8,0,hide],
+        [11,13,9,0,0x47281d],[16,14,10,0,hide],[20,13,8,0,0x754b32],[22,6,5,0,fur]],16)
+      for(const side of [-1,1]){
+        put(box,seam,side*4,9,8.65,.7,16,.7,-side*.11,-.1)
+        for(let k=0;k<5;k++)put(box,0x38211a,side*(3.4+k*.25),4+k*2.65,8.7+.29*k,.9,2.5,.6,side*.47)
+        for(let j=0;j<5;j++){
+          const x=side*(3.5+2.4*j)
+          shape(draft,x,20-j*.55,0,[[-5-j%2,1,2,6,0x624537,.6],[-2,3.6,9,0,0x8e7156,1],
+            [1,4,10,0,0xc4a888,1.2],[4+j%2,3,6,-1,0xead6b3,.8]],10)
+        }
+      }
+      for(const side of [-1,1]){
+        put(box,0x321e17,side*4,9,-8.9,2.3,17,1,-side*.4,-.12)
+        put(box,seam,side*4,9,-9.45,.65,17,.35,-side*.4,-.12)
+        put(box,bronze,side*4,9,-9.8,2.9,2,.6,-side*.4)
+      }
+      for(let k=0;k<3;k++){
+        const y=4+5*k,z=8.7+.56*k
+        put(box,0x341f16,0,y,z,7,2.1,1)
+        put(box,bronze,0,y,z+.55,3.5,2.4,.6)
+        put(box,hide,0,y,z+.94,2,1.2,.3)
+      }
+    }else if(parent===waist){
+      shape(draft,0,0,0,[[22,12,9,0,seam],[23,12,9,0,hide],[28,10.8,8,0,0x482b1e],[29,10.5,8,0,fur]],14)
+    }else if(parent===axeHead){
+      for(let k=0;k<6;k++)put(pipe,k%2?hide:seam,0,0,8+2*k,1.86,1.35,1.86,.19,1.57)
+      put(pipe,iron,0,0,20,2.5,3,2.5,0,1.57)
+      put(pipe,rim,0,0,21,2.6,.65,2.6,0,1.57)
+      put(box,iron,0,3,26,6,3,9)
+      for(const side of [-1,1])put(box,bronze,side*3,3,26,.8,2,2,.785)
+    }else{
+      shape(draft,0,0,0,[[-9,4.6,4.7,0,fur],[-8,5,5,0,seam],[-7,5.1,5.1,0,hide],[1,5.7,6,0,0x49291d],[4,4,4,0,hide]])
+    }
+  }
   function fitting(parent,slot,build){
     let active=0,part
     const cache=[]
@@ -226,7 +283,12 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
       const item=s.eq[slot],set=family(item)
       const relic=uniqueLook(item)
 
-      const id=relic==='silverhide'&&parent!==chest?0:relic||(slot===2&&item&&set<=0?shieldSurface(item):Math.max(0,set))
+      const look=set>0?collections[set].look:0
+      const ordinary=slot===0||slot===5||slot===1&&(parent===waist||parent===chest||parent===arms[0].arm||parent===arms[1].arm)
+      let id=relic||look
+      if(!item||relic==='silverhide'&&parent!==chest)id=0
+      else if(slot===0&&(parent===sword)!==(weaponType(s.eq)==='sword'))id=0
+      else if(!id)id=slot===2?shieldSurface(item):ordinary?'hunter':0
       if(active===id)return
       active=id
       if(part)part.visible=false
@@ -237,14 +299,15 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
           const m=mesh(draft,g,k,x,y,z,w,h,d)
           m.rotation.set(pitch,0,tilt)
         }
-        if(relic)relicShape(id,parent,draft,put)
+        if(id==='hunter'&&parent!==sword)hunterPart(parent,draft,put)
+        else if(relic)relicShape(id,parent,draft,put)
         else if(slot===2&&typeof id==='string'){
           const wood=id==='wood'
           put(pipe,steel,-6,-6,3,13,3,13,Math.PI/2)
           put(pipe,wood?0x774431:0x42586c,-7.8,-6,3,11.5,1.2,11.5,Math.PI/2)
           for(const z of [-7,-3,1,5,9])put(box,wood?0x9c6540:0x657885,-8.5,-6,z+2,.6,2*Math.sqrt(112-(z-1)**2),2.8)
           put(pipe,bronze,-9,-6,3,4,3,4,Math.PI/2)
-        }else build(id,collections[id],put,draft)
+        }else build(id,look?collections[set]:{metal:0x534135,edge:bronze,gem:0xe4b565},put,draft)
         draft.updateMatrixWorld(true)
         for(const m of draft.children){
           const g=m.geometry,k=g.attributes.color
@@ -352,6 +415,21 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     put(box,edge,0,31,9,6,6,2,.785)
     put(box,gem,0,31,10.2,4,4,1,.785)
   })
+  fitting(sword,0,(id,{metal,edge,gem},put,draft)=>{
+    const width=[3.1,4.1,3.4,2.9][id]||3.1
+    haft(draft,[[8,1.5,width,0,metal],[12,1.35,width,0,steel],[16,1.25,width-.6,0,0x9fadb8],
+      [32,1,width-.9,0,0xc9d5df],[38,.8,1.7,0,steel],[43,.06,.06,0,0xf1efdf]],4)
+    for(const side of [-1,1]){
+      put(box,edge,0,side*5,8,3,10,2.6,0,side*(id===3?-.54:.23))
+      put(box,metal,side*1.23,0,19,.35,.88,14)
+      if(id===1)put(spike,edge,0,side*9,10,2.1,7,2,0,side*1.2)
+      if(id===2)put(spike,gem,0,side*4,12,1.6,8,1.6,0,side*1.45)
+      if(id===3)put(box,edge,0,side*6,4,1.5,9,1.6,0,-side*.8)
+    }
+    put(box,metal,0,0,8,4,6,6,0,.785)
+    put(box,gem,0,0,8,5,3.5,3.5,0,.785)
+    put(pipe,edge,0,0,-11,2.7,3,2.7,0,1.57)
+  })
   fitting(axeHead,0,(id,{edge,metal,gem},put,draft)=>{
     forgeEdge(draft,profiles[id],metal,edge)
     for(const side of [-1,1])put(box,gem,side*2.55,2,26,1,3,3,0,.785)
@@ -377,8 +455,9 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
   }
   return {chest,blade,head,legs,pose(p){
     plainEdge.visible=family(s.eq[0])<=0&&!uniqueLook(s.eq[0])
-    hair.visible=family(s.eq[5])<=0&&!uniqueLook(s.eq[5])
-    for(const skin of torso)skin.visible=family(s.eq[1])<=0&&!uniqueLook(s.eq[1])
+    guard.visible=starterBlade.visible=!s.eq[0]
+    hair.visible=!s.eq[5]
+    for(const skin of torso)skin.visible=!s.eq[1]
     for(const update of fittings)update()
     sword.visible=weaponType(s.eq)==='sword'
     axeHead.visible=!sword.visible
