@@ -220,6 +220,7 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     return true
   }
   // The painted hunter's kit. Bake trim and fur into the same mesh as each joint.
+  const pendant=group(chest,0,20,10)
   function hunterPart(parent,draft,put){
     const hide=0x643b28,seam=0xb27d4a,iron=0x424854,rim=0xe1b565
     if(parent===head){
@@ -266,6 +267,22 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
       }
     }else if(parent===waist){
       shape(draft,0,0,0,[[22,12,9,0,seam],[23,12,9,0,hide],[28,10.8,8,0,0x482b1e],[29,10.5,8,0,fur]],14)
+    }else if(legs.some(l=>l.shin===parent)){
+      shape(draft,0,0,0,[[-17,4,4,0,fur],[-14,4.4,4.5,0,hide],[-12,4.6,4.7,0,0x865134],
+        [-10,4.5,4.8,0,hide],[-6,5.2,5.6,0,0x794733],[-4,5.4,5.6,0,fur]],12)
+      shape(draft,0,0,0,[[-8,5.6,5.8,0,0x79543e,1.4],[-6,6.3,6.6,0,0xb89673,1],
+        [-3,6,6.2,0,0xe4cfab,.8],[-2,4.5,5,0,0x745743,.6]],14)
+      for(const k of [-1,1])put(box,seam,0,-11,4.85,1,9,.8,k*.94)
+      put(box,bronze,0,-11,5.4,2.1,2.1,.7,.78)
+    }else if(legs.some(l=>l.foot===parent)){
+      shape(draft,0,0,3,[[-4,4.2,7.6,0,0x251e1b],[-3,4.6,8,0,fur],[-2.3,4.7,8,0,seam],
+        [-1,4.6,7.8,0,hide],[1.6,4.4,7,-.7,0x845436],[3,4,4.7,-2,fur]],12)
+      put(box,leather,0,2.1,5.5,8,1,2.5)
+      put(box,bronze,0,2.7,5.5,3,.65,2)
+    }else if(parent===pendant){
+      for(const side of [-1,1])put(box,bronze,side*2.6,-2,0,.68,8,.67,-side*.78)
+      shape(draft,0,-8,0,[[-4,1,.7,0,bronze],[-3,3,1,0,rim],[-1,3.6,1,0,bronze],[4,.8,.6,0,rim]],10)
+      shape(draft,0,-8,.95,[[-3,.8,.4,0,0x85320c],[-2,2.5,1,0,0xd56210],[-.6,2.7,1.45,0,0xf5ae27],[3,.35,.45,0,0xffdc85]],7)
     }else if(parent===axeHead){
       for(let k=0;k<6;k++)put(pipe,k%2?hide:seam,0,0,8+2*k,1.86,1.35,1.86,.19,1.57)
       put(pipe,iron,0,0,20,2.5,3,2.5,0,1.57)
@@ -284,7 +301,7 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
       const relic=uniqueLook(item)
 
       const look=set>0?collections[set].look:0
-      const ordinary=slot===0||slot===5||slot===1&&(parent===waist||parent===chest||parent===arms[0].arm||parent===arms[1].arm)
+      const ordinary=slot===3||slot===4||slot===0||slot===5||slot===1&&(parent===waist||parent===chest||parent===arms[0].arm||parent===arms[1].arm)
       let id=relic||look
       if(!item||relic==='silverhide'&&parent!==chest)id=0
       else if(slot===0&&(parent===sword)!==(weaponType(s.eq)==='sword'))id=0
@@ -299,14 +316,24 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
           const m=mesh(draft,g,k,x,y,z,w,h,d)
           m.rotation.set(pitch,0,tilt)
         }
-        if(id==='hunter'&&parent!==sword)hunterPart(parent,draft,put)
+        const anchor=id==='hunter'&&slot===4?pendant:parent
+        if(id==='hunter'&&parent!==sword)hunterPart(anchor,draft,put)
         else if(relic)relicShape(id,parent,draft,put)
         else if(slot===2&&typeof id==='string'){
           const wood=id==='wood'
-          put(pipe,steel,-6,-6,3,13,3,13,Math.PI/2)
-          put(pipe,wood?0x774431:0x42586c,-7.8,-6,3,11.5,1.2,11.5,Math.PI/2)
-          for(const z of [-7,-3,1,5,9])put(box,wood?0x9c6540:0x657885,-8.5,-6,z+2,.6,2*Math.sqrt(112-(z-1)**2),2.8)
-          put(pipe,bronze,-9,-6,3,4,3,4,Math.PI/2)
+          const rim=wood?0x696d71:0xb88a4e
+          put(pipe,rim,-6,-6,3,14,3,14,Math.PI/2)
+          put(pipe,dark,-7.6,-6,3,12.5,.6,12.5,Math.PI/2)
+          for(let k=-3;k<=3;k++){
+            const z=k*3.45
+            put(box,wood?(k%2?0x73462d:0x905e39):(k%2?0x34506a:0x426381),-8,-6,z+3,.65,2*Math.sqrt(151-z*z),3.22)
+          }
+          for(const a of [0,Math.PI/2])put(box,rim,-8.7,-6,3,.9,25,1.6,0,a)
+          for(let k=0;k<12;k++){
+            const a=k*Math.PI/6
+            put(box,0xe6c28c,-7.75,-6+13*Math.cos(a),3+13*Math.sin(a),.9,.95,.95,0,a)
+          }
+          shape(draft,-9,-6,3,[[-1,5,5,0,dark],[0,5,5,0,rim],[1,4,4,0,steel],[3,2,2,0,0xc8c7b9]],12).rotation.z=Math.PI/2
         }else build(id,look?collections[set]:{metal:0x534135,edge:bronze,gem:0xe4b565},put,draft)
         draft.updateMatrixWorld(true)
         for(const m of draft.children){
@@ -325,7 +352,7 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
         geo.computeVertexNormals()
         const obj=new T.Mesh(geo,matte)
         obj.name='outfit-'+id+'-'+slot
-        parent.add(obj);cache[id]=obj
+        anchor.add(obj);cache[id]=obj
       }
       part=cache[id];part.visible=true
     })
@@ -499,6 +526,8 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     head.rotation.z+=.11*tilt+.14*roll*Math.cos(cycle)
     strap.rotation.z+=.09*tug
     charm.rotation.x-=.18*adjust+.07*tug
+    pendant.position.z=s.eq[1]?12.3:9.4
+    pendant.rotation.set(-.1-.15*Math.abs(swing),0,swing*.72)
     for(const leg of legs){
       const t=((phase+(leg.side<0?Math.PI:0))/(2*Math.PI)+.25)%1
       // Constant velocity relative to the pelvis throughout stance.
