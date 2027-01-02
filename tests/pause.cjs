@@ -59,3 +59,34 @@ assert.equal(stopped,3)
  assert.equal(prefs.volume,55);assert.match(alert.textContent,/лише/)
 }
 console.log('pause passed')
+
+// Exercise the real frame loop during context loss, including a hidden restore.
+{
+ const game=fs.readFileSync(__dirname+'/../dist/game.js','utf8')
+ const events={},on=(k,fn)=>events[k]=fn
+ const resume={focus(){}},reload={},status={}
+ const panel={setAttribute(){},querySelector:()=>status,querySelectorAll:()=>[resume,reload],
+  showModal(){this.open=true},close(){this.open=false}}
+ let lost=true,frames=0,ticks=0,saves=0
+ const canvas={addEventListener:on,getContext:()=>({isContextLost:()=>lost})}
+ const ctx={window:{addEventListener:on},document:{body:{append(){}},addEventListener:on,
+  createElement:()=>panel,hidden:false},$:()=>canvas,gameSound:null,stop(){},journeyKey:'hero',
+  save(){saves++;return true},requestAnimationFrame(){},last:10,impact:0,modal:false,crossing:{},
+  render3d(dt){assert.equal(dt,0);frames++},draw(){},tick(){ticks++}}
+ vm.runInNewContext(game.slice(game.indexOf('function guardDisplay'),game.indexOf('\nrequestAnimationFrame(loop)\n')),ctx)
+ events.webglcontextlost({preventDefault(){}})
+ ctx.loop(30000)
+ assert(panel.open&&resume.hidden&&saves===1&&!ticks)
+ ctx.document.hidden=true;events.visibilitychange()
+ lost=false;events.webglcontextrestored()
+ assert.equal(frames,0)
+ ctx.document.hidden=false;events.visibilitychange()
+ assert.equal(frames,1)
+ ctx.loop(60000);assert(!ticks&&!resume.hidden)
+ resume.onclick();ctx.loop(90000);assert(!ticks&&!panel.open)
+ ctx.loop(90016);assert.equal(ticks,1)
+ ctx.modal=true
+ events.webglcontextlost({preventDefault(){}})
+ events.webglcontextrestored();resume.onclick()
+ ctx.loop(90032);assert(ctx.modal&&ticks===1)
+}

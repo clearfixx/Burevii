@@ -1,12 +1,12 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm')
 const read=f=>fs.readFileSync(__dirname+'/../dist/'+f,'utf8')
 const files=[...read('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]).filter(f=>!['save-format.js','storage.js'].includes(f))
-function start(search='',hash='',localStorage={}){
+function start(search='',hash='',localStorage={},bureviiStorage){
  const loaded=[],events={},main={querySelector:key=>key==='.backups'?null:({}),querySelectorAll:()=>[]}
  const content={querySelectorAll:()=>files.map(file=>({remove(){},getAttribute:()=>file}))}
  const document={getElementById:()=>({content}),body:{append(node){if(node.src)loaded.push(node.src)}},
    head:{append(){}},createElement:type=>type==='main'?main:{}}
- vm.runInNewContext(['save-format.js','storage.js','launch.js'].map(read).join('\n'),{location:{search,hash},document,window:{addEventListener(k,v){events[k]=v}},URLSearchParams,localStorage})
+ vm.runInNewContext(['save-format.js','storage.js','launch.js'].map(read).join('\n'),{location:{search,hash},document,window:{addEventListener(k,v){events[k]=v}},URLSearchParams,localStorage,bureviiStorage})
  return {loaded,html:main.innerHTML}
 }
 const first=start()
@@ -20,10 +20,10 @@ assert.match(start('','#settings').html,/Гучність/)
 const legacySave={bur1:JSON.stringify({...hero,v:1,lv:21,gold:3912})}
 assert.match(start('','',legacySave).html,/journey=legacy.*Продовжити/)
 assert.match(start('','#heroes',legacySave).html,/Спадок · рівень 21/)
-assert.deepEqual(start('?classic=1','',legacySave).loaded,files.map(f=>f+"?v=138"))
+assert.deepEqual(start('?classic=1','',legacySave).loaded,files.map(f=>f+"?v=151"))
 assert.deepEqual(start('?journey=legacy','',{}).loaded,[])
 assert.deepEqual(start('?classic=1','',{...legacySave,'bur.hero.legacy':'broken'}).loaded,[])
-for(const query of ['?journey=6','?journey=2','?art=light','?preview=3'])assert.deepEqual(start(query).loaded,files.map(f=>f+"?v=138"))
+for(const query of ['?journey=6','?journey=2','?art=light','?preview=3'])assert.deepEqual(start(query).loaded,files.map(f=>f+"?v=151"))
 assert.equal(first.html.match(/<use href="#battleAxe"/g).length,2)
 const resume=start('','',store).html
 assert.equal(resume.match(/class="menuLine [^"]+" href="[^"]+"><svg aria-hidden="true"/g).length,3)
@@ -71,3 +71,9 @@ const old={...legacySave,...store}
 assert.equal(erase(old,'legacy',()=>true),'reload')
 assert.deepEqual(old,store)
 assert.deepEqual(start('?journey=7').loaded,[])
+
+assert.doesNotMatch(first.html,/Тестове сховище/)
+assert.match(start('','',{},()=>({mode:'db'})).html,/Тестове сховище/)
+assert.match(start('','#heroes',{},()=>({mode:'db'})).html,/попередній прогрес/)
+assert.deepEqual(start('?storage=db').loaded,['storage-db.js'])
+assert.match(start('?storage=local','',{'bur.storage':'db'}).html,/Почати гру/)

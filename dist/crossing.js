@@ -79,7 +79,7 @@ function installJourneyPause(drawer,title){
   },true)
   // A tap on the battlefield must never double as Resume and an attack.
   function shield(e){
-    if(!drawer.open||drawer.contains(e.target))return
+    if(!drawer.open||drawer.contains(e.target)||e.target?.closest?.('#displayPause'))return
     e.preventDefault()
     e.stopPropagation()
   }

@@ -2,6 +2,7 @@
 function launchGame(){
  const params=new URLSearchParams(location.search)
  const places=heroStorage()
+ const inTrial=globalThis.bureviiStorage?.().mode==='db'
  const prefs=globalThis.bureviiPrefs={quality:'normal',volume:70,weather:'light',ambience:100,effects:100,...readNote('bur.settings')}
  const runtime=document.getElementById('runtime')
  const requested=params.get('journey')??(params.get('classic')==='1'?'legacy':null)
@@ -20,7 +21,7 @@ function launchGame(){
    for(const script of scripts){
      if(script.dataset?.dev!=null&&params.get('lab')!=='1')continue // developer tools only for the test copy
      const tag=document.createElement('script')
-     tag.async=false;tag.src=script.getAttribute('src')+'?v=138'
+     tag.async=false;tag.src=script.getAttribute('src')+'?v=151'
      tag.onerror=()=>{document.body.textContent='Гру не вдалося завантажити. Онови сторінку.'}
      document.body.append(tag)
    }
@@ -32,7 +33,7 @@ function launchGame(){
    return
  }
  const link=document.createElement('link')
- link.rel='stylesheet';link.href='title.css?v=138';document.head.append(link)
+ link.rel='stylesheet';link.href='title.css?v=151';document.head.append(link)
  const el=document.createElement('main')
  el.id='titleScreen';document.body.append(el)
  // Match the journey loader before offering Continue.
@@ -76,6 +77,7 @@ function launchGame(){
 </svg></div>
    <h1>БУРЕВІЙ</h1><div class="realm">КРИЖАНИЙ ПЕРЕВАЛ</div></div>
    <nav>
+   ${inTrial?'<div class="resumeName">Тестове сховище · IndexedDB</div>':''}
    ${latest?'<div class="resumeName">Варвар · '+(numerals[latest.n-1]||'Спадок')+' · рівень '+level(latest.data)+'</div>':''}
    ${line(latest?'Продовжити':'Почати гру',go,true)}
    ${latest?line('Вибір героя','#heroes'):''}
@@ -224,7 +226,7 @@ function launchGame(){
      return `<div class="saveRow">${row}<button type="button" class="eraseHero" data-erase="${n}" aria-label="Видалити збереження · ${n==='legacy'?'Спадок':numeral}">
        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button></div>`
    }).join('')
-   return `<h2>Вибір героя</h2>${rows}${backups()}
+   return `<h2>Вибір героя</h2>${inTrial?'<p><strong>Тестове сховище · IndexedDB</strong><br>У звичайному сховищі залишився попередній прогрес. Перед поверненням збережи героя у файл.</p>':''}${rows}${backups()}
 
     <p>Прогрес зберігається в цьому браузері. Кожна подорож починається в таборі.</p>`
  }

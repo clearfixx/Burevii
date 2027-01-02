@@ -37,3 +37,28 @@ for(const bear of [true,false]){
  frame(0,0,1);assert(body.rotation.z>1.4)
  frame();assert.deepEqual(paws.map(pos),rest)
 }
+
+const {fieldRest,beastTracks}=require('node:vm').runInNewContext(
+ require('node:fs').readFileSync(__dirname+'/../dist/scene.js','utf8')+'\n;({fieldRest,beastTracks})')
+const calm=Object.freeze({x:0,y:0,state:'idle'})
+const poseFor=(extra,range=190,still=false)=>fieldRest({...calm,...extra},1.5,range,still)
+assert(poseFor({})>.95)
+assert(poseFor({western:true,intent:'rest'})>.95)
+for(const flag of ['walk','stun','wind','spawn','dead','flash','swing'])assert.equal(poseFor({[flag]:1}),0)
+for(const mode of ['fight','chase','home'])assert.equal(poseFor({state:mode}),0)
+assert.equal(poseFor({western:true,intent:'patrol'}),0)
+assert.equal(poseFor({},90),0)
+assert.equal(poseFor({},190,true),0)
+for(const bear of [false,true]){
+ const move=step=>{
+  const trail=[],stamp=beastTracks()
+  for(let x=0;x<=360;x+=step)stamp({x,y:40,walk:true},x===0,bear,x/100,trail)
+  const count=trail.length
+  stamp({x:380,y:40,walk:true},true,bear,4,trail)
+  stamp({x:680,y:40,walk:true},false,bear,5,trail)
+  assert.equal(trail.length,count)
+  return trail.map(p=>[p.x,p.y])
+ }
+ assert.deepEqual(move(3),move(12))
+ assert.equal(move(3).length,bear?15:20)
+}

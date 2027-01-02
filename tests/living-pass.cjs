@@ -25,3 +25,25 @@ frame(1,-1600);frame(1.2,-1600);assert(hare.position.y>10)
 frame(3,-1600);assert(!hare.visible)
 frame(4,-1940);frame(5,-1640);assert(!hare.visible)
 frame(6,-2300);frame(7,-1640);assert(hare.visible)
+
+// Sawmill clearing: the stag can flee on both sides without hitting solids.
+const stagRig=vm.runInNewContext(fs.readFileSync(__dirname+'/../dist/scene.js','utf8')+'\nwinterStag')
+const route=require('./runtime').load({search:'?journey=6'})
+assert(route('(()=>{for(let x=-1360;x<=-740;x+=5)for(let y=-192;y<=-168;y+=6)if(blocked(x,y))return false;return true})()'))
+for(const side of [-1,1]){
+ const clearing=new T.Scene(),tracks=[]
+ const pose=stagRig(T,clearing,group,mesh,(p,k,...a)=>mesh(p,box,k,...a),new T.CylinderGeometry(),tracks)
+ const deer=clearing.getObjectByName('winter-stag')
+ const approach=(t,y=-180)=>pose(t,{x:-1050+100*side,y},-1050,y,393,852)
+ approach(0);approach(.15)
+ if(side>0)assert(Math.abs(deer.rotation.y)<.01)
+ for(let i=3;i<16;i++)approach(i/10)
+ assert((deer.position.x+1050)*side<0)
+ assert(tracks.length>=6&&tracks.every(p=>p.hoof))
+ approach(3);approach(5);assert(!deer.visible)
+ approach(6,-1200);approach(7,-380);assert(deer.visible)
+}
+const paws=[],bunny=snowHare(scene,group,(p,k,...a)=>mesh(p,box,k,...a),paws)
+for(let i=0;i<19;i++)bunny(i/10,{x:-2180,y:-1540},-2180,-1540,393,852)
+assert.equal(paws.length,4)
+assert(paws.every((p,i)=>p.x===-2180-i*27.5))

@@ -1,5 +1,25 @@
+// Only witnessed kills leave a trace. Restoring a cooldown never creates a body.
+function battlefield(limit){
+ const bodies=new Map(),scars=[]
+ function record(u){
+  bodies.delete(u)
+  if(u.kind!=='spirit'){
+   if(bodies.size>=limit)bodies.delete(bodies.keys().next().value)
+   bodies.set(u,{at:time,turn:u.heading??Math.atan2(hero.x-u.x,(hero.y-u.y)/.8)})
+  }
+  if(Math.abs(u.y+755)<72||Math.hypot((u.x-226)/156,(u.y+500)/152)<1)return
+  if(scars.length>=limit*3)scars.shift()
+  scars.push({x:u.x,z:u.y/.8,at:time,angle:Math.atan2(u.x-hero.x,(u.y-hero.y)/.8),ice:u.kind==='spirit'})
+ }
+ function expire(){
+  for(const [u,p] of bodies)if(!u.dead||time-p.at>=12)bodies.delete(u)
+  const life=crossing.mode==='snow'?24:90
+  while(scars.length&&time-scars[0].at>=life)scars.shift()
+ }
+ return {record,expire,bodies,scars}
+}
 function createScene(shared){
-let sealGeometry,sealMaterial
+let sealGeometry,sealMaterial,windGeometry
 const T=THREE,renderer=shared||(document.createElement('canvas').getContext('webgl2')?new T.WebGLRenderer({canvas:$('scene'),antialias:true}):software(T)),scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,3000)
 const cave=!!world.halls,day=!cave&&crossing?.day,lit=!cave&&crossing?.light
 if(crossing)crossing.backend=renderer.info?'WebGL':'Canvas'
@@ -18,6 +38,7 @@ function group(p,x=0,y=0,z=0){let g=new T.Group();p.add(g);g.position.set(x,y,z)
 function mesh(p,shape,color,x,y,z,w,h,d){if(!mat.has(color))mat.set(color,new T.MeshStandardMaterial({color,flatShading:true}));let o=new T.Mesh(shape,mat.get(color));p.add(o);o.position.set(x,y,z);o.scale.set(w,h,d);return o}
 function gem(p,k,...v){return mesh(p,stone,k,...v)}
 const snow=0xe2f3fa,iron=0x233149,ice=0x57e8fc,gold=0xffb439,red=0xbf3b22
+const field=!cave&&west?.valley?battlefield(quality==='low'?4:8):null
 if(cave)return buildBurrows({T,renderer,scene,camera,sun,model,group,mesh,gem,stone,box,pipe,tip})
 let land=group(scene)
 mesh(land,box,0x689db2,0,-28,0,4000,10,4000)
@@ -510,19 +531,29 @@ if(crossing){
   scene.add(copy);flames.push(copy)
  }
 }
-function makeBossSeal(){
- if(!sealGeometry){
+function sealShape(warning){
   const xyz=[],rgb=[]
-  for(const [tint,...points] of bossSealFaces()){
+  for(const [tint,...points] of bossSealFaces(warning)){
    const color=new T.Color(tint)
    for(const [x,y] of points){xyz.push(x,y,0);rgb.push(color.r,color.g,color.b)}
   }
-  sealGeometry=new T.BufferGeometry()
-  sealGeometry.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
-  sealGeometry.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  const shape=new T.BufferGeometry()
+  shape.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+  shape.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  return shape
+}
+function makeBossSeal(){
+ if(!sealGeometry){
+  sealGeometry=sealShape(false)
+  windGeometry=sealShape(true)
   sealMaterial=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.86,depthWrite:false})
  }
  const seal=new T.Mesh(sealGeometry,sealMaterial)
+ const wind=new T.Mesh(windGeometry,sealMaterial)
+ wind.name='boss-windup'
+ wind.position.z=-.08
+ wind.renderOrder=seal.renderOrder+1
+ seal.add(wind)
  seal.name='boss-seal'
  seal.position.z=-.65
  seal.scale.set(1.94,2.45,1)
@@ -654,15 +685,25 @@ function pose(dt){
  const strike=cut+recovery*(1-load),back=load-cut
  const follow=Math.sin(Math.PI*clamp(elapsed/.22,0,1))*recovery
  const armBack=load-armCut,reach=armCut+recovery*(1-load)
+ // Wind-up uses the upcoming swing. At contact the hand converges on
+ // the same cutting point, then the previous swing carries through.
+ const variation=stillAir||!rig||weaponType(s.eq)!=='axe'?0:
+   [0,1,-1][(swingPose.count-(wind?0:recovery?1:0)+3)%3]
+ const power=!stillAir&&swingPose.heavy?follow*(1-load):0
+ const arc=variation*armBack
+ const carry=variation*follow*(1-load)
+ const brace=Math.max(load,recovery)
+ const upperWalk=walk*(1-.85*brace)
  const bob=2.1*lift*lift-.65*gait
- const shift=2.2*lift+2*back-2.4*strike
+ const shift=2.2*lift+2*back-2.4*strike+.9*arc-1.2*power
  const recoil=Math.sin(Math.PI*ease((u.flash||0)/.15))
- const dip=7*crouch+3*back+3.6*strike+1.5*follow
+ const dip=7*crouch+3*back+3.6*strike+1.5*follow+1.4*power
  body.position.set(shift,bob-dip+12*down, -10*down)
  body.rotation.x=-1.57*down+.09*Math.sin(Math.PI*ease((age-.67)/.19))
  chest.position.set(0,21+.55*breath,7*strike+2*follow-3*back-3*recoil)
  chest.rotation.set(.11*gait+.28*crouch-.18*back+.26*strike+.09*follow-.23*recoil+.018*breath,
-  -.16*walk+.68*back-.39*strike-.32*follow,.045*walk-.11*back+.13*recoil)
+  -.16*upperWalk+.68*back-.39*strike-.32*follow+.21*arc-.15*carry-.12*power,
+  .045*upperWalk-.11*back+.13*recoil+.13*arc-.08*carry)
  if(rig){
   let glance=0
   if(winterPose&&!stillAir){
@@ -680,7 +721,7 @@ function pose(dt){
   }
   // The edge trails the wrist through recovery, with a smaller arc for the sword.
   const lag=follow*(weaponType(s.eq)==='sword'?.065:.16)
-  rig.pose({lag,glance,phase,gait,forward,lateral,walk,shift,dip,down,breath,back,strike,follow,
+  rig.pose({lag,glance,phase,gait,forward,lateral,walk:upperWalk,arc,carry,power,shift,dip,down,breath,back,strike,follow,
    armBack,reach,crouch,recoil})
   if(winterPose)winterContact(rig,winterPose,before,phase,stride,turn,travel)
   return
@@ -698,6 +739,7 @@ function pose(dt){
   .08,-.15-.36*strike-.64*down)
 }
 let fresh=false
+const stamp=beastPose&&!stillAir&&west?.valley?beastTracks():null
 function update(dt){
 if(cave&&!h&&(Math.abs(cx-u.x)>W/(2*Z)+110||Math.abs(cam-u.y)>H*.55/Z+145)){root.visible=shadow.visible=false;return}
 for(let [j,o] of kit){let item=s.eq[j];o.visible=!!item
@@ -708,17 +750,24 @@ for(let [j,o] of kit){let item=s.eq[j];o.visible=!!item
 if(crown)crown.visible=u.crowned
 let fall=u.dead?clamp(((u.delay||3)-u.dead)*1.55,0,1):0
 if(h)fall=u.dead?clamp((1.55-u.dead)/.52,0,1):0
-root.visible=shadow.visible=fall<1;if(!root.visible)return
-let scale=stature*(cave&&!h?(u.kind==="goblin"?.81:1.29):1)*(b?1.48:u.leader?1.42:1)*(1-fall**4)*(1-(u.spawn||0)*.6)
+const remains=u.dead&&field?.bodies.get(u)
+const age=remains?time-remains.at:0
+if(remains)fall=clamp(age*1.55,0,1)
+root.visible=shadow.visible=!!remains||fall<1;if(!root.visible)return
+let scale=stature*(cave&&!h?(u.kind==="goblin"?.81:1.29):1)*(b?1.48:u.leader?1.42:1)*(remains?1:1-fall**4)*(1-(u.spawn||0)*.6)
 root.scale.setScalar(scale);shadow.scale.set(24*scale,19*scale,1)
 if(hasBossSeal(u)){
  if(!seal){seal=makeBossSeal();shadow.add(seal)}
  seal.visible=true
+ const wind=seal.children[0],size=bossWindScale(u)
+ wind.visible=size>0
+ if(size)wind.scale.set(size,size,1)
  seal.rotation.z=stillAir?0:time*.12
 }else if(seal)seal.visible=false
 let target=h?mobs.find(m=>!m.dead&&D(m.x-u.x,m.y-u.y)<75):hero
 let theta=(u.pack||u.western)&&u.walk?u.heading:target&&D(target.x-u.x,target.y-u.y)<90?Math.atan2(target.x-u.x,(target.y-u.y)/.8):u.heading||0
-if(fresh)turn=theta
+if(remains)turn=remains.turn
+else if(fresh)turn=theta
 if(!u.dead){
  const delta=Math.atan2(Math.sin(theta-turn),Math.cos(theta-turn))
  const limit=dt*(beastPose?.bear?5:7)
@@ -766,14 +815,16 @@ if(h){
  }
  return
 }
-if(guardRig){guardRig.pose(time,step,prep,slash,flinch,fall,(u.home?.[0]||0)*.1,u.western?Math.cos(u.stride||0)*patrolWeight:u.walk?Math.cos(phase):0);return}
+const rest=fieldRest(u,time,D(hero.x-u.x,hero.y-u.y),stillAir)
+if(guardRig){guardRig.pose(time,step,prep,slash,flinch,fall,(u.home?.[0]||0)*.1,u.western?Math.cos(u.stride||0)*patrolWeight:u.walk?Math.cos(phase):0,rest);return}
 if(wolfPose){
- wolfPose(dt,time,fall,prep,slash,flinch,u,fresh)
+ wolfPose(dt,time,fall,prep,slash,flinch,u,fresh,rest)
  return
 }
 if(beastPose){
  if(beastPose.bear)shadow.scale.set(32*scale,26*scale,1)
- beastPose.animate(u,dt,time,fall,prep,slash,flinch,fresh)
+ stamp?.(u,fresh,beastPose.bear,time,printsWild)
+ beastPose.animate(u,dt,time,fall,prep,slash,flinch,fresh,rest)
  return
 }
 if(crossing?.articulated&&legs.length===4){
@@ -795,7 +846,28 @@ body.rotation.set(fall*1.58-.16*flinch+slash*.3-prep*.23,(u.pack?.14:1)*(prep*.8
 legs.forEach((l,i)=>l.rotation.x=(legs.length===4?(i===0||i===3?1:-1):i%2?1:-1)*step*.62)
 arms.forEach((a,i)=>{a.rotation.x=(i?1:-1)*step*.46-(i||b?prep*2+slash*1.22:.3);a.rotation.z=i?prep*.81:-.2})
 }
-if(h||cave)return update
+// Rotate around the ground contact, not the collision position. Each
+// enemy in a whirl has its own outward axis in unprojected space.
+const axis=h?null:new T.Vector3()
+function renderActor(dt){
+ if(!h)root.rotation.set(0,0,0)
+ update(dt)
+ if(!h&&u.dead&&root.visible&&field){
+  const p=field.bodies.get(u)
+  if(p){
+   const fade=clamp((time-p.at-10)/2,0,1)
+   root.position.y-=fade*45*root.scale.x
+   shadow.material.opacity=.29*(1-fade)
+  }
+ }else if(!h)shadow.material.opacity=.29
+ if(h||!root.visible||u.dead||u.spawn||!(u.flash>0)||stillAir)return
+ const dir=hitDirections.get(u)
+ if(!dir)return
+ const progress=clamp(1-u.flash/.15,0,1)
+ const strength=(u.heavyHit?.19:.105)*(beastPose?.bear?.54:u.i?.68:1)
+ root.rotateOnWorldAxis(axis.set(dir.x,0,dir.z),strength*Math.sin(Math.PI*progress)*(1-progress*.45))
+}
+if(h||cave)return renderActor
 if(lit&&renderer.info)root.traverse(o=>{if(o.isMesh)o.receiveShadow=true})
 root.userData.fieldEnemy=true
 root.userData.look=look
@@ -811,7 +883,7 @@ return {
   phase=patrolWeight=gait=0
   fresh=true
  },
- draw(dt){update(dt);fresh=false}
+ draw(dt){renderActor(dt);fresh=false}
 }
 }
 const dig=west?makeDigger(T,scene,group,mesh,gem,box,pipe):null
@@ -830,7 +902,9 @@ const hearths=(west?.coal?.ovens||[]).map(p=>{
  }
  return {p,root,smoke}
 })
-const hare=west?.valley&&!stillAir?snowHare(scene,group,gem):null
+const printsWild=[]
+const stag=west?.valley&&!stillAir?winterStag(T,scene,group,mesh,gem,pipe,printsWild):null
+const hare=west?.valley&&!stillAir?snowHare(scene,group,gem,printsWild):null
 const birds=west?.caravan?ravens(T,scene):null
 const drawHero=model(hero)
 const ribbon=west?.bell?group(scene,west.south.mill[0]-74,47,west.south.mill[1]/.8+38):null
@@ -843,7 +917,9 @@ let oldW,oldH,oldZ
 const active=new Map(),spares=new Map()
 const appearances=passAppearances(west?.valley?mobs:[])
 function drawField(dt){
+ field?.expire()
  drawHero(dt)
+ stag?.(time,hero,cx,cam,W/Z,H/Z)
  hare?.(time,hero,cx,cam,W/Z,H/Z)
  birds?.(time,hero,cx,cam,W/Z,H/Z)
  for(const {p,root,smoke} of hearths){
@@ -858,7 +934,7 @@ function drawField(dt){
  if(ribbon)ribbon.visible=!!west?.bell?.paid
  const xLimit=W/(2*Z)+110,yLimit=H*.55/Z+145
  const visible=u=>Math.abs(cx-u.x)<=xLimit&&Math.abs(cam-u.y)<=yLimit&&
-  (!u.dead||(u.delay||3)-u.dead<1/1.55)
+  (!u.dead||field?.bodies.has(u)||(u.delay||3)-u.dead<1/1.55)
  for(const [u,actor] of active){
   if(visible(u))continue
   actor.release()
@@ -886,7 +962,8 @@ if(lit&&renderer.info){
   if(part.isMesh)part.receiveShadow=true
  })
 }
-const bootLayer=renderer.info&&lit&&west?.valley&&!cave&&crossing.articulated?bootDecals(T,scene):null
+const bootLayer=renderer.info&&lit&&west?.valley&&!cave&&crossing.articulated?bootDecals(T,scene,field?.scars):null
+const powder=field&&renderer.info&&!stillAir?battleSnow(T,scene,recipes||[],quality==='low'?24:60):null
 const drawPass=dt=>{
 if(oldW!==W||oldH!==H||oldZ!==Z){oldW=W;oldH=H;oldZ=Z;renderer.setSize(W,H,false)
 Object.assign(camera,{left:-W/2/Z,right:W/2/Z,top:H*.53/Z,bottom:-H*.47/Z});camera.updateProjectionMatrix()}
@@ -917,9 +994,16 @@ if(west?.north&&renderer.shadowMap){
 }
 stream?.update(cx,cam,W/Z,H/Z)
 bootLayer?.()
+powder?.draw(time)
 renderer.render(scene,camera)
 if(crossing?.perf)crossing.calls=renderer.info?.render?.calls
 }
+drawPass.markBattle=field?.record
+if(field&&!stillAir)drawPass.clash=(x,y,heavy)=>{
+ birds?.startle(time,x,y,heavy?275:180)
+ if(heavy)powder?.hit(time,x,y)
+}
+drawPass.wildTracks=printsWild
 drawPass.bootLayer=!!bootLayer
 drawPass.renderer=renderer
 return drawPass
@@ -1067,6 +1151,36 @@ function passAppearances(roster){
  }
  return looks
 }
+// Visual state belongs to a pooled rig, never to the save or combat actor.
+function fieldRest(u,now,range,reduced){
+ if(reduced||range<95||u.walk||u.dead||u.spawn||u.stun>0||u.wind||u.swing>0||u.flash>0)return 0
+ if(u.western?u.intent!=='rest':u.state&&u.state!=='idle')return 0
+ const phase=(u.home?.[0]??u.x)*.071+(u.home?.[1]??u.y)*.037
+ const wave=Math.max(0,Math.sin(now*1.06+phase))
+ return wave*wave*Math.min(1,(range-95)/55)
+}
+function beastTracks(){
+ let x,y,side=1
+ return (u,reset,bear,now,trail)=>{
+  if(reset||!u.walk||u.dead||u.spawn||x==null){
+   x=u.x;y=u.y;side=1;return
+  }
+  const dx=u.x-x,dy=(u.y-y)/.8,d=Math.hypot(dx,dy)
+  if(d>64){x=u.x;y=u.y;return}
+  const spacing=bear?23:18
+  if(d<spacing)return
+  const angle=Math.atan2(dx,dy)
+  for(let i=spacing;i<=d;i+=spacing){
+   x+=dx*spacing/d;y+=dy*.8*spacing/d
+   const offset=side*(bear?10:6)
+   side=-side
+   const px=x+dy*offset/d,py=y-.8*dx*offset/d
+   if(Math.hypot((px-226)/156,(py+500)/152)<1||Math.abs(py+755)<75)continue
+   if(trail.length>=64)trail.shift()
+   trail.push({x:px,y:py,t:now,angle,bear})
+  }
+ }
+}
 function winterWolf(T,root,body,u,group,gem,tip,mesh,look=0){
  root.name='winter-wolf'
  const pale=u.leader, dark=0x242731, cream=pale?0xe9e3d5:0xc2b6a0
@@ -1106,7 +1220,7 @@ function winterWolf(T,root,body,u,group,gem,tip,mesh,look=0){
   part.scale.y=Math.hypot(dy,dz)*.59
  }
  let amount=0,phase=0
- return (dt,time,fall,prep,bite,hit,current,reset)=>{
+ return (dt,time,fall,prep,bite,hit,current,reset,rest=0)=>{
   if(current)u=current
   if(reset)amount=phase=0
   const walking=u.walk&&!u.dead&&!u.spawn
@@ -1120,6 +1234,10 @@ function winterWolf(T,root,body,u,group,gem,tip,mesh,look=0){
   body.position.set(0,lift,reach)
   body.rotation.set(.12*bite-.09*prep,.045*cycle,.05*cycle)
   skull.rotation.set(.09*prep-.14*bite+.035*breath-.23*hit,.06*breath+.13*hit,-.1*hit)
+  const sniff=rest*(1-amount)
+  body.rotation.x+=sniff*.21
+  skull.rotation.x+=sniff*(.67+.065*Math.sin(time*10))
+  skull.rotation.y+=sniff*.39*Math.sin(time*3.1)
   jaw.rotation.x=.34*prep+.12*bite
   brush.rotation.set(.18*amount+.07*breath,.18*cycle+.1*breath,0)
   root.rotation.z=fall*1.52
@@ -1234,7 +1352,7 @@ function woodlandBeast(T,root,body,bear,group,gem,tip,mesh,silver=false,look=0){
  if(!bear)for(let i=0;i<5;i++)
    mesh(torso,tip,back,0,36+Math.sin(i*.7)*4,12-i*5,3.7,11-i,4).rotation.x=-.72
  let weight=0
- function animate(u,dt,time,fall,prep,impact,hit,reset){
+ function animate(u,dt,time,fall,prep,impact,hit,reset,rest=0){
   if(reset)weight=0
   const moving=u.walk&&!u.dead&&!u.spawn
   weight+=((moving?1:0)-weight)*(1-Math.exp(-dt*18))
@@ -1246,6 +1364,16 @@ function woodlandBeast(T,root,body,bear,group,gem,tip,mesh,silver=false,look=0){
   torso.position.set((bear?2:1)*sway+(bear?3*prep:0),breath*.55+sway*sway+(bear?4:-3)*prep,impact*(bear?5:8)-3*prep-hit*2)
   torso.rotation.set((bear?-.16:.13)*prep,.12*prep-.18*impact,.04*sway)
   head.rotation.set(.07+breath*.03+(bear?-.25:.38)*prep+(bear?.25:-.26)*impact+.19*hit,.035*breath-.1*hit,.06*hit)
+  const idle=rest*(1-weight)
+  if(bear){
+   head.rotation.x-=idle*.36
+   head.rotation.y+=idle*.45*Math.sin(time*1.8)
+  }else{
+   const dig=idle*(.76+.24*Math.sin(time*8))
+   torso.rotation.x+=dig*.085
+   head.rotation.x+=dig*.29
+   head.rotation.y+=idle*.28*Math.sin(time*4)
+  }
   const length=bear?27:16
   // Western patrols and ordinary pursuit accumulate distance in different units.
   const span=bear&&u.western?44:2*Math.PI/(u.western?.1:.125)
@@ -1360,6 +1488,15 @@ function campResident(T,scene,land,p,group,mesh,gem,pipe,box){
   }
   arm.rotation.x=guide?0:-(heal?.18+gesture*.99:.24+gesture*.54)
   arm.rotation.y=guide?0:-side*(.18+gesture*.36)
+  // The guide scans the trail, Ruta tilts her vial, Lada reads the scroll.
+  const inspect=still?0:Math.max(0,Math.sin(t*.46+1.8))**6
+  if(guide)head.rotation.y-=side*.66*inspect
+  if(heal)arm.rotation.z=side*.55*gesture
+  if(shop){
+   head.rotation.x+=.29*inspect
+   arm.rotation.x-=.56*inspect
+   arm.rotation.y-=side*.23*inspect
+  }
  }
 }
 
@@ -1833,10 +1970,71 @@ function fallenPines(land,group,mesh,gem,pipe,snow,field){
 }
 
 // Each bird uses a single mesh. Only wing vertices change in flight.
+// One depth-tested batch, with a fixed particle budget independent of attack rate.
+function battleSnow(T,scene,trees,limit){
+ const mesh=new T.InstancedMesh(new T.OctahedronGeometry(1),new T.MeshStandardMaterial({color:0xe1f3fc,roughness:1,flatShading:true}),limit)
+ mesh.name='battle-snow'
+ mesh.frustumCulled=false
+ mesh.visible=false
+ mesh.count=0
+ scene.add(mesh)
+ const pose=new T.Object3D(),flakes=[],shaken=new WeakMap()
+ let next=0,last=-Infinity,active=false
+ function burst(now,x,y,h,n){
+  for(let j=0;j<n;j++){
+   const a=j*2.4+x*.17,r=h?h*(.12+.08*(j%3)):6
+   const speed=h?13+j%4*5:55+j%5*13
+   const p=flakes[next]??={}
+   next=(next+1)%limit
+   p.at=now+(h?j*.013:0)
+   p.x=x+r*Math.cos(a);p.z=y/.8+r*Math.sin(a)
+   p.y=h?h*(.38+.07*(j%5)):3
+   p.vx=speed*Math.cos(a);p.vz=speed*Math.sin(a)
+   p.vy=h?-9:85+j%4*22
+   p.size=(h?2:1)+j%4*.72
+  }
+ }
+ function hit(now,x,y){
+  if(now-last<.14)return
+  last=now;active=true
+  if(Math.abs(y+755)>=72&&Math.hypot((x-226)/156,(y+500)/152)>=1)burst(now,x,y,0,10)
+  let best=105**2,tree
+  for(const t of trees){
+   if(!t[4])continue
+   const d=(t[0]-x)**2+((t[1]-y)/.8)**2
+   if(d<best&&now-(shaken.get(t)??-Infinity)>4){best=d;tree=t}
+  }
+  if(tree){
+   shaken.set(tree,now)
+   burst(now,tree[0],tree[1],tree[2],14)
+  }
+ }
+ function draw(now){
+  if(!active)return
+  if(now-last>1.6)active=false
+  let count=0
+  for(const p of flakes){
+   const t=now-p.at
+   if(t<0||t>1.4)continue
+   const height=p.y+p.vy*t-270*t*t
+   if(height<=0)continue
+   pose.position.set(p.x+p.vx*t,height,p.z+p.vz*t)
+   pose.rotation.set(t*6,p.x+t*3,t*5)
+   pose.scale.setScalar(p.size*Math.min(1,height/9))
+   pose.updateMatrix()
+   mesh.setMatrixAt(count++,pose.matrix)
+  }
+  mesh.visible=!!count
+  mesh.count=count
+  if(count)mesh.instanceMatrix.needsUpdate=true
+ }
+ return {hit,draw}
+}
+
 function ravens(T,scene){
  const birds=[]
  const mat=new T.MeshStandardMaterial({color:0x242839,roughness:1,flatShading:true,side:T.DoubleSide})
- for(const [x,y] of [[-121,-2508],[30,-2593],[-2350,-3630],[-2110,-3770]]){
+ for(const [x,y] of [[-121,-2508],[30,-2593],[-2350,-3630],[-2110,-3770],[-360,75]]){
    for(let j=0;j<3;j++){
      const geo=new T.BufferGeometry()
      const pos=new T.Float32BufferAttribute([
@@ -1857,14 +2055,18 @@ function ravens(T,scene){
      birds.push({bird,pos,x:homeX,y:homeY,j,at:null,air:false})
    }
  }
- return (now,hero,cx,cy,w,h)=>{
+ function startle(now,x,y,radius){
+   for(const b of birds){
+     if(b.at!==null||Math.hypot(b.x-x,b.y-y)>=radius)continue
+     b.at=now+b.j*.085
+     b.angle=Math.atan2(b.x-x,(b.y-y)/.8)+(b.j-1)*.45
+   }
+ }
+ function draw(now,hero,cx,cy,w,h){
+   if(!hero.dead)startle(now,hero.x,hero.y,92)
    for(const b of birds){
      const {bird,pos,x,y,j}=b
      const near=Math.hypot(hero.x-x,hero.y-y)
-     if(b.at===null&&!hero.dead&&near<92){
-       b.at=now+j*.085
-       b.angle=Math.atan2(x-hero.x,(y-hero.y)/.8)+(j-1)*.45
-     }
      let t=b.at===null?0:Math.max(0,now-b.at)
      if(t>6){
        bird.visible=false
@@ -1893,6 +2095,8 @@ function ravens(T,scene){
      pos.needsUpdate=true
    }
  }
+ draw.startle=startle
+ return draw
 }
 
 // All camp fixtures share the static sector batch.
@@ -1987,7 +2191,80 @@ function clothMotion(T,scene,cloths){
 }
 
 // A short, fixed run into the stand, off the navigation grid and outside combat.
-function snowHare(scene,group,gem){
+// A single clearing north-east of the sawmill. No combat actors or loot RNG.
+function winterStag(T,scene,group,mesh,gem,pipe,marks){
+ const root=group(scene),body=group(root,0,26,0),neck=group(body,0,4,10)
+ root.name='winter-stag'
+ const batch=jointPainter(T),coat=0x99613d,umber=0x613727,cream=0xefd9ad
+ gem(body,coat,0,0,0,8,9,20)
+ gem(body,umber,0,1,10,8,10,9)
+ gem(body,cream,0,1,-16,6,6,5)
+ gem(body,cream,0,5,-20,2,5,2).rotation.x=-.7
+ gem(neck,umber,0,7,4,6,12,6).rotation.x=.52
+ gem(neck,cream,0,8,9,4,8,2).rotation.x=.5
+ gem(neck,coat,0,16,10,5,6,8)
+ gem(neck,umber,0,14,16,4,4,6)
+ gem(neck,0x231d20,0,14,21,3,2,2)
+ const legs=[]
+ for(const side of [-1,1]){
+  gem(neck,0x151824,side*4,17,13,1.2,1.2,1.2)
+  gem(neck,coat,side*6,20,7,2,5,2).rotation.z=-side*.92
+  const horn=group(neck,side*3,19,9)
+  for(const [x,y,z,h,tilt,sweep] of [[3,5,-2,13,.56,-.32],[7,14,-6,11,.2,-.5],[4,9,0,8,.1,.6],[8,14,-1,9,.35,.36]]){
+   const o=mesh(horn,pipe,0xd2ae77,side*x,y,z,1,h,1)
+   o.rotation.set(sweep,0,-side*tilt)
+  }
+  batch(horn)
+  for(const front of [-1,1]){
+   const thigh=group(body,side*4,0,front*11)
+   gem(thigh,coat,0,-5,-front*1.5,3,8,front>0?3.5:5)
+   const shin=group(thigh,0,-11,-front*2)
+   mesh(shin,pipe,umber,0,-6,front,1.45,13,1.45).rotation.x=-front*.16
+   gem(shin,0x342829,0,-13,front*2+1,2,2,3)
+   batch(thigh);batch(shin)
+   legs.push({thigh,shin,front,side})
+  }
+ }
+ batch(body);batch(neck)
+ const shadow=new T.Mesh(new T.CircleGeometry(1,16),new T.MeshBasicMaterial({color:0x183450,transparent:true,opacity:.24,depthWrite:false}))
+ shadow.rotation.x=-Math.PI/2;shadow.position.y=2;shadow.scale.set(11,23,1);root.add(shadow)
+ let start=null,dir=1,step=0
+ return (now,player,x,y,w,h)=>{
+  const near=Math.hypot(player.x+1050,player.y+180)
+  if(start===null&&!player.dead&&near<130){
+   start=now;dir=player.x>-1050?-1:1;step=0
+  }
+  const elapsed=start===null?0:now-start
+  const run=Math.min(1,Math.max(0,(elapsed-.3)/2.4))
+  const px=-1050+dir*288*run
+  root.visible=run<1&&Math.abs(px-x)<w/2+55&&Math.abs(y+180)<h*.55+62
+  if(run===1&&near>450&&(Math.abs(x+1050)>w/2+350||Math.abs(y+180)>h*.55+90))start=null
+  if(!root.visible)return
+  root.position.set(px,1,-180/.8)
+  const turn=Math.min(1,elapsed/.3)
+  root.rotation.y=Math.PI/2-(dir<0?Math.PI*turn*turn*(3-2*turn):0)
+  root.scale.setScalar(Math.min(1,(1-run)*12))
+  const cycle=run*6,beat=cycle*Math.PI*2
+  const lift=run?Math.sin(beat/2)**2:0
+  body.position.y=26+lift*7
+  body.rotation.x=run?-.13*Math.sin(beat):0
+  neck.rotation.x=run?.32-.12*Math.sin(beat):start===null?.55+.53*Math.sin(now*1.2):-.12
+  neck.rotation.y=run?0:.25*Math.sin(now*1.9)
+  for(const {thigh,shin,front,side} of legs){
+   const phase=beat+side*.44
+   thigh.rotation.x=run?front*.61*Math.sin(phase):0
+   shin.rotation.x=run?front*.75*Math.max(0,-Math.cos(phase)):0
+  }
+  step=Math.max(step,Math.floor(cycle))
+  while(run&&step<=cycle){
+   for(const side of [-1,1])marks.push({x:-1050+dir*step*48+side*3,y:-180+side*4,t:now,hoof:true})
+   step++
+  }
+ }
+}
+
+function snowHare(scene,group,gem,marks=[]){
+ let landing=0
  const hare=group(scene),head=group(hare,0,10,7),ears=[]
  hare.name='snow-hare'
  gem(hare,0xc8c1ae,0,6,0,6,6,10)
@@ -2006,13 +2283,18 @@ function snowHare(scene,group,gem){
  let start=null
  return (t,player,x,y,w,h)=>{
    const near=Math.hypot(player.x+2180,player.y+1540)
-   if(start===null&&!player.dead&&near<78)start=t
+   if(start===null&&!player.dead&&near<78){start=t;landing=0}
    const u=start===null?0:Math.min(1,(t-start)/1.55)
    if(u===1&&near>300&&(Math.abs(x+2180)>w/2+150||Math.abs(y+1540)>h*.55+60))start=null
    const phase=u*4%1,hop=4*phase*(1-phase)
    const px=-2180-110*u,py=-1540-10*u-14*Math.sin(u*Math.PI)
    hare.visible=u<1&&Math.abs(px-x)<w/2+28&&Math.abs(py-y)<h*.55+45
    if(!hare.visible)return
+   landing=Math.max(landing,Math.floor(u*4))
+   while(start!==null&&landing<=u*4){
+     const f=landing++/4
+     marks.push({x:-2180-110*f,y:-1540-10*f-14*Math.sin(f*Math.PI),t})
+   }
    hare.position.set(px,hop*12,py/.8)
    hare.rotation.set(u?(phase-.5)*.52:0,-Math.PI/2-Math.atan((10+44*Math.cos(u*Math.PI))/88),0,'YXZ')
    hare.scale.setScalar(Math.min(1,(1-u)*9))
@@ -2057,6 +2339,7 @@ function passGuard(T,body,group,mesh,gem,pipe,box,tip,spirit,bell,lake,look=0){
  const disc=(p,k,...a)=>mesh(p,pipe,k,...a)
  const spike=(p,k,...a)=>mesh(p,tip,k,...a)
  const chest=group(body,0,34,0),head=group(chest,0,23,1)
+ let sword
  const arms=[],legs=[]
  chest.name=bell?'bell-yoke':spirit?'rime-mantle':'watch-cuirass'
  if(spirit){
@@ -2135,10 +2418,13 @@ function passGuard(T,body,group,mesh,gem,pipe,box,tip,spirit,bell,lake,look=0){
      gem(arm,steel,0,-15,4,5,6,8)
      gem(arm,hide,0,-16,10,4,4,4)
      if(side>0){
-       disc(arm,hide,0,-16,11,2,15,2)
-       bar(arm,gold,0,-9,11,12,2,3)
-       bar(arm,rim,0,5,11,4,28,2)
-       spike(arm,steel,0,22,11,2.4,7,1.3)
+       sword=group(arm,0,-16,11)
+       sword.name='watch-sword'
+       disc(sword,hide,0,0,0,2,15,2)
+       bar(sword,gold,0,7,0,12,2,3)
+       bar(sword,rim,0,21,0,4,28,2)
+       spike(sword,steel,0,38,0,2.4,7,1.3)
+       batch(sword)
      }else{
        disc(arm,steel,0,-14,14,15,4,15).rotation.x=Math.PI/2
        disc(arm,red,0,-14,16,13,2,13).rotation.x=Math.PI/2
@@ -2162,13 +2448,21 @@ function passGuard(T,body,group,mesh,gem,pipe,box,tip,spirit,bell,lake,look=0){
    gem(crown,0xae76d6,0,11,11,2,3,2)
    batch(crown)
  }
- return {crown,pose(t,step,prep,slash,hit,fall,offset,swing=0){
+ return {crown,pose(t,step,prep,slash,hit,fall,offset,swing=0,rest=0){
    const drift=Math.sin(t*2+offset)
    body.rotation.x=fall*1.55
    body.position.set(0,fall*11+(spirit?drift*3.5:0),0)
    chest.position.set(0,34+(spirit?0:step*step*1.4),slash*7-prep*3-hit*4)
    chest.rotation.set(.13*slash-.17*hit,.13*step+.48*prep-.46*slash,.08*hit)
-   head.rotation.set(.13*prep-.18*hit,.24*(slash-prep),0)
+   if(sword){
+     // The guard pitches forward. Let the blade slide off to the side.
+     const drop=fall*fall*(3-2*fall)
+     sword.position.set(22*drop,-16-12*drop,11-2.7*drop)
+     sword.rotation.set(.015*drop,0,-.98*drop)
+   }
+   const scan=spirit?0:rest*Math.sin(t*1.45+offset)
+   chest.rotation.y+=scan*.17
+   head.rotation.set(.13*prep-.18*hit,.24*(slash-prep)+scan*.73,0)
    arms[0].rotation.set(-.33-.16*step-.35*prep,.18,.18)
    arms[1].rotation.set(spirit?-.4+.13*drift-1.2*slash:.35*step-.86*prep+1.55*slash,-.25*slash,spirit?-.21:-.18-.5*prep)
    for(const {leg,shin,side} of legs){
@@ -2182,7 +2476,7 @@ function passGuard(T,body,group,mesh,gem,pipe,box,tip,spirit,bell,lake,look=0){
 }
 
 // One depth-tested batch for the sole and heel. Per-instance alpha fades each step independently.
-function bootDecals(T,scene){
+function bootDecals(T,scene,scars=[]){
  const capacity=96,geometry=new T.CircleGeometry(1,12)
  const tint=new T.InstancedBufferAttribute(new Float32Array(capacity*2*4),4)
  geometry.setAttribute('color',tint)
@@ -2207,6 +2501,22 @@ function bootDecals(T,scene){
        pose.updateMatrix()
        mesh.setMatrixAt(i,pose.matrix)
        tint.setXYZW(i++,ink.r,ink.g,ink.b,.42*(1-age/life))
+     }
+   }
+   // Reuse the depth-tested boot batch. Player footprints take priority.
+   const lifetime=crossing.mode==='snow'?24:90
+   for(let j=scars.length-1;j>=0&&i+6<=capacity*2;j--){
+     const p=scars[j],age=time-p.at
+     if(age<0||age>=lifetime||Math.abs(p.x-cx)>W/Z*.5+60||Math.abs(.8*p.z-cam)>H/Z*.55+60)continue
+     const opacity=Math.min(1,age*4)*(1-age/lifetime)
+     for(let k=0;k<6;k++){
+       const a=p.angle+k*2.4,r=k?10+3*k:0
+       pose.position.set(p.x+r*Math.sin(a),.47,p.z+r*Math.cos(a))
+       pose.rotation.set(-Math.PI/2,p.ice?a:a*.3+p.angle,0,'YXZ')
+       pose.scale.set(k?(p.ice?1:2+k%3):14,k?7+k:19,1)
+       pose.updateMatrix()
+       mesh.setMatrixAt(i,pose.matrix)
+       tint.setXYZW(i++,ink.r,p.ice?.34:ink.g,p.ice?.51:ink.b,opacity*(k?.31:.16))
      }
    }
    mesh.count=i

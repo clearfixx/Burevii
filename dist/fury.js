@@ -10,7 +10,12 @@ function chooseStrike(id){
  if(!mobs.some(o=>!o.dead&&D(o.x-hero.x,o.y-hero.y)<70))return
  fury.queued=fury.queued===id?null:id
 }
+// Presentation only. A sweep has one recovery even if several targets are hit.
+const swingPose={count:0,heavy:false}
+const hitDirections=new WeakMap()
 function barbarianStrike(target,a){
+ swingPose.count++
+ swingPose.heavy=false
  const id=fury.queued,move=techniques[id]
  if(move){
    gameSound?.cue(id)
@@ -25,6 +30,7 @@ function barbarianStrike(target,a){
    const n=Math.max(1,Math.round(strikeDamage(a,enemy,cr)*(move?.factor??1)))
    // What the blow really took: nothing from the fallen, and never more than was left.
    const had=enemy.dead?0:enemy.hp
+   if(cr&&had>0)swingPose.heavy=true
    hit(hero,enemy,n,cr)
    stealLife(enemy,had-enemy.hp,a,id||'strike')
    stunFoe(enemy,a)
@@ -71,6 +77,13 @@ function contactFragments(p,t,crit,guard){
 // Contact belongs to the damage event, not to the victim's next animation frame.
 // No random samples here: the same combat seed must yield the same fight and loot.
 function meleeContact(a,b,crit,blocked){
+ if(a===hero&&b!==hero){
+   if(typeof render3d!=='undefined')render3d?.clash?.(b.x,b.y,!blocked&&(crit||!b.hp))
+   if(!b.hp)render3d?.markBattle?.(b)
+   const dx=b.x-a.x,dz=(b.y-a.y)/.8,len=Math.hypot(dx,dz)
+   if(len>0&&!blocked)hitDirections.set(b,{x:dz/len,z:-dx/len})
+   else hitDirections.delete(b)
+ }
  const big=b.kind==='bear'||b.kind==='troll'||b.raiser
  return {
    x:b.x,y:b.y,angle:a.angle,surface:strikeSurface(b,blocked),height:big?31:b.kind==='goblin'?17:22,
@@ -107,7 +120,15 @@ function drawContacts(){
        c.rotate(-.64)
        c.beginPath();c.moveTo(-reach*(1-t),0);c.lineTo(0,-3);c.lineTo(reach*(.65+t),0);c.lineTo(0,2);c.closePath()
        c.fillStyle=tint;c.fill()
-       if(crit)line('#fff2b2',3,-4,-14,2,0,6,15)
+       if(crit){
+         line('#fff2b2',3,-4,-14,2,0,6,15)
+         if(!stillAir&&u<.56){
+           const radius=18*(1-u/.56)
+           oval(0,0,radius,radius,'#ff9d3255')
+           oval(0,0,radius*.55,radius*.55,'#ffd570a0')
+           oval(0,0,radius*.32,radius*.32,'#fffbd7')
+         }
+       }
      }
      c.restore()
      if(!stillAir)contactFragments(p,t,crit,guard)
@@ -120,7 +141,14 @@ function drawContacts(){
    for(let j=0;j<9;j++){
      const a=j*2.4,r=(9+28*t)*(1+j%3*.2)
      const x=p.x+Math.cos(a)*r,y=p.y+Math.sin(a)*r*.48
-     if(rise)line(shade,2,x,y-42*t,x+2,y-42*t-7*(1-t))
+     if(p.fall==='frost'){
+       const y0=y-18*(1-t)-34*t*(1-t)
+       c.save();c.translate(x,y0);c.rotate(a+t*4)
+       c.scale(1-t*.7,1-t*.7)
+       poly('#4189b3',-3,2,0,-10,4,3,0,6)
+       poly('#e2feff',-3,2,0,-10,0,5)
+       c.restore()
+     }else if(rise)line(shade,2,x,y-42*t,x+2,y-42*t-7*(1-t))
      else oval(x,y-11*Math.sin(Math.PI*t),3+3*t,1.7+2*t,shade)
    }
  }

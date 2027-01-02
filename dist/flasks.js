@@ -94,29 +94,67 @@ function installFlasks(){
  })
  refresh()
  crossing.refreshFlask=refresh
- survival.on('lifestealHeal',e=>healingFX.push({...e,t:time}))
- survival.on('potionHeal',e=>healingFX.push({...e,t:time}))
+ survival.on('lifestealHeal',recordHealing)
+ survival.on('potionHeal',recordHealing)
+}
+function recordHealing(e){
+ if(!(e.amount>0))return
+ if(healingFX.length>=12)healingFX.shift()
+ healingFX.push({...e,t:time,land:world})
+}
+// A short arc follows the moving hero. Trail points use simulation time only.
+function drawLeech(enemy,t,low){
+ const dx=hero.x-enemy.x,dy=hero.y-enemy.y
+ c.lineCap='round'
+ for(let i=0;i<(low?1:3);i++){
+  const u=(t-i*.09)*1.65
+  if(u<=0||u>=1)continue
+  const lift=13+i*9,side=(i-1)*9
+  const bend=Math.sin(Math.PI*u)
+  const x=enemy.x+dx*u+side*bend,y=enemy.y+dy*u-22-lift*bend
+  c.beginPath()
+  for(let j=4;j>=0;j--){
+   const v=Math.max(0,u-j*.041),h=Math.sin(Math.PI*v)
+   c.lineTo(enemy.x+dx*v+side*h,enemy.y+dy*v-22-lift*h)
+  }
+  c.lineWidth=5;c.strokeStyle='#680b35a0';c.stroke()
+  c.lineWidth=2;c.strokeStyle='#ff3156';c.stroke()
+  oval(x,y,5,5,'#ff174b66');oval(x,y,2.3,2.3,'#ffdbad')
+ }
 }
 function drawHealing(){
  crossing?.refreshFlask?.()
- while(healingFX.length&&time-healingFX[0].t>.75)healingFX.shift()
- for(const e of healingFX){
+ if(hero.dead)healingFX.length=0
+ while(healingFX.length&&(time-healingFX[0].t>=.75||healingFX[0].land!==world))healingFX.shift()
+ if(!healingFX.length)return
+ const low=globalThis.bureviiPrefs?.quality==='low'
+ c.save()
+ for(const leech of [false,true]){
+  let amount=0,age=0,burst=1
+  for(const e of healingFX){
+   if(!!e.enemy!==leech)continue
    const t=(time-e.t)/.75
-   c.save()
-   c.globalAlpha=1-t*t
-   if(e.enemy&&!stillAir){
-     c.fillStyle='#d43344'
-     for(let i=0;i<4;i++){
-       const u=clamp(t*2-i*.08,0,1)
-       if(u<=0||u>=1)continue
-       c.beginPath()
-       c.arc(e.enemy.x+(hero.x-e.enemy.x)*u,e.enemy.y+(hero.y-e.enemy.y)*u-21-(12+i*4)*Math.sin(u*Math.PI),3-i*.4,0,7)
-       c.fill()
-     }
+   amount+=e.amount;age=t
+   if(e.phase==='instant')burst=t
+   if(leech&&!stillAir)drawLeech(e.enemy,t,low)
+  }
+  if(!amount)continue
+  c.save()
+  c.globalAlpha=1-age*age
+  if(!leech){
+   oval(hero.x,hero.y-10,23,13,'#29ff9855')
+   if(!stillAir&&burst<1)for(let i=0;i<(low?3:7);i++){
+    const u=(burst+i*.37)%1,x=hero.x+Math.sin(i*2.4+u)*19,y=hero.y-4-u*46
+    c.globalAlpha=(1-burst)*Math.sin(u*Math.PI)
+    line('#45f997',3,x,y+5,x,y);oval(x,y,1.6,2,'#efffce')
    }
-   label('+'+Number(e.amount.toFixed(1)),hero.x+(e.enemy?22:-22),hero.y-48-t*35,13,'#8bffb0')
-   c.restore()
+  }else if(stillAir||age>.45)oval(hero.x,hero.y-22,12,13,'#ff245855')
+  c.globalAlpha=1-age*age
+  const value=amount<.05?'<0,1':statNumber(+amount.toFixed(1))
+  label('+'+value,hero.x+(leech?25:-25),hero.y-49-(stillAir?0:age*28),13,leech?'#ff9aa7':'#91ffbb')
+  c.restore()
  }
+ c.restore()
 }
 function showLedger(scope='session'){
  const d=statistics.get()[scope],row=(k,v)=>`<div class="row"><span>${k}</span><b>${typeof v==='number'?Math.round(v):v}</b></div>`
