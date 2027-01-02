@@ -708,9 +708,9 @@ function pose(dt){
  if(rig){
   let glance=0
   if(winterPose&&!stillAir){
-    const busy=u.dead||u.spawn||u.swing||u.wind||u.flash||u.pivot
-    rest=busy||stride?0:rest+dt
-    const look=Math.max(0,rest-6)%12
+    const busy=u.dead||u.spawn||u.swing||u.wind||u.flash||u.pivot||u.walk||u.stun||travel>=30
+    rest=busy||stride||dt>.25?0:rest+dt
+    const look=Math.max(0,rest-6)%42
     glance=look<4?.42*Math.sin(look*Math.PI/2)*Math.sin(look*Math.PI/4)**2:0
     chest.rotation.y+=glance*.42
     chest.rotation.z+=glance*.09
@@ -722,7 +722,7 @@ function pose(dt){
   }
   // The edge trails the wrist through recovery, with a smaller arc for the sword.
   const lag=follow*(weaponType(s.eq)==='sword'?.065:.16)
-  rig.pose({dt,turn,reset:stillAir||u.dead||u.spawn||travel>=30,lag,glance,phase,gait,forward,lateral,walk:upperWalk,arc,carry,power,shift,dip,down,breath,back,strike,follow,
+  rig.pose({dt,turn,rest,reset:stillAir||u.dead||u.spawn||travel>=30,lag,glance,phase,gait,forward,lateral,walk:upperWalk,arc,carry,power,shift,dip,down,breath,back,strike,follow,
    armBack,reach,crouch,recoil})
   if(winterPose)winterContact(rig,winterPose,before,phase,stride,turn,travel)
   return

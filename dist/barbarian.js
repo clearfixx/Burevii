@@ -61,6 +61,12 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     [-6,1.45,1.1,1.9,bronze],[-5,1.25,.98,1.7,fur],[-4.6,.48,.43,1.6,leather],
     [0,.46,.46,0,0x9a6940]],8)
   charm.name='belt-charm'
+  function gesture(t,start,hold,end){
+    if(t<=start||t>=end)return 0
+    const ramp=Math.min(.8,(end-start-hold)/2)
+    const u=Math.min(1,(t-start)/ramp,(end-t)/ramp)
+    return u*u*(3-2*u)
+  }
   const trail={x:0,v:0},tail={x:0,v:0},tooth={x:0,v:0},grip={x:0,v:0}
   let lastTurn
   function spring(s,target,rate,drag,dt){
@@ -392,6 +398,13 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     hide.rotation.set(.09+(dt?.26*gait+.12*strike+.2*Math.abs(loose):0),0,loose)
     strap.rotation.set(-.12-(dt?.21*gait+.14*recoil:0),0,.16+flap)
     charm.rotation.set(-.14-(dt?.12*gait:0),0,-.1+swing)
+    // Animate only the upper body. No idle pose touches the attack clock.
+    const idle=p.reset?0:(p.rest||0)%42
+    const roll=gesture(idle,12,0,14.6),cycle=(idle-12)*Math.PI*2/2.6
+    const check=gesture(idle,20,.9,22.6),tilt=check*Math.sin((idle-20.4)*3)
+    const belt=gesture(idle,31,.5,33),tug=belt*Math.sin((idle-31.7)*8)
+    const glanceDown=gesture(idle,19.8,1.2,22.7)
+    const adjust=gesture(idle,30.7,.9,33.1)
     // Load the rear foot, then carry the hips through the cut.
     const transfer=2.1*strike+1.1*follow-1.75*back+.85*power-.45*arc
     const sway=shift*.57, bob=-2.7*gait*Math.sin(phase)**2
@@ -401,6 +414,11 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     waist.rotation.z=.024*walk
     chest.position.set(0,hip+1+.27*breath,2.9*strike-.45*back-1.2*recoil)
     head.rotation.set(-.32*chest.rotation.x,-.55*chest.rotation.y+(p.glance||0),-.45*chest.rotation.z)
+    head.rotation.x+=(sword.visible?.07:.32)*glanceDown+.47*adjust+.11*roll
+    head.rotation.y+=(sword.visible?.08:-.1)*glanceDown-.23*adjust
+    head.rotation.z+=.11*tilt+.14*roll*Math.cos(cycle)
+    strap.rotation.z+=.09*tug
+    charm.rotation.x-=.18*adjust+.07*tug
     for(const leg of legs){
       const t=((phase+(leg.side<0?Math.PI:0))/(2*Math.PI)+.25)%1
       // Constant velocity relative to the pelvis throughout stance.
@@ -416,12 +434,26 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
         right?-.16*reach-.2*follow:.06,side*(.22+.44*down)+(right?.54*armBack-.26*reach:-.25*strike))
       elbow.rotation.x=-.51-.15*gait+.12*side*walk-(right?.48*armBack-.3*reach:.35*back+.25*recoil)
       hand.rotation.x=.19+(right?.25*armBack+.11*reach+.29*follow:0)
+      const lift=roll*(.5-.5*Math.cos(cycle+side*.78))
+      arm.position.y=17+2.7*lift
+      arm.position.z=1.55*roll*Math.sin(cycle+side*.78)
+      arm.rotation.z+=side*.18*lift
+      if(!right){
+        arm.rotation.x-=.26*adjust
+        arm.rotation.z+=.35*belt
+        arm.rotation.y+=.57*belt
+        elbow.rotation.x-=.39*belt+.07*tug
+      }
       if(right){
+        arm.rotation.x-=.39*check
+        arm.rotation.z-=.12*check
+        elbow.rotation.x-=.75*check
+        hand.rotation.x+=(sword.visible?.6:.33)*check
         arm.rotation.x+=.32*arc+.19*carry+.14*power
         arm.rotation.z+=.41*arc-.2*carry
         elbow.rotation.x-=.19*arc
-        hand.rotation.y=.7*reach+.18*arc-.12*carry
-        axe.rotation.z=Math.PI-.83+wrist*(sword.visible?.42:1)*(1-Math.min(1,back+strike+follow))+.3*reach+(p.lag||0)+.24*arc+.15*power
+        hand.rotation.y=-.4*check+.7*reach+.18*arc-.12*carry
+        axe.rotation.z=Math.PI-.83+.45*tilt+wrist*(sword.visible?.42:1)*(1-Math.min(1,back+strike+follow))+.3*reach+(p.lag||0)+.24*arc+.15*power
       }
     }
   }}

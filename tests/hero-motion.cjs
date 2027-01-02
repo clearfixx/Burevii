@@ -112,3 +112,30 @@ angles().forEach((v,i)=>assert(Math.abs(v-quiet[i])<.001))
 sample(60);motion(1/60,3,{reset:true});assert.deepEqual(angles(),quiet)
 sample(60);motion(.5,3);assert.deepEqual(angles(),quiet)
 console.log('Gear pivot, settling, frame rates and contact passed')
+
+// Idle gestures share the stance. Interrupt any of them on the contact frame.
+const hand=rig.blade.parent.parent,shoulder=hand.parent.parent
+const offHand=rig.chest.children.find(o=>o.position.x===-12.4).children[0].children[0]
+for(const weapon of ['axe','sword']){
+ env.weaponType=()=>weapon
+ const idle=rest=>motion(1/60,0,{rest})
+ motion(0,0,{reset:true})
+ const low=world(rig.blade),relaxed=world(shoulder)
+ idle(13.3);assert(world(shoulder).y>relaxed.y+1)
+ idle(21);assert(world(rig.blade).y>low.y+18)
+ assert(world(rig.blade).z>world(rig.head).z+15)
+ idle(32);assert(world(offHand).distanceTo(world(gear[2]))<3)
+ const land=()=>motion(1/60,0,{strike:1,reach:1,shift:-2.4,dip:3.6})
+ land()
+ const impact=world(rig.blade)
+ for(const rest of [12.6,13.3,20.5,21.7,31.5,32.3]){
+  idle(rest)
+  boots.forEach((boot,j)=>assert(world(boot).distanceTo(stance[j])<.001))
+  land()
+  assert(world(rig.blade).distanceTo(impact)<.001)
+  idle(rest)
+  motion(1/60,0,{rest,reset:true})
+  assert(world(rig.blade).distanceTo(low)<.001)
+  assert(world(shoulder).distanceTo(relaxed)<.001)
+ }
+}
