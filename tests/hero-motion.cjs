@@ -182,3 +182,24 @@ for(const pre of [1,0,1]){
 }
 env.s.eq=[]
 assert.equal(equipped().length,0)
+// Helmet and weapon removed: armour and shield must still distinguish the sets.
+for(const slot of [1,2]){
+ const silhouettes=new Set(),cache=new Map()
+ for(const set of [1,2,3,1]){
+  env.s.eq=[]
+  env.s.eq[slot]={j:slot,q:4,set}
+  const pieces=equipped()
+  assert(pieces.length>0)
+  assert(pieces.every(o=>o.name==='outfit-'+set+'-'+slot))
+  if(cache.has(set))assert(pieces.every(o=>cache.get(set).includes(o)))
+  cache.set(set,pieces)
+  pose(0,1,0)
+  body.updateMatrixWorld(true)
+  const bounds=new T.Box3()
+  for(const o of pieces)bounds.expandByObject(o,true)
+  const size=bounds.getSize(new T.Vector3()).toArray()
+  assert(size.every(n=>n>0&&Number.isFinite(n)))
+  silhouettes.add(size.map(n=>n.toFixed(2)).join(','))
+ }
+ assert.equal(silhouettes.size,3)
+}
