@@ -19,7 +19,7 @@ function battlefield(limit){
  return {record,expire,bodies,scars}
 }
 function createScene(shared){
-let sealGeometry,sealMaterial
+let sealGeometry,sealMaterial,windGeometry
 const T=THREE,renderer=shared||(document.createElement('canvas').getContext('webgl2')?new T.WebGLRenderer({canvas:$('scene'),antialias:true}):software(T)),scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,3000)
 const cave=!!world.halls,day=!cave&&crossing?.day,lit=!cave&&crossing?.light
 if(crossing)crossing.backend=renderer.info?'WebGL':'Canvas'
@@ -531,19 +531,29 @@ if(crossing){
   scene.add(copy);flames.push(copy)
  }
 }
-function makeBossSeal(){
- if(!sealGeometry){
+function sealShape(warning){
   const xyz=[],rgb=[]
-  for(const [tint,...points] of bossSealFaces()){
+  for(const [tint,...points] of bossSealFaces(warning)){
    const color=new T.Color(tint)
    for(const [x,y] of points){xyz.push(x,y,0);rgb.push(color.r,color.g,color.b)}
   }
-  sealGeometry=new T.BufferGeometry()
-  sealGeometry.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
-  sealGeometry.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  const shape=new T.BufferGeometry()
+  shape.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+  shape.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  return shape
+}
+function makeBossSeal(){
+ if(!sealGeometry){
+  sealGeometry=sealShape(false)
+  windGeometry=sealShape(true)
   sealMaterial=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.86,depthWrite:false})
  }
  const seal=new T.Mesh(sealGeometry,sealMaterial)
+ const wind=new T.Mesh(windGeometry,sealMaterial)
+ wind.name='boss-windup'
+ wind.position.z=-.08
+ wind.renderOrder=seal.renderOrder+1
+ seal.add(wind)
  seal.name='boss-seal'
  seal.position.z=-.65
  seal.scale.set(1.94,2.45,1)
@@ -749,6 +759,9 @@ root.scale.setScalar(scale);shadow.scale.set(24*scale,19*scale,1)
 if(hasBossSeal(u)){
  if(!seal){seal=makeBossSeal();shadow.add(seal)}
  seal.visible=true
+ const wind=seal.children[0],size=bossWindScale(u)
+ wind.visible=size>0
+ if(size)wind.scale.set(size,size,1)
  seal.rotation.z=stillAir?0:time*.12
 }else if(seal)seal.visible=false
 let target=h?mobs.find(m=>!m.dead&&D(m.x-u.x,m.y-u.y)<75):hero

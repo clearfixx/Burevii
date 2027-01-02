@@ -370,7 +370,11 @@ function camp(){c.save();c.translate(-92,96);poly('#754641',-47,4,-12,-53,23,-56
 c.translate(48,4);oval(0,0,28,12,'#ddad71');for(let i=0;i<7;i++)rock(17*Math.cos(i*.9),8*Math.sin(i*.9),5)
 for(let i=0;i<5;i++){let x=Math.sin(i*4)*9;poly(i%2?'#ffdf64':'#ff712b',x-6,0,x+3,-19-8*Math.sin(time*9+i),x+7,0);oval(x,-(time*26+i*8)%42,1,2,'#ffad32')}c.restore()}
 // Local XY, counter-clockwise for the software renderer as well as WebGL.
-function bossSealFaces(){
+function bossWindScale(u){
+ if(!(u.wind>0&&u.duration>0)||u.dead||u.stun>0||u.spawn>0)return 0
+ return stillAir?1:.79+.56*Math.min(1,u.wind/u.duration)
+}
+function bossSealFaces(warning=false){
  const faces=[],red=0xe52321,hot=0xff5432,deep=0xa20f24
  const point=(a,r)=>[Math.cos(a)*r,Math.sin(a)*r]
  function tri(color,p,q,r){
@@ -387,6 +391,16 @@ function bossSealFaces(){
  const step=Math.PI/3
  for(let i=0;i<6;i++){
   const a=i*step
+  if(warning){
+   const mid=a+step/2
+   for(const side of [-1,1]){
+    const wing=point(mid+side*.145,1)
+    tri(0xb94d17,point(mid,.59),wing,point(mid,.88))
+    tri(side>0?0xffc34c:0xffedab,point(mid,.62),wing,point(mid,.81))
+   }
+   arc(mid-.11,mid+.11,1.04,.035,0xffd576)
+   continue
+  }
   arc(a+.09,a+step-.09,.70,.04,red)
   arc(a+.18,a+step-.18,.74,.019,deep)
   arc(a-.39,a+.39,.48,.028,red)
@@ -473,8 +487,13 @@ for(let x of [-110,110]){rock(x,-345,25);line('#473638',5,x,-345,x,-417);poly('#
 if(!world.halls)tracks();if(goal){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.ellipse(goal.x,goal.y,19,9,0,0,7);c.stroke()}
 for(const u of mobs)if(hasBossSeal(u)){
  c.save();c.translate(u.x,u.y);c.scale(54,43);if(!stillAir)c.rotate(-time*.12)
- for(const [color,p,q,r] of (draw.sealFaces??=bossSealFaces())){
+ const warning=bossWindScale(u)
+ for(let layer=0;layer<=(warning?1:0);layer++){
+ if(layer)c.scale(warning,warning)
+ const faces=layer?(draw.windFaces??=bossSealFaces(true)):(draw.sealFaces??=bossSealFaces())
+ for(const [color,p,q,r] of faces){
   c.fillStyle='#'+color.toString(16);c.beginPath();c.moveTo(...p);c.lineTo(...q);c.lineTo(...r);c.fill()
+ }
  }
  c.restore()
 }

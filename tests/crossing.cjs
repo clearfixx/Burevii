@@ -57,6 +57,16 @@ function run(search) {
       assert(seal&&seal.material.depthTest&&!seal.material.depthWrite)
       if(geo)assert.equal(geo,seal.geometry)
       geo=seal.geometry
+      const cue=seal.getObjectByName('boss-windup')
+      assert(cue&&!cue.visible)
+      const before={wind:u.wind,duration:u.duration,stun:u.stun,spawn:u.spawn}
+      Object.assign(u,{wind:.4,duration:.4,stun:0,spawn:0})
+      frame(u);assert(cue.visible)
+      const start=cue.scale.x
+      u.wind=.05;frame(u);assert(cue.scale.x<start)
+      u.stun=.1;frame(u);assert(!cue.visible)
+      u.stun=0;u.wind=0;frame(u);assert(!cue.visible)
+      Object.assign(u,before)
       u.dead=u.delay||3;frame(u);assert(!marks().includes(seal))
       u.dead=0;frame(u);assert(marks().includes(seal))
     }
