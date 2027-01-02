@@ -29,6 +29,17 @@ for(const id of ['watch-cuirass','bell-yoke','rime-mantle','lake']){
      assert(Math.abs(ankle.y-1-rise)<.001)
    }
  }
+ if(knight){
+  const sword=body.getObjectByName('watch-sword')
+  const grip=()=>sword.getWorldPosition(new T.Vector3())
+  rig.pose(1,0,0,0,0,0,0)
+  const start=grip()
+  rig.pose(1,0,1,0,0,0,0)
+  assert(grip().y>start.y+20)
+  assert(sword.localToWorld(new T.Vector3(0,41,0)).y>grip().y+30)
+  rig.pose(1,0,0,0,0,0,0)
+  assert.deepEqual(grip(),start)
+ }
  rig.pose(1,0,0,0,0,1,0)
  if(knight){
   const blade=body.getObjectByName('watch-sword')

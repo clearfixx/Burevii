@@ -821,15 +821,16 @@ if(h){
  return
 }
 const rest=fieldRest(u,time,D(hero.x-u.x,hero.y-u.y),stillAir)
-if(guardRig){guardRig.pose(time,step,prep,slash,flinch,fall,(u.home?.[0]||0)*.1,u.western?Math.cos(u.stride||0)*patrolWeight:u.walk?Math.cos(phase):0,rest);return}
+const display=stillAir||u.dead||u.spawn||u.stun>0?0:1
+if(guardRig){guardRig.pose(time,step,prep,slash,flinch,fall,(u.home?.[0]||0)*.1,u.western?Math.cos(u.stride||0)*patrolWeight:u.walk?Math.cos(phase):0,rest,display);return}
 if(wolfPose){
- wolfPose(dt,time,fall,prep,slash,flinch,u,fresh,rest)
+ wolfPose(dt,time,fall,prep,slash,flinch,u,fresh,rest,display)
  return
 }
 if(beastPose){
  if(beastPose.bear)shadow.scale.set(32*scale,26*scale,1)
  stamp?.(u,fresh,beastPose.bear,time,printsWild)
- beastPose.animate(u,dt,time,fall,prep,slash,flinch,fresh,rest)
+ beastPose.animate(u,dt,time,fall,prep,slash,flinch,fresh,rest,display)
  return
 }
 if(crossing?.articulated&&legs.length===4){
@@ -1219,11 +1220,13 @@ function winterWolf(T,root,body,u,group,gem,tip,mesh,look=0){
  pelt(skull,[[-5,0,6,7,guard,flank,cream],[2,0,10,9,guard,flank,cream],
   [8,-1,8,7,guard,flank,cream],[11,-3,5,4,flank,cream,cream],[19,-4,4,3,flank,cream,cream]])
  gem(skull,dark,0,-3,19,4,2.8,3)
- const jaw=group(skull,0,-6,7)
+ const jaw=group(skull,0,-6,7),ears=[]
+ jaw.name='wolf-jaw'
  gem(jaw,cream,0,-1,5,4,2,7)
  const limbs=[]
  for(const side of [-1,1]){
   const ear=mesh(skull,tip,guard,side*6,10,1,4.6,14,4)
+  ears.push(ear)
   ear.rotation.z=-side*(look===1&&side===-1?.68:.23);ear.rotation.x=-.22
   gem(skull,0xf4b351,side*5.6,1,9,1.6,1.1,1.3)
   mesh(skull,tip,cream,side*8,-2,1,4,12,4).rotation.x=-2.22
@@ -1242,7 +1245,7 @@ function winterWolf(T,root,body,u,group,gem,tip,mesh,look=0){
   part.scale.y=Math.hypot(dy,dz)*.59
  }
  let amount=0,phase=0
- return (dt,time,fall,prep,bite,hit,current,reset,rest=0)=>{
+ return (dt,time,fall,prep,bite,hit,current,reset,rest=0,display=1)=>{
   if(current)u=current
   if(reset)amount=phase=0
   const walking=u.walk&&!u.dead&&!u.spawn
@@ -1251,17 +1254,21 @@ function winterWolf(T,root,body,u,group,gem,tip,mesh,look=0){
   if(walking)phase=(u.stride||0)/(2*Math.PI)
   const cycle=Math.sin(phase*2*Math.PI)*amount
   const breath=Math.sin(time*2.5+u.x*.01)*(1-amount)*(1-fall)
-  const lift=cycle*cycle*1.3+breath*.38-2*prep
+  const crouch=prep*display*(1-fall)
+  const lift=cycle*cycle*1.3+breath*.38-2*prep-3*crouch
   const reach=bite*7-prep*3-hit*2
   body.position.set(0,lift,reach)
-  body.rotation.set(.12*bite-.09*prep,.045*cycle,.05*cycle)
+  body.rotation.set(.12*bite-.09*prep+.23*crouch,.045*cycle,.05*cycle)
   skull.rotation.set(.09*prep-.14*bite+.035*breath-.23*hit,.06*breath+.13*hit,-.1*hit)
   const sniff=rest*(1-amount)
   body.rotation.x+=sniff*.21
   skull.rotation.x+=sniff*(.67+.065*Math.sin(time*10))
   skull.rotation.y+=sniff*.39*Math.sin(time*3.1)
-  jaw.rotation.x=.34*prep+.12*bite
-  brush.rotation.set(.18*amount+.07*breath,.18*cycle+.1*breath,0)
+  // The forequarters compress first. The muzzle stays aimed at the target.
+  skull.rotation.x-=.19*crouch
+  for(const ear of ears)ear.rotation.x=-.22-.93*crouch
+  jaw.rotation.x=.34*prep+.12*bite+crouch*(.29+.06*Math.sin(time*39))
+  brush.rotation.set(.18*amount+.07*breath+.33*crouch,.18*cycle+.1*breath,0)
   root.rotation.z=fall*1.52
   root.position.y+=fall*9*root.scale.x
   for(const {side,front,upper,lower,foot} of limbs){
@@ -1272,8 +1279,8 @@ function winterWolf(T,root,body,u,group,gem,tip,mesh,look=0){
    const x=side*6.3,z=front?13:-14
    const pawZ=z+side*1.6+offset+(front?bite*8:0),pawY=2.4+rise*5
    const jointZ=z+side*.8+offset*.44+(front?-4:5)+reach*.5
-   const jointY=14+lift*.5+rise*3
-   segment(upper,x,24+lift,z+reach,jointY,jointZ)
+   const jointY=14+lift*.5+rise*3-(front?2:0)*crouch
+   segment(upper,x,24+lift-z*.14*crouch,z+reach,jointY,jointZ)
    segment(lower,x,jointY,jointZ,pawY,pawZ)
    foot.position.set(x,pawY,pawZ+1)
   }
@@ -1374,7 +1381,7 @@ function woodlandBeast(T,root,body,bear,group,gem,tip,mesh,silver=false,look=0){
  if(!bear)for(let i=0;i<5;i++)
    mesh(torso,tip,back,0,36+Math.sin(i*.7)*4,12-i*5,3.7,11-i,4).rotation.x=-.72
  let weight=0
- function animate(u,dt,time,fall,prep,impact,hit,reset,rest=0){
+ function animate(u,dt,time,fall,prep,impact,hit,reset,rest=0,display=1){
   if(reset)weight=0
   const moving=u.walk&&!u.dead&&!u.spawn
   weight+=((moving?1:0)-weight)*(1-Math.exp(-dt*18))
@@ -1387,7 +1394,14 @@ function woodlandBeast(T,root,body,bear,group,gem,tip,mesh,silver=false,look=0){
   torso.rotation.set((bear?-.16:.13)*prep,.12*prep-.18*impact,.04*sway)
   head.rotation.set(.07+breath*.03+(bear?-.25:.38)*prep+(bear?.25:-.26)*impact+.19*hit,.035*breath-.1*hit,.06*hit)
   const idle=rest*(1-weight)
+  // Rotate the spine about the hind hips. Front shoulders follow the same arc.
+  const rear=bear?1.04*prep*display*(1-fall):0
+  const rise=Math.sin(rear),fold=1-Math.cos(rear)
   if(bear){
+   torso.rotation.x-=rear
+   torso.position.y+=31*fold+21*rise
+   torso.position.z+=31*rise-21*fold
+   head.rotation.x+=1.25*rear
    head.rotation.x-=idle*.36
    head.rotation.y+=idle*.45*Math.sin(time*1.8)
   }else{
@@ -1407,6 +1421,12 @@ function woodlandBeast(T,root,body,bear,group,gem,tip,mesh,silver=false,look=0){
    const angle=-Math.asin(travel/length)
    leg.rotation.set(angle-(paw?1.72*prep+.94*impact:0),0,paw?-.67*prep+.36*impact:0)
    leg.position.y=(bear?31:19)+length*(Math.cos(angle)-1)+weight*Math.sin(Math.PI*swing)*(bear?5:4)
+   if(bear&&front){
+    leg.position.z=18-39*fold
+    leg.position.y+=39*rise
+    leg.rotation.x-=(paw?.19:1.06)*rear
+    leg.rotation.z+=side*.29*rear
+   }
    ankle.rotation.x=-angle
   }
  }
@@ -2472,23 +2492,24 @@ function passGuard(T,body,group,mesh,gem,pipe,box,tip,spirit,bell,lake,look=0){
    gem(crown,0xae76d6,0,11,11,2,3,2)
    batch(crown)
  }
- return {crown,pose(t,step,prep,slash,hit,fall,offset,swing=0,rest=0){
+ return {crown,pose(t,step,prep,slash,hit,fall,offset,swing=0,rest=0,display=1){
    const drift=Math.sin(t*2+offset)
    body.rotation.x=fall*1.55
    body.position.set(0,fall*11+(spirit?drift*3.5:0),0)
    chest.position.set(0,34+(spirit?0:step*step*1.4),slash*7-prep*3-hit*4)
    chest.rotation.set(.13*slash-.17*hit,.13*step+.48*prep-.46*slash,.08*hit)
+   const salute=sword?prep*display*(1-fall):0
    if(sword){
      // The guard pitches forward. Let the blade slide off to the side.
      const drop=fall*fall*(3-2*fall)
      sword.position.set(22*drop,-16-12*drop,11-2.7*drop)
-     sword.rotation.set(.015*drop,0,-.98*drop)
+     sword.rotation.set(.015*drop+1.46*salute,0,-.98*drop-.24*salute)
    }
    const scan=spirit?0:rest*Math.sin(t*1.45+offset)
    chest.rotation.y+=scan*.17
    head.rotation.set(.13*prep-.18*hit,.24*(slash-prep)+scan*.73,0)
    arms[0].rotation.set(-.33-.16*step-.35*prep,.18,.18)
-   arms[1].rotation.set(spirit?-.4+.13*drift-1.2*slash:.35*step-.86*prep+1.55*slash,-.25*slash,spirit?-.21:-.18-.5*prep)
+   arms[1].rotation.set(spirit?-.4+.13*drift-1.2*slash:.35*step-.86*prep-.76*salute+1.55*slash,-.25*slash,spirit?-.21:-.18-.5*prep+.37*salute)
    for(const {leg,shin,side} of legs){
      // Two equal segments. The support ankle stays at ground height.
      const reach=side*step*10,drop=28-4*Math.max(0,side*swing)**2

@@ -30,6 +30,17 @@ for(const leader of [false,true]){
  u.walk=false
  for(let i=0;i<30;i++)frame(i/60)
  assert.deepEqual(rest(),start)
+ const skull=root.getObjectByName('wolf-head'),jaw=root.getObjectByName('wolf-jaw')
+ const height=()=>skull.getWorldPosition(new T.Vector3()).y
+ frame(1) // Compare the same phase of the resting breath.
+ const up=height()
+ pose(1/60,1,0,1,0,0)
+ assert(height()<up-6)
+ assert(jaw.rotation.x>.5)
+ assert.deepEqual(rest(),start)
+ frame(1)
+ assert.equal(jaw.rotation.x,0)
+ assert.equal(height(),up)
  let meshes=0
  root.traverse(o=>{if(o.isMesh){meshes++;o.geometry.computeBoundingSphere();assert(Number.isFinite(o.geometry.boundingSphere.radius))}})
  console.log({leader,meshes})
