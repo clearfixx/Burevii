@@ -37,6 +37,7 @@ function run(search) {
       return t=>{time=t;foe.dead=Math.max(.01,25-t);render3d(.016)}
     })()`,env)
     const here=()=>scene.children.find(o=>o.userData.fieldEnemy&&o.position.x===state.hero.x+30&&o.position.z===state.hero.y/.8)
+    step(.1);assert(scene.children.some(o=>o.name==="battle-snow"&&o.visible))
     step(1);assert(here()?.visible)
     assert(here().getObjectByName('watch-sword'))
     const batch=scene.children.find(o=>o.isInstancedMesh&&o.instanceMatrix.count===192)

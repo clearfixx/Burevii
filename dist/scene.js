@@ -963,6 +963,7 @@ if(lit&&renderer.info){
  })
 }
 const bootLayer=renderer.info&&lit&&west?.valley&&!cave&&crossing.articulated?bootDecals(T,scene,field?.scars):null
+const powder=field&&renderer.info&&!stillAir?battleSnow(T,scene,recipes||[],quality==='low'?24:60):null
 const drawPass=dt=>{
 if(oldW!==W||oldH!==H||oldZ!==Z){oldW=W;oldH=H;oldZ=Z;renderer.setSize(W,H,false)
 Object.assign(camera,{left:-W/2/Z,right:W/2/Z,top:H*.53/Z,bottom:-H*.47/Z});camera.updateProjectionMatrix()}
@@ -993,10 +994,15 @@ if(west?.north&&renderer.shadowMap){
 }
 stream?.update(cx,cam,W/Z,H/Z)
 bootLayer?.()
+powder?.draw(time)
 renderer.render(scene,camera)
 if(crossing?.perf)crossing.calls=renderer.info?.render?.calls
 }
 drawPass.markBattle=field?.record
+if(field&&!stillAir)drawPass.clash=(x,y,heavy)=>{
+ birds?.startle(time,x,y,heavy?275:180)
+ if(heavy)powder?.hit(time,x,y)
+}
 drawPass.wildTracks=printsWild
 drawPass.bootLayer=!!bootLayer
 drawPass.renderer=renderer
@@ -1964,6 +1970,67 @@ function fallenPines(land,group,mesh,gem,pipe,snow,field){
 }
 
 // Each bird uses a single mesh. Only wing vertices change in flight.
+// One depth-tested batch, with a fixed particle budget independent of attack rate.
+function battleSnow(T,scene,trees,limit){
+ const mesh=new T.InstancedMesh(new T.OctahedronGeometry(1),new T.MeshStandardMaterial({color:0xe1f3fc,roughness:1,flatShading:true}),limit)
+ mesh.name='battle-snow'
+ mesh.frustumCulled=false
+ mesh.visible=false
+ mesh.count=0
+ scene.add(mesh)
+ const pose=new T.Object3D(),flakes=[],shaken=new WeakMap()
+ let next=0,last=-Infinity,active=false
+ function burst(now,x,y,h,n){
+  for(let j=0;j<n;j++){
+   const a=j*2.4+x*.17,r=h?h*(.12+.08*(j%3)):6
+   const speed=h?13+j%4*5:55+j%5*13
+   const p=flakes[next]??={}
+   next=(next+1)%limit
+   p.at=now+(h?j*.013:0)
+   p.x=x+r*Math.cos(a);p.z=y/.8+r*Math.sin(a)
+   p.y=h?h*(.38+.07*(j%5)):3
+   p.vx=speed*Math.cos(a);p.vz=speed*Math.sin(a)
+   p.vy=h?-9:85+j%4*22
+   p.size=(h?2:1)+j%4*.72
+  }
+ }
+ function hit(now,x,y){
+  if(now-last<.14)return
+  last=now;active=true
+  if(Math.abs(y+755)>=72&&Math.hypot((x-226)/156,(y+500)/152)>=1)burst(now,x,y,0,10)
+  let best=105**2,tree
+  for(const t of trees){
+   if(!t[4])continue
+   const d=(t[0]-x)**2+((t[1]-y)/.8)**2
+   if(d<best&&now-(shaken.get(t)??-Infinity)>4){best=d;tree=t}
+  }
+  if(tree){
+   shaken.set(tree,now)
+   burst(now,tree[0],tree[1],tree[2],14)
+  }
+ }
+ function draw(now){
+  if(!active)return
+  if(now-last>1.6)active=false
+  let count=0
+  for(const p of flakes){
+   const t=now-p.at
+   if(t<0||t>1.4)continue
+   const height=p.y+p.vy*t-270*t*t
+   if(height<=0)continue
+   pose.position.set(p.x+p.vx*t,height,p.z+p.vz*t)
+   pose.rotation.set(t*6,p.x+t*3,t*5)
+   pose.scale.setScalar(p.size*Math.min(1,height/9))
+   pose.updateMatrix()
+   mesh.setMatrixAt(count++,pose.matrix)
+  }
+  mesh.visible=!!count
+  mesh.count=count
+  if(count)mesh.instanceMatrix.needsUpdate=true
+ }
+ return {hit,draw}
+}
+
 function ravens(T,scene){
  const birds=[]
  const mat=new T.MeshStandardMaterial({color:0x242839,roughness:1,flatShading:true,side:T.DoubleSide})
@@ -1988,14 +2055,18 @@ function ravens(T,scene){
      birds.push({bird,pos,x:homeX,y:homeY,j,at:null,air:false})
    }
  }
- return (now,hero,cx,cy,w,h)=>{
+ function startle(now,x,y,radius){
+   for(const b of birds){
+     if(b.at!==null||Math.hypot(b.x-x,b.y-y)>=radius)continue
+     b.at=now+b.j*.085
+     b.angle=Math.atan2(b.x-x,(b.y-y)/.8)+(b.j-1)*.45
+   }
+ }
+ function draw(now,hero,cx,cy,w,h){
+   if(!hero.dead)startle(now,hero.x,hero.y,92)
    for(const b of birds){
      const {bird,pos,x,y,j}=b
      const near=Math.hypot(hero.x-x,hero.y-y)
-     if(b.at===null&&!hero.dead&&near<92){
-       b.at=now+j*.085
-       b.angle=Math.atan2(x-hero.x,(y-hero.y)/.8)+(j-1)*.45
-     }
      let t=b.at===null?0:Math.max(0,now-b.at)
      if(t>6){
        bird.visible=false
@@ -2024,6 +2095,8 @@ function ravens(T,scene){
      pos.needsUpdate=true
    }
  }
+ draw.startle=startle
+ return draw
 }
 
 // All camp fixtures share the static sector batch.

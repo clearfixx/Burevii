@@ -78,6 +78,7 @@ function contactFragments(p,t,crit,guard){
 // No random samples here: the same combat seed must yield the same fight and loot.
 function meleeContact(a,b,crit,blocked){
  if(a===hero&&b!==hero){
+   if(typeof render3d!=='undefined')render3d?.clash?.(b.x,b.y,!blocked&&(crit||!b.hp))
    if(!b.hp)render3d?.markBattle?.(b)
    const dx=b.x-a.x,dz=(b.y-a.y)/.8,len=Math.hypot(dx,dz)
    if(len>0&&!blocked)hitDirections.set(b,{x:dz/len,z:-dx/len})
