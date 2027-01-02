@@ -18,7 +18,7 @@ for(const id of ['watch-cuirass','bell-yoke','rime-mantle','lake']){
  assert(torso)
  let meshes=0
  body.traverse(o=>{if(o.isMesh){meshes++;assert(o.geometry.attributes.color)}})
- assert.equal(meshes,knight?8:id==='lake'?5:4)
+ assert.equal(meshes,knight?9:id==='lake'?5:4)
  for(let i=0;i<61;i++){
    const t=i*Math.PI/30
    rig.pose(t,Math.sin(t),0,0,0,0,0,Math.cos(t))
@@ -30,6 +30,10 @@ for(const id of ['watch-cuirass','bell-yoke','rime-mantle','lake']){
    }
  }
  rig.pose(1,0,0,0,0,1,0)
+ if(knight){
+  const blade=body.getObjectByName('watch-sword')
+  for(const y of [0,41])assert(Math.abs(blade.localToWorld(new T.Vector3(0,y,0)).y-2)<.1)
+ }
  rig.pose(1,0,0,0,0,0,0)
  assert.equal(body.rotation.x,0)
  console.log(id,meshes)

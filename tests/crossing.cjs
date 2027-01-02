@@ -28,6 +28,23 @@ function run(search) {
     location:{search},localStorage:storage,innerWidth:393,innerHeight:852,devicePixelRatio:3,
     requestAnimationFrame:noop,URLSearchParams,console,performance}
   const state=vm.runInNewContext(source+'\nrender3d(.016);save();({hero,mobs,seed,solids,crossing})',env)
+  if(search.includes('battleTest')){
+    const step=vm.runInNewContext(`(()=>{
+      const foe=mobs.find(u=>u.kind==='knight')
+      hero.x=cx=foe.x-30;hero.y=cam=foe.y
+      time=0;foe.dead=0;foe.hp=5;foe.delay=25;render3d(.016)
+      hit(hero,foe,10)
+      return t=>{time=t;foe.dead=Math.max(.01,25-t);render3d(.016)}
+    })()`,env)
+    const here=()=>scene.children.find(o=>o.userData.fieldEnemy&&o.position.x===state.hero.x+30&&o.position.z===state.hero.y/.8)
+    step(1);assert(here()?.visible)
+    assert(here().getObjectByName('watch-sword'))
+    const batch=scene.children.find(o=>o.isInstancedMesh&&o.instanceMatrix.count===192)
+    assert.equal(batch.count,6)
+    step(13);assert(!here()?.visible);assert.equal(batch.count,6)
+    step(91);assert.equal(batch.count,0)
+    return
+  }
   if(search.includes("sealTest")){
     const frame=vm.runInNewContext('(u)=>{cx=u.x;cam=u.y;render3d(.016)}',env)
     const bosses=vm.runInNewContext('mobs.filter(hasBossSeal)',env)
@@ -949,6 +966,7 @@ function run(search) {
   }
   return result
 }
+run('?world=west&art=light&view=free&ux=hud&march=4&lv=12&battleTest=1')
 run('?world=west&art=light&view=free&ux=hud&march=4&lv=12&sealTest=1')
 run('?world=west&art=light&view=chapel&ux=hud&march=4&lv=12')
 run('?world=west&art=light&view=mill&ux=hud&march=3&lv=12')

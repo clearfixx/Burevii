@@ -1,3 +1,23 @@
+// Only witnessed kills leave a trace. Restoring a cooldown never creates a body.
+function battlefield(limit){
+ const bodies=new Map(),scars=[]
+ function record(u){
+  bodies.delete(u)
+  if(u.kind!=='spirit'){
+   if(bodies.size>=limit)bodies.delete(bodies.keys().next().value)
+   bodies.set(u,{at:time,turn:u.heading??Math.atan2(hero.x-u.x,(hero.y-u.y)/.8)})
+  }
+  if(Math.abs(u.y+755)<72||Math.hypot((u.x-226)/156,(u.y+500)/152)<1)return
+  if(scars.length>=limit*3)scars.shift()
+  scars.push({x:u.x,z:u.y/.8,at:time,angle:Math.atan2(u.x-hero.x,(u.y-hero.y)/.8),ice:u.kind==='spirit'})
+ }
+ function expire(){
+  for(const [u,p] of bodies)if(!u.dead||time-p.at>=12)bodies.delete(u)
+  const life=crossing.mode==='snow'?24:90
+  while(scars.length&&time-scars[0].at>=life)scars.shift()
+ }
+ return {record,expire,bodies,scars}
+}
 function createScene(shared){
 let sealGeometry,sealMaterial
 const T=THREE,renderer=shared||(document.createElement('canvas').getContext('webgl2')?new T.WebGLRenderer({canvas:$('scene'),antialias:true}):software(T)),scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,3000)
@@ -18,6 +38,7 @@ function group(p,x=0,y=0,z=0){let g=new T.Group();p.add(g);g.position.set(x,y,z)
 function mesh(p,shape,color,x,y,z,w,h,d){if(!mat.has(color))mat.set(color,new T.MeshStandardMaterial({color,flatShading:true}));let o=new T.Mesh(shape,mat.get(color));p.add(o);o.position.set(x,y,z);o.scale.set(w,h,d);return o}
 function gem(p,k,...v){return mesh(p,stone,k,...v)}
 const snow=0xe2f3fa,iron=0x233149,ice=0x57e8fc,gold=0xffb439,red=0xbf3b22
+const field=!cave&&west?.valley?battlefield(quality==='low'?4:8):null
 if(cave)return buildBurrows({T,renderer,scene,camera,sun,model,group,mesh,gem,stone,box,pipe,tip})
 let land=group(scene)
 mesh(land,box,0x689db2,0,-28,0,4000,10,4000)
@@ -719,8 +740,11 @@ for(let [j,o] of kit){let item=s.eq[j];o.visible=!!item
 if(crown)crown.visible=u.crowned
 let fall=u.dead?clamp(((u.delay||3)-u.dead)*1.55,0,1):0
 if(h)fall=u.dead?clamp((1.55-u.dead)/.52,0,1):0
-root.visible=shadow.visible=fall<1;if(!root.visible)return
-let scale=stature*(cave&&!h?(u.kind==="goblin"?.81:1.29):1)*(b?1.48:u.leader?1.42:1)*(1-fall**4)*(1-(u.spawn||0)*.6)
+const remains=u.dead&&field?.bodies.get(u)
+const age=remains?time-remains.at:0
+if(remains)fall=clamp(age*1.55,0,1)
+root.visible=shadow.visible=!!remains||fall<1;if(!root.visible)return
+let scale=stature*(cave&&!h?(u.kind==="goblin"?.81:1.29):1)*(b?1.48:u.leader?1.42:1)*(remains?1:1-fall**4)*(1-(u.spawn||0)*.6)
 root.scale.setScalar(scale);shadow.scale.set(24*scale,19*scale,1)
 if(hasBossSeal(u)){
  if(!seal){seal=makeBossSeal();shadow.add(seal)}
@@ -729,7 +753,8 @@ if(hasBossSeal(u)){
 }else if(seal)seal.visible=false
 let target=h?mobs.find(m=>!m.dead&&D(m.x-u.x,m.y-u.y)<75):hero
 let theta=(u.pack||u.western)&&u.walk?u.heading:target&&D(target.x-u.x,target.y-u.y)<90?Math.atan2(target.x-u.x,(target.y-u.y)/.8):u.heading||0
-if(fresh)turn=theta
+if(remains)turn=remains.turn
+else if(fresh)turn=theta
 if(!u.dead){
  const delta=Math.atan2(Math.sin(theta-turn),Math.cos(theta-turn))
  const limit=dt*(beastPose?.bear?5:7)
@@ -814,6 +839,14 @@ const axis=h?null:new T.Vector3()
 function renderActor(dt){
  if(!h)root.rotation.set(0,0,0)
  update(dt)
+ if(!h&&u.dead&&root.visible&&field){
+  const p=field.bodies.get(u)
+  if(p){
+   const fade=clamp((time-p.at-10)/2,0,1)
+   root.position.y-=fade*45*root.scale.x
+   shadow.material.opacity=.29*(1-fade)
+  }
+ }else if(!h)shadow.material.opacity=.29
  if(h||!root.visible||u.dead||u.spawn||!(u.flash>0)||stillAir)return
  const dir=hitDirections.get(u)
  if(!dir)return
@@ -871,6 +904,7 @@ let oldW,oldH,oldZ
 const active=new Map(),spares=new Map()
 const appearances=passAppearances(west?.valley?mobs:[])
 function drawField(dt){
+ field?.expire()
  drawHero(dt)
  stag?.(time,hero,cx,cam,W/Z,H/Z)
  hare?.(time,hero,cx,cam,W/Z,H/Z)
@@ -887,7 +921,7 @@ function drawField(dt){
  if(ribbon)ribbon.visible=!!west?.bell?.paid
  const xLimit=W/(2*Z)+110,yLimit=H*.55/Z+145
  const visible=u=>Math.abs(cx-u.x)<=xLimit&&Math.abs(cam-u.y)<=yLimit&&
-  (!u.dead||(u.delay||3)-u.dead<1/1.55)
+  (!u.dead||field?.bodies.has(u)||(u.delay||3)-u.dead<1/1.55)
  for(const [u,actor] of active){
   if(visible(u))continue
   actor.release()
@@ -915,7 +949,7 @@ if(lit&&renderer.info){
   if(part.isMesh)part.receiveShadow=true
  })
 }
-const bootLayer=renderer.info&&lit&&west?.valley&&!cave&&crossing.articulated?bootDecals(T,scene):null
+const bootLayer=renderer.info&&lit&&west?.valley&&!cave&&crossing.articulated?bootDecals(T,scene,field?.scars):null
 const drawPass=dt=>{
 if(oldW!==W||oldH!==H||oldZ!==Z){oldW=W;oldH=H;oldZ=Z;renderer.setSize(W,H,false)
 Object.assign(camera,{left:-W/2/Z,right:W/2/Z,top:H*.53/Z,bottom:-H*.47/Z});camera.updateProjectionMatrix()}
@@ -949,6 +983,7 @@ bootLayer?.()
 renderer.render(scene,camera)
 if(crossing?.perf)crossing.calls=renderer.info?.render?.calls
 }
+drawPass.markBattle=field?.record
 drawPass.wildTracks=printsWild
 drawPass.bootLayer=!!bootLayer
 drawPass.renderer=renderer
@@ -2218,6 +2253,7 @@ function passGuard(T,body,group,mesh,gem,pipe,box,tip,spirit,bell,lake,look=0){
  const disc=(p,k,...a)=>mesh(p,pipe,k,...a)
  const spike=(p,k,...a)=>mesh(p,tip,k,...a)
  const chest=group(body,0,34,0),head=group(chest,0,23,1)
+ let sword
  const arms=[],legs=[]
  chest.name=bell?'bell-yoke':spirit?'rime-mantle':'watch-cuirass'
  if(spirit){
@@ -2296,10 +2332,13 @@ function passGuard(T,body,group,mesh,gem,pipe,box,tip,spirit,bell,lake,look=0){
      gem(arm,steel,0,-15,4,5,6,8)
      gem(arm,hide,0,-16,10,4,4,4)
      if(side>0){
-       disc(arm,hide,0,-16,11,2,15,2)
-       bar(arm,gold,0,-9,11,12,2,3)
-       bar(arm,rim,0,5,11,4,28,2)
-       spike(arm,steel,0,22,11,2.4,7,1.3)
+       sword=group(arm,0,-16,11)
+       sword.name='watch-sword'
+       disc(sword,hide,0,0,0,2,15,2)
+       bar(sword,gold,0,7,0,12,2,3)
+       bar(sword,rim,0,21,0,4,28,2)
+       spike(sword,steel,0,38,0,2.4,7,1.3)
+       batch(sword)
      }else{
        disc(arm,steel,0,-14,14,15,4,15).rotation.x=Math.PI/2
        disc(arm,red,0,-14,16,13,2,13).rotation.x=Math.PI/2
@@ -2329,6 +2368,12 @@ function passGuard(T,body,group,mesh,gem,pipe,box,tip,spirit,bell,lake,look=0){
    body.position.set(0,fall*11+(spirit?drift*3.5:0),0)
    chest.position.set(0,34+(spirit?0:step*step*1.4),slash*7-prep*3-hit*4)
    chest.rotation.set(.13*slash-.17*hit,.13*step+.48*prep-.46*slash,.08*hit)
+   if(sword){
+     // The guard pitches forward. Let the blade slide off to the side.
+     const drop=fall*fall*(3-2*fall)
+     sword.position.set(22*drop,-16-12*drop,11-2.7*drop)
+     sword.rotation.set(.015*drop,0,-.98*drop)
+   }
    const scan=spirit?0:rest*Math.sin(t*1.45+offset)
    chest.rotation.y+=scan*.17
    head.rotation.set(.13*prep-.18*hit,.24*(slash-prep)+scan*.73,0)
@@ -2345,7 +2390,7 @@ function passGuard(T,body,group,mesh,gem,pipe,box,tip,spirit,bell,lake,look=0){
 }
 
 // One depth-tested batch for the sole and heel. Per-instance alpha fades each step independently.
-function bootDecals(T,scene){
+function bootDecals(T,scene,scars=[]){
  const capacity=96,geometry=new T.CircleGeometry(1,12)
  const tint=new T.InstancedBufferAttribute(new Float32Array(capacity*2*4),4)
  geometry.setAttribute('color',tint)
@@ -2370,6 +2415,22 @@ function bootDecals(T,scene){
        pose.updateMatrix()
        mesh.setMatrixAt(i,pose.matrix)
        tint.setXYZW(i++,ink.r,ink.g,ink.b,.42*(1-age/life))
+     }
+   }
+   // Reuse the depth-tested boot batch. Player footprints take priority.
+   const lifetime=crossing.mode==='snow'?24:90
+   for(let j=scars.length-1;j>=0&&i+6<=capacity*2;j--){
+     const p=scars[j],age=time-p.at
+     if(age<0||age>=lifetime||Math.abs(p.x-cx)>W/Z*.5+60||Math.abs(.8*p.z-cam)>H/Z*.55+60)continue
+     const opacity=Math.min(1,age*4)*(1-age/lifetime)
+     for(let k=0;k<6;k++){
+       const a=p.angle+k*2.4,r=k?10+3*k:0
+       pose.position.set(p.x+r*Math.sin(a),.47,p.z+r*Math.cos(a))
+       pose.rotation.set(-Math.PI/2,p.ice?a:a*.3+p.angle,0,'YXZ')
+       pose.scale.set(k?(p.ice?1:2+k%3):14,k?7+k:19,1)
+       pose.updateMatrix()
+       mesh.setMatrixAt(i,pose.matrix)
+       tint.setXYZW(i++,ink.r,p.ice?.34:ink.g,p.ice?.51:ink.b,opacity*(k?.31:.16))
      }
    }
    mesh.count=i
