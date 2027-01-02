@@ -453,8 +453,9 @@ c.restore()}
 let render3d,impact=0,vx=0,vy=0
 try{if(world.plan&&!world.halls)throw 'Location '+(world.id+1)+' has no scene yet';render3d=createScene()}catch(e){console.warn(e);$('scene').hidden=true}
 function draw(dt){atlas($("radar"))
+const a=calc()
 if(render3d){
-render3d(dt);c.clearRect(0,0,W,H);c.save();c.translate(W/2,H*.53);c.scale(Z,Z);c.translate(-cx,-cam)
+render3d(dt,hero.hp>0&&hero.hp*4<=a.hp);c.clearRect(0,0,W,H);c.save();c.translate(W/2,H*.53);c.scale(Z,Z);c.translate(-cx,-cam)
 if(west)haunting(c,performance.now()/1000)
 if(!world.halls&&crossing?.light)drawAir(c,performance.now()/1000)
 if(!world.halls&&crossing?.pass&&Math.abs(cam-riverY)<H/Z*.55+150)riverGlints(c,performance.now()/1000)
@@ -504,7 +505,7 @@ else if(crossing?.queue)drawGroundDrops(crossing.reserved?.slice()||[],x=>W/2+(x
 if(!crossing)for(let i=0;i<90;i++)oval((i*137+time*14)%W,(i*79+time*(18+i%16))%H,1+i%2,.95,'#ffffffaa')
 if(joy?.drag){let l=D(joy.dx,joy.dy),r=Math.min(42/l,1);oval(joy.x,joy.y,49,49,'#10233355');oval(joy.x+joy.dx*r,joy.y+joy.dy*r,22,22,'#fff9')}
 if(crossing?.queue)syncSets()
-let a=calc(),h=$('hud'),v=crossing?.compact?compactVitals(s,hero.hp,a.hp,need(),crossing.queue?fury.value:0):`<div class="row"><b>Буревій · ${s.lv}</b><small>${world.name.toUpperCase()} · ${preview?"ТЕСТ":render3d?"3D":"2D"}</small></div><i><em style="width:${hero.hp/a.hp}%"></em></i><div class="row"><small>♥ ${Math.ceil(hero.hp)} / ${a.hp}</small><small>${s.xp} / ${need()} XP</small><small>${coinArt()} ${s.gold}</small></div>`
+let h=$('hud'),v=crossing?.compact?compactVitals(s,hero.hp,a.hp,need(),crossing.queue?fury.value:0):`<div class="row"><b>Буревій · ${s.lv}</b><small>${world.name.toUpperCase()} · ${preview?"ТЕСТ":render3d?"3D":"2D"}</small></div><i><em style="width:${hero.hp/a.hp}%"></em></i><div class="row"><small>♥ ${Math.ceil(hero.hp)} / ${a.hp}</small><small>${s.xp} / ${need()} XP</small><small>${coinArt()} ${s.gold}</small></div>`
 if(crossing?.queue)caption('bagCount',s.bag.length+'/36')
 if(h.lastHUD!==v){h.innerHTML=v;h.lastHUD=v}
 if(west?.valley)announceRegion(dt)
