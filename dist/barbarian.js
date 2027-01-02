@@ -46,6 +46,33 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
   mesh(waist,box,fur,0,31,8.7,2.8,1.55,.35)
   const torso=[shape(chest,0,0,0,[[-2,8,6,0,shadow],[4,8.6,6.4,0,skin],[8,10.5,7,0,skin],[12,12.1,7.6,0,skin],
     [17,13.5,7.8,.3,light],[20,11.6,6.4,0,skin],[23,4.2,4.4,-.4,shadow]],16)]
+  // The belt stays fixed. Only the loose ends move around their sewn top edge.
+  const hide=shape(waist,0,30,-7.9,[
+    [-16,2,.65,-3.3,0x50392d,1.6],[-13,5,1.1,-2.6,0x72503d,1.5],
+    [-9,6.7,1.3,-2,0x99775c,1.3],[-5,7.8,1.45,-1.4,0x654934,.9],
+    [-2,7.1,1.2,-.6,0x473328,.5],[0,6,.55,0,leather]],14)
+  hide.name='belt-pelt'
+  const strap=shape(waist,3.8,31,7.8,[
+    [-13,.35,.38,2.1,bronze],[-11,1.55,.52,2,bronze],[-10,1.45,.52,2,leather],
+    [-4,1.55,.6,1.4,0x805032],[-2,1.6,.63,.8,bronze],[0,1.65,.52,0,leather]],8)
+  strap.name='belt-tail'
+  const charm=shape(waist,-5.6,31,7.2,[
+    [-10,.2,.25,2.5,0xe5d1a1],[-8,1.25,.9,2.1,0xcbb184],
+    [-6,1.45,1.1,1.9,bronze],[-5,1.25,.98,1.7,fur],[-4.6,.48,.43,1.6,leather],
+    [0,.46,.46,0,0x9a6940]],8)
+  charm.name='belt-charm'
+  const trail={x:0,v:0},tail={x:0,v:0},tooth={x:0,v:0},grip={x:0,v:0}
+  let lastTurn
+  function spring(s,target,rate,drag,dt){
+    if(!dt){s.x=s.v=0;return 0}
+    // Substep slow frames so that a hitch cannot fling a strap through the body.
+    const steps=Math.ceil(dt*120),h=dt/steps
+    for(let i=0;i<steps;i++){
+      s.v+=((target-s.x)*rate*rate-drag*s.v)*h
+      s.x+=s.v*h
+    }
+    return Math.max(-.48,Math.min(.48,s.x))
+  }
   // Taper from the shoulder blades into the waist, leaving the spine recessed.
   for(const side of [-1,1]){
     torso.push(shape(chest,side*5,0,-4.8,[
@@ -353,6 +380,18 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
     else blade.position.set(0,13,24)
     const {phase,gait,forward,lateral,walk,shift,dip,down,breath,back,strike,follow,
       armBack,reach,crouch,recoil,arc=0,carry=0,power=0}=p
+    const dt=p.dt>0&&p.dt<=.1&&!p.reset?p.dt:0
+    const yaw=p.turn??0,delta=yaw-(lastTurn??yaw)
+    lastTurn=yaw
+    const spin=dt?Math.max(-1,Math.min(1,Math.atan2(Math.sin(delta),Math.cos(delta))/(dt*7))):0
+    const twist=.26*spin-.12*lateral*gait+.17*(back-strike)+.09*follow
+    const loose=spring(trail,twist+.09*walk,13,12,dt)
+    const flap=spring(tail,-twist+.19*walk,19,11,dt)
+    const swing=spring(tooth,-twist-.12*walk,15,8,dt)
+    const wrist=spring(grip,.09*spin+.054*walk,17,16,dt)
+    hide.rotation.set(.09+(dt?.26*gait+.12*strike+.2*Math.abs(loose):0),0,loose)
+    strap.rotation.set(-.12-(dt?.21*gait+.14*recoil:0),0,.16+flap)
+    charm.rotation.set(-.14-(dt?.12*gait:0),0,-.1+swing)
     // Load the rear foot, then carry the hips through the cut.
     const transfer=2.1*strike+1.1*follow-1.75*back+.85*power-.45*arc
     const sway=shift*.57, bob=-2.7*gait*Math.sin(phase)**2
@@ -382,7 +421,7 @@ function makeBarbarian(T, body, group, mesh, box, pipe, kit) {
         arm.rotation.z+=.41*arc-.2*carry
         elbow.rotation.x-=.19*arc
         hand.rotation.y=.7*reach+.18*arc-.12*carry
-        axe.rotation.z=Math.PI-.83+.3*reach+(p.lag||0)+.24*arc+.15*power
+        axe.rotation.z=Math.PI-.83+wrist*(sword.visible?.42:1)*(1-Math.min(1,back+strike+follow))+.3*reach+(p.lag||0)+.24*arc+.15*power
       }
     }
   }}

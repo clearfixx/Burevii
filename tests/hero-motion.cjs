@@ -72,3 +72,43 @@ for(const v of [-1,1]){
  assert(testStroke(v,0,1,0).distanceTo(contact)<.001)
  assert(testStroke(v,0,.9,.8,.8).distanceTo(testStroke(v,0,.9,.8))>1)
 }
+
+// Local yaw crosses +/- pi without whipping the belt through a full revolution.
+const gear=['belt-pelt','belt-tail','belt-charm'].map(n=>body.getObjectByName(n))
+const motion=(dt,turn,extra={})=>rig.pose({phase:0,gait:0,forward:1,lateral:0,walk:0,
+ shift:0,dip:0,down:0,breath:0,back:0,strike:0,follow:0,armBack:0,reach:0,
+ crouch:0,recoil:0,dt,turn,...extra})
+const angles=()=>gear.map(o=>o.rotation.z)
+motion(0,0)
+const quiet=angles(),anchors=gear.map(world)
+function sample(hz){
+ motion(0,0)
+ for(let i=1;i<=hz/3;i++)motion(1/hz,i*6/hz)
+ assert(gear.every((o,i)=>world(o).distanceTo(anchors[i])<.001))
+ return angles()
+}
+const slow=sample(30),fast=sample(120)
+slow.forEach((v,i)=>{
+ assert(Math.abs(v-quiet[i])>.1)
+ assert(Math.abs(v-fast[i])<.005)
+})
+const axeTurn=rig.blade.parent.rotation.z
+motion(0,2)
+const neutral=rig.blade.parent.rotation.z
+assert(Math.abs(axeTurn-neutral)>.04)
+env.weaponType=()=>'sword'
+sample(60)
+const swordTurn=rig.blade.parent.rotation.z
+assert(Math.abs(swordTurn-neutral)<Math.abs(axeTurn-neutral))
+env.weaponType=()=>'axe'
+sample(60)
+motion(1/60,2,{strike:1,reach:1,shift:-2.4,dip:3.6})
+assert(world(rig.blade).distanceTo(contact)<.001)
+for(let j=0;j<180;j++)motion(1/60,2)
+angles().forEach((v,i)=>assert(Math.abs(v-quiet[i])<.001))
+motion(0,Math.PI-.001)
+motion(1/60,-Math.PI+.001)
+angles().forEach((v,i)=>assert(Math.abs(v-quiet[i])<.001))
+sample(60);motion(1/60,3,{reset:true});assert.deepEqual(angles(),quiet)
+sample(60);motion(.5,3);assert.deepEqual(angles(),quiet)
+console.log('Gear pivot, settling, frame rates and contact passed')

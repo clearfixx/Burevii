@@ -722,7 +722,7 @@ function pose(dt){
   }
   // The edge trails the wrist through recovery, with a smaller arc for the sword.
   const lag=follow*(weaponType(s.eq)==='sword'?.065:.16)
-  rig.pose({lag,glance,phase,gait,forward,lateral,walk:upperWalk,arc,carry,power,shift,dip,down,breath,back,strike,follow,
+  rig.pose({dt,turn,reset:stillAir||u.dead||u.spawn||travel>=30,lag,glance,phase,gait,forward,lateral,walk:upperWalk,arc,carry,power,shift,dip,down,breath,back,strike,follow,
    armBack,reach,crouch,recoil})
   if(winterPose)winterContact(rig,winterPose,before,phase,stride,turn,travel)
   return
